@@ -40,7 +40,7 @@ Formalizes Section 5.2.5 (`lmcs_final.tex` lines 1896–2047) of `arXiv:1608.057
    `detProg_two_witness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 
@@ -49,6 +49,7 @@ namespace Papers.arxiv_1608_05787
 section MatrixEncoding
 
 /-- Flat array dimension `d * d` for a `d × d` matrix (`d : ℕ+`). -/
+@[expose]
 def matDim (d : ℕ+) : ℕ+ := ⟨d.val * d.val, Nat.mul_pos d.pos d.pos⟩
 
 /-- Linear index `i + d * j < d * d` matching `lmcs_final.tex` line 1966. -/
@@ -65,6 +66,7 @@ def matLinIdx (d : ℕ+) (i j : Fin d.val) : Fin (matDim d).val :=
     omega⟩
 
 /-- Encodes a `d × d` real matrix as a 1D array via `A[i + d * j]`. -/
+@[expose]
 def matToArr (d : ℕ+) (A : Matrix (Fin d.val) (Fin d.val) ℝ) : Fin (matDim d).val → ℝ :=
   fun idx ↦
     A ⟨idx.val % d.val, Nat.mod_lt _ d.pos⟩
@@ -610,6 +612,7 @@ abbrev pivotCtx (d : ℕ+) : Ctx :=
 
 /-- **Algorithm 7 (`Pivot_d`, Figure `fig:pivot`)**: `ERC₀` integer program searching for a nonzero
 pivot in the lower-right `(d - k) × (d - k)` submatrix and returning `i₀ + d * j₀`. -/
+@[expose]
 def pivotProg (d : ℕ+) : IntProgram ExtSig.empty where
   inputs := [(0, .realArr (matDim d)), (1, .int)]
   body :=
@@ -1218,6 +1221,7 @@ section GaussLinearAlgebra
 
 /-- Matrix `B` is unit upper-triangular on all columns `< k`: diagonal entries `B j j = 1` and
 subdiagonal entries `B i j = 0` for `j < k` and `j < i`. -/
+@[expose]
 def IsUnitUpperOn {d : ℕ} (B : Matrix (Fin d) (Fin d) ℝ) (k : ℕ) : Prop :=
   ∀ j : Fin d, j.val < k → B j j = 1 ∧ ∀ i : Fin d, j.val < i.val → B i j = 0
 
@@ -1279,6 +1283,7 @@ theorem swapCols_spec {d : ℕ} (B : Matrix (Fin d) (Fin d) ℝ) {k pj : Fin d}
     · simp [hne, Equiv.Perm.sign_swap hne]
 
 /-- Result of the Gaussian elimination sweep at pivot `k` (`lmcs_final.tex` lines 2023–2031). -/
+@[expose]
 noncomputable def elimStepMat {d : ℕ} (B : Matrix (Fin d) (Fin d) ℝ) (k : Fin d) :
     Matrix (Fin d) (Fin d) ℝ :=
   fun i j ↦

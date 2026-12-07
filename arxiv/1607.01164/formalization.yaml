@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/1607.01164"
     source_category: "arxiv"
     arxiv: "1607.01164"
+    arxiv_version: "v4"
     submitted_date: "2016-07-05"
     updated_date: "2018-04-26"
     doi: "10.23638/LMCS-14(2:6)2018"

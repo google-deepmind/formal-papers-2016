@@ -1,5 +1,7 @@
 # On the Existence of Solutions for a Generalized Strong Vector Quasi-Equilibrium Problem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Monica Patriche, *"On the existence of solutions for a generalized strong vector quasi-equilibrium problem"* (`arXiv:1605.03127v1`).
 
 ## Formalization Notes

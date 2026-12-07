@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Chiarini, L. Cioletti, "Bounds on the
    Quenched Pressure and Main Eigenvalue of the Ruelle Operator for Brownian Type Potentials",
-   arXiv:1603.00857 (v1), https://arxiv.org/abs/1603.00857v1. Original paper copyright (c) 2016 the
+   arXiv:1603.00857 (v3), https://arxiv.org/abs/1603.00857v3. Original paper copyright (c) 2016 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Measure.NullMeasurable
 # Brownian Potentials, Random Ruelle–Perron–Frobenius Eigenpairs, and Phase Transitions
 
 This module formalizes Section 2 and the general-$m$ Section 7 extension
-(`ll. 1001–1008`) of Chiarini–Cioletti (`arXiv:1603.00857v1`):
+(`ll. 1001–1008`) of Chiarini–Cioletti (`arXiv:1603.00857v3`):
 - the Brownian potential $x \mapsto B_{t_m(x)}$ (`brownianPotential`, `binaryBrownianPotential`),
   spectral radius $\lambda_B$ (`brownianSpectralRadius`), and main eigenfunction $h_B$
   (`brownianEigenfunction`);
@@ -48,7 +48,7 @@ This module formalizes Section 2 and the general-$m$ Section 7 extension
 
 ## Source correspondence
 
-- `ruellebrownian.tex` (`arXiv:1603.00857v1`), Section 2 (ll. 307–514) and
+- `ruellebrownian.tex` (`arXiv:1603.00857v3`), Section 2 (ll. 307–514) and
   Section 7 (`ll. 1001–1008`).
 
 ## Formalization notes

@@ -10,32 +10,27 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_1610_00771.AppendixPsiClaims
+public import Papers.arxiv_1610_00771.AppendixPsiSwapsBase
 
 /-!
-# Appendix A.1 (Part 3): Ancilla SWAP Circuit Analysis (Lemma A.4)
+# Appendix A.1 (Part 3b): Multi-Qubit Ancilla SWAP Circuit (Lemma A.4)
 
-Formalizes the ancilla-based SWAP circuit and Lemma A.4 (`\label{lem:psiswap}`, L770–801) of
-Chao–Reichardt–Sutherland–Vidick (`arXiv:1610.00771`), proved unconditionally under standard Lean
-axioms:
+Formalizes the full `n`-qubit ancilla SWAP circuit and **Repaired Lemma A.4**
+(`main.tex:770–801`) of Chao–Reichardt–Sutherland–Vidick (`arXiv:1610.00771`),
+building on the single-qubit core in `Papers.arxiv_1610_00771.AppendixPsiSwapsBase`:
 
-* **Counterexample to literal Lemma A.4 Eq. `(\ref{eq:t-def-u})` L770**: proves that the
-  literal gate order `U_lit = H (CTL-Z) H (CTL-X)` violates Eq. `(\ref{eq:swap-switch})` at
-  `ε = 0` for every `θ` with `sin(2θ) ≠ 0`.
-* **Repaired Lemma A.4 (`psi_swap_lemma`)**: proves Eq. `(\ref{eq:t-u-pst})`,
-  Eq. `(\ref{eq:swap-switch})` (`2 ε`), and Eq. `(\ref{eq:swap-t-com})` (`3 ε`) for the
-  reversed gate order `U_rev = (CTL-X) H (CTL-Z) H`.
+* **Repaired Lemma A.4 (`psi_swap_lemma`)**: proves Eq. (12) (`ε`),
+  Eq. (13) (`2 ε`), and Eq. (14) (`10 ε` for `i ≠ j`) for
+  the reversed gate order `U_rev = (CTL-X) H (CTL-Z) H`.
 
 ## Main definitions
 
-* `Papers.arxiv_1610_00771.ctrlAncOp`: ancilla-controlled operator `CTL_{anc}-R`.
-* `Papers.arxiv_1610_00771.psiSwapULiteral`, `Papers.arxiv_1610_00771.psiSwapU`: literal
-  (L770) and repaired gate-order extraction unitaries `U_j`.
+* `Papers.arxiv_1610_00771.liftAncOp`, `Papers.arxiv_1610_00771.psiAncillaExtendedState`,
+  `Papers.arxiv_1610_00771.psiSwapAnc1`, `Papers.arxiv_1610_00771.psiSwapAnc2`:
+  `n`-qubit ancilla-extended state `|ψ'⟩` (L727) and SWAP operators `S_i, S'_i`.
 
 ## Main results
 
-* `Papers.arxiv_1610_00771.psi_swap_literal_gate_order_counterexample`: counterexample to
-  literal Lemma A.4 Eq. `(\ref{eq:t-def-u})` L770.
 * `Papers.arxiv_1610_00771.psi_swap_lemma`: repaired **Lemma A.4**.
 -/
 
@@ -46,1079 +41,1135 @@ namespace Papers.arxiv_1610_00771
 open Matrix Finset Cslib.Quantum
 open scoped BigOperators Kronecker
 
+
 private theorem sub_kronecker {l m n p : Type*} (A B : Matrix l m ℂ) (C : Matrix n p ℂ) :
     (A - B) ⊗ₖ C = A ⊗ₖ C - B ⊗ₖ C := by
   ext ⟨i, k⟩ ⟨j, l⟩; simp [kroneckerMap_apply]; ring
 
-private theorem kronecker_sub {l m n p : Type*} (A : Matrix l m ℂ) (B C : Matrix n p ℂ) :
-    A ⊗ₖ (B - C) = A ⊗ₖ B - A ⊗ₖ C := by
-  ext ⟨i, k⟩ ⟨j, l⟩; simp [kroneckerMap_apply]; ring
-
-private theorem reindexVec_smul {ι κ : Type*} (e : ι ≃ κ) (c : ℂ) (v : EuclideanSpace ℂ ι) :
-    reindexVec e (c • v) = c • reindexVec e v := by
-  ext p; simp [reindexVec_apply]
-
-private theorem reindexVec_reindexVec_symm {ι κ : Type*} (e : ι ≃ κ) (v : EuclideanSpace ℂ κ) :
-    reindexVec e (reindexVec e.symm v) = v := by
-  ext p; simp [reindexVec_apply]
+private theorem neg_kronecker {l m n p : Type*} (A : Matrix l m ℂ) (C : Matrix n p ℂ) :
+    (-A) ⊗ₖ C = -(A ⊗ₖ C) := by
+  ext ⟨i, k⟩ ⟨j, l⟩; simp [kroneckerMap_apply]
 
 private theorem reindexVec_symm_reindexVec {ι κ : Type*} (e : ι ≃ κ) (v : EuclideanSpace ℂ ι) :
     reindexVec e.symm (reindexVec e v) = v := by
   ext p; simp [reindexVec_apply]
 
-private theorem reflection_mul4_unitary {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {A B C D : Matrix ι ι ℂ} (hA : IsReflection A) (hB : IsReflection B)
-    (hC : IsReflection C) (hD : IsReflection D) :
-    (A * B * C * D)ᴴ * (A * B * C * D) = 1 := by
-  calc (A * B * C * D)ᴴ * (A * B * C * D)
-      = D * (C * (B * ((A * A) * (B * (C * D))))) := by
-        simp only [conjTranspose_mul, hA.conjTranspose_eq, hB.conjTranspose_eq,
-          hC.conjTranspose_eq, hD.conjTranspose_eq, Matrix.mul_assoc]
-    _ = D * (C * ((B * B) * (C * D))) := by rw [hA.mul_self, Matrix.one_mul, Matrix.mul_assoc]
-    _ = D * ((C * C) * D) := by rw [hB.mul_self, Matrix.one_mul, Matrix.mul_assoc]
-    _ = D * D := by rw [hC.mul_self, Matrix.one_mul]
-    _ = 1 := hD.mul_self
+/-! ### Full `n`-qubit Lemma A.4 (`main.tex:768–805`) -/
 
-/-! ### Lemma A.4: Gate-order counterexample & repaired SWAP -/
+private def splitAncEquiv {ι : Type*} {n : ℕ} (j : Fin n) :
+    (ι × (Fin n → Bool)) ≃ ((ι × Bool) × ({k : Fin n // k ≠ j} → Bool)) where
+  toFun p := ((p.1, p.2 j), fun k => p.2 k.1)
+  invFun q := (q.1.1, fun k => if h : k = j then q.1.2 else q.2 ⟨k, h⟩)
+  left_inv p := by
+    refine Prod.ext rfl (funext fun k => ?_)
+    by_cases h : k = j <;> simp [h]
+  right_inv q := by
+    refine Prod.ext (Prod.ext rfl (by simp)) (funext fun ⟨k, hk⟩ => by simp [hk])
 
-/-- Ancilla-controlled operator `CTL_{anc}-R` acting on `ι × Bool`: acts as `1` when ancilla is
-`false` (`|0⟩`) and as `R` when ancilla is `true` (`|1⟩`). -/
-def ctrlAncOp {ι : Type*} [DecidableEq ι] (R : Matrix ι ι ℂ) :
-    Matrix (ι × Bool) (ι × Bool) ℂ :=
-  fun p q => if p.2 = q.2 then (if p.2 then R p.1 q.1 else (1 : Matrix ι ι ℂ) p.1 q.1) else 0
+private theorem reindex_mul_self {α β : Type*} [Fintype α] [Fintype β]
+    (e : α ≃ β) (A B : Matrix α α ℂ) :
+    Matrix.reindex e e A * Matrix.reindex e e B = Matrix.reindex e e (A * B) := by
+  ext x y
+  simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.mul_apply]
+  exact Equiv.sum_comp e.symm (fun k => A (e.symm x) k * B k (e.symm y))
 
-theorem ctrlAncOp_isReflection {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {R : Matrix ι ι ℂ} (hR : IsReflection R) :
-    IsReflection (ctrlAncOp R) := by
-  refine IsReflection.of_parts ?_ ?_
-  · ext ⟨i, a⟩ ⟨j, b⟩
-    simp only [conjTranspose_apply, ctrlAncOp]
-    cases a <;> cases b
-    · simp only [↓reduceIte, Bool.false_eq_true, Matrix.one_apply]
-      by_cases h : i = j
-      · subst h; simp
-      · simp [h, Ne.symm h]
-    · simp
-    · simp
-    · simpa [conjTranspose_apply] using congrFun (congrFun hR.conjTranspose_eq i) j
-  · ext ⟨i, a⟩ ⟨j, b⟩
-    rw [Matrix.mul_apply, Fintype.sum_prod_type]
-    cases a <;> cases b
-    · rw [Finset.sum_comm, Fintype.sum_bool]
-      simp [ctrlAncOp, Matrix.one_apply]
-    · rw [Finset.sum_comm, Fintype.sum_bool]
-      simp [ctrlAncOp, Matrix.one_apply]
-    · rw [Finset.sum_comm, Fintype.sum_bool]
-      simp [ctrlAncOp, Matrix.one_apply]
-    · rw [Finset.sum_comm, Fintype.sum_bool]
-      have h := congrFun (congrFun hR.mul_self i) j
-      simpa [ctrlAncOp, Matrix.mul_apply, Matrix.one_apply] using h
+private theorem reindex_conjTranspose_self {α β : Type*}
+    (e : α ≃ β) (A : Matrix α α ℂ) :
+    (Matrix.reindex e e A)ᴴ = Matrix.reindex e e Aᴴ := by
+  ext x y; rfl
 
-/-- Literal gate-order unitary `U_lit = H (CTL-Z) H (CTL-X)` from Eq. `(\ref{eq:t-def-u})`
-(L770), which acts as CNOT on `|·⟩|0⟩` rather than swapping the qubit into the ancilla. -/
-noncomputable def psiSwapULiteral {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (X Z : Matrix ι ι ℂ) : Matrix (ι × Bool) (ι × Bool) ℂ :=
-  ((1 : Matrix ι ι ℂ) ⊗ₖ Gate.hadamardMatrix) * ctrlAncOp Z *
-    ((1 : Matrix ι ι ℂ) ⊗ₖ Gate.hadamardMatrix) * ctrlAncOp X
+private theorem reindex_sub {α β : Type*} (e : α ≃ β) (A B : Matrix α α ℂ) :
+    Matrix.reindex e e (A - B) = Matrix.reindex e e A - Matrix.reindex e e B := by
+  ext x y; rfl
 
-/-- Repaired gate-order extraction unitary `U_rev = (CTL-X) H (CTL-Z) H` (L770 reversed),
-which extracts a qubit `(X, Z)` into ancilla `|0⟩` and resets the original qubit to `|0⟩`. -/
-noncomputable def psiSwapU {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (X Z : Matrix ι ι ℂ) : Matrix (ι × Bool) (ι × Bool) ℂ :=
-  ctrlAncOp X * ((1 : Matrix ι ι ℂ) ⊗ₖ Gate.hadamardMatrix) *
-    ctrlAncOp Z * ((1 : Matrix ι ι ℂ) ⊗ₖ Gate.hadamardMatrix)
+/-- Embed a single-ancilla operator `M` on `ι × Bool` onto `ι × (Fin n → Bool)` at ancilla
+coordinate `j`, acting as the identity on all ancilla coordinates `k ≠ j`. -/
+noncomputable def liftAncOp {ι : Type*} {n : ℕ} (j : Fin n)
+    (M : Matrix (ι × Bool) (ι × Bool) ℂ) :
+    Matrix (ι × (Fin n → Bool)) (ι × (Fin n → Bool)) ℂ :=
+  fun p q => if (∀ k, k ≠ j → p.2 k = q.2 k) then M (p.1, p.2 j) (q.1, q.2 j) else 0
 
-theorem psiSwapU_unitary {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {X Z : Matrix ι ι ℂ} (hX : IsReflection X) (hZ : IsReflection Z) :
-    (psiSwapU X Z)ᴴ * psiSwapU X Z = 1 ∧ psiSwapU X Z * (psiSwapU X Z)ᴴ = 1 := by
-  have h1 := ctrlAncOp_isReflection hX
-  have h2 := (IsReflection.one (ι := ι)).kronecker hadamardMatrix_isReflection
-  have h3 := ctrlAncOp_isReflection hZ
-  refine ⟨reflection_mul4_unitary h1 h2 h3 h2, ?_⟩
-  have hrev := reflection_mul4_unitary h2 h3 h2 h1
-  have heq : (psiSwapU X Z)ᴴ = ((1 : Matrix ι ι ℂ) ⊗ₖ Gate.hadamardMatrix) * ctrlAncOp Z *
-      ((1 : Matrix ι ι ℂ) ⊗ₖ Gate.hadamardMatrix) * ctrlAncOp X := by
-    simp only [psiSwapU, conjTranspose_mul, h1.conjTranspose_eq, h2.conjTranspose_eq,
-      h3.conjTranspose_eq, ← Matrix.mul_assoc]
-  calc psiSwapU X Z * (psiSwapU X Z)ᴴ
-      = ((psiSwapU X Z)ᴴ)ᴴ * (psiSwapU X Z)ᴴ := by rw [conjTranspose_conjTranspose]
-    _ = 1 := by rw [heq]; exact hrev
+/-- Matrix entry evaluation of `liftAncOp j M`. -/
+theorem liftAncOp_apply {ι : Type*} {n : ℕ} (j : Fin n)
+    (M : Matrix (ι × Bool) (ι × Bool) ℂ) (p q : ι × (Fin n → Bool)) :
+    liftAncOp j M p q =
+      if (∀ k, k ≠ j → p.2 k = q.2 k) then M (p.1, p.2 j) (q.1, q.2 j) else 0 := by
+  rfl
 
-private theorem psiSwapU_col_false {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (X Z : Matrix ι ι ℂ) (i j : ι) (b : Bool) :
-    psiSwapU X Z (i, b) (j, false) =
-      if b = false then (((2 : ℂ)⁻¹) • (1 + Z)) i j
-      else (X * (((2 : ℂ)⁻¹) • (1 - Z))) i j := by
-  have hsq2 : (((Real.sqrt 2 : ℝ) : ℂ)⁻¹) ^ 2 = 2⁻¹ := by
-    rw [inv_pow, ← Complex.ofReal_pow, Real.sq_sqrt zero_le_two]; norm_num
-  let Hmat : Matrix (ι × Bool) (ι × Bool) ℂ := (1 : Matrix ι ι ℂ) ⊗ₖ Gate.hadamardMatrix
-  have hHZ (r s : ι) (a u : Bool) :
-      (Hmat * ctrlAncOp Z) (r, a) (s, u) =
-        Gate.hadamardMatrix a u * (if u then Z r s else (1 : Matrix ι ι ℂ) r s) := by
-    rw [Matrix.mul_apply, Fintype.sum_prod_type, Finset.sum_eq_single r]
-    · rw [Fintype.sum_bool]
-      cases u <;> simp [Hmat, kroneckerMap_apply, ctrlAncOp]
-    · intro r' _ hr'
-      refine Finset.sum_eq_zero fun w _ => ?_
-      simp [Hmat, kroneckerMap_apply, Matrix.one_apply_ne (Ne.symm hr')]
-    · intro hn; exact absurd (Finset.mem_univ r) hn
-  let M_HZH : Matrix (ι × Bool) (ι × Bool) ℂ :=
-    fun p q =>
-      if p.2 = q.2 then (((2 : ℂ)⁻¹) • (1 + Z)) p.1 q.1
-      else (((2 : ℂ)⁻¹) • (1 - Z)) p.1 q.1
-  have hHZH : Hmat * ctrlAncOp Z * Hmat = M_HZH := by
-    ext ⟨r, a⟩ ⟨s, c⟩
-    rw [Matrix.mul_apply, Fintype.sum_prod_type, Finset.sum_eq_single s]
-    · rw [Fintype.sum_bool, hHZ, hHZ]
-      cases a <;> cases c <;>
-        simp [Hmat, M_HZH, kroneckerMap_apply, Gate.hadamardMatrix, Matrix.add_apply,
-          Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul] <;>
-        ring_nf <;> rw [hsq2] <;> ring
-    · intro s' _ hs'
-      refine Finset.sum_eq_zero fun w _ => ?_
-      simp [Hmat, kroneckerMap_apply, Matrix.one_apply_ne hs']
-    · intro hn; exact absurd (Finset.mem_univ s) hn
-  have hU_eq : psiSwapU X Z = ctrlAncOp X * M_HZH := by
-    rw [← hHZH]; simp only [psiSwapU, Hmat, Matrix.mul_assoc]
-  rw [hU_eq, Matrix.mul_apply, Fintype.sum_prod_type]
-  cases b
-  · rw [Finset.sum_eq_single i]
-    · rw [Fintype.sum_bool]
-      simp [ctrlAncOp, M_HZH]
-    · intro k _ hk
-      refine Finset.sum_eq_zero fun w _ => ?_
-      cases w <;> simp [ctrlAncOp, Matrix.one_apply_ne (Ne.symm hk)]
-    · intro hn; exact absurd (Finset.mem_univ i) hn
-  · simp_rw [Fintype.sum_bool]
-    simp [ctrlAncOp, M_HZH, Matrix.mul_apply]
+private theorem liftAncOp_eq_reindex {ι : Type*} {n : ℕ} (j : Fin n)
+    (M : Matrix (ι × Bool) (ι × Bool) ℂ) :
+    liftAncOp j M = Matrix.reindex (splitAncEquiv j).symm (splitAncEquiv j).symm
+      (M ⊗ₖ (1 : Matrix ({k : Fin n // k ≠ j} → Bool) ({k : Fin n // k ≠ j} → Bool) ℂ)) := by
+  ext ⟨a, x⟩ ⟨b, y⟩
+  simp only [liftAncOp, Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm,
+    splitAncEquiv, Equiv.coe_fn_mk, kroneckerMap_apply, Matrix.one_apply, funext_iff,
+    Subtype.forall]
+  split_ifs <;> simp
 
-/-- **Counterexample to literal Lemma A.4 Eq. `(\ref{eq:t-def-u})` L770** (`arXiv:1610.00771`,
-`main.tex:770,793`):
-For `n = 1` and any `θ` with `sin(2θ) ≠ 0` (e.g., `θ = π/4` or `π/6`), using the literal gate
-order `U_lit = H (CTL-Z) H (CTL-X)` on `|ψ_θ⟩_{AB} ⊗ |ψ_θ⟩_{A'_1 A'_2} ⊗ |00⟩_{A'' B''}` with
-exact Paulis `(σ^x, σ^z)` (`ε = 0`) yields `‖(S_lit - S'_lit)|ψ'⟩‖ = |sin(2θ)| > 0`, refuting
-Eq. `(\ref{eq:swap-switch})` (`O(ε)`). -/
-theorem psi_swap_literal_gate_order_counterexample {θ : ℝ} (hsin : Real.sin (2 * θ) ≠ 0) :
-    let U := psiSwapULiteral pauliX pauliZ
-    let swapAnc1 : Matrix ((Bool × Bool) × (Bool × Bool)) ((Bool × Bool) × (Bool × Bool)) ℂ :=
-      fun p q => if p.1.1 = q.1.1 ∧ p.1.2 = q.2.1 ∧ p.2.1 = q.1.2 ∧ p.2.2 = q.2.2 then 1 else 0
-    let S_lit : Matrix (((Bool × Bool) × (Bool × Bool)) × (Bool × Bool))
-        (((Bool × Bool) × (Bool × Bool)) × (Bool × Bool)) ℂ :=
-      (((Uᴴ ⊗ₖ (1 : Matrix (Bool × Bool) _ ℂ)) * swapAnc1 * (U ⊗ₖ 1)) ⊗ₖ
-        (1 : Matrix (Bool × Bool) _ ℂ))
-    let swapAnc2 : Matrix (((Bool × Bool) × (Bool × Bool)) × (Bool × Bool))
-        (((Bool × Bool) × (Bool × Bool)) × (Bool × Bool)) ℂ :=
-      fun p q => if p.1.1 = q.1.1 ∧ p.1.2.1 = q.1.2.1 ∧ p.1.2.2 = q.2.2 ∧
-        p.2.1 = q.2.1 ∧ p.2.2 = q.1.2.2 then 1 else 0
-    let S'_lit : Matrix (((Bool × Bool) × (Bool × Bool)) × (Bool × Bool))
-        (((Bool × Bool) × (Bool × Bool)) × (Bool × Bool)) ℂ :=
-      ((1 : Matrix ((Bool × Bool) × (Bool × Bool)) _ ℂ) ⊗ₖ Uᴴ) * swapAnc2 *
-        ((1 : Matrix ((Bool × Bool) × (Bool × Bool)) _ ℂ) ⊗ₖ U)
-    let ψ_ext : EuclideanSpace ℂ (((Bool × Bool) × (Bool × Bool)) × (Bool × Bool)) :=
-      WithLp.toLp 2 fun p =>
-        (psiTheta θ).ofLp (p.1.1.1, p.2.1) * (psiTheta θ).ofLp p.1.2 *
-          (if p.1.1.2 = false ∧ p.2.2 = false then 1 else 0)
-    ‖ψ_ext‖ = 1 ∧
-    0 < ‖applyOp S_lit ψ_ext - applyOp S'_lit ψ_ext‖ := by
-  dsimp only
-  set U := psiSwapULiteral pauliX pauliZ
-  -- Compute exact action of U_lit = H (CTL-Z) H (CTL-X) on basis vectors |c, d⟩:
-  -- U_lit |c, d⟩ = |c ^^ d, c⟩.
-  have hU_entry (a b c d : Bool) :
-      U (a, b) (c, d) = if a = (c ^^ d) ∧ b = c then 1 else 0 := by
-    have hsq2 : (((Real.sqrt 2 : ℝ) : ℂ)⁻¹) ^ 2 = 1 / 2 := by
-      rw [inv_pow, ← Complex.ofReal_pow, Real.sq_sqrt zero_le_two]; norm_num
-    simp only [U, psiSwapULiteral, Matrix.mul_apply, Fintype.sum_prod_type, Fintype.sum_bool,
-      kroneckerMap_apply, ctrlAncOp, Gate.hadamardMatrix, pauliX_apply, pauliZ_apply,
-      Matrix.one_apply]
-    cases a <;> cases b <;> cases c <;> cases d <;>
-      simp <;> ring_nf <;> rw [hsq2] <;> norm_num
-  have hUh_entry (a b c d : Bool) :
-      Uᴴ (a, b) (c, d) = if c = (a ^^ b) ∧ d = a then 1 else 0 := by
-    rw [conjTranspose_apply, hU_entry]
-    split_ifs <;> simp
-  refine ⟨?_, ?_⟩
-  · have hsq : ‖(WithLp.toLp 2 fun p : ((Bool × Bool) × (Bool × Bool)) × (Bool × Bool) =>
-        (psiTheta θ).ofLp (p.1.1.1, p.2.1) * (psiTheta θ).ofLp p.1.2 *
-          (if p.1.1.2 = false ∧ p.2.2 = false then (1 : ℂ) else 0))‖ ^ 2 = 1 := by
-      rw [EuclideanSpace.norm_sq_eq]
-      simp_rw [Fintype.sum_prod_type, Fintype.sum_bool, psiTheta_apply]
-      simp only [Bool.true_eq_false, Bool.false_eq_true, ↓reduceIte, false_and, and_false, and_self,
-        mul_zero, mul_one, zero_mul, norm_zero, zero_pow two_ne_zero, add_zero, zero_add,
-        norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
-      have hsc := Real.cos_sq_add_sin_sq θ
-      nlinarith
-    exact (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp (by simpa using hsq)
-  · -- Check the single entry (((true, true), (false, true)), (false, false)):
-    -- S_lit gives cos θ * sin θ while S'_lit gives 0 (since S'_lit preserves a'' = false).
-    set idx : ((Bool × Bool) × (Bool × Bool)) × (Bool × Bool) :=
-      (((true, true), (false, true)), (false, false))
-    let swapAnc1 : Matrix ((Bool × Bool) × (Bool × Bool)) ((Bool × Bool) × (Bool × Bool)) ℂ :=
-      fun p q => if p.1.1 = q.1.1 ∧ p.1.2 = q.2.1 ∧ p.2.1 = q.1.2 ∧ p.2.2 = q.2.2 then 1 else 0
-    let swapAnc2 : Matrix (((Bool × Bool) × (Bool × Bool)) × (Bool × Bool))
-        (((Bool × Bool) × (Bool × Bool)) × (Bool × Bool)) ℂ :=
-      fun p q => if p.1.1 = q.1.1 ∧ p.1.2.1 = q.1.2.1 ∧ p.1.2.2 = q.2.2 ∧
-        p.2.1 = q.2.1 ∧ p.2.2 = q.1.2.2 then 1 else 0
-    let ψ_ext : EuclideanSpace ℂ (((Bool × Bool) × (Bool × Bool)) × (Bool × Bool)) :=
-      WithLp.toLp 2 fun p =>
-        (psiTheta θ).ofLp (p.1.1.1, p.2.1) * (psiTheta θ).ofLp p.1.2 *
-          (if p.1.1.2 = false ∧ p.2.2 = false then 1 else 0)
-    have hL_idx :
-        (applyOp (((Uᴴ ⊗ₖ (1 : Matrix (Bool × Bool) _ ℂ)) * swapAnc1 * (U ⊗ₖ 1)) ⊗ₖ
-          (1 : Matrix (Bool × Bool) _ ℂ)) ψ_ext).ofLp idx =
-        (Real.cos θ : ℂ) * (Real.sin θ : ℂ) := by
-      have hfac : (((Uᴴ ⊗ₖ (1 : Matrix (Bool × Bool) (Bool × Bool) ℂ)) * swapAnc1 * (U ⊗ₖ 1)) ⊗ₖ
-            (1 : Matrix (Bool × Bool) (Bool × Bool) ℂ)) =
-          ((Uᴴ ⊗ₖ (1 : Matrix (Bool × Bool) (Bool × Bool) ℂ)) ⊗ₖ
-              (1 : Matrix (Bool × Bool) (Bool × Bool) ℂ)) *
-            (swapAnc1 ⊗ₖ (1 : Matrix (Bool × Bool) (Bool × Bool) ℂ)) *
-            ((U ⊗ₖ (1 : Matrix (Bool × Bool) (Bool × Bool) ℂ)) ⊗ₖ
-              (1 : Matrix (Bool × Bool) (Bool × Bool) ℂ)) := by
-        simp only [← mul_kronecker_mul, Matrix.mul_one]
-      rw [hfac, applyOp_mul, applyOp_mul]
-      have hstep1 (v : EuclideanSpace ℂ (((Bool × Bool) × (Bool × Bool)) × (Bool × Bool))) :
-          (applyOp ((Uᴴ ⊗ₖ (1 : Matrix (Bool × Bool) (Bool × Bool) ℂ)) ⊗ₖ
-            (1 : Matrix (Bool × Bool) (Bool × Bool) ℂ))
-            v).ofLp idx = v.ofLp (((false, true), (false, true)), (false, false)) := by
-        rw [applyOp_apply, mulVec, dotProduct, Finset.sum_eq_single (((false, true), (false, true)),
-          (false, false))]
-        · simp [idx, kroneckerMap_apply, conjTranspose_apply, hU_entry]
-        · intro q _ hq
-          rcases q with ⟨⟨⟨c, d⟩, a'⟩, b⟩
-          by_cases h1 : (c = false ∧ d = true) ∧ a' = (false, true) ∧ b = (false, false)
-          · exfalso; apply hq
-            rcases h1 with ⟨⟨rfl, rfl⟩, rfl, rfl⟩; rfl
-          · rw [kroneckerMap_apply, kroneckerMap_apply, conjTranspose_apply, hU_entry]
-            by_cases hcd : c = false ∧ d = true
-            · rcases hcd with ⟨rfl, rfl⟩
-              by_cases ha' : (false, true) = a'
-              · subst ha'
-                have hb : (false, false) ≠ b := fun g => h1 ⟨⟨rfl, rfl⟩, rfl, g.symm⟩
-                simp [idx, hb]
-              · simp [idx, Matrix.one_apply, ha']
-            · have hne : ¬ (c = (true ^^ true) ∧ d = true) := by
-                simpa using hcd
-              dsimp only [idx]
-              rw [ite_eq_right hne, star_zero, zero_mul, zero_mul, zero_mul]
-        · intro hn; exact absurd (Finset.mem_univ _) hn
-      have hstep2 (v : EuclideanSpace ℂ (((Bool × Bool) × (Bool × Bool)) × (Bool × Bool))) :
-          (applyOp (swapAnc1 ⊗ₖ (1 : Matrix (Bool × Bool) (Bool × Bool) ℂ)) v).ofLp
-            (((false, true), (false, true)), (false, false)) =
-          v.ofLp (((false, false), (true, true)), (false, false)) := by
-        rw [applyOp_apply, mulVec, dotProduct, Finset.sum_eq_single (((false, false), (true, true)),
-          (false, false))]
-        · rw [kroneckerMap_apply]
-          simp [swapAnc1]
-        · intro q _ hq
-          rcases q with ⟨⟨⟨a, a''⟩, ⟨a1, a2⟩⟩, b⟩
-          rw [kroneckerMap_apply]
-          by_cases h1 : (false = a ∧ true = a1 ∧ false = a'' ∧ true = a2) ∧ (false, false) = b
-          · exfalso; apply hq
-            rcases h1 with ⟨⟨rfl, rfl, rfl, rfl⟩, rfl⟩; rfl
-          · by_cases ha : false = a ∧ true = a1 ∧ false = a'' ∧ true = a2
-            · have hb : (false, false) ≠ b := fun g => h1 ⟨ha, g⟩
-              rcases ha with ⟨rfl, rfl, rfl, rfl⟩
-              simp only [Matrix.one_apply, hb, ↓reduceIte, mul_zero, zero_mul]
-            · simp only [swapAnc1, ha, ↓reduceIte, zero_mul]
-        · intro hn; exact absurd (Finset.mem_univ _) hn
-      have hstep3 :
-          (applyOp ((U ⊗ₖ (1 : Matrix (Bool × Bool) (Bool × Bool) ℂ)) ⊗ₖ
-            (1 : Matrix (Bool × Bool) (Bool × Bool) ℂ))
-            ψ_ext).ofLp (((false, false), (true, true)), (false, false)) =
-          (Real.cos θ : ℂ) * (Real.sin θ : ℂ) := by
-        rw [applyOp_apply, mulVec, dotProduct, Finset.sum_eq_single (((false, false), (true, true)),
-          (false, false))]
-        · simp [kroneckerMap_apply, hU_entry, ψ_ext, psiTheta_apply]
-        · intro q _ hq
-          rcases q with ⟨⟨⟨c, d⟩, a'⟩, b⟩
-          rw [kroneckerMap_apply, kroneckerMap_apply, hU_entry]
-          by_cases hcd : false = (c ^^ d) ∧ false = c
-          · rcases hcd with ⟨h1, h2⟩
-            have hc : c = false := h2.symm
-            subst hc
-            have hd : d = false := by
-              cases d
-              · rfl
-              · exact absurd h1 (by decide)
-            subst hd
-            by_cases ha' : (true, true) = a'
-            · subst ha'
-              have hb : (false, false) ≠ b := fun g => hq (by rw [g])
-              simp [hb]
-            · simp [ha']
-          · simp only [hcd, ↓reduceIte, zero_mul]
-        · intro hn; exact absurd (Finset.mem_univ _) hn
-      rw [hstep1, hstep2, hstep3]
-    have hR_idx :
-        (applyOp (((1 : Matrix ((Bool × Bool) × (Bool × Bool)) _ ℂ) ⊗ₖ Uᴴ) * swapAnc2 *
-          ((1 : Matrix ((Bool × Bool) × (Bool × Bool)) _ ℂ) ⊗ₖ U)) ψ_ext).ofLp idx = 0 := by
-      rw [applyOp_mul, applyOp_mul]
-      have hzero (v : EuclideanSpace ℂ (((Bool × Bool) × (Bool × Bool)) × (Bool × Bool)))
-          (hv : ∀ a' b, v.ofLp (((true, true), a'), b) = 0) :
-          (applyOp ((1 : Matrix ((Bool × Bool) × (Bool × Bool)) _ ℂ) ⊗ₖ Uᴴ) v).ofLp idx = 0 := by
-        rw [applyOp_apply, mulVec, dotProduct]
-        refine Finset.sum_eq_zero fun q _ => ?_
-        rcases q with ⟨⟨p1, a'⟩, b⟩
-        by_cases hp : ((true, true), (false, true)) = (p1, a')
-        · rcases Prod.mk.inj hp with ⟨rfl, rfl⟩
-          rw [hv, mul_zero]
-        · simp [idx, kroneckerMap_apply, hp]
-      apply hzero
-      intro a' b
-      rw [applyOp_apply, mulVec, dotProduct]
-      refine Finset.sum_eq_zero fun q _ => ?_
-      rcases q with ⟨⟨p1, a''⟩, b'⟩
-      by_cases hp : (true, true) = p1
-      · subst hp
-        have hstep : (applyOp ((1 : Matrix ((Bool × Bool) × (Bool × Bool)) _ ℂ) ⊗ₖ U) ψ_ext).ofLp
-            (((true, true), a''), b') = 0 := by
-          rw [applyOp_apply, mulVec, dotProduct]
-          refine Finset.sum_eq_zero fun r _ => ?_
-          rcases r with ⟨⟨r1, ra⟩, rb⟩
-          by_cases hr : ((true, true), a'') = (r1, ra)
-          · rcases Prod.mk.inj hr with ⟨rfl, rfl⟩
-            simp [ψ_ext]
-          · simp [kroneckerMap_apply, hr]
-        rw [hstep, mul_zero]
-      · simp [swapAnc2, hp]
-    have hge : ‖(Real.cos θ : ℂ) * (Real.sin θ : ℂ)‖ ≤
-        ‖applyOp (((Uᴴ ⊗ₖ (1 : Matrix (Bool × Bool) _ ℂ)) * swapAnc1 * (U ⊗ₖ 1)) ⊗ₖ
-            (1 : Matrix (Bool × Bool) _ ℂ)) ψ_ext -
-          applyOp (((1 : Matrix ((Bool × Bool) × (Bool × Bool)) _ ℂ) ⊗ₖ Uᴴ) * swapAnc2 *
-            ((1 : Matrix ((Bool × Bool) × (Bool × Bool)) _ ℂ) ⊗ₖ U)) ψ_ext‖ := by
-      have hcomp := PiLp.norm_apply_le
-        (applyOp (((Uᴴ ⊗ₖ (1 : Matrix (Bool × Bool) _ ℂ)) * swapAnc1 * (U ⊗ₖ 1)) ⊗ₖ
-            (1 : Matrix (Bool × Bool) _ ℂ)) ψ_ext -
-          applyOp (((1 : Matrix ((Bool × Bool) × (Bool × Bool)) _ ℂ) ⊗ₖ Uᴴ) * swapAnc2 *
-            ((1 : Matrix ((Bool × Bool) × (Bool × Bool)) _ ℂ) ⊗ₖ U)) ψ_ext) idx
-      rw [PiLp.sub_apply, hL_idx, hR_idx, sub_zero] at hcomp
-      exact hcomp
-    have hcs_pos : 0 < ‖(Real.cos θ : ℂ) * (Real.sin θ : ℂ)‖ := by
-      rw [← Complex.ofReal_mul, Complex.norm_real, Real.norm_eq_abs, abs_pos]
-      intro h0
-      apply hsin
-      rw [Real.sin_two_mul]
-      linarith
-    exact lt_of_lt_of_le hcs_pos hge
+private theorem liftAncOp_conjTranspose {ι : Type*} {n : ℕ} (j : Fin n)
+    (M : Matrix (ι × Bool) (ι × Bool) ℂ) :
+    (liftAncOp j M)ᴴ = liftAncOp j Mᴴ := by
+  ext ⟨a, x⟩ ⟨b, y⟩
+  simp only [liftAncOp, conjTranspose_apply]
+  split_ifs with h1 h2 h2
+  · rfl
+  · exact absurd (fun k hk => (h1 k hk).symm) h2
+  · exact absurd (fun k hk => (h2 k hk).symm) h1
+  · simp
 
-/-- **Repaired Lemma A.4** (`\label{lem:psiswap}`, Appendix A.1, L770–801):
-Using the reversed gate order `U_rev = (CTL-X) H (CTL-Z) H` (`psiSwapU`), on the ancilla-extended
-state `|ψ⟩_{AB} ⊗ |00⟩_{A''B''}` satisfying Eq. (A.1)–(A.3):
-1. `(U_A ⊗ U_B) (|ψ⟩ ⊗ |00⟩)` is within `ε` of `|junk⟩_{AB} ⊗ |ψ_θ⟩_{A''B''}` (Eq. `eq:t-u-pst`),
-2. `‖(S_rev - S'_rev) |ψ_ext⟩‖ ≤ 2 ε` (Eq. `eq:swap-switch`),
-3. for any reflection `P` with `‖[P, X_A] |ψ⟩‖ ≤ ε` and `‖[P, Z_A] |ψ⟩‖ ≤ ε`,
-   `‖[U_A, P ⊗ 1] (|ψ⟩ ⊗ |00⟩)‖ ≤ 3 ε` (proving Eq. `eq:swap-t-com`). -/
-theorem psi_swap_lemma (θ : ℝ) {ιA ιB : Type*}
+private theorem liftAncOp_mul {ι : Type*} {n : ℕ} [Fintype ι] (j : Fin n)
+    (M N : Matrix (ι × Bool) (ι × Bool) ℂ) :
+    liftAncOp j M * liftAncOp j N = liftAncOp j (M * N) := by
+  classical
+  rw [liftAncOp_eq_reindex, liftAncOp_eq_reindex, liftAncOp_eq_reindex,
+    reindex_mul_self, ← mul_kronecker_mul, Matrix.mul_one]
+
+private theorem liftAncOp_one {ι : Type*} {n : ℕ} [DecidableEq ι] (j : Fin n) :
+    liftAncOp j (1 : Matrix (ι × Bool) (ι × Bool) ℂ) = 1 := by
+  ext ⟨a, x⟩ ⟨b, y⟩
+  simp only [liftAncOp, Matrix.one_apply, Prod.mk.injEq]
+  by_cases h1 : ∀ k, k ≠ j → x k = y k
+  · by_cases h2 : a = b ∧ x j = y j
+    · have hxy : x = y := funext fun k => if hk : k = j then hk ▸ h2.2 else h1 k hk
+      simp [h2.1, hxy]
+    · have hne : ¬ (a = b ∧ x = y) := fun ⟨ha, hx⟩ => h2 ⟨ha, congrFun hx j⟩
+      simp [h2, hne]
+  · have hne : ¬ (a = b ∧ x = y) := fun ⟨_, hx⟩ => h1 fun k _ => congrFun hx k
+    simp [h1, hne]
+
+private theorem liftAncOp_kronecker {ι : Type*} {n : ℕ} (j : Fin n)
+    (A : Matrix ι ι ℂ) (B : Matrix Bool Bool ℂ) :
+    liftAncOp j (A ⊗ₖ B) = A ⊗ₖ qubitOp n j B := by
+  classical
+  ext ⟨a, x⟩ ⟨b, y⟩
+  simp only [liftAncOp, kroneckerMap_apply, qubitOp_apply]
+  split_ifs <;> simp
+
+private theorem liftAncOp_comm_ne {ι : Type*} {n : ℕ} [Fintype ι] [DecidableEq ι]
+    {i j : Fin n} (hij : i ≠ j) (M : Matrix (ι × Bool) (ι × Bool) ℂ) (P : Matrix Bool Bool ℂ) :
+    liftAncOp i M * ((1 : Matrix ι ι ℂ) ⊗ₖ qubitOp n j P) =
+      ((1 : Matrix ι ι ℂ) ⊗ₖ qubitOp n j P) * liftAncOp i M := by
+  ext ⟨a, x⟩ ⟨b, y⟩
+  rw [Matrix.mul_apply, Matrix.mul_apply, Fintype.sum_prod_type, Fintype.sum_prod_type]
+  have hL : ∑ r : ι, ∑ z : Fin n → Bool,
+      liftAncOp i M (a, x) (r, z) * ((1 : Matrix ι ι ℂ) ⊗ₖ qubitOp n j P) (r, z) (b, y) =
+      if (∀ k, k ≠ i → k ≠ j → x k = y k) then M (a, x i) (b, y i) * P (x j) (y j) else 0 := by
+    rw [Finset.sum_eq_single b]
+    · let z₀ : Fin n → Bool := Function.update x i (y i)
+      rw [Finset.sum_eq_single z₀]
+      · have h1 : ∀ k, k ≠ i → x k = z₀ k := fun k hk => (Function.update_of_ne hk _ _).symm
+        have hz0i : z₀ i = y i := Function.update_self i (y i) x
+        have hz0j : z₀ j = x j := Function.update_of_ne hij.symm _ _
+        have hiff : (∀ k, k ≠ j → z₀ k = y k) ↔ (∀ k, k ≠ i → k ≠ j → x k = y k) :=
+          ⟨fun h k hki hkj => (h1 k hki).trans (h k hkj),
+           fun h k hkj => if hki : k = i then hki ▸ hz0i else (h1 k hki).symm.trans (h k hki hkj)⟩
+        simp only [liftAncOp, kroneckerMap_apply, Matrix.one_apply_eq, one_mul, qubitOp_apply,
+          hz0i, hz0j, hiff]
+        split_ifs <;> simp
+      · intro z _ hz
+        by_cases h1 : ∀ k, k ≠ i → x k = z k
+        · by_cases h2 : ∀ k, k ≠ j → z k = y k
+          · refine absurd (funext fun k => ?_) hz
+            by_cases hki : k = i
+            · rw [hki]; exact (h2 i hij).trans (Function.update_self i (y i) x).symm
+            · exact (h1 k hki).symm.trans (Function.update_of_ne hki (y i) x).symm
+          · simp [kroneckerMap_apply, qubitOp_apply, h2]
+        · simp [liftAncOp, h1]
+      · intro hn; exact absurd (Finset.mem_univ z₀) hn
+    · intro r _ hr
+      exact Finset.sum_eq_zero fun z _ => by simp [kroneckerMap_apply, Matrix.one_apply_ne hr]
+    · intro hn; exact absurd (Finset.mem_univ b) hn
+  have hR : ∑ r : ι, ∑ z : Fin n → Bool,
+      ((1 : Matrix ι ι ℂ) ⊗ₖ qubitOp n j P) (a, x) (r, z) * liftAncOp i M (r, z) (b, y) =
+      if (∀ k, k ≠ i → k ≠ j → x k = y k) then P (x j) (y j) * M (a, x i) (b, y i) else 0 := by
+    rw [Finset.sum_eq_single a]
+    · let z₁ : Fin n → Bool := Function.update x j (y j)
+      rw [Finset.sum_eq_single z₁]
+      · have h1 : ∀ k, k ≠ j → x k = z₁ k := fun k hk => (Function.update_of_ne hk _ _).symm
+        have hz1j : z₁ j = y j := Function.update_self j (y j) x
+        have hz1i : z₁ i = x i := Function.update_of_ne hij _ _
+        have hiff : (∀ k, k ≠ i → z₁ k = y k) ↔ (∀ k, k ≠ i → k ≠ j → x k = y k) :=
+          ⟨fun h k hki hkj => (h1 k hkj).trans (h k hki),
+           fun h k hki => if hkj : k = j then hkj ▸ hz1j else (h1 k hkj).symm.trans (h k hki hkj)⟩
+        simp only [liftAncOp, kroneckerMap_apply, Matrix.one_apply_eq, one_mul, qubitOp_apply,
+          hz1j, hz1i, hiff]
+        split_ifs <;> simp
+      · intro z _ hz
+        by_cases h1 : ∀ k, k ≠ j → x k = z k
+        · by_cases h2 : ∀ k, k ≠ i → z k = y k
+          · refine absurd (funext fun k => ?_) hz
+            by_cases hkj : k = j
+            · rw [hkj]; exact (h2 j hij.symm).trans (Function.update_self j (y j) x).symm
+            · exact (h1 k hkj).symm.trans (Function.update_of_ne hkj (y j) x).symm
+          · simp [liftAncOp, h2]
+        · simp [kroneckerMap_apply, qubitOp_apply, h1]
+      · intro hn; exact absurd (Finset.mem_univ z₁) hn
+    · intro r _ hr
+      exact Finset.sum_eq_zero fun z _ => by
+        simp [kroneckerMap_apply, Matrix.one_apply_ne (Ne.symm hr)]
+    · intro hn; exact absurd (Finset.mem_univ a) hn
+  rw [hL, hR]; split_ifs <;> simp [mul_comm]
+
+/-- The `n`-qubit ancilla-extended state
+`|ψ'⟩ = |ψ⟩_{AB} ⊗ |ψ_θ⟩^{⊗ n}_{A'} ⊗ |ψ_θ⟩^{⊗ n}_{B'} ⊗ |00⟩^{⊗ n}_{A''B''}`
+from `main.tex:727`, on `((ιA × A'') × A') × ((ιB × B'') × B')`. -/
+noncomputable def psiAncillaExtendedState (n : ℕ) (θ : ℝ) {ιA ιB : Type*}
+    (ψ : EuclideanSpace ℂ (ιA × ιB)) :
+    EuclideanSpace ℂ
+      (((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) ×
+       ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))) :=
+  WithLp.toLp 2 fun p =>
+    ψ.ofLp (p.1.1.1, p.2.1.1) * (ancillaState n θ).ofLp p.1.2 * (ancillaState n θ).ofLp p.2.2 *
+      (if p.1.1.2 = (fun _ => false) ∧ p.2.1.2 = (fun _ => false) then 1 else 0)
+
+/-- Coordinate evaluation of `psiAncillaExtendedState`. -/
+theorem psiAncillaExtendedState_apply (n : ℕ) (θ : ℝ) {ιA ιB : Type*}
+    (ψ : EuclideanSpace ℂ (ιA × ιB))
+    (p : ((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) ×
+      ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))) :
+    (psiAncillaExtendedState n θ ψ).ofLp p =
+      ψ.ofLp (p.1.1.1, p.2.1.1) * (ancillaState n θ).ofLp p.1.2 *
+        (ancillaState n θ).ofLp p.2.2 *
+        (if p.1.1.2 = (fun _ => false) ∧ p.2.1.2 = (fun _ => false) then 1 else 0) := by
+  rfl
+
+/-- SWAP reflection between Alice's `i`-th ancilla qubit `A''_i` and the first qubit of `A'_i`. -/
+def psiSwapAnc1 (n : ℕ) (ιA : Type*) [DecidableEq ιA] (i : Fin n) :
+    Matrix ((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool))
+      ((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ :=
+  fun p q =>
+    if p.1.1 = q.1.1 ∧ (∀ k, k ≠ i → p.1.2 k = q.1.2 k) ∧
+      (∀ k, k ≠ i → p.2 k = q.2 k) ∧
+      p.1.2 i = (q.2 i).1 ∧ (p.2 i).1 = q.1.2 i ∧ (p.2 i).2 = (q.2 i).2
+    then 1 else 0
+
+/-- Matrix entry evaluation of `psiSwapAnc1`. -/
+theorem psiSwapAnc1_apply (n : ℕ) (ιA : Type*) [DecidableEq ιA] (i : Fin n)
+    (p q : (ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) :
+    psiSwapAnc1 n ιA i p q =
+      if p.1.1 = q.1.1 ∧ (∀ k, k ≠ i → p.1.2 k = q.1.2 k) ∧
+        (∀ k, k ≠ i → p.2 k = q.2 k) ∧
+        p.1.2 i = (q.2 i).1 ∧ (p.2 i).1 = q.1.2 i ∧ (p.2 i).2 = (q.2 i).2
+      then 1 else 0 := by
+  rfl
+
+/-- SWAP reflection between Bob's `i`-th ancilla qubit `B''_i` and the second qubit of `A'_i`. -/
+def psiSwapAnc2 (n : ℕ) (ιA ιB : Type*) [DecidableEq ιA] [DecidableEq ιB] (i : Fin n) :
+    Matrix (((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) ×
+        ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)))
+      (((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) ×
+        ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))) ℂ :=
+  fun p q =>
+    if p.1.1.1 = q.1.1.1 ∧ p.1.1.2 = q.1.1.2 ∧
+      (∀ k, k ≠ i → p.1.2 k = q.1.2 k) ∧
+      (p.1.2 i).1 = (q.1.2 i).1 ∧ (p.1.2 i).2 = q.2.1.2 i ∧
+      p.2.1.1 = q.2.1.1 ∧ (∀ k, k ≠ i → p.2.1.2 k = q.2.1.2 k) ∧
+      p.2.1.2 i = (q.1.2 i).2 ∧ p.2.2 = q.2.2
+    then 1 else 0
+
+/-- Matrix entry evaluation of `psiSwapAnc2`. -/
+theorem psiSwapAnc2_apply (n : ℕ) (ιA ιB : Type*) [DecidableEq ιA] [DecidableEq ιB] (i : Fin n)
+    (p q : ((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) ×
+      ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))) :
+    psiSwapAnc2 n ιA ιB i p q =
+      if p.1.1.1 = q.1.1.1 ∧ p.1.1.2 = q.1.1.2 ∧
+        (∀ k, k ≠ i → p.1.2 k = q.1.2 k) ∧
+        (p.1.2 i).1 = (q.1.2 i).1 ∧ (p.1.2 i).2 = q.2.1.2 i ∧
+        p.2.1.1 = q.2.1.1 ∧ (∀ k, k ≠ i → p.2.1.2 k = q.2.1.2 k) ∧
+        p.2.1.2 i = (q.1.2 i).2 ∧ p.2.2 = q.2.2
+      then 1 else 0 := by
+  rfl
+
+private def eSplit1 {n : ℕ} (ιA ιB : Type*) (j : Fin n) :
+    (((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) ×
+      ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))) ≃
+    ((ιA × Bool) × (ιB × Bool)) ×
+      (({k : Fin n // k ≠ j} → Bool) × ({k : Fin n // k ≠ j} → Bool) ×
+        (Fin n → Bool × Bool) × (Fin n → Bool × Bool)) where
+  toFun p := (((p.1.1.1, p.1.1.2 j), (p.2.1.1, p.2.1.2 j)),
+    (fun k => p.1.1.2 k.1, fun k => p.2.1.2 k.1, p.1.2, p.2.2))
+  invFun q := (((q.1.1.1, fun k => if h : k = j then q.1.1.2 else q.2.1 ⟨k, h⟩), q.2.2.2.1),
+    ((q.1.2.1, fun k => if h : k = j then q.1.2.2 else q.2.2.1 ⟨k, h⟩), q.2.2.2.2))
+  left_inv p := by
+    refine Prod.ext (Prod.ext (Prod.ext rfl (funext fun k => ?_)) rfl)
+      (Prod.ext (Prod.ext rfl (funext fun k => ?_)) rfl) <;> (by_cases h : k = j <;> simp [h])
+  right_inv q := by
+    refine Prod.ext (Prod.ext (Prod.ext rfl (by simp)) (Prod.ext rfl (by simp)))
+      (Prod.ext (funext fun ⟨k, hk⟩ => by simp [hk])
+        (Prod.ext (funext fun ⟨k, hk⟩ => by simp [hk]) rfl))
+
+private def eSplit2 {n : ℕ} (ιA ιB : Type*) (i : Fin n) :
+    (((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) ×
+      ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))) ≃
+    (((ιA × Bool) × (Bool × Bool)) × (ιB × Bool)) ×
+      (({k : Fin n // k ≠ i} → Bool) × ({k : Fin n // k ≠ i} → Bool × Bool) ×
+        ({k : Fin n // k ≠ i} → Bool) × (Fin n → Bool × Bool)) where
+  toFun p := ((((p.1.1.1, p.1.1.2 i), p.1.2 i), (p.2.1.1, p.2.1.2 i)),
+    (fun k => p.1.1.2 k.1, fun k => p.1.2 k.1, fun k => p.2.1.2 k.1, p.2.2))
+  invFun q := (((q.1.1.1.1, fun k => if h : k = i then q.1.1.1.2 else q.2.1 ⟨k, h⟩),
+      fun k => if h : k = i then q.1.1.2 else q.2.2.1 ⟨k, h⟩),
+    ((q.1.2.1, fun k => if h : k = i then q.1.2.2 else q.2.2.2.1 ⟨k, h⟩), q.2.2.2.2))
+  left_inv p := by
+    refine Prod.ext (Prod.ext (Prod.ext rfl (funext fun k => ?_)) (funext fun k => ?_))
+      (Prod.ext (Prod.ext rfl (funext fun k => ?_)) rfl) <;> (by_cases h : k = i <;> simp [h])
+  right_inv q := by
+    refine Prod.ext (Prod.ext (Prod.ext (Prod.ext rfl (by simp)) (by simp))
+      (Prod.ext rfl (by simp)))
+      (Prod.ext (funext fun ⟨k, hk⟩ => by simp [hk])
+        (Prod.ext (funext fun ⟨k, hk⟩ => by simp [hk])
+          (Prod.ext (funext fun ⟨k, hk⟩ => by simp [hk]) rfl)))
+
+private theorem norm_reindex_kronecker_sub {α₁ α₂ β : Type*}
+    [Fintype α₁] [Fintype α₂] [DecidableEq α₂] [Fintype β]
+    (e : β ≃ α₁ × α₂) (M N : Matrix α₁ α₁ ℂ) (u : EuclideanSpace ℂ α₁)
+    (spec : EuclideanSpace ℂ α₂) (hspec : ‖spec‖ = 1) :
+    ‖applyOp (Matrix.reindex e.symm e.symm (M ⊗ₖ (1 : Matrix α₂ α₂ ℂ)))
+        (reindexVec e.symm (tensorVec u spec)) -
+      applyOp (Matrix.reindex e.symm e.symm (N ⊗ₖ (1 : Matrix α₂ α₂ ℂ)))
+        (reindexVec e.symm (tensorVec u spec))‖ =
+      ‖applyOp M u - applyOp N u‖ := by
+  rw [applyOp_reindex, applyOp_reindex, ← reindexVec_sub, norm_reindexVec,
+    applyOp_kronecker_tensorVec, applyOp_kronecker_tensorVec, applyOp_one,
+    ← tensorVec_sub_left, norm_tensorVec, hspec, mul_one]
+
+private theorem fun_eq_iff_at {n : ℕ} {α : Type*} (i : Fin n) (f g : Fin n → α) :
+    f = g ↔ f i = g i ∧ (fun k : {k : Fin n // k ≠ i} => f k.1) = (fun k => g k.1) := by
+  simp only [funext_iff, Subtype.forall]
+  exact ⟨fun h => ⟨h i, fun k _ => h k⟩,
+    fun ⟨hi, hne⟩ k => if hk : k = i then hk ▸ hi else hne k hk⟩
+
+private theorem ite_mul_ite (P Q : Prop) [Decidable P] [Decidable Q] (a b : ℂ) :
+    (if P then a else 0) * (if Q then b else 0) = if P ∧ Q then a * b else 0 := by
+  by_cases hP : P <;> by_cases hQ : Q <;> simp [hP, hQ]
+
+private theorem mul_ite_one (Q : Prop) [Decidable Q] (a : ℂ) :
+    a * (if Q then (1 : ℂ) else 0) = if Q then a else 0 := by
+  by_cases hQ : Q <;> simp [hQ]
+
+private theorem ite_one_mul (P : Prop) [Decidable P] (a : ℂ) :
+    (if P then (1 : ℂ) else 0) * a = if P then a else 0 := by
+  by_cases hP : P <;> simp [hP]
+
+private theorem ite_iff_ite {P Q : Prop} {_ : Decidable P} {_ : Decidable Q} {a : ℂ}
+    (h : P ↔ Q) : (if P then a else 0) = (if Q then a else 0) := by
+  by_cases hp : P
+  · simp [hp, h.mp hp]
+  · simp [hp, mt h.mpr hp]
+
+private theorem forall_fin_eq_iff {n : ℕ} {α : Type*} (i : Fin n) (f g : Fin n → α) :
+    (∀ k, f k = g k) ↔ f i = g i ∧ ∀ k, k ≠ i → f k = g k :=
+  ⟨fun h => ⟨h i, fun k _ => h k⟩, fun ⟨hi, hk⟩ k => if h : k = i then h ▸ hi else hk k h⟩
+
+private def swapAnc1 (ιA : Type*) [DecidableEq ιA] :
+    Matrix ((ιA × Bool) × (Bool × Bool)) ((ιA × Bool) × (Bool × Bool)) ℂ :=
+  fun p q => if p.1.1 = q.1.1 ∧ p.1.2 = q.2.1 ∧ p.2.1 = q.1.2 ∧ p.2.2 = q.2.2 then 1 else 0
+
+private def swapAnc2 (ιA ιB : Type*) [DecidableEq ιA] [DecidableEq ιB] :
+    Matrix (((ιA × Bool) × (Bool × Bool)) × (ιB × Bool))
+      (((ιA × Bool) × (Bool × Bool)) × (ιB × Bool)) ℂ :=
+  fun p q => if p.1.1 = q.1.1 ∧ p.1.2.1 = q.1.2.1 ∧ p.1.2.2 = q.2.2 ∧
+    p.2.1 = q.2.1 ∧ p.2.2 = q.1.2.2 then 1 else 0
+
+/-- **Repaired Lemma A.4** (Appendix A.1, `main.tex:770–801`):
+Using the reversed gate order `U_rev = (CTL-X) H (CTL-Z) H` (`psiSwapU`), on the `n`-qubit
+ancilla-extended state `|ψ'⟩ = |ψ⟩ ⊗ |ψ_θ⟩^{⊗ n}_{A'} ⊗ |ψ_θ⟩^{⊗ n}_{B'} ⊗ |00⟩^{⊗ n}_{A''B''}`
+satisfying Eqs. (6)–(10):
+1. Eq. (12) (`main.tex:774–776`):
+   `(U_j)_{AA''_j} ⊗ (U_j)_{BB''_j} |ψ'⟩` is within `ε` of
+   `|ψ_θ⟩_{A''_j B''_j} ⊗ |junk⟩_{AB} ⊗ |00⟩_{A''_{-j}B''_{-j}} ⊗ |ψ_θ⟩^{⊗ n}_{A'} ⊗`
+   `|ψ_θ⟩^{⊗ n}_{B'}` for every `j ∈ [n]`;
+2. Eq. (13) (`main.tex:793`): `‖(S_i - S'_i) |ψ'⟩‖ ≤ 2 ε` for every `i ∈ [n]`;
+3. Eq. (14) (`main.tex:798`): for all `i ≠ j` and `P ∈ {X, Z}`,
+   `‖[S_i, (P'_j)_{AA''} ⊗ I_{A'}] |ψ'⟩‖ ≤ 10 ε`. -/
+theorem psi_swap_lemma (θ : ℝ) {n : ℕ} {ιA ιB : Type*}
     [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB]
     {ψ : EuclideanSpace ℂ (ιA × ιB)} (hψ : ‖ψ‖ = 1)
-    (X_A Z_A : Matrix ιA ιA ℂ) (X_B Z_B : Matrix ιB ιB ℂ)
-    (hXA : IsReflection X_A) (hZA : IsReflection Z_A)
-    (hXB : IsReflection X_B) (hZB : IsReflection Z_B)
-    (hantiA : anticommutator X_A Z_A = 0) (hantiB : anticommutator X_B Z_B = 0)
+    (X_A Z_A : Fin n → Matrix ιA ιA ℂ) (X_B Z_B : Fin n → Matrix ιB ιB ℂ)
+    (hXA : ∀ j, IsReflection (X_A j)) (hZA : ∀ j, IsReflection (Z_A j))
+    (hXB : ∀ j, IsReflection (X_B j)) (hZB : ∀ j, IsReflection (Z_B j))
+    (hantiA : ∀ j, anticommutator (X_A j) (Z_A j) = 0)
+    (hantiB : ∀ j, anticommutator (X_B j) (Z_B j) = 0)
     {ε : ℝ} (hε : 0 ≤ ε)
-    (hstabZ : ‖applyOp (Z_A ⊗ₖ Z_B) ψ - ψ‖ ≤ ε)
-    (hstabX : ‖applyOp ((Real.sin θ : ℂ) • (X_A ⊗ₖ (1 + Z_B)) -
-      (Real.cos θ : ℂ) • ((1 - Z_A) ⊗ₖ X_B)) ψ‖ ≤ ε) :
-    let U_A := psiSwapU X_A Z_A
-    let U_B := psiSwapU X_B Z_B
-    let ψ_00 : EuclideanSpace ℂ ((ιA × Bool) × (ιB × Bool)) :=
-      WithLp.toLp 2 fun p => if p.1.2 = false ∧ p.2.2 = false then ψ.ofLp (p.1.1, p.2.1) else 0
-    let swapAnc1 : Matrix ((ιA × Bool) × (Bool × Bool)) ((ιA × Bool) × (Bool × Bool)) ℂ :=
-      fun p q => if p.1.1 = q.1.1 ∧ p.1.2 = q.2.1 ∧ p.2.1 = q.1.2 ∧ p.2.2 = q.2.2 then 1 else 0
-    let S_rev : Matrix (((ιA × Bool) × (Bool × Bool)) × (ιB × Bool))
-        (((ιA × Bool) × (Bool × Bool)) × (ιB × Bool)) ℂ :=
-      (((U_Aᴴ ⊗ₖ (1 : Matrix (Bool × Bool) _ ℂ)) * swapAnc1 * (U_A ⊗ₖ 1)) ⊗ₖ
-        (1 : Matrix (ιB × Bool) _ ℂ))
-    let swapAnc2 : Matrix (((ιA × Bool) × (Bool × Bool)) × (ιB × Bool))
-        (((ιA × Bool) × (Bool × Bool)) × (ιB × Bool)) ℂ :=
-      fun p q => if p.1.1 = q.1.1 ∧ p.1.2.1 = q.1.2.1 ∧ p.1.2.2 = q.2.2 ∧
-        p.2.1 = q.2.1 ∧ p.2.2 = q.1.2.2 then 1 else 0
-    let S'_rev : Matrix (((ιA × Bool) × (Bool × Bool)) × (ιB × Bool))
-        (((ιA × Bool) × (Bool × Bool)) × (ιB × Bool)) ℂ :=
-      ((1 : Matrix ((ιA × Bool) × (Bool × Bool)) _ ℂ) ⊗ₖ U_Bᴴ) * swapAnc2 *
-        ((1 : Matrix ((ιA × Bool) × (Bool × Bool)) _ ℂ) ⊗ₖ U_B)
-    let ψ_ext : EuclideanSpace ℂ (((ιA × Bool) × (Bool × Bool)) × (ιB × Bool)) :=
-      WithLp.toLp 2 fun p =>
-        ψ.ofLp (p.1.1.1, p.2.1) * (psiTheta θ).ofLp p.1.2 *
-          (if p.1.1.2 = false ∧ p.2.2 = false then 1 else 0)
-    (∃ junk : EuclideanSpace ℂ (ιA × ιB), ‖junk‖ = 1 ∧
-      ‖applyOp (U_A ⊗ₖ U_B) ψ_00 -
-        reindexVec (Equiv.prodProdProdComm ιA ιB Bool Bool)
-          (tensorVec junk (psiTheta θ))‖ ≤ ε) ∧
-    ‖applyOp S_rev ψ_ext - applyOp S'_rev ψ_ext‖ ≤ 2 * ε ∧
-    (∀ (P : Matrix ιA ιA ℂ), IsReflection P →
-      ‖applyOp (commutator P X_A ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ‖ ≤ ε →
-      ‖applyOp (commutator P Z_A ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ‖ ≤ ε →
-      ‖applyOp (commutator U_A (P ⊗ₖ (1 : Matrix Bool Bool ℂ)) ⊗ₖ
-        (1 : Matrix (ιB × Bool) (ιB × Bool) ℂ)) ψ_00‖ ≤ 3 * ε) := by
+    (hcommA_XX : ∀ i j, i ≠ j →
+      ‖applyOp (commutator (X_A i) (X_A j) ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ‖ ≤ ε)
+    (hcommA_XZ : ∀ i j, i ≠ j →
+      ‖applyOp (commutator (X_A i) (Z_A j) ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ‖ ≤ ε)
+    (hcommA_ZX : ∀ i j, i ≠ j →
+      ‖applyOp (commutator (Z_A i) (X_A j) ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ‖ ≤ ε)
+    (hcommA_ZZ : ∀ i j, i ≠ j →
+      ‖applyOp (commutator (Z_A i) (Z_A j) ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ‖ ≤ ε)
+    (hstabZ : ∀ j, ‖applyOp (Z_A j ⊗ₖ Z_B j) ψ - ψ‖ ≤ ε)
+    (hstabX : ∀ j, ‖applyOp ((Real.sin θ : ℂ) • (X_A j ⊗ₖ (1 + Z_B j)) -
+      (Real.cos θ : ℂ) • ((1 - Z_A j) ⊗ₖ X_B j)) ψ‖ ≤ ε) :
+    let ψ' := psiAncillaExtendedState n θ ψ
+    let U_A (j : Fin n) := liftAncOp j (psiSwapU (X_A j) (Z_A j))
+    let U_B (j : Fin n) := liftAncOp j (psiSwapU (X_B j) (Z_B j))
+    let S (i : Fin n) :=
+      ((U_A i)ᴴ ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ)) *
+        psiSwapAnc1 n ιA i * (U_A i ⊗ₖ 1)
+    let S' (i : Fin n) :=
+      ((1 : Matrix ((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool))
+          ((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ) ⊗ₖ
+        ((U_B i)ᴴ ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ))) *
+        psiSwapAnc2 n ιA ιB i * (1 ⊗ₖ (U_B i ⊗ₖ 1))
+    let X'_A (j : Fin n) :=
+      (U_A j)ᴴ * ((1 : Matrix ιA ιA ℂ) ⊗ₖ qubitOp n j pauliX) * U_A j
+    let Z'_A (j : Fin n) :=
+      (U_A j)ᴴ * ((1 : Matrix ιA ιA ℂ) ⊗ₖ qubitOp n j pauliZ) * U_A j
+    (∀ j : Fin n, ∃ junk : EuclideanSpace ℂ (ιA × ιB), ‖junk‖ = 1 ∧
+      ‖applyOp ((U_A j ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ)) ⊗ₖ
+          (U_B j ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ))) ψ' -
+        WithLp.toLp 2 (fun p =>
+          junk.ofLp (p.1.1.1, p.2.1.1) * (psiTheta θ).ofLp (p.1.1.2 j, p.2.1.2 j) *
+            (ancillaState n θ).ofLp p.1.2 * (ancillaState n θ).ofLp p.2.2 *
+            (if ∀ k, k ≠ j → p.1.1.2 k = false ∧ p.2.1.2 k = false then 1 else 0))‖ ≤ ε) ∧
+    (∀ i : Fin n,
+      ‖applyOp (S i ⊗ₖ (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))
+          ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ)) ψ' -
+        applyOp (S' i) ψ'‖ ≤ 2 * ε) ∧
+    (∀ i j : Fin n, i ≠ j →
+      ‖applyOp (commutator (S i) (X'_A j ⊗ₖ
+          (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ)) ⊗ₖ
+          (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))
+            ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ)) ψ'‖ ≤ 10 * ε ∧
+      ‖applyOp (commutator (S i) (Z'_A j ⊗ₖ
+          (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ)) ⊗ₖ
+          (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))
+            ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ)) ψ'‖ ≤ 10 * ε) := by
   classical
   dsimp only
-  let U_A := psiSwapU X_A Z_A
-  let U_B := psiSwapU X_B Z_B
+  let ψ' := psiAncillaExtendedState n θ ψ
+  let U_A (j : Fin n) := liftAncOp j (psiSwapU (X_A j) (Z_A j))
+  let U_B (j : Fin n) := liftAncOp j (psiSwapU (X_B j) (Z_B j))
+  let S (i : Fin n) :=
+    ((U_A i)ᴴ ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ)) *
+      psiSwapAnc1 n ιA i * (U_A i ⊗ₖ 1)
+  let S' (i : Fin n) :=
+    ((1 : Matrix ((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool))
+        ((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ) ⊗ₖ
+      ((U_B i)ᴴ ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ))) *
+      psiSwapAnc2 n ιA ιB i * (1 ⊗ₖ (U_B i ⊗ₖ 1))
+  let X'_A (j : Fin n) := (U_A j)ᴴ * ((1 : Matrix ιA ιA ℂ) ⊗ₖ qubitOp n j pauliX) * U_A j
+  let Z'_A (j : Fin n) := (U_A j)ᴴ * ((1 : Matrix ιA ιA ℂ) ⊗ₖ qubitOp n j pauliZ) * U_A j
   let ψ_00 : EuclideanSpace ℂ ((ιA × Bool) × (ιB × Bool)) :=
     WithLp.toLp 2 fun p => if p.1.2 = false ∧ p.2.2 = false then ψ.ofLp (p.1.1, p.2.1) else 0
-  -- Part 1: Eq. (eq:t-u-pst) using 1-qubit Stone–von Neumann + psi_stabilized_eq_a3
-  have hpart1 : ∃ junk : EuclideanSpace ℂ (ιA × ιB), ‖junk‖ = 1 ∧
-      ‖applyOp (U_A ⊗ₖ U_B) ψ_00 -
-        reindexVec (Equiv.prodProdProdComm ιA ιB Bool Bool)
-          (tensorVec junk (psiTheta θ))‖ ≤ ε := by
-    obtain ⟨L_A, W_A, hUA1, hUA2, hUAX, hUAZ⟩ := exists_unitary_of_pauli_reflections
-      (n := 1) (fun _ => X_A) (fun _ => Z_A) (fun _ => hXA) (fun _ => hZA) (fun _ => hantiA)
-      (fun a b hab => absurd (Subsingleton.elim a b) hab)
-      (fun a b hab => absurd (Subsingleton.elim a b) hab)
-      (fun a b hab => absurd (Subsingleton.elim a b) hab)
-    obtain ⟨L_B, W_B, hUB1, hUB2, hUBX, hUBZ⟩ := exists_unitary_of_pauli_reflections
-      (n := 1) (fun _ => X_B) (fun _ => Z_B) (fun _ => hXB) (fun _ => hZB) (fun _ => hantiB)
-      (fun a b hab => absurd (Subsingleton.elim a b) hab)
-      (fun a b hab => absurd (Subsingleton.elim a b) hab)
-      (fun a b hab => absurd (Subsingleton.elim a b) hab)
-    let e1 : (Fin 1 → Bool) ≃ Bool := Equiv.funUnique (Fin 1) Bool
-    let V_A : Matrix (Bool × L_A) ιA ℂ :=
-      W_A.submatrix (Equiv.prodCongr e1.symm (Equiv.refl L_A)) id
-    let V_B : Matrix (Bool × L_B) ιB ℂ :=
-      W_B.submatrix (Equiv.prodCongr e1.symm (Equiv.refl L_B)) id
-    have hVA1 : V_Aᴴ * V_A = 1 := by
-      ext a b
-      have h := congrFun (congrFun hUA1 a) b
-      rw [Matrix.mul_apply, ← Equiv.sum_comp (Equiv.prodCongr e1.symm (Equiv.refl L_A))] at h
-      simpa [V_A, conjTranspose_apply, Matrix.mul_apply] using h
-    have hVA2 : V_A * V_Aᴴ = 1 := by
-      ext ⟨a, l⟩ ⟨b, l'⟩
-      simpa [V_A, Matrix.mul_apply, conjTranspose_apply, Matrix.one_apply,
-        e1.symm.injective.eq_iff] using congrFun (congrFun hUA2 (e1.symm a, l)) (e1.symm b, l')
-    have hVB1 : V_Bᴴ * V_B = 1 := by
-      ext a b
-      have h := congrFun (congrFun hUB1 a) b
-      rw [Matrix.mul_apply, ← Equiv.sum_comp (Equiv.prodCongr e1.symm (Equiv.refl L_B))] at h
-      simpa [V_B, conjTranspose_apply, Matrix.mul_apply] using h
-    have hVB2 : V_B * V_Bᴴ = 1 := by
-      ext ⟨a, l⟩ ⟨b, l'⟩
-      simpa [V_B, Matrix.mul_apply, conjTranspose_apply, Matrix.one_apply,
-        e1.symm.injective.eq_iff] using congrFun (congrFun hUB2 (e1.symm a, l)) (e1.symm b, l')
-    have hq1 (M : Matrix Bool Bool ℂ) (a b : Bool) :
-        qubitOp 1 0 M (e1.symm a) (e1.symm b) = M a b := by simp [qubitOp_apply, e1]
-    have hVAX : V_A * X_A * V_Aᴴ = pauliX ⊗ₖ (1 : Matrix L_A L_A ℂ) := by
-      ext ⟨a, l⟩ ⟨b, l'⟩
-      simpa [V_A, Matrix.mul_apply, conjTranspose_apply, kroneckerMap_apply, hq1] using
-        congrFun (congrFun (hUAX 0) (e1.symm a, l)) (e1.symm b, l')
-    have hVAZ : V_A * Z_A * V_Aᴴ = pauliZ ⊗ₖ (1 : Matrix L_A L_A ℂ) := by
-      ext ⟨a, l⟩ ⟨b, l'⟩
-      simpa [V_A, Matrix.mul_apply, conjTranspose_apply, kroneckerMap_apply, hq1] using
-        congrFun (congrFun (hUAZ 0) (e1.symm a, l)) (e1.symm b, l')
-    have hVBX : V_B * X_B * V_Bᴴ = pauliX ⊗ₖ (1 : Matrix L_B L_B ℂ) := by
-      ext ⟨a, l⟩ ⟨b, l'⟩
-      simpa [V_B, Matrix.mul_apply, conjTranspose_apply, kroneckerMap_apply, hq1] using
-        congrFun (congrFun (hUBX 0) (e1.symm a, l)) (e1.symm b, l')
-    have hVBZ : V_B * Z_B * V_Bᴴ = pauliZ ⊗ₖ (1 : Matrix L_B L_B ℂ) := by
-      ext ⟨a, l⟩ ⟨b, l'⟩
-      simpa [V_B, Matrix.mul_apply, conjTranspose_apply, kroneckerMap_apply, hq1] using
-        congrFun (congrFun (hUBZ 0) (e1.symm a, l)) (e1.symm b, l')
-    let e := Equiv.prodProdProdComm Bool L_A Bool L_B
-    let φ : EuclideanSpace ℂ ((Bool × Bool) × (L_A × L_B)) :=
-      reindexVec e (applyOp (V_A ⊗ₖ V_B) ψ)
-    have hVAB1 : (V_A ⊗ₖ V_B)ᴴ * (V_A ⊗ₖ V_B) = 1 := by
-      rw [conjTranspose_kronecker, ← mul_kronecker_mul, hVA1, hVB1, one_kronecker_one]
-    have hφ_norm : ‖φ‖ = 1 := by rw [norm_reindexVec, norm_applyOp_of_isometry hVAB1, hψ]
-    have hcomm_e (M N : Matrix Bool Bool ℂ) (v : EuclideanSpace ℂ ((Bool × L_A) × (Bool × L_B))) :
-        applyOp ((M ⊗ₖ N) ⊗ₖ (1 : Matrix (L_A × L_B) (L_A × L_B) ℂ)) (reindexVec e v) =
-          reindexVec e (applyOp ((M ⊗ₖ (1 : Matrix L_A L_A ℂ)) ⊗ₖ
-            (N ⊗ₖ (1 : Matrix L_B L_B ℂ))) v) := by
-      ext ⟨⟨a, b⟩, ⟨lA, lB⟩⟩
-      simp only [applyOp_apply, reindexVec_apply, mulVec, dotProduct]
-      conv_lhs => rw [Fintype.sum_prod_type]
-      conv_rhs => rw [Fintype.sum_prod_type]
-      have hL :
-          ∑ p : Bool × Bool, ∑ q : L_A × L_B,
-              (((M ⊗ₖ N) ⊗ₖ (1 : Matrix (L_A × L_B) (L_A × L_B) ℂ)) ((a, b), (lA, lB)) (p, q)) *
-                v.ofLp (e.symm (p, q)) =
-            ∑ a' : Bool, ∑ b' : Bool, M a a' * N b b' * v.ofLp ((a', lA), (b', lB)) := by
-        rw [Fintype.sum_prod_type]
-        refine Finset.sum_congr rfl fun a' _ => Finset.sum_congr rfl fun b' _ => ?_
-        rw [Finset.sum_eq_single (lA, lB)]
-        · simp [kroneckerMap_apply, e]
-        · intro q _ hq
-          rw [kroneckerMap_apply, Matrix.one_apply_ne (Ne.symm hq), mul_zero, zero_mul]
+  let spec1 (j : Fin n) : EuclideanSpace ℂ
+      (({k : Fin n // k ≠ j} → Bool) × ({k : Fin n // k ≠ j} → Bool) ×
+        (Fin n → Bool × Bool) × (Fin n → Bool × Bool)) :=
+    WithLp.toLp 2 fun r =>
+      (if r.1 = (fun _ => false) ∧ r.2.1 = (fun _ => false) then 1 else 0) *
+        (ancillaState n θ).ofLp r.2.2.1 * (ancillaState n θ).ofLp r.2.2.2
+  have hspec1 (j : Fin n) : ‖spec1 j‖ = 1 := by
+    have hsq : ‖spec1 j‖ ^ 2 = 1 := by
+      rw [EuclideanSpace.norm_sq_eq]; simp_rw [Fintype.sum_prod_type]
+      rw [Finset.sum_eq_single (fun _ => false)]
+      · rw [Finset.sum_eq_single (fun _ => false)]
+        · simp only [spec1, ↓reduceIte, and_self, one_mul, norm_mul, mul_pow,
+            ← Finset.mul_sum, ← EuclideanSpace.norm_sq_eq, norm_ancillaState, one_pow, mul_one]
+        · intro b _ hb; exact Finset.sum_eq_zero fun c _ => Finset.sum_eq_zero fun d _ => by
+            simp [spec1, hb]
         · intro hn; exact absurd (Finset.mem_univ _) hn
-      have hR :
-          ∑ p1 : Bool × L_A, ∑ p2 : Bool × L_B,
-              (((M ⊗ₖ (1 : Matrix L_A L_A ℂ)) ⊗ₖ (N ⊗ₖ (1 : Matrix L_B L_B ℂ)))
-                (e.symm ((a, b), (lA, lB))) (p1, p2)) * v.ofLp (p1, p2) =
-            ∑ a' : Bool, ∑ b' : Bool, M a a' * N b b' * v.ofLp ((a', lA), (b', lB)) := by
-        rw [Fintype.sum_prod_type]
-        refine Finset.sum_congr rfl fun a' _ => ?_
-        rw [Finset.sum_eq_single lA]
-        · rw [Fintype.sum_prod_type]
-          refine Finset.sum_congr rfl fun b' _ => ?_
-          rw [Finset.sum_eq_single lB]
-          · simp [kroneckerMap_apply, e]
-          · intro lB' _ hlB'; simp [kroneckerMap_apply, e, Ne.symm hlB']
+      · intro a _ ha; exact Finset.sum_eq_zero fun b _ => Finset.sum_eq_zero fun c _ =>
+          Finset.sum_eq_zero fun d _ => by simp [spec1, ha]
+      · intro hn; exact absurd (Finset.mem_univ _) hn
+    exact (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp (by simpa using hsq)
+  have hψ'_split1 (j : Fin n) :
+      ψ' = reindexVec (eSplit1 ιA ιB j).symm (tensorVec ψ_00 (spec1 j)) := by
+    ext p
+    have hiff : (p.1.1.2 = (fun _ => false) ∧ p.2.1.2 = (fun _ => false)) ↔
+        (p.1.1.2 j = false ∧ p.2.1.2 j = false) ∧
+        ((fun k : {k : Fin n // k ≠ j} => p.1.1.2 k.1) = (fun _ => false) ∧
+         (fun k : {k : Fin n // k ≠ j} => p.2.1.2 k.1) = (fun _ => false)) := by
+      rw [fun_eq_iff_at j p.1.1.2, fun_eq_iff_at j p.2.1.2]; tauto
+    simp only [ψ', psiAncillaExtendedState, reindexVec_apply, tensorVec_apply, Equiv.symm_symm,
+      eSplit1, Equiv.coe_fn_mk, ψ_00, spec1, hiff]
+    by_cases hA : p.1.1.2 j = false ∧ p.2.1.2 j = false
+    · by_cases hB : (fun k : {k : Fin n // k ≠ j} => p.1.1.2 k.1) = (fun _ => false) ∧
+          (fun k : {k : Fin n // k ≠ j} => p.2.1.2 k.1) = (fun _ => false)
+      · simp [hA, hB]; ring
+      · simp [hA, hB]
+    · simp [hA]
+  have hcore (j : Fin n) := psi_swap_single_qubit_lemma θ hψ (X_A j) (Z_A j) (X_B j) (Z_B j)
+    (hXA j) (hZA j) (hXB j) (hZB j) (hantiA j) (hantiB j) hε (hstabZ j) (hstabX j)
+  have hpart1 : ∀ j : Fin n, ∃ junk : EuclideanSpace ℂ (ιA × ιB), ‖junk‖ = 1 ∧
+      ‖applyOp ((U_A j ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ)) ⊗ₖ
+          (U_B j ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ))) ψ' -
+        WithLp.toLp 2 (fun p =>
+          junk.ofLp (p.1.1.1, p.2.1.1) * (psiTheta θ).ofLp (p.1.1.2 j, p.2.1.2 j) *
+            (ancillaState n θ).ofLp p.1.2 * (ancillaState n θ).ofLp p.2.2 *
+            (if ∀ k, k ≠ j → p.1.1.2 k = false ∧ p.2.1.2 k = false then 1 else 0))‖ ≤ ε := by
+    intro j
+    obtain ⟨junk, hjunk_norm, hjunk_close⟩ := (hcore j).1
+    refine ⟨junk, hjunk_norm, ?_⟩
+    have hU_e : (U_A j ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ)) ⊗ₖ
+        (U_B j ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ)) =
+        Matrix.reindex (eSplit1 ιA ιB j).symm (eSplit1 ιA ιB j).symm
+          ((psiSwapU (X_A j) (Z_A j) ⊗ₖ psiSwapU (X_B j) (Z_B j)) ⊗ₖ 1) := by
+      ext p q
+      simp only [U_A, U_B, liftAncOp, Matrix.reindex_apply, Matrix.submatrix_apply,
+        Equiv.symm_symm, eSplit1, Equiv.coe_fn_mk, kroneckerMap_apply, Matrix.one_apply,
+        ite_mul_ite, mul_one]
+      rw [mul_ite_one]
+      apply ite_iff_ite
+      simp only [Prod.ext_iff, funext_iff, Subtype.forall]; tauto
+    let w := reindexVec (Equiv.prodProdProdComm ιA ιB Bool Bool) (tensorVec junk (psiTheta θ))
+    have htarg : WithLp.toLp 2 (fun p =>
+        junk.ofLp (p.1.1.1, p.2.1.1) * (psiTheta θ).ofLp (p.1.1.2 j, p.2.1.2 j) *
+          (ancillaState n θ).ofLp p.1.2 * (ancillaState n θ).ofLp p.2.2 *
+          (if ∀ k, k ≠ j → p.1.1.2 k = false ∧ p.2.1.2 k = false then 1 else 0)) =
+        applyOp (Matrix.reindex (eSplit1 ιA ιB j).symm (eSplit1 ιA ιB j).symm (1 ⊗ₖ 1))
+          (reindexVec (eSplit1 ιA ιB j).symm (tensorVec w (spec1 j))) := by
+      rw [one_kronecker_one, applyOp_reindex, applyOp_one]
+      ext p
+      simp only [reindexVec_apply, Equiv.symm_symm, eSplit1, Equiv.coe_fn_mk, tensorVec_apply,
+        w, Equiv.prodProdProdComm_symm, Equiv.prodProdProdComm_apply, spec1, forall_and,
+        funext_iff, Subtype.forall]
+      ring
+    rw [hψ'_split1 j, hU_e, htarg, applyOp_reindex, applyOp_reindex,
+      applyOp_kronecker_tensorVec, applyOp_kronecker_tensorVec, applyOp_one, applyOp_one,
+      ← reindexVec_sub, norm_reindexVec, ← tensorVec_sub_left, norm_tensorVec, hspec1 j, mul_one]
+    exact hjunk_close
+  let spec2 (i : Fin n) : EuclideanSpace ℂ
+      (({k : Fin n // k ≠ i} → Bool) × ({k : Fin n // k ≠ i} → Bool × Bool) ×
+        ({k : Fin n // k ≠ i} → Bool) × (Fin n → Bool × Bool)) :=
+    WithLp.toLp 2 fun r =>
+      (if r.1 = (fun _ => false) ∧ r.2.2.1 = (fun _ => false) then 1 else 0) *
+        (∏ k : {k : Fin n // k ≠ i}, (psiTheta θ).ofLp (r.2.1 k)) *
+        (ancillaState n θ).ofLp r.2.2.2
+  have hspec2 (i : Fin n) : ‖spec2 i‖ = 1 := by
+    have hsq : ‖spec2 i‖ ^ 2 = 1 := by
+      rw [EuclideanSpace.norm_sq_eq]; simp_rw [Fintype.sum_prod_type]
+      rw [Finset.sum_eq_single (fun _ => false)]
+      · have hprod_sum : ∑ x : {k : Fin n // k ≠ i} → Bool × Bool,
+            ‖∏ k : {k : Fin n // k ≠ i}, (psiTheta θ).ofLp (x k)‖ ^ 2 = 1 := by
+          have hterm (x : {k : Fin n // k ≠ i} → Bool × Bool) :
+              ‖∏ k : {k : Fin n // k ≠ i}, (psiTheta θ).ofLp (x k)‖ ^ 2 =
+                ∏ k : {k : Fin n // k ≠ i}, ‖(psiTheta θ).ofLp (x k)‖ ^ 2 := by
+            rw [norm_prod, Finset.prod_pow]
+          simp_rw [hterm]
+          rw [← Fintype.prod_sum (fun (_ : {k : Fin n // k ≠ i}) (b : Bool × Bool) =>
+            ‖(psiTheta θ).ofLp b‖ ^ 2)]
+          have h1 : ∑ b : Bool × Bool, ‖(psiTheta θ).ofLp b‖ ^ 2 = 1 := by
+            have := norm_psiTheta θ
+            rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one, one_pow, EuclideanSpace.norm_sq_eq] at this
+            exact this
+          simp [h1]
+        have hstep (x2 : {k : Fin n // k ≠ i} → Bool × Bool) :
+            ∑ x3 : {k : Fin n // k ≠ i} → Bool, ∑ x4 : Fin n → Bool × Bool,
+              ‖((spec2 i).ofLp (fun _ => false, x2, x3, x4))‖ ^ 2 =
+            ‖∏ k : {k : Fin n // k ≠ i}, (psiTheta θ).ofLp (x2 k)‖ ^ 2 := by
+          rw [Finset.sum_eq_single (fun _ => false)]
+          · simp only [spec2, ↓reduceIte, and_self, one_mul, norm_mul, mul_pow,
+              ← Finset.mul_sum, ← EuclideanSpace.norm_sq_eq, norm_ancillaState, one_pow, mul_one]
+          · intro b _ hb; exact Finset.sum_eq_zero fun c _ => by simp [spec2, hb]
           · intro hn; exact absurd (Finset.mem_univ _) hn
-        · intro lA' _ hlA'
-          refine Finset.sum_eq_zero fun p2 _ => by simp [kroneckerMap_apply, e, Ne.symm hlA']
-        · intro hn; exact absurd (Finset.mem_univ _) hn
-      exact hL.trans hR.symm
-    have hZ_φ :
-        ‖applyOp ((pauliZ ⊗ₖ pauliZ) ⊗ₖ (1 : Matrix (L_A × L_B) (L_A × L_B) ℂ)) φ - φ‖ ≤ ε := by
-      rw [show φ = reindexVec e (applyOp (V_A ⊗ₖ V_B) ψ) from rfl, hcomm_e, ← reindexVec_sub,
-        norm_reindexVec, ← applyOp_mul,
-        show ((pauliZ ⊗ₖ (1 : Matrix L_A L_A ℂ)) ⊗ₖ (pauliZ ⊗ₖ (1 : Matrix L_B L_B ℂ))) *
-            (V_A ⊗ₖ V_B) = (V_A ⊗ₖ V_B) * (Z_A ⊗ₖ Z_B) by
-          rw [← hVAZ, ← hVBZ, ← mul_kronecker_mul, ← mul_kronecker_mul]
-          congr 1 <;> [rw [Matrix.mul_assoc, hVA1, Matrix.mul_one];
-            rw [Matrix.mul_assoc, hVB1, Matrix.mul_one]],
-        applyOp_mul, ← applyOp_map_sub, norm_applyOp_of_isometry hVAB1]
-      exact hstabZ
-    have hX_φ :
-        ‖applyOp (((Real.sin θ : ℂ) • (pauliX ⊗ₖ (1 + pauliZ)) -
-          (Real.cos θ : ℂ) • ((1 - pauliZ) ⊗ₖ pauliX)) ⊗ₖ
-            (1 : Matrix (L_A × L_B) (L_A × L_B) ℂ)) φ‖ ≤ ε := by
-      rw [sub_kronecker, smul_kronecker, smul_kronecker, applyOp_sub, applyOp_smul, applyOp_smul,
-        show φ = reindexVec e (applyOp (V_A ⊗ₖ V_B) ψ) from rfl, hcomm_e, hcomm_e,
-        ← reindexVec_smul, ← reindexVec_smul, ← reindexVec_sub, norm_reindexVec,
-        ← applyOp_mul, ← applyOp_mul]
-      have h1 : ((pauliX ⊗ₖ (1 : Matrix L_A L_A ℂ)) ⊗ₖ ((1 + pauliZ) ⊗ₖ (1 : Matrix L_B L_B ℂ))) *
-          (V_A ⊗ₖ V_B) = (V_A ⊗ₖ V_B) * (X_A ⊗ₖ (1 + Z_B)) := by
-        rw [← mul_kronecker_mul, ← mul_kronecker_mul]
-        congr 1
-        · rw [← hVAX, Matrix.mul_assoc, hVA1, Matrix.mul_one]
-        · rw [add_kronecker, one_kronecker_one, Matrix.add_mul, Matrix.one_mul, ← hVBZ,
-            Matrix.mul_assoc, hVB1, Matrix.mul_one, Matrix.mul_add, Matrix.mul_one]
-      have h2 : (((1 - pauliZ) ⊗ₖ (1 : Matrix L_A L_A ℂ)) ⊗ₖ (pauliX ⊗ₖ (1 : Matrix L_B L_B ℂ))) *
-          (V_A ⊗ₖ V_B) = (V_A ⊗ₖ V_B) * ((1 - Z_A) ⊗ₖ X_B) := by
-        rw [← mul_kronecker_mul, ← mul_kronecker_mul]
-        congr 1
-        · rw [sub_kronecker, one_kronecker_one, Matrix.sub_mul, Matrix.one_mul, ← hVAZ,
-            Matrix.mul_assoc, hVA1, Matrix.mul_one, Matrix.mul_sub, Matrix.mul_one]
-        · rw [← hVBX, Matrix.mul_assoc, hVB1, Matrix.mul_one]
-      rw [h1, h2, applyOp_mul, applyOp_mul, ← applyOp_map_smul (V_A ⊗ₖ V_B),
-        ← applyOp_map_smul (V_A ⊗ₖ V_B), ← applyOp_map_sub (V_A ⊗ₖ V_B),
-        norm_applyOp_of_isometry hVAB1, ← applyOp_smul, ← applyOp_smul, ← applyOp_sub]
-      exact hstabX
-    obtain ⟨φ', hφ', hclose⟩ := psi_stabilized_eq_a3 θ hφ_norm hε hZ_φ hX_φ
-    let ket00 : EuclideanSpace ℂ (Bool × Bool) :=
-      WithLp.toLp 2 fun p => if p = (false, false) then 1 else 0
-    have hket00 : ‖ket00‖ = 1 := by
-      have hsq : ‖ket00‖ ^ 2 = 1 := by
-        rw [EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type]; simp [ket00]
-      exact (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp (by simpa using hsq)
-    let junk : EuclideanSpace ℂ (ιA × ιB) :=
-      applyOp (V_Aᴴ ⊗ₖ V_Bᴴ) (reindexVec e.symm (tensorVec ket00 φ'))
-    have hVAB2 : (V_Aᴴ ⊗ₖ V_Bᴴ)ᴴ * (V_Aᴴ ⊗ₖ V_Bᴴ) = 1 := by
-      rw [conjTranspose_kronecker, conjTranspose_conjTranspose, conjTranspose_conjTranspose,
-        ← mul_kronecker_mul, hVA2, hVB2, one_kronecker_one]
-    have hjunk : ‖junk‖ = 1 := by
-      rw [norm_applyOp_of_isometry hVAB2, norm_reindexVec, norm_tensorVec, hket00, hφ', one_mul]
-    refine ⟨junk, hjunk, ?_⟩
-    let ψ_ideal : EuclideanSpace ℂ (ιA × ιB) :=
-      applyOp (V_Aᴴ ⊗ₖ V_Bᴴ) (reindexVec e.symm (tensorVec (psiTheta θ) φ'))
-    let ψ_ideal_00 : EuclideanSpace ℂ ((ιA × Bool) × (ιB × Bool)) :=
-      WithLp.toLp 2 fun p =>
-        if p.1.2 = false ∧ p.2.2 = false then ψ_ideal.ofLp (p.1.1, p.2.1) else 0
-    -- Compute (U_A ⊗ U_B) ψ_ideal_00 = |junk⟩ ⊗ |ψ_θ⟩ directly via hU_col_false
-    have hU_ideal : applyOp (U_A ⊗ₖ U_B) ψ_ideal_00 =
-        reindexVec (Equiv.prodProdProdComm ιA ιB Bool Bool) (tensorVec junk (psiTheta θ)) := by
-      let E (b : Bool) : Matrix Bool Bool ℂ := fun a a' => if a = false ∧ a' = b then 1 else 0
-      let M_A (b : Bool) : Matrix ιA ιA ℂ :=
-        if b = false then ((2 : ℂ)⁻¹) • (1 + Z_A) else X_A * (((2 : ℂ)⁻¹) • (1 - Z_A))
-      let M_B (b : Bool) : Matrix ιB ιB ℂ :=
-        if b = false then ((2 : ℂ)⁻¹) • (1 + Z_B) else X_B * (((2 : ℂ)⁻¹) • (1 - Z_B))
-      have hE_eq (b : Bool) :
-          (if b = false then ((2 : ℂ)⁻¹) • (1 + pauliZ)
-            else pauliX * (((2 : ℂ)⁻¹) • (1 - pauliZ))) = E b := by
-        ext a a'
-        cases b <;> cases a <;> cases a' <;>
-          simp [E, Matrix.mul_apply, pauliX_apply, pauliZ_apply] <;> norm_num
-      have hMA_conj (b : Bool) : M_A b * V_Aᴴ = V_Aᴴ * (E b ⊗ₖ (1 : Matrix L_A L_A ℂ)) := by
-        have h1 : V_A * M_A b * V_Aᴴ = E b ⊗ₖ (1 : Matrix L_A L_A ℂ) := by
-          cases b
-          · dsimp only [M_A]; simp only [↓reduceIte]
-            rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add, Matrix.mul_one, Matrix.add_mul,
-              hVA2, hVAZ, ← one_kronecker_one, ← add_kronecker, ← smul_kronecker]
-            congr 1; simpa using hE_eq false
-          · dsimp only [M_A]; simp only [Bool.true_eq_false, ↓reduceIte]
-            rw [show V_A * (X_A * (((2 : ℂ)⁻¹) • (1 - Z_A))) * V_Aᴴ =
-                (V_A * X_A * V_Aᴴ) * (V_A * (((2 : ℂ)⁻¹) • (1 - Z_A)) * V_Aᴴ) by
-                simp only [Matrix.mul_assoc]
-                rw [← Matrix.mul_assoc V_Aᴴ V_A, hVA1, Matrix.one_mul]]
-            rw [hVAX, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_sub, Matrix.mul_one,
-              Matrix.sub_mul, hVA2, hVAZ, ← one_kronecker_one, ← sub_kronecker, ← smul_kronecker,
-              ← mul_kronecker_mul, Matrix.mul_one]
-            congr 1; simpa using hE_eq true
-        calc M_A b * V_Aᴴ = (V_Aᴴ * V_A) * (M_A b * V_Aᴴ) := by rw [hVA1, Matrix.one_mul]
-          _ = V_Aᴴ * (V_A * M_A b * V_Aᴴ) := by simp only [Matrix.mul_assoc]
-          _ = V_Aᴴ * (E b ⊗ₖ 1) := by rw [h1]
-      have hMB_conj (b : Bool) : M_B b * V_Bᴴ = V_Bᴴ * (E b ⊗ₖ (1 : Matrix L_B L_B ℂ)) := by
-        have h1 : V_B * M_B b * V_Bᴴ = E b ⊗ₖ (1 : Matrix L_B L_B ℂ) := by
-          cases b
-          · dsimp only [M_B]; simp only [↓reduceIte]
-            rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add, Matrix.mul_one, Matrix.add_mul,
-              hVB2, hVBZ, ← one_kronecker_one, ← add_kronecker, ← smul_kronecker]
-            congr 1; simpa using hE_eq false
-          · dsimp only [M_B]; simp only [Bool.true_eq_false, ↓reduceIte]
-            rw [show V_B * (X_B * (((2 : ℂ)⁻¹) • (1 - Z_B))) * V_Bᴴ =
-                (V_B * X_B * V_Bᴴ) * (V_B * (((2 : ℂ)⁻¹) • (1 - Z_B)) * V_Bᴴ) by
-                simp only [Matrix.mul_assoc]
-                rw [← Matrix.mul_assoc V_Bᴴ V_B, hVB1, Matrix.one_mul]]
-            rw [hVBX, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_sub, Matrix.mul_one,
-              Matrix.sub_mul, hVB2, hVBZ, ← one_kronecker_one, ← sub_kronecker, ← smul_kronecker,
-              ← mul_kronecker_mul, Matrix.mul_one]
-            congr 1; simpa using hE_eq true
-        calc M_B b * V_Bᴴ = (V_Bᴴ * V_B) * (M_B b * V_Bᴴ) := by rw [hVB1, Matrix.one_mul]
-          _ = V_Bᴴ * (V_B * M_B b * V_Bᴴ) := by simp only [Matrix.mul_assoc]
-          _ = V_Bᴴ * (E b ⊗ₖ 1) := by rw [h1]
-      ext ⟨⟨iA, bA⟩, ⟨iB, bB⟩⟩
-      have hLHS : (applyOp (U_A ⊗ₖ U_B) ψ_ideal_00).ofLp ((iA, bA), (iB, bB)) =
-          (applyOp (M_A bA ⊗ₖ M_B bB) ψ_ideal).ofLp (iA, iB) := by
-        simp only [applyOp_apply, mulVec, dotProduct, ψ_ideal_00, kroneckerMap_apply]
-        conv_lhs => rw [Fintype.sum_prod_type]
-        conv_rhs => rw [Fintype.sum_prod_type]
-        simp_rw [Fintype.sum_prod_type, Fintype.sum_bool]
-        simp only [Bool.true_eq_false, ↓reduceIte, false_and, and_false, and_self, mul_zero,
-          add_zero, zero_add, Finset.sum_const_zero, U_A, U_B, psiSwapU_col_false]
-        dsimp only [M_A, M_B]
-        cases bA <;> cases bB <;> simp
-      rw [hLHS]
-      have hact : applyOp (M_A bA ⊗ₖ M_B bB) ψ_ideal =
-          ((psiTheta θ).ofLp (bA, bB)) • junk := by
-        dsimp only [ψ_ideal, junk]
-        rw [← applyOp_mul, ← mul_kronecker_mul, hMA_conj bA, hMB_conj bB, mul_kronecker_mul,
-          applyOp_mul]
-        have hstep : applyOp ((E bA ⊗ₖ (1 : Matrix L_A L_A ℂ)) ⊗ₖ
-              (E bB ⊗ₖ (1 : Matrix L_B L_B ℂ))) (reindexVec e.symm (tensorVec (psiTheta θ) φ')) =
-            ((psiTheta θ).ofLp (bA, bB)) • reindexVec e.symm (tensorVec ket00 φ') := by
-          have h1 := hcomm_e (E bA) (E bB) (reindexVec e.symm (tensorVec (psiTheta θ) φ'))
-          rw [reindexVec_reindexVec_symm] at h1
-          have h2 : applyOp ((E bA ⊗ₖ E bB) ⊗ₖ (1 : Matrix (L_A × L_B) (L_A × L_B) ℂ))
-              (tensorVec (psiTheta θ) φ') =
-              ((psiTheta θ).ofLp (bA, bB)) • tensorVec ket00 φ' := by
-            ext ⟨⟨a, b⟩, l⟩
-            simp only [applyOp_apply, mulVec, dotProduct, PiLp.smul_apply, smul_eq_mul,
-              tensorVec_apply, ket00]
-            rw [Fintype.sum_prod_type, Fintype.sum_prod_type]
-            rw [Finset.sum_eq_single bA]
-            · rw [Finset.sum_eq_single bB]
-              · rw [Finset.sum_eq_single l]
-                · rw [kroneckerMap_apply, kroneckerMap_apply]
-                  simp only [E, Matrix.one_apply_eq, mul_one]
-                  cases a <;> cases b <;> simp
-                · intro l' _ hl'
-                  simp [kroneckerMap_apply, Matrix.one_apply_ne (Ne.symm hl')]
-                · intro hn; exact absurd (Finset.mem_univ l) hn
-              · intro b' _ hb'
-                refine Finset.sum_eq_zero fun l' _ => ?_
-                rw [kroneckerMap_apply, kroneckerMap_apply]
-                simp [E, hb']
-              · intro hn; exact absurd (Finset.mem_univ bB) hn
-            · intro a' _ ha'
-              refine Finset.sum_eq_zero fun b' _ => Finset.sum_eq_zero fun l' _ => ?_
-              rw [kroneckerMap_apply, kroneckerMap_apply]
-              simp [E, ha']
-            · intro hn; exact absurd (Finset.mem_univ bA) hn
-          rw [h2] at h1
-          have h3 := congrArg (reindexVec e.symm) h1
-          rw [reindexVec_symm_reindexVec, reindexVec_smul] at h3
-          exact h3.symm
-        rw [hstep, applyOp_map_smul]
-      rw [hact, PiLp.smul_apply, smul_eq_mul, reindexVec_apply, tensorVec_apply]
-      simp [Equiv.prodProdProdComm, mul_comm]
-    rw [← hU_ideal, ← applyOp_map_sub]
-    have hUAB_iso : (U_A ⊗ₖ U_B)ᴴ * (U_A ⊗ₖ U_B) = 1 := by
-      rw [conjTranspose_kronecker, ← mul_kronecker_mul, (psiSwapU_unitary hXA hZA).1,
-        (psiSwapU_unitary hXB hZB).1, one_kronecker_one]
-    rw [norm_applyOp_of_isometry hUAB_iso]
-    have hpad_norm : ‖ψ_00 - ψ_ideal_00‖ = ‖ψ - ψ_ideal‖ := by
-      have hsq : ‖ψ_00 - ψ_ideal_00‖ ^ 2 = ‖ψ - ψ_ideal‖ ^ 2 := by
-        rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
-        conv_lhs => rw [Fintype.sum_prod_type]
-        conv_rhs => rw [Fintype.sum_prod_type]
-        simp_rw [Fintype.sum_prod_type, Fintype.sum_bool, PiLp.sub_apply]
-        simp [ψ_00, ψ_ideal_00]
-      exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hsq
-    rw [hpad_norm]
-    have hrot : ‖ψ - ψ_ideal‖ = ‖φ - tensorVec (psiTheta θ) φ'‖ := by
-      rw [← norm_applyOp_of_isometry hVAB1 (ψ - ψ_ideal), applyOp_map_sub, ← norm_reindexVec e]
-      rw [reindexVec_sub]
-      congr 2
-      dsimp only [ψ_ideal]
-      rw [← applyOp_mul, ← mul_kronecker_mul, hVA2, hVB2, one_kronecker_one, applyOp_one,
-        reindexVec_reindexVec_symm]
-    rw [hrot]; exact hclose
-  refine ⟨hpart1, ?_, ?_⟩
-  · -- Part 2: Eq. (eq:swap-switch): ‖(S_rev - S'_rev) ψ_ext‖ ≤ 2 ε
-    obtain ⟨junk, _, hjunk_close⟩ := hpart1
-    let swapAnc1 : Matrix ((ιA × Bool) × (Bool × Bool)) ((ιA × Bool) × (Bool × Bool)) ℂ :=
-      fun p q => if p.1.1 = q.1.1 ∧ p.1.2 = q.2.1 ∧ p.2.1 = q.1.2 ∧ p.2.2 = q.2.2 then 1 else 0
-    let swapAnc2 : Matrix (((ιA × Bool) × (Bool × Bool)) × (ιB × Bool))
-        (((ιA × Bool) × (Bool × Bool)) × (ιB × Bool)) ℂ :=
-      fun p q => if p.1.1 = q.1.1 ∧ p.1.2.1 = q.1.2.1 ∧ p.1.2.2 = q.2.2 ∧
-        p.2.1 = q.2.1 ∧ p.2.2 = q.1.2.2 then 1 else 0
-    let ψ_ext : EuclideanSpace ℂ (((ιA × Bool) × (Bool × Bool)) × (ιB × Bool)) :=
-      WithLp.toLp 2 fun p =>
-        ψ.ofLp (p.1.1.1, p.2.1) * (psiTheta θ).ofLp p.1.2 *
-          (if p.1.1.2 = false ∧ p.2.2 = false then 1 else 0)
-    let W : Matrix (((ιA × Bool) × (Bool × Bool)) × (ιB × Bool))
-        (((ιA × Bool) × (Bool × Bool)) × (ιB × Bool)) ℂ :=
-      (U_A ⊗ₖ (1 : Matrix (Bool × Bool) (Bool × Bool) ℂ)) ⊗ₖ U_B
-    have hW1 : Wᴴ * W = 1 := by
-      simp only [W, U_A, U_B, conjTranspose_kronecker, conjTranspose_one, ← mul_kronecker_mul,
-        Matrix.mul_one, (psiSwapU_unitary hXA hZA).1, (psiSwapU_unitary hXB hZB).1,
-        one_kronecker_one]
-    have hWS1 : W * (((U_Aᴴ ⊗ₖ (1 : Matrix (Bool × Bool) _ ℂ)) * swapAnc1 * (U_A ⊗ₖ 1)) ⊗ₖ
-        (1 : Matrix (ιB × Bool) _ ℂ)) =
-        (swapAnc1 ⊗ₖ (1 : Matrix (ιB × Bool) _ ℂ)) * W := by
-      simp only [W, ← mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]
-      congr 1
-      rw [← Matrix.mul_assoc (U_A ⊗ₖ _), ← Matrix.mul_assoc (U_A ⊗ₖ _), ← mul_kronecker_mul,
-        (psiSwapU_unitary hXA hZA).2, Matrix.mul_one, one_kronecker_one, Matrix.one_mul]
-    have hWS2 : W * (((1 : Matrix ((ιA × Bool) × (Bool × Bool)) ((ιA × Bool) × (Bool × Bool)) ℂ) ⊗ₖ
-          U_Bᴴ) * swapAnc2 *
-        ((1 : Matrix ((ιA × Bool) × (Bool × Bool)) ((ιA × Bool) × (Bool × Bool)) ℂ) ⊗ₖ U_B)) =
-        swapAnc2 * W := by
-      have hleft :
-          W * ((1 : Matrix ((ιA × Bool) × (Bool × Bool)) ((ιA × Bool) × (Bool × Bool)) ℂ) ⊗ₖ U_Bᴴ) =
-          (U_A ⊗ₖ (1 : Matrix (Bool × Bool) _ ℂ)) ⊗ₖ (1 : Matrix (ιB × Bool) _ ℂ) := by
-        simp only [W, ← mul_kronecker_mul, Matrix.mul_one]
-        rw [show U_B * U_Bᴴ = 1 from (psiSwapU_unitary hXB hZB).2]
-      have hcomm : ((U_A ⊗ₖ (1 : Matrix (Bool × Bool) _ ℂ)) ⊗ₖ (1 : Matrix (ιB × Bool) _ ℂ)) *
-          swapAnc2 = swapAnc2 * ((U_A ⊗ₖ (1 : Matrix (Bool × Bool) _ ℂ)) ⊗ₖ
-          (1 : Matrix (ιB × Bool) _ ℂ)) := by
-        ext ⟨⟨p1, ⟨a1, a2⟩⟩, ⟨iB, b''⟩⟩ ⟨⟨q1, ⟨c1, c2⟩⟩, ⟨jB, d''⟩⟩
-        rw [Matrix.mul_apply, Matrix.mul_apply,
-          Finset.sum_eq_single ((q1, (a1, a2)), (iB, b'')),
-          Finset.sum_eq_single ((p1, (a1, b'')), (iB, a2))]
-        · simp only [kroneckerMap_apply, Matrix.one_apply, swapAnc2, ↓reduceIte, mul_one, one_mul,
-            true_and]
-          by_cases h : a1 = c1 ∧ b'' = c2 ∧ iB = jB ∧ a2 = d''
-          · rcases h with ⟨rfl, rfl, rfl, rfl⟩; simp
-          · have hL : ¬ (a1 = c1 ∧ a2 = d'' ∧ iB = jB ∧ b'' = c2) := fun g =>
-              h ⟨g.1, g.2.2.2, g.2.2.1, g.2.1⟩
-            simp only [hL, ↓reduceIte, mul_zero]
-            split_ifs with h1 h2
-            · exfalso
-              rcases Prod.mk.inj h1 with ⟨rfl, rfl⟩
-              rcases Prod.mk.inj h2 with ⟨rfl, rfl⟩
-              exact h ⟨rfl, rfl, rfl, rfl⟩
-            · simp
-            · simp
-            · simp
-        · intro ⟨⟨r1, ⟨r2, r3⟩⟩, ⟨r4, r5⟩⟩ _ hr
-          have hne : ¬ (p1 = r1 ∧ a1 = r2 ∧ a2 = r5 ∧ iB = r4 ∧ b'' = r3) := fun g =>
-            hr (by rcases g with ⟨rfl, rfl, rfl, rfl, rfl⟩; rfl)
-          simp only [swapAnc2, hne, ↓reduceIte, zero_mul]
-        · intro hn; exact absurd (Finset.mem_univ _) hn
-        · intro ⟨⟨r1, ⟨r2, r3⟩⟩, ⟨r4, r5⟩⟩ _ hr
-          rw [kroneckerMap_apply, kroneckerMap_apply]
-          by_cases h1 : (a1, a2) = (r2, r3)
-          · by_cases h2 : (iB, b'') = (r4, r5)
-            · have h3 : r1 ≠ q1 := fun g => hr (by
-                rcases Prod.mk.inj h1 with ⟨rfl, rfl⟩
-                rcases Prod.mk.inj h2 with ⟨rfl, rfl⟩
-                rw [g])
-              simp only [swapAnc2, h3, false_and, ↓reduceIte, mul_zero]
-            · simp only [Matrix.one_apply, h2, ↓reduceIte, mul_zero, zero_mul]
-          · simp only [Matrix.one_apply, h1, ↓reduceIte, mul_zero, zero_mul]
-        · intro hn; exact absurd (Finset.mem_univ _) hn
-      rw [← Matrix.mul_assoc W, ← Matrix.mul_assoc W, hleft, hcomm, Matrix.mul_assoc]
-      congr 1
-      simp only [W, ← mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]
-    let targ_ext : EuclideanSpace ℂ (((ιA × Bool) × (Bool × Bool)) × (ιB × Bool)) :=
-      WithLp.toLp 2 fun p =>
-        junk.ofLp (p.1.1.1, p.2.1) * (psiTheta θ).ofLp (p.1.1.2, p.2.2) * (psiTheta θ).ofLp p.1.2
-    have hW_close : ‖applyOp W ψ_ext - targ_ext‖ ≤ ε := by
-      have hslice (c : Bool × Bool) (pA : ιA × Bool) (pB : ιB × Bool) :
-          (applyOp W ψ_ext - targ_ext).ofLp ((pA, c), pB) =
-            (psiTheta θ).ofLp c *
-              (applyOp (U_A ⊗ₖ U_B) ψ_00 -
-                reindexVec (Equiv.prodProdProdComm ιA ιB Bool Bool)
-                  (tensorVec junk (psiTheta θ))).ofLp (pA, pB) := by
-        simp only [PiLp.sub_apply, applyOp_apply, mulVec, dotProduct, W, ψ_ext, targ_ext, ψ_00,
-          reindexVec_apply, Equiv.prodProdProdComm_symm, Equiv.prodProdProdComm_apply,
-          kroneckerMap_apply]
-        have hcol : ∑ q : ((ιA × Bool) × (Bool × Bool)) × (ιB × Bool),
-            (U_A pA q.1.1 * (1 : Matrix (Bool × Bool) _ ℂ) c q.1.2 * U_B pB q.2) *
-              (ψ.ofLp (q.1.1.1, q.2.1) * (psiTheta θ).ofLp q.1.2 *
-                if q.1.1.2 = false ∧ q.2.2 = false then (1 : ℂ) else 0) =
-            (psiTheta θ).ofLp c * ∑ q : (ιA × Bool) × (ιB × Bool),
-              (U_A pA q.1 * U_B pB q.2) *
-                (if q.1.2 = false ∧ q.2.2 = false then ψ.ofLp (q.1.1, q.2.1) else 0) := by
-          rw [Fintype.sum_prod_type, Fintype.sum_prod_type]
-          rw [Finset.sum_comm]
-          dsimp only
-          rw [Finset.sum_eq_single c]
-          · conv_rhs => rw [Fintype.sum_prod_type]
-            rw [Finset.mul_sum]
-            refine Finset.sum_congr rfl fun p1 _ => ?_
-            rw [Finset.mul_sum]
-            refine Finset.sum_congr rfl fun p2 _ => ?_
-            simp only [Matrix.one_apply_eq, mul_one]
-            split_ifs <;> ring
-          · intro x _ hx
-            refine Finset.sum_eq_zero fun p1 _ => Finset.sum_eq_zero fun p2 _ => by
-              simp [Matrix.one_apply_ne (Ne.symm hx)]
-          · intro hn; exact absurd (Finset.mem_univ c) hn
-        rw [hcol, tensorVec_apply]; ring
-      have hsq : ‖applyOp W ψ_ext - targ_ext‖ ^ 2 =
-          ‖applyOp (U_A ⊗ₖ U_B) ψ_00 -
-            reindexVec (Equiv.prodProdProdComm ιA ιB Bool Bool)
-              (tensorVec junk (psiTheta θ))‖ ^ 2 := by
-        rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
-        conv_lhs => rw [Fintype.sum_prod_type, Fintype.sum_prod_type]
-        rw [Finset.sum_comm]
-        simp_rw [hslice, norm_mul, mul_pow, ← Finset.mul_sum]
-        rw [← Finset.sum_mul, ← EuclideanSpace.norm_sq_eq (psiTheta θ), norm_psiTheta,
-          one_pow, one_mul]
-        conv_rhs => rw [Fintype.sum_prod_type]
-      have hnorm_eq : ‖applyOp W ψ_ext - targ_ext‖ =
-          ‖applyOp (U_A ⊗ₖ U_B) ψ_00 -
-            reindexVec (Equiv.prodProdProdComm ιA ιB Bool Bool)
-              (tensorVec junk (psiTheta θ))‖ :=
-        (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hsq
-      rw [hnorm_eq]; exact hjunk_close
-    have hswap_targ : applyOp (swapAnc1 ⊗ₖ (1 : Matrix (ιB × Bool) _ ℂ)) targ_ext =
-        applyOp swapAnc2 targ_ext := by
-      ext ⟨⟨⟨iA, a''⟩, ⟨a1, a2⟩⟩, ⟨iB, b''⟩⟩
-      rw [applyOp_apply, applyOp_apply, mulVec, mulVec, dotProduct, dotProduct]
-      rw [Finset.sum_eq_single (((iA, a1), (a'', a2)), (iB, b''))]
-      · rw [Finset.sum_eq_single (((iA, a''), (a1, b'')), (iB, a2))]
-        · rw [kroneckerMap_apply]
-          cases a'' <;> cases a1 <;> cases a2 <;> cases b'' <;>
-            simp [swapAnc1, swapAnc2, targ_ext, psiTheta_apply] <;> ring
-        · intro q _ hq
-          by_cases h : (iA, a'') = q.1.1 ∧ a1 = q.1.2.1 ∧ a2 = q.2.2 ∧
-              iB = q.2.1 ∧ b'' = q.1.2.2
-          · exfalso; apply hq
-            exact Prod.ext (Prod.ext h.1.symm (Prod.ext h.2.1.symm h.2.2.2.2.symm))
-              (Prod.ext h.2.2.2.1.symm h.2.2.1.symm)
-          · simp [swapAnc2, h]
-        · intro hn; exact absurd (Finset.mem_univ _) hn
-      · intro q _ hq
-        rcases q with ⟨⟨⟨q1, q2⟩, ⟨q3, q4⟩⟩, qB⟩
-        rw [kroneckerMap_apply]
-        by_cases h : (iA = q1 ∧ a'' = q3 ∧ a1 = q2 ∧ a2 = q4) ∧ (iB, b'') = qB
-        · exfalso; apply hq
-          rcases h with ⟨⟨rfl, rfl, rfl, rfl⟩, rfl⟩; rfl
-        · by_cases h1 : iA = q1 ∧ a'' = q3 ∧ a1 = q2 ∧ a2 = q4
-          · have h2 : (iB, b'') ≠ qB := fun g => h ⟨h1, g⟩
-            simp [swapAnc1, h1, h2]
-          · simp [swapAnc1, h1]
+        simp_rw [hstep]; exact hprod_sum
+      · intro a _ ha; exact Finset.sum_eq_zero fun b _ => Finset.sum_eq_zero fun c _ =>
+          Finset.sum_eq_zero fun d _ => by simp [spec2, ha]
       · intro hn; exact absurd (Finset.mem_univ _) hn
-    have hS1_iso : (swapAnc1 ⊗ₖ (1 : Matrix (ιB × Bool) (ιB × Bool) ℂ))ᴴ *
-        (swapAnc1 ⊗ₖ (1 : Matrix (ιB × Bool) (ιB × Bool) ℂ)) = 1 := by
-      have hs1 : swapAnc1ᴴ * swapAnc1 = 1 := by
-        ext ⟨⟨i1, a1⟩, ⟨b1, c1⟩⟩ ⟨⟨i2, a2⟩, ⟨b2, c2⟩⟩
+    exact (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp (by simpa using hsq)
+  let ψ_ext : EuclideanSpace ℂ (((ιA × Bool) × (Bool × Bool)) × (ιB × Bool)) :=
+    WithLp.toLp 2 fun p => ψ.ofLp (p.1.1.1, p.2.1) * (psiTheta θ).ofLp p.1.2 *
+      (if p.1.1.2 = false ∧ p.2.2 = false then 1 else 0)
+  have hψ'_split2 (i : Fin n) :
+      ψ' = reindexVec (eSplit2 ιA ιB i).symm (tensorVec ψ_ext (spec2 i)) := by
+    ext p
+    have hiff : (p.1.1.2 = (fun _ => false) ∧ p.2.1.2 = (fun _ => false)) ↔
+        (p.1.1.2 i = false ∧ p.2.1.2 i = false) ∧
+        ((fun k : {k : Fin n // k ≠ i} => p.1.1.2 k.1) = (fun _ => false) ∧
+         (fun k : {k : Fin n // k ≠ i} => p.2.1.2 k.1) = (fun _ => false)) := by
+      rw [fun_eq_iff_at i p.1.1.2, fun_eq_iff_at i p.2.1.2]; tauto
+    have hanc : (ancillaState n θ).ofLp p.1.2 = (psiTheta θ).ofLp (p.1.2 i) *
+        ∏ k : {k : Fin n // k ≠ i}, (psiTheta θ).ofLp (p.1.2 k.1) := by
+      rw [ancillaState_apply, ← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
+      exact congrArg _ (Finset.prod_subtype (Finset.univ.erase i) (p := fun k => k ≠ i)
+        (by simp [Finset.mem_erase]) (fun k => (psiTheta θ).ofLp (p.1.2 k)))
+    simp only [ψ', psiAncillaExtendedState, reindexVec_apply, tensorVec_apply, Equiv.symm_symm,
+      eSplit2, Equiv.coe_fn_mk, ψ_ext, spec2, hiff, hanc]
+    by_cases hA : p.1.1.2 i = false ∧ p.2.1.2 i = false
+    · by_cases hB : (fun k : {k : Fin n // k ≠ i} => p.1.1.2 k.1) = (fun _ => false) ∧
+          (fun k : {k : Fin n // k ≠ i} => p.2.1.2 k.1) = (fun _ => false)
+      · simp [hA, hB]; ring
+      · simp [hA, hB]
+    · simp [hA]
+  have hS_split (i : Fin n) :
+      let S_rev := (((psiSwapU (X_A i) (Z_A i))ᴴ ⊗ₖ (1 : Matrix (Bool × Bool) _ ℂ)) *
+        swapAnc1 ιA * (psiSwapU (X_A i) (Z_A i) ⊗ₖ 1)) ⊗ₖ (1 : Matrix (ιB × Bool) _ ℂ)
+      let S'_rev := ((1 : Matrix ((ιA × Bool) × (Bool × Bool)) _ ℂ) ⊗ₖ
+          (psiSwapU (X_B i) (Z_B i))ᴴ) * swapAnc2 ιA ιB * (1 ⊗ₖ psiSwapU (X_B i) (Z_B i))
+      S i ⊗ₖ (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))
+        ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ) =
+          Matrix.reindex (eSplit2 ιA ιB i).symm (eSplit2 ιA ιB i).symm (S_rev ⊗ₖ 1) ∧
+      S' i = Matrix.reindex (eSplit2 ιA ιB i).symm (eSplit2 ιA ιB i).symm (S'_rev ⊗ₖ 1) := by
+    let uAi := psiSwapU (X_A i) (Z_A i)
+    let uBi := psiSwapU (X_B i) (Z_B i)
+    have hUA_e : (U_A i ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) _ ℂ)) ⊗ₖ
+        (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) _ ℂ) =
+        Matrix.reindex (eSplit2 ιA ιB i).symm (eSplit2 ιA ιB i).symm
+          (((uAi ⊗ₖ 1) ⊗ₖ 1) ⊗ₖ 1) := by
+      ext p q
+      simp only [U_A, liftAncOp, Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm,
+        eSplit2, Equiv.coe_fn_mk, kroneckerMap_apply, Matrix.one_apply, ite_mul_ite, mul_one,
+        mul_assoc]
+      rw [mul_ite_one]
+      apply ite_iff_ite
+      simp only [Prod.ext_iff, funext_iff, Subtype.forall, forall_and,
+        forall_fin_eq_iff i]
+      tauto
+    have hUAh_e : ((U_A i)ᴴ ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) _ ℂ)) ⊗ₖ
+        (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) _ ℂ) =
+        Matrix.reindex (eSplit2 ιA ιB i).symm (eSplit2 ιA ιB i).symm
+          (((uAiᴴ ⊗ₖ 1) ⊗ₖ 1) ⊗ₖ 1) := by
+      have h := congrArg Matrix.conjTranspose hUA_e
+      simpa [reindex_conjTranspose_self, conjTranspose_kronecker, conjTranspose_one] using h
+    have hSW1_e : psiSwapAnc1 n ιA i ⊗ₖ
+        (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) _ ℂ) =
+        Matrix.reindex (eSplit2 ιA ιB i).symm (eSplit2 ιA ιB i).symm
+          ((swapAnc1 ιA ⊗ₖ 1) ⊗ₖ 1) := by
+      ext p q
+      simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm, eSplit2,
+        Equiv.coe_fn_mk, kroneckerMap_apply, Matrix.one_apply]
+      simp only [psiSwapAnc1, swapAnc1, ite_mul_ite, mul_one]
+      apply ite_iff_ite
+      simp only [Prod.ext_iff, funext_iff, Subtype.forall, imp_and, forall_and,
+        forall_fin_eq_iff i]
+      tauto
+    have hUB_e : (1 : Matrix ((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) _ ℂ) ⊗ₖ
+        (U_B i ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) _ ℂ)) =
+        Matrix.reindex (eSplit2 ιA ιB i).symm (eSplit2 ιA ιB i).symm ((1 ⊗ₖ uBi) ⊗ₖ 1) := by
+      ext p q
+      simp only [U_B, liftAncOp, Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm,
+        eSplit2, Equiv.coe_fn_mk, kroneckerMap_apply, Matrix.one_apply, ite_mul_ite, ite_one_mul,
+        one_mul, mul_one]
+      apply ite_iff_ite
+      simp only [Prod.ext_iff, funext_iff, Subtype.forall, forall_and,
+        forall_fin_eq_iff i]
+      tauto
+    have hUBh_e : (1 : Matrix ((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) _ ℂ) ⊗ₖ
+        ((U_B i)ᴴ ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) _ ℂ)) =
+        Matrix.reindex (eSplit2 ιA ιB i).symm (eSplit2 ιA ιB i).symm ((1 ⊗ₖ uBiᴴ) ⊗ₖ 1) := by
+      have h := congrArg Matrix.conjTranspose hUB_e
+      simpa [reindex_conjTranspose_self, conjTranspose_kronecker, conjTranspose_one] using h
+    have hSW2_e : psiSwapAnc2 n ιA ιB i =
+        Matrix.reindex (eSplit2 ιA ιB i).symm (eSplit2 ιA ιB i).symm (swapAnc2 ιA ιB ⊗ₖ 1) := by
+      ext p q
+      simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm, eSplit2,
+        Equiv.coe_fn_mk, kroneckerMap_apply, Matrix.one_apply]
+      simp only [psiSwapAnc2, swapAnc2, ite_mul_ite, mul_one]
+      apply ite_iff_ite
+      simp only [Prod.ext_iff, funext_iff, Subtype.forall, imp_and, forall_and,
+        forall_fin_eq_iff i]
+      tauto
+    refine ⟨?_, ?_⟩
+    · have hS_kron : S i ⊗ₖ (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))
+          ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ) =
+          (((U_A i)ᴴ ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ)) ⊗ₖ
+              (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))
+                ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ)) *
+            (psiSwapAnc1 n ιA i ⊗ₖ
+              (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))
+                ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ)) *
+            ((U_A i ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ)) ⊗ₖ
+              (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))
+                ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ)) := by
+        simp only [S, ← mul_kronecker_mul, Matrix.mul_one]
+      rw [hS_kron, hUAh_e, hSW1_e, hUA_e, reindex_mul_self, reindex_mul_self]
+      simp only [← mul_kronecker_mul, Matrix.mul_one]
+      dsimp only [uAi]
+    · dsimp only [S']
+      rw [hUBh_e, hSW2_e, hUB_e, reindex_mul_self, reindex_mul_self]
+      simp only [← mul_kronecker_mul, Matrix.mul_one]
+      dsimp only [uBi]
+  have hpart2 : ∀ i : Fin n,
+      ‖applyOp (S i ⊗ₖ (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))
+          ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ)) ψ' -
+        applyOp (S' i) ψ'‖ ≤ 2 * ε := by
+    intro i
+    obtain ⟨hS_e, hS'_e⟩ := hS_split i
+    rw [hS_e, hS'_e, hψ'_split2 i, norm_reindex_kronecker_sub (eSplit2 ιA ιB i) _ _ ψ_ext
+      (spec2 i) (hspec2 i)]
+    exact (hcore i).2.1
+  have hpart3 : ∀ i j : Fin n, i ≠ j →
+      ‖applyOp (commutator (S i) (X'_A j ⊗ₖ
+          (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ)) ⊗ₖ
+          (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))
+            ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ)) ψ'‖ ≤ 10 * ε ∧
+      ‖applyOp (commutator (S i) (Z'_A j ⊗ₖ
+          (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ)) ⊗ₖ
+          (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))
+            ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ)) ψ'‖ ≤ 10 * ε := by
+    intro i j hij
+    have hP_bound (P : Matrix ιA ιA ℂ) (hP : IsReflection P)
+        (hPX : ‖applyOp (commutator P (X_A i) ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ‖ ≤ ε)
+        (hPZ : ‖applyOp (commutator P (Z_A i) ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ‖ ≤ ε) :
+        ‖applyOp (commutator (S i) (((P ⊗ₖ (1 : Matrix (Fin n → Bool) _ ℂ)) ⊗ₖ 1)) ⊗ₖ
+          (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))
+            ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ)) ψ'‖ ≤ 10 * ε := by
+      let P_A : Matrix ((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool))
+          ((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ :=
+        (P ⊗ₖ (1 : Matrix (Fin n → Bool) (Fin n → Bool) ℂ)) ⊗ₖ
+          (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ)
+      let P_full := P_A ⊗ₖ (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))
+        ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ)
+      let U_full := (U_A i ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ)) ⊗ₖ
+        (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))
+          ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ)
+      let SW_full := psiSwapAnc1 n ιA i ⊗ₖ
+        (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))
+          ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ)
+      let S_full := S i ⊗ₖ (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))
+        ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ)
+      have hU1 : (U_A i)ᴴ * U_A i = 1 ∧ U_A i * (U_A i)ᴴ = 1 := by
+        simp only [U_A, liftAncOp_conjTranspose, liftAncOp_mul,
+          (psiSwapU_unitary (hXA i) (hZA i)).1, (psiSwapU_unitary (hXA i) (hZA i)).2,
+          liftAncOp_one, and_self]
+      have hU_full_unit : U_fullᴴ * U_full = 1 ∧ U_full * U_fullᴴ = 1 := by
+        simp only [U_full, conjTranspose_kronecker, conjTranspose_one, ← mul_kronecker_mul,
+          Matrix.mul_one, hU1.1, hU1.2, one_kronecker_one, and_self]
+        ext p q; simp [Matrix.one_apply]
+      have hSW1_iso : (psiSwapAnc1 n ιA i)ᴴ * psiSwapAnc1 n ιA i = 1 := by
+        ext ⟨⟨i1, x1⟩, y1⟩ ⟨⟨i2, x2⟩, y2⟩
         rw [Matrix.mul_apply, Matrix.one_apply]
-        simp only [conjTranspose_apply]
-        simp only [swapAnc1]
-        rw [Finset.sum_eq_single ((i1, b1), (a1, c1))]
-        · by_cases h : ((i1, a1), (b1, c1)) = ((i2, a2), (b2, c2))
-          · simp only [Prod.mk.injEq] at h
-            rcases h with ⟨⟨rfl, rfl⟩, rfl, rfl⟩; simp
-          · have hne : ¬ (i1 = i2 ∧ b1 = b2 ∧ a1 = a2 ∧ c1 = c2) := fun g =>
-              h (Prod.ext (Prod.ext g.1 g.2.2.1) (Prod.ext g.2.1 g.2.2.2))
-            simp [h, hne]
+        let q₀ : (ιA × (Fin n → Bool)) × (Fin n → Bool × Bool) :=
+          ((i1, Function.update x1 i (y1 i).1), Function.update y1 i (x1 i, (y1 i).2))
+        rw [Finset.sum_eq_single q₀]
+        · have h1 : q₀.1.1 = i1 ∧ (∀ k ≠ i, q₀.1.2 k = x1 k) ∧ (∀ k ≠ i, q₀.2 k = y1 k) ∧
+              q₀.1.2 i = (y1 i).1 ∧ (q₀.2 i).1 = x1 i ∧ (q₀.2 i).2 = (y1 i).2 :=
+            ⟨rfl, fun k hk => by simp [q₀, hk], fun k hk => by simp [q₀, hk],
+              by simp [q₀], by simp [q₀], by simp [q₀]⟩
+          have h_left : psiSwapAnc1 n ιA i q₀ ((i1, x1), y1) = 1 := by
+            dsimp only [psiSwapAnc1]; exact ite_eq_left_iff.mpr fun h => absurd h1 h
+          rw [conjTranspose_apply, h_left, star_one, one_mul]
+          dsimp only [psiSwapAnc1]; simp only [Prod.mk.injEq]
+          by_cases hR : q₀.1.1 = i2 ∧ (∀ k ≠ i, q₀.1.2 k = x2 k) ∧ (∀ k ≠ i, q₀.2 k = y2 k) ∧
+              q₀.1.2 i = (y2 i).1 ∧ (q₀.2 i).1 = x2 i ∧ (q₀.2 i).2 = (y2 i).2
+          · by_cases hEq : ((i1 = i2 ∧ x1 = x2) ∧ y1 = y2)
+            · split_ifs; rfl
+            · exfalso; apply hEq
+              rcases hR with ⟨hR1, hR2, hR3, hR4, hR5, hR6⟩
+              refine ⟨⟨by simpa [q₀] using hR1, funext fun k => ?_⟩, funext fun k => ?_⟩
+              · by_cases hk : k = i
+                · subst hk; simpa [q₀] using hR5
+                · simpa [q₀, hk] using hR2 k hk
+              · by_cases hk : k = i
+                · subst hk
+                  exact Prod.ext (by simpa [q₀] using hR4) (by simpa [q₀] using hR6)
+                · simpa [q₀, hk] using hR3 k hk
+          · by_cases hEq : ((i1 = i2 ∧ x1 = x2) ∧ y1 = y2)
+            · exfalso; apply hR
+              rcases hEq with ⟨⟨rfl, rfl⟩, rfl⟩
+              exact h1
+            · split_ifs; rfl
         · intro q _ hq
-          by_cases h : q.1.1 = i1 ∧ q.1.2 = b1 ∧ q.2.1 = a1 ∧ q.2.2 = c1
-          · exfalso; exact hq (Prod.ext (Prod.ext h.1 h.2.1) (Prod.ext h.2.2.1 h.2.2.2))
-          · simp [h]
+          by_cases hcond : q.1.1 = i1 ∧ (∀ k ≠ i, q.1.2 k = x1 k) ∧ (∀ k ≠ i, q.2 k = y1 k) ∧
+              q.1.2 i = (y1 i).1 ∧ (q.2 i).1 = x1 i ∧ (q.2 i).2 = (y1 i).2
+          · exfalso; apply hq
+            rcases hcond with ⟨h1, h2, h3, h4, h5, h6⟩
+            refine Prod.ext (Prod.ext h1 (funext fun k => ?_)) (funext fun k => ?_)
+            · by_cases hk : k = i
+              · subst hk; simpa [q₀] using h4
+              · simpa [q₀, hk] using h2 k hk
+            · by_cases hk : k = i
+              · subst hk
+                exact Prod.ext (by simpa [q₀] using h5) (by simpa [q₀] using h6)
+              · simpa [q₀, hk] using h3 k hk
+          · simp [conjTranspose_apply, psiSwapAnc1, hcond]
+        · intro hn; exact absurd (Finset.mem_univ q₀) hn
+      have hSW_iso : SW_fullᴴ * SW_full = 1 := by
+        simp only [SW_full, conjTranspose_kronecker, conjTranspose_one, ← mul_kronecker_mul,
+          Matrix.mul_one, hSW1_iso, one_kronecker_one]
+        ext p q; simp [Matrix.one_apply]
+      have hSW_P : SW_full * P_full = P_full * SW_full := by
+        have hPA : psiSwapAnc1 n ιA i * P_A = P_A * psiSwapAnc1 n ιA i := by
+          ext p q
+          rw [Matrix.mul_apply, Matrix.mul_apply]
+          let r₁ : (ιA × (Fin n → Bool)) × (Fin n → Bool × Bool) := ((p.1.1, q.1.2), q.2)
+          let r₂ : (ιA × (Fin n → Bool)) × (Fin n → Bool × Bool) := ((q.1.1, p.1.2), p.2)
+          have hL : ∑ r, psiSwapAnc1 n ιA i p r * P_A r q =
+              psiSwapAnc1 n ιA i p r₁ * P_A r₁ q := by
+            refine Finset.sum_eq_single r₁ ?_ (fun hn => absurd (Finset.mem_univ _) hn)
+            intro r _ hr
+            by_cases h1 : p.1.1 = r.1.1; swap; · simp [psiSwapAnc1, h1]
+            by_cases h2 : r.1.2 = q.1.2
+            · by_cases h3 : r.2 = q.2
+              · exact absurd (show r = r₁ from Prod.ext (Prod.ext h1.symm h2) h3) hr
+              · simp [P_A, kroneckerMap_apply, Matrix.one_apply, h3]
+            · simp [P_A, kroneckerMap_apply, Matrix.one_apply, h2]
+          have hR : ∑ r, P_A p r * psiSwapAnc1 n ιA i r q =
+              P_A p r₂ * psiSwapAnc1 n ιA i r₂ q := by
+            refine Finset.sum_eq_single r₂ ?_ (fun hn => absurd (Finset.mem_univ _) hn)
+            intro r _ hr
+            by_cases h1 : r.1.1 = q.1.1; swap; · simp [psiSwapAnc1, h1]
+            by_cases h2 : p.1.2 = r.1.2
+            · by_cases h3 : p.2 = r.2
+              · exact absurd (show r = r₂ from Prod.ext (Prod.ext h1 h2.symm) h3.symm) hr
+              · simp [P_A, kroneckerMap_apply, Matrix.one_apply, h3]
+            · simp [P_A, kroneckerMap_apply, Matrix.one_apply, h2]
+          rw [hL, hR]
+          simp only [psiSwapAnc1, P_A, kroneckerMap_apply, Matrix.one_apply, r₁, r₂,
+            ite_true, mul_one, true_and]
+          by_cases hc : (∀ k ≠ i, p.1.2 k = q.1.2 k) ∧ (∀ k ≠ i, p.2 k = q.2 k) ∧
+              p.1.2 i = (q.2 i).1 ∧ (p.2 i).1 = q.1.2 i ∧ (p.2 i).2 = (q.2 i).2
+          · simp [hc]
+          · simp [hc]
+        simp only [SW_full, P_full, ← mul_kronecker_mul, Matrix.mul_one, hPA]
+      have hcomm_S' (M : Matrix (ιA × (Fin n → Bool)) (ιA × (Fin n → Bool)) ℂ) :
+          S' i * ((M ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) _ ℂ)) ⊗ₖ
+            (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) _ ℂ)) =
+          ((M ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) _ ℂ)) ⊗ₖ
+            (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) _ ℂ)) * S' i := by
+        let M_full :=
+          (M ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ)) ⊗ₖ
+            (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))
+              ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ)
+        have h1 : psiSwapAnc2 n ιA ιB i * M_full = M_full * psiSwapAnc2 n ιA ιB i := by
+          ext p q
+          rw [Matrix.mul_apply, Matrix.mul_apply]
+          let r₁ : (((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) ×
+              ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))) := ((p.1.1, q.1.2), q.2)
+          let r₂ : (((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) ×
+              ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))) := ((q.1.1, p.1.2), p.2)
+          have hL : ∑ r, psiSwapAnc2 n ιA ιB i p r * M_full r q =
+              psiSwapAnc2 n ιA ιB i p r₁ * M_full r₁ q := by
+            refine Finset.sum_eq_single r₁ ?_ (fun hn => absurd (Finset.mem_univ _) hn)
+            intro r _ hr
+            by_cases h1a : p.1.1.1 = r.1.1.1; swap; · simp [psiSwapAnc2, h1a]
+            by_cases h1b : p.1.1.2 = r.1.1.2; swap; · simp [psiSwapAnc2, h1b]
+            by_cases h2 : r.1.2 = q.1.2
+            · by_cases h3 : r.2 = q.2
+              · exact absurd
+                  (show r = r₁ from Prod.ext (Prod.ext (Prod.ext h1a.symm h1b.symm) h2) h3) hr
+              · simp [M_full, kroneckerMap_apply, Matrix.one_apply, h3]
+            · simp [M_full, kroneckerMap_apply, Matrix.one_apply, h2]
+          have hR : ∑ r, M_full p r * psiSwapAnc2 n ιA ιB i r q =
+              M_full p r₂ * psiSwapAnc2 n ιA ιB i r₂ q := by
+            refine Finset.sum_eq_single r₂ ?_ (fun hn => absurd (Finset.mem_univ _) hn)
+            intro r _ hr
+            by_cases h1a : r.1.1.1 = q.1.1.1; swap; · simp [psiSwapAnc2, h1a]
+            by_cases h1b : r.1.1.2 = q.1.1.2; swap; · simp [psiSwapAnc2, h1b]
+            by_cases h2 : p.1.2 = r.1.2
+            · by_cases h3 : p.2 = r.2
+              · exact absurd
+                  (show r = r₂ from Prod.ext (Prod.ext (Prod.ext h1a h1b) h2.symm) h3.symm) hr
+              · simp [M_full, kroneckerMap_apply, Matrix.one_apply, h3]
+            · simp [M_full, kroneckerMap_apply, Matrix.one_apply, h2]
+          rw [hL, hR]
+          simp only [psiSwapAnc2, M_full, kroneckerMap_apply, Matrix.one_apply, r₁, r₂,
+            ↓reduceIte, true_and, mul_one]
+          by_cases hc : (∀ k ≠ i, p.1.2 k = q.1.2 k) ∧ (p.1.2 i).1 = (q.1.2 i).1 ∧
+              (p.1.2 i).2 = q.2.1.2 i ∧ p.2.1.1 = q.2.1.1 ∧
+              (∀ k ≠ i, p.2.1.2 k = q.2.1.2 k) ∧ p.2.1.2 i = (q.1.2 i).2 ∧ p.2.2 = q.2.2
+          · simp [hc]
+          · simp [hc]
+        have h2 (B : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) _ ℂ) :
+            ((1 : Matrix ((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) _ ℂ) ⊗ₖ B) * M_full =
+            M_full * (1 ⊗ₖ B) := by
+          simp only [M_full, ← mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]
+        have hB₁ :
+            ((1 : Matrix ((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) _ ℂ) ⊗ₖ
+              ((U_B i)ᴴ ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) _ ℂ))) * M_full =
+            M_full * (1 ⊗ₖ ((U_B i)ᴴ ⊗ₖ 1)) := h2 _
+        have hB₂ :
+            ((1 : Matrix ((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) _ ℂ) ⊗ₖ
+              (U_B i ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) _ ℂ))) * M_full =
+            M_full * (1 ⊗ₖ (U_B i ⊗ₖ 1)) := h2 _
+        change S' i * M_full = M_full * S' i
+        dsimp only [S']
+        rw [Matrix.mul_assoc, hB₂, ← Matrix.mul_assoc _ M_full,
+          Matrix.mul_assoc _ (psiSwapAnc2 n ιA ιB i) M_full, h1,
+          ← Matrix.mul_assoc _ M_full, hB₁]
+        simp only [Matrix.mul_assoc]
+      have hS'_P : S' i * P_full = P_full * S' i := hcomm_S' (P ⊗ₖ 1)
+      have hS'_U : S' i * U_full = U_full * S' i := hcomm_S' (U_A i)
+      have hS'_iso : (S' i)ᴴ * S' i = 1 := by
+        have hSW2_iso : (psiSwapAnc2 n ιA ιB i)ᴴ * psiSwapAnc2 n ιA ιB i = 1 := by
+          ext ⟨⟨p1, x⟩, ⟨b1, y⟩, z⟩ ⟨⟨p2, x'⟩, ⟨b2, y'⟩, z'⟩
+          rw [Matrix.mul_apply, Matrix.one_apply]
+          let q₀ := ((p1, Function.update x i ((x i).1, y i)),
+            (b1, Function.update y i (x i).2), z)
+          rw [Finset.sum_eq_single q₀]
+          · have hq₀ : q₀.1.1.1 = p1.1 ∧ q₀.1.1.2 = p1.2 ∧ (∀ k ≠ i, q₀.1.2 k = x k) ∧
+                (q₀.1.2 i).1 = (x i).1 ∧ (q₀.1.2 i).2 = y i ∧ q₀.2.1.1 = b1 ∧
+                (∀ k ≠ i, q₀.2.1.2 k = y k) ∧ q₀.2.1.2 i = (x i).2 ∧ q₀.2.2 = z :=
+              ⟨rfl, rfl, fun k hk => by simp [q₀, hk], by simp [q₀], by simp [q₀], rfl,
+                fun k hk => by simp [q₀, hk], by simp [q₀], rfl⟩
+            have h_left : psiSwapAnc2 n ιA ιB i q₀ ((p1, x), (b1, y), z) = 1 := by
+              dsimp only [psiSwapAnc2]; exact ite_eq_left_iff.mpr fun h => absurd hq₀ h
+            rw [conjTranspose_apply, h_left, star_one, one_mul]
+            dsimp only [psiSwapAnc2]; simp only [Prod.mk.injEq]
+            by_cases hR : q₀.1.1.1 = p2.1 ∧ q₀.1.1.2 = p2.2 ∧ (∀ k ≠ i, q₀.1.2 k = x' k) ∧
+                (q₀.1.2 i).1 = (x' i).1 ∧ (q₀.1.2 i).2 = y' i ∧ q₀.2.1.1 = b2 ∧
+                (∀ k ≠ i, q₀.2.1.2 k = y' k) ∧ q₀.2.1.2 i = (x' i).2 ∧ q₀.2.2 = z'
+            · by_cases hEq : ((p1 = p2 ∧ x = x') ∧ (b1 = b2 ∧ y = y') ∧ z = z')
+              · split_ifs; rfl
+              · exfalso; apply hEq
+                rcases hR with ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
+                refine ⟨⟨Prod.ext (by simpa [q₀] using h1) (by simpa [q₀] using h2),
+                  funext fun k => ?_⟩,
+                  ⟨by simpa [q₀] using h6, funext fun k => ?_⟩, by simpa [q₀] using h9⟩
+                · by_cases hk : k = i
+                  · subst hk; exact Prod.ext (by simpa [q₀] using h4) (by simpa [q₀] using h8)
+                  · simpa [q₀, hk] using h3 k hk
+                · by_cases hk : k = i
+                  · subst hk; simpa [q₀] using h5
+                  · simpa [q₀, hk] using h7 k hk
+            · by_cases hEq : ((p1 = p2 ∧ x = x') ∧ (b1 = b2 ∧ y = y') ∧ z = z')
+              · exfalso; apply hR
+                rcases hEq with ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩, rfl⟩
+                exact hq₀
+              · split_ifs; rfl
+          · intro q _ hq
+            by_cases hc : q.1.1.1 = p1.1 ∧ q.1.1.2 = p1.2 ∧ (∀ k ≠ i, q.1.2 k = x k) ∧
+                (q.1.2 i).1 = (x i).1 ∧ (q.1.2 i).2 = y i ∧ q.2.1.1 = b1 ∧
+                (∀ k ≠ i, q.2.1.2 k = y k) ∧ q.2.1.2 i = (x i).2 ∧ q.2.2 = z
+            · exfalso; apply hq; rcases hc with ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
+              refine Prod.ext (Prod.ext (Prod.ext h1 h2) (funext fun k => ?_))
+                (Prod.ext (Prod.ext h6 (funext fun k => ?_)) h9)
+              · by_cases hk : k = i
+                · subst hk; exact Prod.ext (by simpa [q₀] using h4) (by simpa [q₀] using h5)
+                · simp [q₀, hk, h3 k hk]
+              · by_cases hk : k = i
+                · subst hk; simp [q₀, h8]
+                · simp [q₀, hk, h7 k hk]
+            · simp [conjTranspose_apply, psiSwapAnc2, hc]
+          · intro hn; exact absurd (Finset.mem_univ q₀) hn
+        let AA := (ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)
+        let F2 := Fin n → Bool × Bool
+        have hUB_iso : ((1 : Matrix AA AA ℂ) ⊗ₖ (U_B i ⊗ₖ (1 : Matrix F2 F2 ℂ)))ᴴ *
+            ((1 : Matrix AA AA ℂ) ⊗ₖ (U_B i ⊗ₖ (1 : Matrix F2 F2 ℂ))) = 1 := by
+          have hB1 : (U_B i)ᴴ * U_B i = 1 := by
+            simp only [U_B, liftAncOp_conjTranspose, liftAncOp_mul,
+              (psiSwapU_unitary (hXB i) (hZB i)).1, liftAncOp_one]
+          simp only [conjTranspose_kronecker, conjTranspose_one, ← mul_kronecker_mul,
+            Matrix.mul_one, hB1, one_kronecker_one]
+          ext p q; simp [Matrix.one_apply]
+        calc (S' i)ᴴ * S' i
+            = ((1 ⊗ₖ (U_B i ⊗ₖ 1))ᴴ * (psiSwapAnc2 n ιA ιB i)ᴴ *
+                ((1 ⊗ₖ ((U_B i)ᴴ ⊗ₖ 1))ᴴ * (1 ⊗ₖ ((U_B i)ᴴ ⊗ₖ 1))) *
+                psiSwapAnc2 n ιA ιB i * (1 ⊗ₖ (U_B i ⊗ₖ 1))) := by
+              simp only [S', conjTranspose_mul, Matrix.mul_assoc]
+          _ = (1 ⊗ₖ (U_B i ⊗ₖ 1))ᴴ * ((psiSwapAnc2 n ιA ιB i)ᴴ * psiSwapAnc2 n ιA ιB i) *
+                (1 ⊗ₖ (U_B i ⊗ₖ 1)) := by
+              have hB2 : ((1 : Matrix AA AA ℂ) ⊗ₖ ((U_B i)ᴴ ⊗ₖ (1 : Matrix F2 F2 ℂ)))ᴴ *
+                  ((1 : Matrix AA AA ℂ) ⊗ₖ ((U_B i)ᴴ ⊗ₖ (1 : Matrix F2 F2 ℂ))) = 1 := by
+                have h := (psiSwapU_unitary (hXB i) (hZB i)).2
+                simp only [conjTranspose_kronecker, conjTranspose_one, conjTranspose_conjTranspose,
+                  ← mul_kronecker_mul, Matrix.mul_one, U_B, liftAncOp_conjTranspose, liftAncOp_mul,
+                  h, liftAncOp_one, one_kronecker_one]
+                ext p q; simp [Matrix.one_apply]
+              rw [hB2, Matrix.mul_one]
+              simp only [Matrix.mul_assoc]
+          _ = 1 := by rw [hSW2_iso, Matrix.mul_one, hUB_iso]
+      have hcommUP_norm : ‖applyOp (commutator U_full P_full) ψ'‖ ≤ 3 * ε := by
+        let R := ({k : Fin n // k ≠ i} → Bool) × ({k : Fin n // k ≠ i} → Bool) ×
+          (Fin n → Bool × Bool) × (Fin n → Bool × Bool)
+        have hU_e1 : U_full = Matrix.reindex (eSplit1 ιA ιB i).symm (eSplit1 ιA ιB i).symm
+            ((psiSwapU (X_A i) (Z_A i) ⊗ₖ (1 : Matrix (ιB × Bool) (ιB × Bool) ℂ)) ⊗ₖ
+              (1 : Matrix R R ℂ)) := by
+          ext p q
+          simp only [U_full, U_A, liftAncOp, Matrix.reindex_apply, Matrix.submatrix_apply,
+            Equiv.symm_symm, eSplit1, Equiv.coe_fn_mk, kroneckerMap_apply, Matrix.one_apply,
+            ite_mul_ite, mul_one, mul_assoc]
+          rw [mul_ite_one]
+          apply ite_iff_ite
+          simp only [Prod.ext_iff, funext_iff, Subtype.forall, forall_and, forall_fin_eq_iff i]
+          tauto
+        have hP_e1 : P_full = Matrix.reindex (eSplit1 ιA ιB i).symm (eSplit1 ιA ιB i).symm
+            (((P ⊗ₖ (1 : Matrix Bool Bool ℂ)) ⊗ₖ (1 : Matrix (ιB × Bool) (ιB × Bool) ℂ)) ⊗ₖ
+              (1 : Matrix R R ℂ)) := by
+          ext p q
+          simp only [P_full, P_A, Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm,
+            eSplit1, Equiv.coe_fn_mk, kroneckerMap_apply, Matrix.one_apply, ite_mul_ite, mul_one,
+            mul_assoc]
+          rw [mul_ite_one, mul_ite_one]
+          apply ite_iff_ite
+          simp only [Prod.ext_iff, funext_iff, Subtype.forall, forall_and, forall_fin_eq_iff i]
+          tauto
+        rw [commutator_eq, hU_e1, hP_e1, reindex_mul_self, reindex_mul_self, ← reindex_sub]
+        have hsub : ((psiSwapU (X_A i) (Z_A i) ⊗ₖ (1 : Matrix (ιB × Bool) (ιB × Bool) ℂ)) ⊗ₖ
+                (1 : Matrix R R ℂ)) *
+              (((P ⊗ₖ (1 : Matrix Bool Bool ℂ)) ⊗ₖ (1 : Matrix (ιB × Bool) (ιB × Bool) ℂ)) ⊗ₖ
+                (1 : Matrix R R ℂ)) -
+            (((P ⊗ₖ (1 : Matrix Bool Bool ℂ)) ⊗ₖ (1 : Matrix (ιB × Bool) (ιB × Bool) ℂ)) ⊗ₖ
+                (1 : Matrix R R ℂ)) *
+              ((psiSwapU (X_A i) (Z_A i) ⊗ₖ (1 : Matrix (ιB × Bool) (ιB × Bool) ℂ)) ⊗ₖ
+                (1 : Matrix R R ℂ)) =
+            (commutator (psiSwapU (X_A i) (Z_A i)) (P ⊗ₖ 1) ⊗ₖ
+              (1 : Matrix (ιB × Bool) (ιB × Bool) ℂ)) ⊗ₖ (1 : Matrix R R ℂ) := by
+          simp only [← mul_kronecker_mul, Matrix.mul_one, ← sub_kronecker, commutator_eq]
+        rw [hsub, hψ'_split1 i, applyOp_reindex, applyOp_kronecker_tensorVec, applyOp_one,
+          norm_reindexVec, norm_tensorVec, hspec1 i, mul_one]
+        exact (hcore i).2.2 P hP hPX hPZ
+      have hcommUP_2 (w : EuclideanSpace ℂ (((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) ×
+          ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)))) :
+          ‖applyOp (commutator U_full P_full) w‖ ≤ 2 * ‖w‖ := by
+        have hP_iso : P_fullᴴ * P_full = 1 := by
+          simp only [P_full, P_A, conjTranspose_kronecker, conjTranspose_one, ← mul_kronecker_mul,
+            Matrix.mul_one, hP.conjTranspose_mul_self, one_kronecker_one]
+          ext p q; simp [Matrix.one_apply]
+        rw [commutator_eq, applyOp_sub, applyOp_mul, applyOp_mul]
+        calc ‖applyOp U_full (applyOp P_full w) - applyOp P_full (applyOp U_full w)‖
+            ≤ ‖applyOp U_full (applyOp P_full w)‖ + ‖applyOp P_full (applyOp U_full w)‖ :=
+              norm_sub_le _ _
+          _ = ‖w‖ + ‖w‖ := by
+              rw [norm_applyOp_of_isometry hU_full_unit.1, norm_applyOp_of_isometry hP_iso,
+                norm_applyOp_of_isometry hP_iso, norm_applyOp_of_isometry hU_full_unit.1]
+          _ = 2 * ‖w‖ := by ring
+      have hS_eq : S_full = U_fullᴴ * SW_full * U_full := by
+        simp only [S_full, S, U_full, SW_full, ← mul_kronecker_mul, Matrix.mul_one,
+          conjTranspose_kronecker, conjTranspose_one]
+      have hid : U_full * commutator S_full P_full =
+          SW_full * commutator U_full P_full -
+            (commutator U_full P_full * (S_full - S' i) + S' i * commutator U_full P_full) := by
+        have hUS : U_full * S_full = SW_full * U_full := by
+          rw [hS_eq, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hU_full_unit.2, Matrix.one_mul]
+        calc U_full * commutator S_full P_full
+            = (U_full * S_full) * P_full - U_full * P_full * S_full := by
+              simp only [commutator_eq, Matrix.mul_sub, Matrix.mul_assoc]
+          _ = SW_full * U_full * P_full - U_full * P_full * S_full := by rw [hUS]
+          _ = SW_full * commutator U_full P_full + SW_full * P_full * U_full -
+                U_full * P_full * S_full := by
+              simp only [commutator_eq, Matrix.mul_sub, Matrix.mul_assoc]; abel
+          _ = SW_full * commutator U_full P_full + P_full * (SW_full * U_full) -
+                U_full * P_full * S_full := by rw [hSW_P, Matrix.mul_assoc]
+          _ = SW_full * commutator U_full P_full + P_full * U_full * S_full -
+                U_full * P_full * S_full := by rw [← hUS, ← Matrix.mul_assoc]
+          _ = SW_full * commutator U_full P_full - commutator U_full P_full * S_full := by
+              simp only [commutator_eq, Matrix.sub_mul]; abel
+          _ = SW_full * commutator U_full P_full -
+                (commutator U_full P_full * (S_full - S' i) +
+                  commutator U_full P_full * S' i) := by
+              rw [Matrix.mul_sub]; abel
+          _ = SW_full * commutator U_full P_full -
+                (commutator U_full P_full * (S_full - S' i) + S' i * commutator U_full P_full) := by
+              congr 2
+              simp only [commutator_eq, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_assoc]
+              have htL : U_full * (P_full * S' i) = S' i * (U_full * P_full) := by
+                rw [← hS'_P, ← Matrix.mul_assoc, ← hS'_U, Matrix.mul_assoc]
+              have htR : P_full * (U_full * S' i) = S' i * (P_full * U_full) := by
+                rw [← hS'_U, ← Matrix.mul_assoc, ← hS'_P, Matrix.mul_assoc]
+              rw [htL, htR]
+      have hcomm_kron : commutator (S i) P_A ⊗ₖ
+          (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) _ ℂ) =
+          commutator S_full P_full := by
+        simp only [commutator_eq, sub_kronecker, ← mul_kronecker_mul, Matrix.mul_one,
+          S_full, P_full]
+      rw [hcomm_kron, ← norm_applyOp_of_isometry hU_full_unit.1, ← applyOp_mul, hid,
+        applyOp_sub, applyOp_add, applyOp_mul, applyOp_mul, applyOp_mul]
+      have ht1 : ‖applyOp SW_full (applyOp (commutator U_full P_full) ψ')‖ ≤ 3 * ε := by
+        rw [norm_applyOp_of_isometry hSW_iso]; exact hcommUP_norm
+      have ht2 : ‖applyOp (commutator U_full P_full) (applyOp (S_full - S' i) ψ')‖ ≤ 4 * ε := by
+        have hpart2' : ‖applyOp (S_full - S' i) ψ'‖ ≤ 2 * ε := by
+          rw [applyOp_sub]; exact hpart2 i
+        linarith [hcommUP_2 (applyOp (S_full - S' i) ψ'), hpart2']
+      have ht3 : ‖applyOp (S' i) (applyOp (commutator U_full P_full) ψ')‖ ≤ 3 * ε := by
+        rw [norm_applyOp_of_isometry hS'_iso]; exact hcommUP_norm
+      linarith [norm_sub_le (applyOp SW_full (applyOp (commutator U_full P_full) ψ'))
+          (applyOp (commutator U_full P_full) (applyOp (S_full - S' i) ψ') +
+            applyOp (S' i) (applyOp (commutator U_full P_full) ψ')),
+        norm_add_le (applyOp (commutator U_full P_full) (applyOp (S_full - S' i) ψ'))
+          (applyOp (S' i) (applyOp (commutator U_full P_full) ψ'))]
+    have hPX_symm (P : Matrix ιA ιA ℂ) (Q : Matrix ιA ιA ℂ)
+        (h : ‖applyOp (commutator Q P ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ‖ ≤ ε) :
+        ‖applyOp (commutator P Q ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ‖ ≤ ε := by
+      have hneg : commutator P Q = - commutator Q P := by simp [commutator_eq]
+      simpa [hneg, neg_kronecker, applyOp_neg, norm_neg] using h
+    refine ⟨?_, ?_⟩
+    · have hX' : X'_A j = X_A j ⊗ₖ (1 : Matrix (Fin n → Bool) _ ℂ) := by
+        dsimp only [X'_A, U_A]
+        rw [liftAncOp_conjTranspose, ← liftAncOp_kronecker, liftAncOp_mul, liftAncOp_mul,
+          psiSwapU_conj_pauliX (hXA j) (hZA j) (hantiA j), liftAncOp_kronecker, qubitOp_one]
+      rw [hX']
+      exact hP_bound (X_A j) (hXA j) (hPX_symm _ _ (hcommA_XX i j hij))
+        (hPX_symm _ _ (hcommA_ZX i j hij))
+    · let QZ : Matrix ((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool))
+          ((ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ :=
+        ((1 : Matrix ιA ιA ℂ) ⊗ₖ qubitOp n j pauliZ) ⊗ₖ
+          (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ)
+      have hZ' : Z'_A j ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) _ ℂ) =
+          ((Z_A j ⊗ₖ (1 : Matrix (Fin n → Bool) _ ℂ)) ⊗ₖ 1) * QZ := by
+        dsimp only [Z'_A, U_A]
+        rw [liftAncOp_conjTranspose, ← liftAncOp_kronecker, liftAncOp_mul, liftAncOp_mul,
+          psiSwapU_conj_pauliZ (hXA j) (hZA j), liftAncOp_kronecker]
+        simp only [QZ, ← mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]
+      have hQZ_self (p : (ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)) :
+          QZ p p = if p.1.2 j = true then -1 else 1 := by
+        cases hxj : p.1.2 j <;> simp [QZ, kroneckerMap_apply, qubitOp_apply, pauliZ_apply, hxj]
+      have hQZ_ne {p q : (ιA × (Fin n → Bool)) × (Fin n → Bool × Bool)} (hpq : p ≠ q) :
+          QZ p q = 0 := by
+        simp only [QZ, kroneckerMap_apply, Matrix.one_apply, qubitOp_apply, pauliZ_apply]
+        by_cases h1 : p.1.1 = q.1.1
+        · by_cases h2 : ∀ k ≠ j, p.1.2 k = q.1.2 k
+          · by_cases h3 : p.2 = q.2
+            · have hxj : p.1.2 j ≠ q.1.2 j := fun h => hpq (Prod.ext (Prod.ext h1
+                (funext fun k => if hk : k = j then hk ▸ h else h2 k hk)) h3)
+              simp [hxj]
+            · simp [h3]
+          · simp [h2]
+        · simp [h1]
+      have hS_comm_QZ : S i * QZ = QZ * S i := by
+        have hU_QZ : (U_A i ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) _ ℂ)) * QZ =
+            QZ * (U_A i ⊗ₖ 1) := by
+          simp only [QZ, U_A, ← mul_kronecker_mul, Matrix.mul_one, liftAncOp_comm_ne hij]
+        have hUh_QZ : ((U_A i)ᴴ ⊗ₖ (1 : Matrix (Fin n → Bool × Bool) _ ℂ)) * QZ =
+            QZ * ((U_A i)ᴴ ⊗ₖ 1) := by
+          simp only [QZ, U_A, liftAncOp_conjTranspose, ← mul_kronecker_mul, Matrix.mul_one,
+            liftAncOp_comm_ne hij]
+        have hSW_QZ : psiSwapAnc1 n ιA i * QZ = QZ * psiSwapAnc1 n ιA i := by
+          ext ⟨⟨a1, x1⟩, y1⟩ ⟨⟨a2, x2⟩, y2⟩
+          rw [Matrix.mul_apply, Matrix.mul_apply,
+            Finset.sum_eq_single ((a2, x2), y2), Finset.sum_eq_single ((a1, x1), y1)]
+          · rw [hQZ_self, hQZ_self]
+            by_cases hc : a1 = a2 ∧ (∀ k ≠ i, x1 k = x2 k) ∧ (∀ k ≠ i, y1 k = y2 k) ∧
+                x1 i = (y2 i).1 ∧ (y1 i).1 = x2 i ∧ (y1 i).2 = (y2 i).2
+            · have hxj : x1 j = x2 j := hc.2.1 j hij.symm
+              simp only [psiSwapAnc1, hc]
+              by_cases hx : x2 j = true
+              · have hx1 : x1 j = true := hxj.trans hx
+                simp [hx, hx1, mul_comm]
+              · have hx1 : x1 j ≠ true := fun h => hx (hxj.symm.trans h)
+                simp [hx, hx1, mul_comm]
+            · simp [psiSwapAnc1, hc]
+          · intro r _ hr; simp [hQZ_ne hr.symm]
+          · intro hn; exact absurd (Finset.mem_univ _) hn
+          · intro r _ hr; simp [hQZ_ne hr]
+          · intro hn; exact absurd (Finset.mem_univ _) hn
+        dsimp only [S]
+        simp only [Matrix.mul_assoc, hU_QZ]
+        rw [← Matrix.mul_assoc (psiSwapAnc1 n ιA i) QZ, hSW_QZ, Matrix.mul_assoc,
+          ← Matrix.mul_assoc _ QZ, hUh_QZ, Matrix.mul_assoc]
+      have hQZ_fix : applyOp (QZ ⊗ₖ (1 : Matrix ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool))
+          ((ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)) ℂ)) ψ' = ψ' := by
+        ext p
+        rw [applyOp_apply, mulVec, dotProduct, Finset.sum_eq_single p]
+        · rw [kroneckerMap_apply, hQZ_self, Matrix.one_apply_eq, mul_one]
+          by_cases h0 : p.1.1.2 = (fun _ => false) ∧ p.2.1.2 = (fun _ => false)
+          · simp [h0.1]
+          · simp [ψ', psiAncillaExtendedState, h0]
+        · intro q _ hq
+          by_cases h1 : p.1 = q.1
+          · have h2 : p.2 ≠ q.2 := fun h => hq (Prod.ext h1 h).symm
+            simp [kroneckerMap_apply, h2]
+          · simp [kroneckerMap_apply, hQZ_ne h1]
         · intro hn; exact absurd (Finset.mem_univ _) hn
-      rw [conjTranspose_kronecker, conjTranspose_one, ← mul_kronecker_mul, hs1, Matrix.mul_one,
-        one_kronecker_one]
-    have hS2_iso : swapAnc2ᴴ * swapAnc2 = 1 := by
-      ext ⟨⟨p1, ⟨a1, b1⟩⟩, ⟨i1, c1⟩⟩ ⟨⟨p2, ⟨a2, b2⟩⟩, ⟨i2, c2⟩⟩
-      rw [Matrix.mul_apply, Matrix.one_apply]
-      simp only [conjTranspose_apply]
-      simp only [swapAnc2]
-      rw [Finset.sum_eq_single ((p1, (a1, c1)), (i1, b1))]
-      · by_cases h : ((p1, (a1, b1)), (i1, c1)) = ((p2, (a2, b2)), (i2, c2))
-        · simp only [Prod.mk.injEq] at h
-          rcases h with ⟨⟨rfl, rfl, rfl⟩, rfl, rfl⟩; simp
-        · have hne : ¬ (p1 = p2 ∧ a1 = a2 ∧ c1 = c2 ∧ i1 = i2 ∧ b1 = b2) := fun g =>
-            h (Prod.ext (Prod.ext g.1 (Prod.ext g.2.1 g.2.2.2.2)) (Prod.ext g.2.2.2.1 g.2.2.1))
-          simp [h, hne]
-      · intro q _ hq
-        by_cases h : q.1.1 = p1 ∧ q.1.2.1 = a1 ∧ q.1.2.2 = c1 ∧ q.2.1 = i1 ∧ q.2.2 = b1
-        · exfalso; exact hq (Prod.ext (Prod.ext h.1 (Prod.ext h.2.1 h.2.2.1))
-            (Prod.ext h.2.2.2.1 h.2.2.2.2))
-        · simp [h]
-      · intro hn; exact absurd (Finset.mem_univ _) hn
-    rw [← norm_applyOp_of_isometry hW1, applyOp_map_sub, ← applyOp_mul, ← applyOp_mul,
-      hWS1, hWS2, applyOp_mul, applyOp_mul]
-    have hsub_eq : applyOp (swapAnc1 ⊗ₖ (1 : Matrix (ιB × Bool) (ιB × Bool) ℂ)) (applyOp W ψ_ext) -
-        applyOp swapAnc2 (applyOp W ψ_ext) =
-        applyOp (swapAnc1 ⊗ₖ (1 : Matrix (ιB × Bool) (ιB × Bool) ℂ)) (applyOp W ψ_ext - targ_ext) -
-          applyOp swapAnc2 (applyOp W ψ_ext - targ_ext) := by
-      rw [applyOp_map_sub, applyOp_map_sub, hswap_targ]; abel
-    rw [hsub_eq]
-    calc ‖applyOp (swapAnc1 ⊗ₖ (1 : Matrix (ιB × Bool) (ιB × Bool) ℂ))
-              (applyOp W ψ_ext - targ_ext) -
-            applyOp swapAnc2 (applyOp W ψ_ext - targ_ext)‖
-        ≤ ‖applyOp (swapAnc1 ⊗ₖ (1 : Matrix (ιB × Bool) (ιB × Bool) ℂ))
-              (applyOp W ψ_ext - targ_ext)‖ +
-          ‖applyOp swapAnc2 (applyOp W ψ_ext - targ_ext)‖ := norm_sub_le _ _
-      _ = ‖applyOp W ψ_ext - targ_ext‖ + ‖applyOp W ψ_ext - targ_ext‖ := by
-          rw [norm_applyOp_of_isometry hS1_iso, norm_applyOp_of_isometry hS2_iso]
-      _ ≤ 2 * ε := by linarith
-  · -- Part 3: ‖[psiSwapU X_A Z_A, P ⊗ 1] ⊗ 1 · ψ_00‖ ≤ 3 ε
-    intro P hP hcommX hcommZ
-    let v₀ : EuclideanSpace ℂ (ιA × ιB) :=
-      applyOp (((-(2 : ℂ)⁻¹) • commutator P Z_A) ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ
-    let v₁ : EuclideanSpace ℂ (ιA × ιB) :=
-      applyOp (((2 : ℂ)⁻¹ • (X_A * commutator P Z_A - commutator P X_A * (1 - Z_A))) ⊗ₖ
-        (1 : Matrix ιB ιB ℂ)) ψ
-    have hv_entry (iA : ιA) (bA : Bool) (iB : ιB) (bB : Bool) :
-        (applyOp (commutator U_A (P ⊗ₖ (1 : Matrix Bool Bool ℂ)) ⊗ₖ
-          (1 : Matrix (ιB × Bool) (ιB × Bool) ℂ)) ψ_00).ofLp ((iA, bA), (iB, bB)) =
-        if bB = false then (if bA = false then v₀.ofLp (iA, iB) else v₁.ofLp (iA, iB)) else 0 := by
-      have hcomm_mat : commutator U_A (P ⊗ₖ (1 : Matrix Bool Bool ℂ)) =
-          U_A * (P ⊗ₖ 1) - (P ⊗ₖ 1) * U_A := commutator_eq _ _
-      rw [hcomm_mat, sub_kronecker, applyOp_sub, PiLp.sub_apply]
-      have hterm1 : (applyOp ((U_A * (P ⊗ₖ (1 : Matrix Bool Bool ℂ))) ⊗ₖ
-            (1 : Matrix (ιB × Bool) (ιB × Bool) ℂ)) ψ_00).ofLp ((iA, bA), (iB, bB)) =
-          if bB = false then
-            (if bA = false then (applyOp ((((2 : ℂ)⁻¹) • (1 + Z_A) * P) ⊗ₖ 1) ψ).ofLp (iA, iB)
-            else (applyOp ((X_A * (((2 : ℂ)⁻¹) • (1 - Z_A)) * P) ⊗ₖ 1) ψ).ofLp (iA, iB))
-          else 0 := by
-        simp only [applyOp_apply, mulVec, dotProduct, ψ_00, kroneckerMap_apply]
-        conv_lhs => rw [Fintype.sum_prod_type]
-        simp_rw [Fintype.sum_prod_type, Fintype.sum_bool]
-        simp only [Bool.true_eq_false, ↓reduceIte, false_and, and_false, and_self, mul_zero,
-          add_zero, zero_add, Finset.sum_const_zero, Matrix.mul_apply, Fintype.sum_prod_type,
-          Fintype.sum_bool, kroneckerMap_apply, Matrix.one_apply, U_A, psiSwapU_col_false]
-        cases bB
-        · cases bA <;> simp only [↓reduceIte, Bool.true_eq_false, mul_one,
-            Prod.mk.injEq, and_true]
-        · simp
-      have hterm2 : (applyOp (((P ⊗ₖ (1 : Matrix Bool Bool ℂ)) * U_A) ⊗ₖ
-            (1 : Matrix (ιB × Bool) (ιB × Bool) ℂ)) ψ_00).ofLp ((iA, bA), (iB, bB)) =
-          if bB = false then
-            (if bA = false then (applyOp ((P * (((2 : ℂ)⁻¹) • (1 + Z_A))) ⊗ₖ 1) ψ).ofLp (iA, iB)
-            else (applyOp ((P * (X_A * (((2 : ℂ)⁻¹) • (1 - Z_A)))) ⊗ₖ 1) ψ).ofLp (iA, iB))
-          else 0 := by
-        simp only [applyOp_apply, mulVec, dotProduct, ψ_00, kroneckerMap_apply]
-        conv_lhs => rw [Fintype.sum_prod_type]
-        simp_rw [Fintype.sum_prod_type, Fintype.sum_bool]
-        simp only [Bool.true_eq_false, ↓reduceIte, false_and, and_false, and_self, mul_zero,
-          add_zero, zero_add, Finset.sum_const_zero, Matrix.mul_apply, Fintype.sum_prod_type,
-          Fintype.sum_bool, kroneckerMap_apply, Matrix.one_apply, U_A, psiSwapU_col_false]
-        cases bB
-        · cases bA <;> simp only [↓reduceIte, Bool.true_eq_false, Bool.false_eq_true, mul_one,
-            mul_zero, zero_mul, add_zero, zero_add, Prod.mk.injEq, and_true]
-        · simp
-      rw [hterm1, hterm2]
-      cases bB
-      · simp only [↓reduceIte]
-        cases bA
-        · simp only [↓reduceIte]
-          dsimp only [v₀]
-          rw [← PiLp.sub_apply, ← applyOp_sub, ← sub_kronecker]
-          refine congrArg (fun M => (applyOp (M ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ).ofLp (iA, iB)) ?_
-          rw [commutator_eq, Matrix.smul_mul, Matrix.mul_smul, ← smul_sub, Matrix.add_mul,
-            Matrix.mul_add, Matrix.one_mul, Matrix.mul_one, neg_smul, ← smul_neg]
-          congr 1; abel
-        · simp only [Bool.true_eq_false, ↓reduceIte]
-          dsimp only [v₁]
-          rw [← PiLp.sub_apply, ← applyOp_sub, ← sub_kronecker]
-          refine congrArg (fun M => (applyOp (M ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ).ofLp (iA, iB)) ?_
-          rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_smul, ← smul_sub]
-          congr 1
-          simp only [commutator_eq, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one,
-            Matrix.mul_assoc]
-          abel
-      · simp
-    have hnorm_split : ‖applyOp (commutator U_A (P ⊗ₖ (1 : Matrix Bool Bool ℂ)) ⊗ₖ
-        (1 : Matrix (ιB × Bool) (ιB × Bool) ℂ)) ψ_00‖ ≤ ‖v₀‖ + ‖v₁‖ := by
-      have hsq : ‖applyOp (commutator U_A (P ⊗ₖ (1 : Matrix Bool Bool ℂ)) ⊗ₖ
-          (1 : Matrix (ιB × Bool) (ιB × Bool) ℂ)) ψ_00‖ ^ 2 = ‖v₀‖ ^ 2 + ‖v₁‖ ^ 2 := by
-        rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
-        conv_lhs => rw [Fintype.sum_prod_type]
-        simp_rw [Fintype.sum_prod_type, Fintype.sum_bool, hv_entry]
-        simp only [↓reduceIte, Bool.true_eq_false, norm_zero, zero_pow two_ne_zero,
-          zero_add, Finset.sum_add_distrib]
-        rw [add_comm]
-      have hle : ‖applyOp (commutator U_A (P ⊗ₖ (1 : Matrix Bool Bool ℂ)) ⊗ₖ
-          (1 : Matrix (ιB × Bool) (ιB × Bool) ℂ)) ψ_00‖ ^ 2 ≤ (‖v₀‖ + ‖v₁‖) ^ 2 := by
-        rw [hsq]; nlinarith [norm_nonneg v₀, norm_nonneg v₁]
-      exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp hle
-    have hv₀_le : ‖v₀‖ ≤ (1 / 2 : ℝ) * ε := by
-      dsimp only [v₀]
-      rw [smul_kronecker, applyOp_smul, norm_smul, show ‖(-(2 : ℂ)⁻¹)‖ = 1 / 2 by norm_num]
-      linarith
-    have hv₁_le : ‖v₁‖ ≤ (5 / 2 : ℝ) * ε := by
-      dsimp only [v₁]
-      rw [smul_kronecker, applyOp_smul, norm_smul, show ‖((2 : ℂ)⁻¹)‖ = 1 / 2 by norm_num,
-        sub_kronecker, applyOp_sub]
-      have hpartA : ‖applyOp ((X_A * commutator P Z_A) ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ‖ ≤ ε := by
-        rw [show (X_A * commutator P Z_A) ⊗ₖ (1 : Matrix ιB ιB ℂ) =
-            (X_A ⊗ₖ (1 : Matrix ιB ιB ℂ)) * (commutator P Z_A ⊗ₖ 1) by
-            rw [← mul_kronecker_mul, Matrix.mul_one],
-          applyOp_mul, @norm_applyOp_reflection _ _ instDecidableEqProd _
-            (hXA.kronecker (IsReflection.one (ι := ιB)))]
-        exact hcommZ
-      have hpartB :
-          ‖applyOp ((commutator P X_A * (1 - Z_A)) ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ‖ ≤ 4 * ε := by
-        have hdecomp : applyOp ((commutator P X_A * (1 - Z_A)) ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ =
-            applyOp (commutator P X_A ⊗ₖ (1 : Matrix ιB ιB ℂ))
-              (applyOp ((1 : Matrix ιA ιA ℂ) ⊗ₖ Z_B) ψ - applyOp (Z_A ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ) +
-            applyOp ((1 : Matrix ιA ιA ℂ) ⊗ₖ (1 - Z_B))
-              (applyOp (commutator P X_A ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ) := by
-          rw [applyOp_map_sub, ← applyOp_mul, ← applyOp_mul, ← applyOp_mul, ← applyOp_sub,
-            ← applyOp_add]
-          congr 1
-          simp only [← mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]
-          simp only [kronecker_sub, Matrix.mul_sub, Matrix.mul_one, sub_kronecker]
-          abel
-        rw [hdecomp]
-        have hcomm_op (w : EuclideanSpace ℂ (ιA × ιB)) :
-            ‖applyOp (commutator P X_A ⊗ₖ (1 : Matrix ιB ιB ℂ)) w‖ ≤ 2 * ‖w‖ := by
-          rw [commutator_eq, sub_kronecker, applyOp_sub]
-          have h1 := norm_sub_le (applyOp ((P * X_A) ⊗ₖ (1 : Matrix ιB ιB ℂ)) w)
-            (applyOp ((X_A * P) ⊗ₖ (1 : Matrix ιB ιB ℂ)) w)
-          have hn1 : ‖applyOp ((P * X_A) ⊗ₖ (1 : Matrix ιB ιB ℂ)) w‖ = ‖w‖ := by
-            rw [show (P * X_A) ⊗ₖ (1 : Matrix ιB ιB ℂ) =
-                (P ⊗ₖ (1 : Matrix ιB ιB ℂ)) * (X_A ⊗ₖ 1) by
-                rw [← mul_kronecker_mul, Matrix.mul_one],
-              applyOp_mul, @norm_applyOp_reflection _ _ instDecidableEqProd _
-                (hP.kronecker (IsReflection.one (ι := ιB))),
-              @norm_applyOp_reflection _ _ instDecidableEqProd _
-                (hXA.kronecker (IsReflection.one (ι := ιB)))]
-          have hn2 : ‖applyOp ((X_A * P) ⊗ₖ (1 : Matrix ιB ιB ℂ)) w‖ = ‖w‖ := by
-            rw [show (X_A * P) ⊗ₖ (1 : Matrix ιB ιB ℂ) =
-                (X_A ⊗ₖ (1 : Matrix ιB ιB ℂ)) * (P ⊗ₖ 1) by
-                rw [← mul_kronecker_mul, Matrix.mul_one],
-              applyOp_mul, @norm_applyOp_reflection _ _ instDecidableEqProd _
-                (hXA.kronecker (IsReflection.one (ι := ιB))),
-              @norm_applyOp_reflection _ _ instDecidableEqProd _
-                (hP.kronecker (IsReflection.one (ι := ιB)))]
-          linarith
-        have hZ_diff : ‖applyOp ((1 : Matrix ιA ιA ℂ) ⊗ₖ Z_B) ψ -
-            applyOp (Z_A ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ‖ ≤ ε := by
-          rw [norm_sub_rev, ← norm_applyOp_sub_reflection_eq
-            ((IsReflection.one (ι := ιA)).kronecker hZB), ← applyOp_mul, ← mul_kronecker_mul,
-            Matrix.one_mul, Matrix.mul_one]
-          exact hstabZ
-        have h1mZB (w : EuclideanSpace ℂ (ιA × ιB)) :
-            ‖applyOp ((1 : Matrix ιA ιA ℂ) ⊗ₖ (1 - Z_B)) w‖ ≤ 2 * ‖w‖ := by
-          rw [kronecker_sub, one_kronecker_one, applyOp_sub, applyOp_one]
-          have h1 := norm_sub_le w (applyOp ((1 : Matrix ιA ιA ℂ) ⊗ₖ Z_B) w)
-          rw [@norm_applyOp_reflection _ _ instDecidableEqProd _
-            ((IsReflection.one (ι := ιA)).kronecker hZB)] at h1
-          linarith
-        have ht1 : ‖applyOp (commutator P X_A ⊗ₖ (1 : Matrix ιB ιB ℂ))
-            (applyOp ((1 : Matrix ιA ιA ℂ) ⊗ₖ Z_B) ψ - applyOp (Z_A ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ)‖ ≤
-            2 * ε :=
-          le_trans (hcomm_op _) (mul_le_mul_of_nonneg_left hZ_diff zero_le_two)
-        have ht2 : ‖applyOp ((1 : Matrix ιA ιA ℂ) ⊗ₖ (1 - Z_B))
-            (applyOp (commutator P X_A ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ)‖ ≤ 2 * ε :=
-          le_trans (h1mZB _) (mul_le_mul_of_nonneg_left hcommX zero_le_two)
-        linarith [norm_add_le
-          (applyOp (commutator P X_A ⊗ₖ (1 : Matrix ιB ιB ℂ))
-            (applyOp ((1 : Matrix ιA ιA ℂ) ⊗ₖ Z_B) ψ - applyOp (Z_A ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ))
-          (applyOp ((1 : Matrix ιA ιA ℂ) ⊗ₖ (1 - Z_B))
-            (applyOp (commutator P X_A ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ))]
-      have hsub_le := norm_sub_le
-        (applyOp ((X_A * commutator P Z_A) ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ)
-        (applyOp ((commutator P X_A * (1 - Z_A)) ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ)
-      linarith
-    linarith
+      let BB := (ιB × (Fin n → Bool)) × (Fin n → Bool × Bool)
+      have hcomm_Z' : commutator (S i) (Z'_A j ⊗ₖ
+            (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ)) ⊗ₖ
+          (1 : Matrix BB BB ℂ) =
+          (commutator (S i) ((Z_A j ⊗ₖ (1 : Matrix (Fin n → Bool) (Fin n → Bool) ℂ)) ⊗ₖ
+            (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ)) ⊗ₖ
+            (1 : Matrix BB BB ℂ)) * (QZ ⊗ₖ (1 : Matrix BB BB ℂ)) := by
+        rw [hZ']
+        have hinner : commutator (S i)
+            (((Z_A j ⊗ₖ (1 : Matrix (Fin n → Bool) (Fin n → Bool) ℂ)) ⊗ₖ
+              (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ)) * QZ) =
+            commutator (S i) ((Z_A j ⊗ₖ (1 : Matrix (Fin n → Bool) (Fin n → Bool) ℂ)) ⊗ₖ
+              (1 : Matrix (Fin n → Bool × Bool) (Fin n → Bool × Bool) ℂ)) * QZ := by
+          simp only [commutator_eq, Matrix.sub_mul, Matrix.mul_assoc, hS_comm_QZ]
+        rw [hinner, ← mul_kronecker_mul, Matrix.mul_one]
+      rw [hcomm_Z', applyOp_mul, hQZ_fix]
+      exact hP_bound (Z_A j) (hZA j) (hPX_symm _ _ (hcommA_XZ i j hij))
+        (hPX_symm _ _ (hcommA_ZZ i j hij))
+  exact ⟨hpart1, hpart2, hpart3⟩
 
 end Papers.arxiv_1610_00771

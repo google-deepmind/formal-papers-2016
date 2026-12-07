@@ -15,10 +15,10 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Pul
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Conformal
 
 /-!
-# Equality Characterization in Theorem 6.2 (`arXiv:1611.08469v1`, Section 6)
+# Equality Characterization in Theorem 6.2 (`arXiv:1611.08469v2`, Section 6)
 
 Equality characterization of the Chen-type inequality Eq. (6.1) in Theorem 6.2 (
-`main.tex` lines 892–898 and 950–989) of Taştan (`arXiv:1611.08469v1`):
+`main.tex` lines 892–898 and 950–989) of Taştan (`arXiv:1611.08469v2`):
 
 - `manifoldSecondFundamentalForm_comp`: second fundamental form composition formula for `φ ∘ ι`;
 - `sliceBase`, `sliceFiber₁`, `sliceFiber₂` and their induced slice metric
@@ -36,7 +36,7 @@ Equality characterization of the Chen-type inequality Eq. (6.1) in Theorem 6.2 (
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:1611.08469v1`, Section 6):
+From `main.tex` (`arXiv:1611.08469v2`, Section 6):
 
 - Theorem 6.2 equality **a)–d)** (Eqs. (6.5)–(6.7)):
   `biwarped_base_slice_totallyGeodesic_iff`, `biwarped_fiber1_slice_totallyUmbilical_iff`,

@@ -54,7 +54,7 @@ Formalizes **Theorem 6.2(c)** (`lmcs_final.tex` lines 2475–2492) and **Example
      `{Real.exp 1}` nor the graph `{(x, Real.exp x) | x ∈ [0, 1]}` is definable in `S_0`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 
@@ -76,6 +76,7 @@ inductive ExpandedFormula (Atom : Type) : Type
   | existsReal : ℕ → ExpandedFormula Atom → ExpandedFormula Atom
 
 /-- Semantic evaluation of `ExpandedFormula Atom` over `S_0` given an atom evaluator. -/
+@[expose]
 noncomputable def ExpandedFormula.eval {Atom : Type} (evalAtom : SpecEnv → Atom → Prop) :
     SpecEnv → ExpandedFormula Atom → Prop
   | ρ, .base φ => φ.eval ExtInterp.empty ρ
@@ -87,6 +88,7 @@ noncomputable def ExpandedFormula.eval {Atom : Type} (evalAtom : SpecEnv → Ato
   | ρ, .existsReal k φ => ∃ r : ℝ, φ.eval evalAtom (ρ.setReal k r)
 
 /-- Free `(int, real, kleene)` variables of an `ExpandedFormula Atom`. -/
+@[expose]
 def ExpandedFormula.freeVars {Atom : Type} (fvAtom : Atom → List ℕ × List ℕ × List ℕ) :
     ExpandedFormula Atom → List ℕ × List ℕ × List ℕ
   | .base φ => φ.freeVars
@@ -107,12 +109,14 @@ def ExpandedFormula.freeVars {Atom : Type} (fvAtom : Atom → List ℕ × List �
       (f.1, f.2.1.filter (· ≠ k), f.2.2)
 
 /-- Closedness predicate for `ExpandedFormula Atom`. -/
+@[expose]
 def ExpandedFormula.IsClosed {Atom : Type} (fvAtom : Atom → List ℕ × List ℕ × List ℕ)
     (φ : ExpandedFormula Atom) : Prop :=
   let fv := φ.freeVars fvAtom
   fv.1 = [] ∧ fv.2.1 = [] ∧ fv.2.2 = []
 
 /-- Explicit bijection `ExpandedFormula Atom → ℕ` for any denumerable `Atom`. -/
+@[expose]
 def encodeExpandedFormula {Atom : Type} [Denumerable Atom] : ExpandedFormula Atom → ℕ
   | .base φ => 7 * Encodable.encode φ
   | .extra a => 7 * Encodable.encode a + 1
@@ -123,6 +127,7 @@ def encodeExpandedFormula {Atom : Type} [Denumerable Atom] : ExpandedFormula Ato
   | .existsReal k φ => 7 * Nat.pair k (encodeExpandedFormula φ) + 6
 
 /-- Inverse decoder `ℕ → ExpandedFormula Atom`. -/
+@[expose]
 def ofNatExpandedFormula {Atom : Type} [Denumerable Atom] (n : ℕ) : ExpandedFormula Atom :=
   let p := n / 7
   have hp : p < n ∨ n < 7 := by omega
@@ -382,6 +387,7 @@ private lemma freeVars_qfToSpecReal (t : QFArithTerm) :
       · exact lt_of_lt_of_le (ih₂.2 k h) (le_max_right _ _)⟩
 
 /-- Wraps `φ` with `∃ x₀ ... ∃ x_{n-1} : ℝ, guard 0 ∧ ... ∧ guard (n-1) ∧ φ`. -/
+@[expose]
 def wrapExistsRealNat {Atom : Type} (guard : ℕ → ExpandedFormula Atom) :
     ℕ → ExpandedFormula Atom → ExpandedFormula Atom
   | 0, φ => φ
@@ -400,6 +406,7 @@ private lemma primrec₂_wrapExistsRealNat {Atom : Type} [Denumerable Atom]
   | succ k ih => simp [wrapExistsRealNat, ih]
 
 /-- Updates real variables `0, ..., n - 1` of `ρ` to `(f 0 : ℝ), ..., (f (n - 1) : ℝ)`. -/
+@[expose]
 def setRealNatBlock (ρ : SpecEnv) (n : ℕ) (f : ℕ → ℕ) : SpecEnv :=
   { ρ with realVar := fun k ↦ if k < n then (f k : ℝ) else ρ.realVar k }
 
@@ -560,6 +567,7 @@ inductive SpecIntMulTerm : Type
   deriving DecidableEq, Repr
 
 /-- Evaluates a `SpecIntMulTerm` in `ℤ`. -/
+@[expose]
 def SpecIntMulTerm.eval (ρ : SpecEnv) : SpecIntMulTerm → ℤ
   | .zero => 0
   | .one => 1
@@ -569,6 +577,7 @@ def SpecIntMulTerm.eval (ρ : SpecEnv) : SpecIntMulTerm → ℤ
   | .mul a b => a.eval ρ * b.eval ρ
 
 /-- Free integer variable indices of a `SpecIntMulTerm`. -/
+@[expose]
 def SpecIntMulTerm.freeVars : SpecIntMulTerm → List ℕ
   | .zero | .one => []
   | .var k => [k]
@@ -664,10 +673,12 @@ instance instPrimcodableSpecIntMulTerm : Primcodable SpecIntMulTerm :=
 abbrev SpecIntMulFormula := ExpandedFormula (SpecIntMulTerm × SpecIntMulTerm)
 
 /-- Evaluation of `SpecIntMulFormula` in `S_0` expanded with `(ℤ, ·)`. -/
+@[expose]
 noncomputable def SpecIntMulFormula.eval (ρ : SpecEnv) (φ : SpecIntMulFormula) : Prop :=
   ExpandedFormula.eval (fun ρ' p ↦ p.1.eval ρ' = p.2.eval ρ') ρ φ
 
 /-- Closedness of a `SpecIntMulFormula`. -/
+@[expose]
 def SpecIntMulFormula.IsClosed (φ : SpecIntMulFormula) : Prop :=
   ExpandedFormula.IsClosed (fun p ↦ (p.1.freeVars ++ p.2.freeVars, [], [])) φ
 
@@ -872,10 +883,12 @@ theorem not_computablePred_specIntMul_sentence_truth :
 abbrev SpecIntPredFormula := ExpandedFormula SpecRealTerm
 
 /-- Evaluation of `SpecIntPredFormula`: extra atom `t` asserts `∃ z : ℤ, (z : ℝ) = t.eval ρ`. -/
+@[expose]
 noncomputable def SpecIntPredFormula.eval (ρ : SpecEnv) (φ : SpecIntPredFormula) : Prop :=
   ExpandedFormula.eval (fun ρ' t ↦ ∃ z : ℤ, (z : ℝ) = t.eval ρ') ρ φ
 
 /-- Closedness of a `SpecIntPredFormula`. -/
+@[expose]
 def SpecIntPredFormula.IsClosed (φ : SpecIntPredFormula) : Prop :=
   ExpandedFormula.IsClosed (fun t ↦ (t.freeVars.1, t.freeVars.2, [])) φ
 
@@ -921,12 +934,15 @@ theorem realInt_completeTheory_isUndecidable :
 abbrev SpecIntCastFormula := ExpandedFormula (SpecIntTerm × SpecRealTerm)
 
 /-- Evaluation of `SpecIntCastFormula`: extra atom `(t, r)` asserts `(t.eval ρ : ℝ) = r.eval ρ`. -/
+@[expose]
 noncomputable def SpecIntCastFormula.eval (ρ : SpecEnv) (φ : SpecIntCastFormula) : Prop :=
   ExpandedFormula.eval (fun ρ' p ↦ (p.1.eval ρ' : ℝ) = p.2.eval ρ') ρ φ
 
 /-- Closedness of a `SpecIntCastFormula`. -/
+@[expose]
 def SpecIntCastFormula.IsClosed (φ : SpecIntCastFormula) : Prop :=
-  ExpandedFormula.IsClosed (fun p ↦ (p.1.freeVars.1 ++ p.2.freeVars.1, p.2.freeVars.2, [])) φ
+  ExpandedFormula.IsClosed
+    (fun p ↦ (p.1.freeVars.1 ++ p.2.freeVars.1, p.1.freeVars.2 ++ p.2.freeVars.2, [])) φ
 
 /-- **Theorem 6.2(c), Bullet 2b**: expanding `S_0` with the coercion `ℤ ↪ ℝ` yields an undecidable
 first-order theory (`lmcs_final.tex` lines 2479–2480). -/
@@ -936,7 +952,8 @@ theorem not_computablePred_specIntCast_sentence_truth :
     .existsInt 0 (.and (.base (.intLe .zero (.var 0))) (.extra (.var 0, .var k)))
   refine ExpandedFormula.not_computablePred_closed_truth_of_natGuard
     (fun ρ' p ↦ (p.1.eval ρ' : ℝ) = p.2.eval ρ')
-    (fun p ↦ (p.1.freeVars.1 ++ p.2.freeVars.1, p.2.freeVars.2, [])) guard ?_ ?_ ?_
+    (fun p ↦ (p.1.freeVars.1 ++ p.2.freeVars.1, p.1.freeVars.2 ++ p.2.freeVars.2, []))
+    guard ?_ ?_ ?_
   · exact primrec₂_expanded_existsInt.comp (Primrec.const 0)
       (primrec₂_expanded_and.comp
         (Primrec.const (ExpandedFormula.base (.intLe .zero (.var 0))))

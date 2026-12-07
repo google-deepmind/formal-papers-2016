@@ -30,7 +30,7 @@ unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:1611.08469v1`, Section 5, Remark 5.1; Dillen–Nölker 1993,
+From `main.tex` (`arXiv:1611.08469v2`, Section 5, Remark 5.1; Dillen–Nölker 1993,
 *J. Reine Angew. Math.* 435, Remark 2.1): `dillenNolker_local_biwarped_splitting`.
 
 -/

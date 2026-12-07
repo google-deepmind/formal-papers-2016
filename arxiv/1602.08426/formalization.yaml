@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/1602.08426"
     source_category: "arxiv"
     arxiv: "1602.08426"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     doi: "10.19086/da.876"
     venue: "Discrete Analysis 2016:14"
 

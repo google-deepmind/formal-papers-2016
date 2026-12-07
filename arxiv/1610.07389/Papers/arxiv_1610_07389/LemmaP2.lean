@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Akihiro Munemasa and Pritta Etriana Putri, "Transforming a matrix into a standard form",
-arXiv:1610.07389 (v1), https://arxiv.org/abs/1610.07389. Original paper copyright (c) 2016
+arXiv:1610.07389 (v2), https://arxiv.org/abs/1610.07389. Original paper copyright (c) 2016
 Akihiro Munemasa and Pritta Etriana Putri, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5; see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -14,7 +14,7 @@ public import Papers.arxiv_1610_07389.LemmaP1
 /-!
 # Lemma 2.2
 
-Formalization of Lemma 2.2 from `arXiv:1610.07389v1` (Section 2, lines 279–328):
+Formalization of Lemma 2.2 from `arXiv:1610.07389v2` (Section 2, lines 279–328):
 for any $A_1 \in T_0^{m \times n_1}$ and $A_2 \in T_0^{m \times n_2}$, there exist monomial
 $T_0$-matrices $M_1 \in \mathbb{M}_m$ and $M_2 \in \mathbb{M}_{n_2}$ such that
 $\begin{bmatrix} M_1 A_1 & M_1 A_2 M_2 \end{bmatrix}$ satisfies `(S1)` and `(S4)`, and
@@ -28,7 +28,7 @@ All declarations live in `namespace Papers.arxiv_1610_07389`:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1610.07389v1`):
+- `main.tex` (`arXiv:1610.07389v2`):
   - Section 2, Lemma 2.2 (lines 279–328): `lemma_P2`.
 -/
 

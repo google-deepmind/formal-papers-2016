@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeremy Tillay, "Spectra of Half-Infinite
-   Quantum Graph Tubes", arXiv:1601.05029 (v1), https://arxiv.org/abs/1601.05029. Original paper
+   Quantum Graph Tubes", arXiv:1601.05029 (v2), https://arxiv.org/abs/1601.05029. Original paper
    copyright (c) 2016 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ import TauCeti.Geometry.Sphere.LinearIsometry
 This module formalizes the oblique cut geometry, staircase boundary node count, self-adjoint
 unitary boundary conditions, auxiliary sine modes, and linear scattering matrix system for
 half-infinite quantum graph tubes in Jeremy Tillay's *Spectra of Half-Infinite Quantum Graph
-Tubes* (`arXiv:1601.05029v1`), under standard Lean axioms.
+Tubes* (`arXiv:1601.05029v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -97,7 +97,7 @@ theorem coprime_segment_avoids_lattice {α β : ℕ} (hα : 0 < α) (hβ : 0 < �
 
 /-- Ceiling column index `⌈α * n / β⌉ = (α * n + β - 1) / β` of the `n`-th staircase vertex along
 the cut of slope `β / α`. -/
-def staircaseCol (α β n : ℕ) : ℕ :=
+@[expose] def staircaseCol (α β n : ℕ) : ℕ :=
   (α * n + β - 1) / β
 
 /-- Unapplied definitional equation for `staircaseCol`. -/
@@ -248,11 +248,20 @@ theorem staircase_boundary_cut_edges {α β : ℕ} (hα : 0 < α) (hαβ : α �
 /-- Period-`β` staircase boundary cut edges `((m, k), dir)` leaving `inHalfTube α β`: the `β`
 horizontal edges entering `(staircaseCol α β n, n)` from the left (`dir = false`) together with the
 `α` vertical edges entering from above (`dir = true`) at staircase corners. -/
-def staircaseCutEdges (α β : ℕ) : Finset ((ℤ × ℤ) × Bool) :=
+@[expose] def staircaseCutEdges (α β : ℕ) : Finset ((ℤ × ℤ) × Bool) :=
   ((Finset.range β).image fun n ↦ (((staircaseCol α β n : ℤ) - 1, (n : ℤ)), false)) ∪
     (((Finset.range β).filter fun n ↦
       (β : ℤ) * (staircaseCol α β n : ℤ) < (α : ℤ) * ((n : ℤ) + 1)).image
       fun n ↦ (((staircaseCol α β n : ℤ), (n : ℤ) + 1), true))
+
+/-- Unapplied definitional equation for `staircaseCutEdges`. -/
+theorem staircaseCutEdges_def :
+    staircaseCutEdges = fun α β : ℕ ↦
+      ((Finset.range β).image fun n ↦ (((staircaseCol α β n : ℤ) - 1, (n : ℤ)), false)) ∪
+        (((Finset.range β).filter fun n ↦
+          (β : ℤ) * (staircaseCol α β n : ℤ) < (α : ℤ) * ((n : ℤ) + 1)).image
+          fun n ↦ (((staircaseCol α β n : ℤ), (n : ℤ) + 1), true)) := by
+  rfl
 
 /-- When `0 < α ≤ β`, the period-`β` staircase boundary has exactly `α + β` cut edges, each
 connecting an exterior source vertex (`¬ inHalfTube`) to a staircase target (`inHalfTube`). -/
@@ -1054,8 +1063,9 @@ theorem ncard_dispCond1_le_of_lt {α β δ : ℕ} (hα : 0 < α) (hαβ : α < �
 theorem dispCond1_inv_iff (α β δ : ℕ) (μ z₁ z₂ : ℂ) :
     dispCond1 α β δ μ z₁⁻¹ z₂⁻¹ ↔ dispCond1 α β δ μ z₁ z₂ := by
   have haux : ∀ u v : ℂ, dispCond1 α β δ μ u v → dispCond1 α β δ μ u⁻¹ v⁻¹ := by
-    rintro u v ⟨hu, hv, hpow, hcos⟩
-    refine ⟨inv_ne_zero hu, inv_ne_zero hv, ?_, ?_⟩
+    intro u v huv
+    rcases (dispCond1_iff α β δ μ u v).mp huv with ⟨hu, hv, hpow, hcos⟩
+    refine (dispCond1_iff α β δ μ u⁻¹ v⁻¹).mpr ⟨inv_ne_zero hu, inv_ne_zero hv, ?_, ?_⟩
     · rw [inv_pow, inv_pow, ← mul_inv, hpow, inv_one]
     · rw [inv_inv, inv_inv]
       linear_combination hcos

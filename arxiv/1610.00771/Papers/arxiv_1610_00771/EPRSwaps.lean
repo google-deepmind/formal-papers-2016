@@ -472,7 +472,7 @@ theorem bobSwapOnAliceAncilla_isReflection {ιA ιB : Type*}
 
 /-! ### Lemmas 2.5 and 2.6 -/
 
-/-- **Lemma 2.5**:
+/-- **Lemma 2.5** (`main.tex:466–468`):
 `‖(S_i)_{AA'} |ψ'⟩ - (S'_i)_{BA'} |ψ'⟩‖ ≤ 2 ε`. -/
 theorem pull_swap_from_alice_to_bob {ιA ιB : Type*}
     [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB] {n : ℕ}
@@ -672,7 +672,7 @@ theorem pull_swap_from_alice_to_bob {ιA ιB : Type*}
     (by norm_num)) ?_
   linarith
 
-/-- **Lemma 2.6**:
+/-- **Lemma 2.6** (`main.tex:480–482`):
 for `i ≠ j` and `P_A` either `X_A` or `Z_A`, `‖[S_i, P_j ⊗ 1]_{AA'} |ψ'⟩‖ ≤ 3 ε`. -/
 theorem pauli_swap_commute_on_different_qubits {ιA ιB : Type*}
     [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB] {n : ℕ}

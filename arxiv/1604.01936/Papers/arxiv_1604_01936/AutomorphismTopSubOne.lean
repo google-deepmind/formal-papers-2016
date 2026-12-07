@@ -53,7 +53,7 @@ open scoped Matrix LinearAlgebra.Projectivization
 section TopAndSubOneAutomorphisms
 
 /-- Exact characterization of `Aut(X_n)` inside `projHypersurfaceAut` (Theorem 1.5,
-`Thesis.tex:104`). -/
+label: `auttheorem`, `Thesis.tex:104`). -/
 theorem mem_projHypersurfaceAut_normalFormMatrix_self_iff {k : Type*} [Field k] (p : ℕ)
     [Fact p.Prime] [CharP k p] {e : ℕ} (he : 0 < e) {n : ℕ}
     (g : Matrix.ProjGenLinGroup (Fin (n + 1)) k) :
@@ -431,7 +431,7 @@ private lemma autSubOne_hermitian_eq {k : Type*} [Field k] {q n : ℕ} (hq : 0 <
       zero_pow hq.ne', mul_zero, zero_mul, Finset.sum_const_zero, add_zero, hW_col_last]
 
 /-- Exact characterization of `Aut(X_{n-1})` inside `projHypersurfaceAut` for `1 ≤ n`
-(Theorem 1.5, `Thesis.tex:105`). -/
+(Theorem 1.5, label: `auttheorem`, `Thesis.tex:105`). -/
 theorem mem_projHypersurfaceAut_normalFormMatrix_sub_one_iff {k : Type*} [Field k] (p : ℕ)
     [Fact p.Prime] [CharP k p] {e : ℕ} (he : 0 < e) {n : ℕ} (hn : 1 ≤ n)
     (g : Matrix.ProjGenLinGroup (Fin (n + 1)) k) :
@@ -468,7 +468,7 @@ theorem mem_projHypersurfaceAut_normalFormMatrix_sub_one_iff {k : Type*} [Field 
     exact (mk_mem_projHypersurfaceAut_hermitianPoly_iff p he _ _).mp hmem
 
 /-- Exact characterization of `Aut(X_{n-1})` as point-set stabilizer `projLocusStab` for `2 ≤ n`
-over an algebraically closed field (Theorem 1.5, `Thesis.tex:105`). -/
+over an algebraically closed field (Theorem 1.5, label: `auttheorem`, `Thesis.tex:105`). -/
 theorem mem_projLocusStab_normalFormMatrix_sub_one_iff {k : Type*} [Field k] [IsAlgClosed k]
     (p : ℕ) [Fact p.Prime] [CharP k p] {e : ℕ} (he : 0 < e) {n : ℕ} (hn : 2 ≤ n)
     (g : Matrix.ProjGenLinGroup (Fin (n + 1)) k) :
@@ -521,11 +521,12 @@ private lemma autSubOne_one_extract_of_diag {k : Type*} [Field k] {p e : ℕ}
   fin_cases i <;> fin_cases j <;>
     simp [coe_autSubOneBlockGL, autSubOneBlockMat_apply, hM₀_01, hM₀_10, hM₀_11, β]
 
-/-- Exact characterization of `projLocusStab` for `n = 1, s = 0` (`X_0^1 : x_1 x_0^q = 0`):
-over any field `k` with `q = p ^ e`, a class `g ∈ PGL_2(k)` stabilizes `X_0^1` as a point set
-iff it is either diagonal `[autSubOneBlockGL (le_refl 1) T β]` (lying in `projHypersurfaceAut`)
-or anti-diagonal `[swapGL 0 1 * autSubOneBlockGL (le_refl 1) T β]` (swapping `[1 : 0]` and
-`[0 : 1]`, outside `projHypersurfaceAut` when `0 < e`). -/
+/-- Exact characterization of `projLocusStab` for `n = 1, s = 0` (`X_0^1 : x_1 x_0^q = 0`,
+Theorem 1.5, `Thesis.tex:34, 83, 105`): over any field `k` with `q = p ^ e`, a
+class `g ∈ PGL_2(k)` stabilizes `X_0^1` as a point set iff it is either diagonal
+`[autSubOneBlockGL (le_refl 1) T β]` (lying in `projHypersurfaceAut`) or anti-diagonal
+`[swapGL 0 1 * autSubOneBlockGL (le_refl 1) T β]` (swapping `[1 : 0]` and `[0 : 1]`, outside
+`projHypersurfaceAut` when `0 < e`). -/
 theorem mem_projLocusStab_normalFormMatrix_one_zero_iff {k : Type*} [Field k] (p : ℕ)
     [Fact p.Prime] {e : ℕ}
     (g : Matrix.ProjGenLinGroup (Fin 2) k) :
@@ -640,7 +641,7 @@ theorem mem_projLocusStab_normalFormMatrix_one_zero_iff {k : Type*} [Field k] (p
       exact ⟨by simp [hM_eq, Matrix.mul_apply, coe_swapGL, autSubOneBlockMat_apply],
         by simp [hM_eq, Matrix.mul_apply, coe_swapGL, autSubOneBlockMat_apply]⟩
 
-/-- **Counterexample for `Aut(X_{n-1})` at `n = 1` (`Thesis.tex:34, 83, 105`)**:
+/-- **Counterexample for `Aut(X_{n-1})` at `n = 1`** (Theorem 1.5, `Thesis.tex:34, 83, 105`):
 because `X_0^1 : x_1 x_0^q = 0` is non-squarefree with point set `{[1 : 0], [0 : 1]} ⊂ ℙ¹`,
 `[swapGL 0 1] ∈ projLocusStab` stabilizes `X_0^1` as a point set while lying outside
 `projHypersurfaceAut` and failing the diagonal `autSubOneBlockGL` form stated in

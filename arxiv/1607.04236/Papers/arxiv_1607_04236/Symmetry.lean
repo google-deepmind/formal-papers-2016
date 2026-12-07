@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Urban Larsson, Israel Rocha,
-"Eternal Picaria", arXiv:1607.04236 (v1), https://arxiv.org/abs/1607.04236.
+"Eternal Picaria", arXiv:1607.04236 (v2), https://arxiv.org/abs/1607.04236.
 Original paper copyright (c) 2016 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import Papers.arxiv_1607_04236.Game
 Action of the dihedral group `DihedralGroup 4` of the square on Picaria cells, the move graph,
 winning lines, boards, positions, and game-theoretic outcomes, together with the `8`-element Loop
 and Dual-Loop position orbits and their phase-two color-swap duality, formalized for Urban Larsson
-and Israel Rocha, *Eternal Picaria* (`arXiv:1607.04236v1`).
+and Israel Rocha, *Eternal Picaria* (`arXiv:1607.04236v2`).
 
 ## Main declarations
 - **Cell, graph, and winning-line symmetries**: `Papers.arxiv_1607_04236.rotCell`,
@@ -47,10 +47,10 @@ and Israel Rocha, *Eternal Picaria* (`arXiv:1607.04236v1`).
   `Papers.arxiv_1607_04236.isDualLoopPosition_swapColors_iff`.
 
 ## Source correspondence
-- `arXiv:1607.04236v1`, Section 2.1 (corner and side-midpoint symmetry reductions in Theorem 1):
+- `arXiv:1607.04236v2`, Section 2.1 (corner and side-midpoint symmetry reductions in Theorem 1):
   `IsCornerCell.exists_smul_eq`, `IsSideCell.exists_smul_eq`, `canForceWin_smul_iff`,
   `canPreventWin_smul_iff`, `isDraw_smul_iff`.
-- `arXiv:1607.04236v1`, Section 2.2 (Loop and dual Loop configurations, Lemmas 2 and 3):
+- `arXiv:1607.04236v2`, Section 2.2 (Loop and dual Loop configurations, Lemmas 2 and 3):
   `loopPosition`, `IsLoopPosition`, `loopPositions`, `dualLoopPosition`, `IsDualLoopPosition`,
   `dualLoopPositions`, `swapColors_loopPosition`.
 -/

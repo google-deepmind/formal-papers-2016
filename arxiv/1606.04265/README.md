@@ -1,5 +1,7 @@
 # Determinant Approach to the 2-Iterated $q$-Appell and Mixed Type $q$-Appell Polynomials
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Subuhi Khan and Mumtaz Riyasat, *"Determinant approach to the 2-Iterated
 $q$-Appell and mixed type $q$-Appell polynomials"*, `arXiv:1606.04265v1` (14 June 2016).
 
@@ -39,9 +41,9 @@ compiling Lean declarations on canonical carriers satisfying the standing assump
      $\frac{2 t}{e_q(t) + t - 1}$ (extended by $1$ at $t = 0$) rather than $\frac{2 t}{e_q(t) + 1}$.
 * **Formalization and compiling witnesses**:
   Both conventions and all resulting 2-iterated and mixed-type families are formalized explicitly
-  side-by-side in `Papers/arxiv-1606.04265/SpecialPolynomials.lean`,
-  `Papers/arxiv-1606.04265/SpecialDeterminants.lean`, and
-  `Papers/arxiv-1606.04265/GeneratingFunctions.lean`:
+  side-by-side in `Papers/arxiv_1606_04265/SpecialPolynomials.lean`,
+  `Papers/arxiv_1606_04265/SpecialDeterminants.lean`, and
+  `Papers/arxiv_1606_04265/GeneratingFunctions.lean`:
   - Generating-function convention (`*Egf*`): `Papers.arxiv_1606_04265.qGenocchiEgfNum`,
     `Papers.arxiv_1606_04265.qGenocchiEgfPoly`, `Papers.arxiv_1606_04265.qGenocchiEgfPoly_succ`,
     `Papers.arxiv_1606_04265.hasSum_qGenocchiEgfPoly_egf`,
@@ -79,7 +81,7 @@ compiling Lean declarations on canonical carriers satisfying the standing assump
   $(1 + q)^2$ from Table 6 (and in $G_{4, q}(x)$, `[4]_q` is typeset as `[4]-q` and $2 q^3 + q^2$
   as $2 q^3 + q^4$).
 * **Formalization and compiling witnesses**:
-  `Papers/arxiv-1606.04265/LowDegreeTables.lean` proves all general-$q$ closed forms for $B_{n, q}$,
+  `Papers/arxiv_1606_04265/LowDegreeTables.lean` proves all general-$q$ closed forms for $B_{n, q}$,
   $E_{n, q}$, $B_{n, q}(x)$, and $E_{n, q}(x)$ ($n = 1, 2, 3, 4$), the exact closed forms under
   both `*Det*` and `*Egf*` conventions, and the witnesses
   `Papers.arxiv_1606_04265.qGenocchiNum_table6_discrepancy_half` and
@@ -124,7 +126,7 @@ compiling Lean declarations on canonical carriers satisfying the standing assump
     `Papers.arxiv_1606_04265.qBernoulliEulerPoly_half_four`,
     `Papers.arxiv_1606_04265.iteratedQEulerPoly_half_table8_discrepancy`, and
     `Papers.arxiv_1606_04265.qBernoulliEulerPoly_half_table8_discrepancy` in
-    `Papers/arxiv-1606.04265/LowDegreeTables.lean`.
+    `Papers/arxiv_1606_04265/LowDegreeTables.lean`.
   - Certified real and complex root counts, interval enclosures, and Table 9 / Table 10 witnesses:
     `Papers.arxiv_1606_04265.roots_iteratedQEulerPoly_half_two`,
     `Papers.arxiv_1606_04265.roots_iteratedQEulerPoly_half_three`,
@@ -132,7 +134,7 @@ compiling Lean declarations on canonical carriers satisfying the standing assump
     `Papers.arxiv_1606_04265.roots_qBernoulliEulerPoly_half_two`,
     `Papers.arxiv_1606_04265.count_nonreal_roots_map_complex_conj`, and
     `Papers.arxiv_1606_04265.table10_cubic_conjugate_sign_discrepancy` in
-    `Papers/arxiv-1606.04265/PolynomialZeros.lean`.
+    `Papers/arxiv_1606_04265/PolynomialZeros.lean`.
 
 ---
 
@@ -154,7 +156,7 @@ compiling Lean declarations on canonical carriers satisfying the standing assump
   `Papers.arxiv_1606_04265.card_real_add_nonreal_roots_iteratedQAppellSeq`,
   `Papers.arxiv_1606_04265.card_toFinset_real_add_nonreal_roots_iteratedQAppellSeq_of_separable`, and
   `Papers.arxiv_1606_04265.exists_iteratedQAppellSeq_distinct_roots_lt_degree` in
-  `Papers/arxiv-1606.04265/IteratedQAppell.lean`.
+  `Papers/arxiv_1606_04265/IteratedQAppell.lean`.
 
 ## Source & Attribution
 

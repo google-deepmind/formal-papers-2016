@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos Rojas Mena, "$\tau$-Norm-Perfect and
-   $\tau$-Perfect Eisenstein Integers for $\tau=\omega+2$ and $2$", arXiv:1608.00157 (v1),
-   https://arxiv.org/abs/1608.00157v1. Public domain dedication under CC0 1.0
+   $\tau$-Perfect Eisenstein Integers for $\tau=\omega+2$ and $2$", arXiv:1608.00157 (v2),
+   https://arxiv.org/abs/1608.00157v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See README.md.
@@ -14,7 +14,7 @@ public import Papers.arxiv_1608_00157.Sigma
 /-!
 # Norm Inequalities for Complex Geometric Series and $\sigma(\eta)$
 
-Section 3 norm inequalities from `Perfect.ltx` (`arXiv:1608.00157v1`) used throughout the
+Section 3 norm inequalities from `Perfect.ltx` (`arXiv:1608.00157v2`) used throughout the
 classification of $\tau$-norm-perfect Eisenstein integers.
 
 ## Main declarations
@@ -31,7 +31,7 @@ classification of $\tau$-norm-perfect Eisenstein integers.
 
 ## Source correspondence
 
-- `Perfect.ltx` (`arXiv:1608.00157v1`), Section 3:
+- `Perfect.ltx` (`arXiv:1608.00157v2`), Section 3:
   - Lemma 3.2: `lemma_main_inequality`.
   - Corollary 3.3: `corollary_to_main_inequality` and its cleared-denominator integer forms
     `eisensteinNorm_sigma_prime_pow_gt` and `eisensteinNorm_sigma_prime_pow_ge_of_im_le`.

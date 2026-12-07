@@ -51,7 +51,7 @@ Section 1.2 & Section 2.1–2.3):
   `isLeast_fixedPoints_whileOp`, `val_mem_whileLfp_iff`, `bot_mem_whileLfp_iff`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 
@@ -69,12 +69,14 @@ instance : Fintype Kleene where
   complete x := by cases x <;> simp
 
 /-- Strong Kleene negation `¬̂` (`Examples 2.1(3)`). -/
+@[expose]
 def Kleene.kneg : Kleene → Kleene
   | .tt => .ff
   | .ff => .tt
   | .uu => .uu
 
 /-- Strong Kleene conjunction `∧̂` (`Examples 2.1(3)`): `false ∧̂ unknown = false`. -/
+@[expose]
 def Kleene.kland : Kleene → Kleene → Kleene
   | .tt, b => b
   | .ff, _ => .ff
@@ -82,6 +84,7 @@ def Kleene.kland : Kleene → Kleene → Kleene
   | .uu, _ => .uu
 
 /-- Strong Kleene disjunction `∨̂` (`Examples 2.1(3)`): `true ∨̂ unknown = true`. -/
+@[expose]
 def Kleene.klor : Kleene → Kleene → Kleene
   | .tt, _ => .tt
   | .ff, b => b
@@ -108,12 +111,15 @@ theorem Kleene.klor_comm (a b : Kleene) : a.klor b = b.klor a := by
   cases a <;> cases b <;> rfl
 
 /-- Kleenean-valued integer equality `= : ℤ × ℤ → 𝕂` (`Examples 2.1(4)`). -/
+@[expose]
 def intEqK (a b : ℤ) : Kleene := if a = b then .tt else .ff
 
 /-- Kleenean-valued integer comparison `≤ : ℤ × ℤ → 𝕂` (`Examples 2.1(4)`). -/
+@[expose]
 def intLeK (a b : ℤ) : Kleene := if a ≤ b then .tt else .ff
 
 /-- Kleenean-valued real comparison `⋖ : ℝ × ℝ → 𝕂` (`Equation (1.1)`, `Examples 2.1(7)`). -/
+@[expose]
 noncomputable def ercLt (x y : ℝ) : Kleene :=
   if x < y then .tt else if y < x then .ff else .uu
 
@@ -135,6 +141,7 @@ noncomputable def ercLt (x y : ℝ) : Kleene :=
   · simp [le_antisymm (not_lt.mp h2) (not_lt.mp h1)]
 
 /-- Precision embedding `ι(p) = 2^p : ℤ → ℝ` (`Examples 2.1(6)`). -/
+@[expose]
 noncomputable def iota (p : ℤ) : ℝ := (2 : ℝ) ^ p
 
 theorem iota_def (p : ℤ) : iota p = (2 : ℝ) ^ p := rfl
@@ -164,6 +171,7 @@ inductive Flat (X : Type*) : Type _
 namespace Flat
 
 /-- Flat information ordering `x ≤ y ↔ x = ⊥ ∨ x = y`. -/
+@[expose]
 def le {X : Type*} (a b : Flat X) : Prop := a = .bot ∨ a = b
 
 instance {X : Type*} : PartialOrder (Flat X) where
@@ -197,6 +205,7 @@ theorem val_le_val_iff {X : Type*} {x y : X} :
   simp [le_iff]
 
 /-- Converts a flat-domain function `f : X → Flat Y` to a `PFun` (`Remark 2.6(1)`). -/
+@[expose]
 def toPFun {X Y : Type*} (f : X → Flat Y) : X →. Y :=
   fun x ↦
     match f x with
@@ -209,6 +218,7 @@ def toPFun {X Y : Type*} (f : X → Flat Y) : X →. Y :=
   cases h : f x <;> simp [eq_comm]
 
 /-- Converts a `PFun` to a flat-domain function (`Remark 2.6(1)`). -/
+@[expose]
 noncomputable def ofPFun {X Y : Type*} (f : X →. Y) : X → Flat Y :=
   fun x ↦ by
     classical
@@ -236,6 +246,7 @@ end Flat
 /-! ### 3. Egli–Milner Ordering and Plotkin Powerdomain `ℙ(X_⊥)` -/
 
 /-- Egli–Milner ordering on subsets of a flat domain `X_⊥` (`Section 2.3`). -/
+@[expose]
 def EgliMilnerLe {X : Type*} (p q : Set (Flat X)) : Prop :=
   (∀ x ∈ p, ∃ y ∈ q, x ≤ y) ∧ (∀ y ∈ q, ∃ x ∈ p, x ≤ y)
 
@@ -360,6 +371,7 @@ theorem eq_of_le_of_bot_notMem {X : Type*} {p q : PlotkinFlat X} (hpq : p ≤ q)
   (le_iff.mp hpq).2 hb
 
 /-- Singleton bottom element `{⊥}` in `ℙ(X_⊥)`. -/
+@[expose]
 def botElem (X : Type*) : PlotkinFlat X where
   carrier := {Flat.bot}
   nonempty := ⟨Flat.bot, rfl⟩
@@ -376,6 +388,7 @@ instance {X : Type*} : OrderBot (PlotkinFlat X) where
   Iff.rfl
 
 /-- Singleton proper element `{x}` in `ℙ(X_⊥)`. -/
+@[expose]
 def pure {X : Type*} (x : X) : PlotkinFlat X where
   carrier := {Flat.val x}
   nonempty := ⟨Flat.val x, rfl⟩
@@ -385,6 +398,7 @@ def pure {X : Type*} (x : X) : PlotkinFlat X where
     a ∈ pure x ↔ a = Flat.val x := Iff.rfl
 
 /-- Embedding `f‡(x) = {f(x)}` of a flat-domain function into `ℙ(Y_⊥)` (`Section 2.3`). -/
+@[expose]
 def embed {X Y : Type*} (f : X → Flat Y) (x : X) : PlotkinFlat Y where
   carrier := {f x}
   nonempty := ⟨f x, rfl⟩
@@ -394,6 +408,7 @@ def embed {X Y : Type*} (f : X → Flat Y) (x : X) : PlotkinFlat Y where
     a ∈ embed f x ↔ a = f x := Iff.rfl
 
 /-- Explicit supremum of an `ω`-chain in `ℙ(X_⊥)`. -/
+@[expose]
 noncomputable def chainSup {X : Type*} (u : ℕ → PlotkinFlat X) : PlotkinFlat X := by
   classical
   exact if h : ∃ n, Flat.bot ∉ u n then
@@ -520,11 +535,13 @@ theorem bot_mem_omegaSup_iff {X : Type*} {u : ℕ → PlotkinFlat X} (hu : Monot
 /-! ### 4. Kleisli Extensions (`f†`, `f^{†₁}`) and Continuity -/
 
 /-- Underlying carrier of `PlotkinFlat.ext f p`. -/
+@[expose]
 def extCarrier {X Y : Type*} (f : X → PlotkinFlat Y) (p : PlotkinFlat X) : Set (Flat Y) :=
   {b : Flat Y |
     (b = .bot ∧ Flat.bot ∈ p) ∨ ∃ x : X, Flat.val x ∈ p ∧ b ∈ f x}
 
 /-- Unary Kleisli extension `f† : ℙ(X_⊥) → ℙ(Y_⊥)` of `f : X → ℙ(Y_⊥)` (`Section 2.3`). -/
+@[expose]
 def ext {X Y : Type*} (f : X → PlotkinFlat Y) (p : PlotkinFlat X) : PlotkinFlat Y where
   carrier := extCarrier f p
   nonempty := by
@@ -711,6 +728,7 @@ theorem ext_omegaContinuous_right {X Y Z : Type*} (f : X → PlotkinFlat Y) :
           exact hnb (heq ▸ hby)
 
 /-- Underlying carrier of `PlotkinFlat.extPair f p q`. -/
+@[expose]
 def extPairCarrier {X Y Z : Type*} (f : X → Y → PlotkinFlat Z)
     (p : PlotkinFlat X) (q : PlotkinFlat Y) : Set (Flat Z) :=
   {c : Flat Z |
@@ -719,6 +737,7 @@ def extPairCarrier {X Y Z : Type*} (f : X → Y → PlotkinFlat Z)
 
 /-- Symmetric binary Kleisli extension `f† : ℙ(X_⊥) × ℙ(Y_⊥) → ℙ(Z_⊥)` (`Section 2.3`):
 `⊥ ∈ p ∨ ⊥ ∈ q` always yields `⊥`. -/
+@[expose]
 def extPair {X Y Z : Type*} (f : X → Y → PlotkinFlat Z)
     (p : PlotkinFlat X) (q : PlotkinFlat Y) : PlotkinFlat Z where
   carrier := extPairCarrier f p q
@@ -822,6 +841,7 @@ def tupleFin {n : ℕ} {α : Fin n → Type*} (ps : ∀ i, PlotkinFlat (α i)) :
     Flat.bot ∈ tupleFin ps ↔ ∃ i, Flat.bot ∈ ps i := Iff.rfl
 
 /-- First-argument extension `f^{†₁} : ℙ(X_⊥) × Y × Z → ℙ(W_⊥)` (`Section 2.3`). -/
+@[expose]
 def ext1 {X Y Z W : Type*} (f : X → Y → Z → PlotkinFlat W)
     (p : PlotkinFlat X) (y : Y) (z : Z) : PlotkinFlat W :=
   ext (fun x ↦ f x y z) p
@@ -839,6 +859,7 @@ def ext1 {X Y Z W : Type*} (f : X → Y → Z → PlotkinFlat W)
 /-! ### 5. Primitive Plotkin Combinators (`Cond`, `Kond`, `choose_n`, `proj`, `update`) -/
 
 /-- Strict conditional combinator `Cond : 𝕂 × ℙ(X_⊥) × ℙ(X_⊥) → ℙ(X_⊥)` (`Section 2.3`). -/
+@[expose]
 def semcond {X : Type*} : Kleene → PlotkinFlat X → PlotkinFlat X → PlotkinFlat X
   | .tt, p, _ => p
   | .ff, _, q => q
@@ -849,6 +870,7 @@ def semcond {X : Type*} : Kleene → PlotkinFlat X → PlotkinFlat X → Plotkin
 @[simp] theorem semcond_uu {X : Type*} (p q : PlotkinFlat X) : semcond .uu p q = ⊥ := rfl
 
 /-- Continuous conditional combinator `Kond : 𝕂 × ℙ(ℝ_⊥) × ℙ(ℝ_⊥) → ℙ(ℝ_⊥)` (`Examples 2.2(6)`). -/
+@[expose]
 noncomputable def semkond (b : Kleene) (p q : PlotkinFlat ℝ) : PlotkinFlat ℝ := by
   classical
   exact match b with
@@ -921,6 +943,7 @@ def semchoose (n : ℕ) (bs : Fin n → Kleene) : PlotkinFlat ℤ :=
     simp [h]
 
 /-- Partial array projection `proj : X^n × ℤ → X_⊥` (`Examples 2.1(8)`). -/
+@[expose]
 def semproj {X : Type*} {n : ℕ} (v : Fin n → X) (m : ℤ) : Flat X :=
   if hm : 0 ≤ m ∧ m < n then .val (v ⟨m.toNat, by omega⟩) else .bot
 
@@ -935,6 +958,7 @@ def semproj {X : Type*} {n : ℕ} (v : Fin n → X) (m : ℤ) : Flat X :=
   split_ifs with h <;> simp [h]
 
 /-- Partial array update `update : X^n × ℤ × X → (X^n)_⊥` (`Examples 2.1(8)`). -/
+@[expose]
 def semupdate {X : Type*} {n : ℕ} (v : Fin n → X) (m : ℤ) (r : X) : Flat (Fin n → X) :=
   if hm : 0 ≤ m ∧ m < n then
     .val (Function.update v ⟨m.toNat, by omega⟩ r)
@@ -955,6 +979,7 @@ def semupdate {X : Type*} {n : ℕ} (v : Fin n → X) (m : ℤ) (r : X) : Flat (
 
 /-- The domain-theoretic while-loop operator `W(b, S)(f) = Cond^{†₁} ∘ ⟨b, f† ∘ S, id‡⟩`
 (`Section 2.3`, `Section 4.2`). -/
+@[expose]
 def whileOp {X : Type*} (b : X → PlotkinFlat Kleene) (S : X → PlotkinFlat X)
     (f : X → PlotkinFlat X) (σ : X) : PlotkinFlat X :=
   ext1 semcond (b σ) (ext f (S σ)) (pure σ)
@@ -1114,6 +1139,7 @@ theorem whileOp_isOmegaContinuous {X : Type*} (b : X → PlotkinFlat Kleene)
   (semcond_ext1_omegaContinuous b pure).comp (ext_omegaContinuous_right S)
 
 /-- Finite `n`-step unrolling `W^{(n)}_{b, S} = W(b, S)^n(⊥)` (`Proof of Proposition 4.5`). -/
+@[expose]
 def whileIter {X : Type*} (b : X → PlotkinFlat Kleene) (S : X → PlotkinFlat X) :
     ℕ → X → PlotkinFlat X
   | 0 => ⊥
@@ -1134,6 +1160,7 @@ theorem whileIter_monotone {X : Type*} (b : X → PlotkinFlat Kleene) (S : X →
   | succ n ih => exact hmono ih
 
 /-- Least fixed point `lfp(W(b, S))` of the while-loop operator (`Section 2.3`, `Section 4.2`). -/
+@[expose]
 noncomputable def whileLfp {X : Type*} (b : X → PlotkinFlat Kleene) (S : X → PlotkinFlat X) :
     X → PlotkinFlat X :=
   fun σ ↦ chainSup (fun n ↦ whileIter b S n σ)

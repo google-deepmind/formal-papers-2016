@@ -40,7 +40,7 @@ typed `ERC₀` command language and Plotkin powerdomain semantics:
   `ERC₀` program.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 
@@ -56,6 +56,7 @@ inductive IntPolyExpr : Type
   deriving DecidableEq, Repr
 
 /-- Evaluates an `IntPolyExpr` under an integer variable assignment `x : ℕ → ℤ`. -/
+@[expose]
 def IntPolyExpr.eval (x : ℕ → ℤ) : IntPolyExpr → ℤ
   | .const z => z
   | .var k => x k
@@ -64,6 +65,7 @@ def IntPolyExpr.eval (x : ℕ → ℤ) : IntPolyExpr → ℤ
   | .mul p q => p.eval x * q.eval x
 
 /-- Strict upper bound on variable indices occurring in an `IntPolyExpr`. -/
+@[expose]
 def IntPolyExpr.varBound : IntPolyExpr → ℕ
   | .const _ => 0
   | .var k => k + 1
@@ -198,6 +200,7 @@ theorem IntPolyExpr.primrec₂_mul : Primrec₂ IntPolyExpr.mul :=
 /-! ### 3. Compiling `IntPolyExpr` into Typed `ERC₀` Commands -/
 
 /-- Standard integer context `[(0, .int), ..., (n - 1, .int)]` for `n` polynomial variables. -/
+@[expose]
 def polyCtx (n : ℕ) : Ctx := (List.range n).map fun i ↦ (i, Ty.int)
 
 theorem polyCtx_lookup_of_lt {n k : ℕ} (hk : k < n) : (polyCtx n).lookup k = some .int := by
@@ -540,6 +543,7 @@ theorem evalCmd_evalIntPolyCmd :
 
 /-- `ERC₀` halting command for an integer polynomial `P`: terminates on `σ : State (polyCtx
 P.varBound)` iff `P.eval (polyStateAssign σ) ≠ 0`. -/
+@[expose]
 def intPolyHaltCmd (P : IntPolyExpr) : Cmd ExtSig.empty :=
   let Γ := polyCtx P.varBound
   let res := freshVar Γ 0

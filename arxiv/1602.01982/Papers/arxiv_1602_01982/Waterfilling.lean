@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antony V. Mampilly, Srikrishna Bhashyam,
-   "On the Capacity of the Half-Duplex MIMO Gaussian Diamond Channel", arXiv:1602.01982 (v1),
+   "On the Capacity of the Half-Duplex MIMO Gaussian Diamond Channel", arXiv:1602.01982 (v2),
    https://arxiv.org/abs/1602.01982. Original paper copyright (c) 2016 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 # Appendix Lemmas and One-Step Iterative Waterfilling Convergence
 
 Formalization of Appendix Lemma 3, Appendix Lemma 4, and the one-step iterative waterfilling
-sum-rate bound `C_sum - C'_MAC ≤ n / 2` (Eq. (14)) of Mampilly and Bhashyam (`arXiv:1602.01982v1`).
+sum-rate bound `C_sum - C'_MAC ≤ n / 2` (Eq. (14)) of Mampilly and Bhashyam (`arXiv:1602.01982v2`).
 
 ## Main declarations
 - `prop1Fun`, `prop1_le`, `prop1_lt_of_zero_right`, `prop1_tendsto_atTop`, `prop1_sSup`:

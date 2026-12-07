@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Chiarini, L. Cioletti, "Bounds on the
    Quenched Pressure and Main Eigenvalue of the Ruelle Operator for Brownian Type Potentials",
-   arXiv:1603.00857 (v1), https://arxiv.org/abs/1603.00857v1. Original paper copyright (c) 2016 the
+   arXiv:1603.00857 (v3), https://arxiv.org/abs/1603.00857v3. Original paper copyright (c) 2016 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import PaperLib.Probability.FunctionalLimit.Donsker
 # Stochastic Functional Equation and Quotient Representation for $\lambda_B$
 
 This module formalizes Section 4 and the corrected Section 7 $m$-ary
-extension (`ll. 1010–1031`) of Chiarini–Cioletti (`arXiv:1603.00857v1`), together with compiling
+extension (`ll. 1010–1031`) of Chiarini–Cioletti (`arXiv:1603.00857v3`), together with compiling
 disproofs (`sec7_twoTermFunctionalEq_false_for_three`, `sec7_twoTermRatio_false_for_three`) of the
 two-term truncation in Section 7:
 - fiber constancy of Ruelle iterates $\mathscr{L}^n(1)$ and of $h_B$ on $t_m$-fibers;
@@ -50,7 +50,7 @@ two-term truncation in Section 7:
 
 ## Source correspondence
 
-- `ruellebrownian.tex` (`arXiv:1603.00857v1`), Section 4 (ll. 739–807) and
+- `ruellebrownian.tex` (`arXiv:1603.00857v3`), Section 4 (ll. 739–807) and
   Section 7 (`ll. 1010–1031`).
 
 ## Formalization notes

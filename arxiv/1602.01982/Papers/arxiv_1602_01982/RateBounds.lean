@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antony V. Mampilly, Srikrishna Bhashyam,
-   "On the Capacity of the Half-Duplex MIMO Gaussian Diamond Channel", arXiv:1602.01982 (v1),
+   "On the Capacity of the Half-Duplex MIMO Gaussian Diamond Channel", arXiv:1602.01982 (v2),
    https://arxiv.org/abs/1602.01982. Original paper copyright (c) 2016 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ public import Papers.arxiv_1602_01982.Defs
 /-!
 # Cut-Set Upper Bounds and MDF-MAC Linear Program Solutions
 
-Formalization of Sections III.A and III.B of Mampilly and Bhashyam (`arXiv:1602.01982v1`):
+Formalization of Sections III.A and III.B of Mampilly and Bhashyam (`arXiv:1602.01982v2`):
 dual upper bounds on the half-duplex cut-set capacity, Fourier–Motzkin elimination for the
 MDF-MAC linear program, explicit one-step iterative waterfilling schedules and achievable rates,
 and exact gap identities $\kappa_{\mathrm{MAC}}^1$ and $\kappa_{\mathrm{MAC}}^2$.

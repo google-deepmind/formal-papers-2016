@@ -48,7 +48,7 @@ equivalent (`shimadaProp_tfae`):
   `Papers.arxiv_1604_01936.isUnit_det_imp_hermitianEquiv_one`,
   `Papers.arxiv_1604_01936.hermitianEquiv_hermitianForm_of_rank_eq`:
   full-rank congruence `HermitianEquiv (p ^ e) A 1` for arbitrary `Fin m`.
-- `Papers.arxiv_1604_01936.hermitianScheme_iso_fermat_of_hermitianEquiv_one`:
+- `Papers.arxiv_1604_01936.hermitianSchemeIsoFermatOfHermitianEquivOne`:
   scheme isomorphism `hermitianScheme (p ^ e) A ≅ hermitianScheme (p ^ e) 1` over `Spec (.of k)`
   from `HermitianEquiv (p ^ e) A 1`.
 - `Papers.arxiv_1604_01936.isSmoothHypersurfaceForm_of_forall_isRegularLocalRing_stalk`:
@@ -596,19 +596,19 @@ section SchemeAndHypersurfaceSmoothness
 
 /-- From `HermitianEquiv (p ^ e) A 1`, construct a scheme isomorphism
 `hermitianScheme (p ^ e) A ≅ hermitianScheme (p ^ e) 1` over `Spec (.of k)`. -/
-noncomputable def hermitianScheme_iso_fermat_of_hermitianEquiv_one {k : Type u} [Field k]
+noncomputable def hermitianSchemeIsoFermatOfHermitianEquivOne {k : Type u} [Field k]
     (p : ℕ) [Fact p.Prime] [CharP k p] (e : ℕ) {n : ℕ}
     {A : Matrix (Fin (n + 1)) (Fin (n + 1)) k} (h : HermitianEquiv (p ^ e) A 1) :
     hermitianScheme (p ^ e) A ≅
       hermitianScheme (p ^ e) (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) k) :=
   (hermitianEquiv_symm p e h).schemeIso p e
 
-/-- The isomorphism `hermitianScheme_iso_fermat_of_hermitianEquiv_one` is a morphism over
+/-- The isomorphism `hermitianSchemeIsoFermatOfHermitianEquivOne` is a morphism over
 `Spec (.of k)`. -/
 theorem hermitianScheme_iso_fermat_of_hermitianEquiv_one_isOver {k : Type u} [Field k]
     (p : ℕ) [Fact p.Prime] [CharP k p] (e : ℕ) {n : ℕ}
     {A : Matrix (Fin (n + 1)) (Fin (n + 1)) k} (h : HermitianEquiv (p ^ e) A 1) :
-    Scheme.Hom.IsOver (hermitianScheme_iso_fermat_of_hermitianEquiv_one p e h).hom
+    Scheme.Hom.IsOver (hermitianSchemeIsoFermatOfHermitianEquivOne p e h).hom
       (Spec (.of k)) :=
   (hermitianEquiv_symm p e h).schemeIso_isOver p e
 
@@ -979,9 +979,10 @@ end SchemeAndHypersurfaceSmoothness
 
 section ShimadaProposition
 
-/-- **Shimada's equivalence**: for a nonzero matrix `A : Matrix (Fin (n + 1)) (Fin (n + 1)) k`
-with `1 ≤ n` and `q = p ^ e` (`0 < e`) over an algebraically closed field `k` of characteristic
-`p > 0`, the following four conditions are pairwise equivalent:
+/-- **Proposition 1.1** (label: `shimadaprop`, `Thesis.tex:35-43, 645-654`, Shimada's
+equivalence): for a nonzero matrix `A : Matrix (Fin (n + 1)) (Fin (n + 1)) k` with `1 ≤ n` and
+`q = p ^ e` (`0 < e`) over an algebraically closed field `k` of characteristic `p > 0`, the
+following four conditions are pairwise equivalent:
 1. `A.rank = n + 1`;
 2. `hermitianScheme (p ^ e) A ↘ Spec (.of k)` is smooth;
 3. `hermitianScheme (p ^ e) A` is isomorphic as a scheme to the Fermat hypersurface
@@ -1002,7 +1003,7 @@ theorem shimadaProp_tfae {k : Type u} [Field k] [IsAlgClosed k]
   have h43 : HermitianEquiv (p ^ e) A 1 →
       Nonempty (hermitianScheme (p ^ e) A ≅
         hermitianScheme (p ^ e) (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) k)) :=
-    fun h ↦ ⟨hermitianScheme_iso_fermat_of_hermitianEquiv_one p e h⟩
+    fun h ↦ ⟨hermitianSchemeIsoFermatOfHermitianEquivOne p e h⟩
   have h32 : Nonempty (hermitianScheme (p ^ e) A ≅
       hermitianScheme (p ^ e) (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) k)) →
       Smooth (hermitianScheme (p ^ e) A ↘ Spec (.of k)) := by
@@ -1029,15 +1030,16 @@ theorem shimadaProp_tfae {k : Type u} [Field k] [IsAlgClosed k]
   tfae_have 2 → 1 := h21
   tfae_finish
 
-/-- Full rank is equivalent to Hermitian congruence to the identity matrix:
-`A.rank = n + 1 ↔ HermitianEquiv (p ^ e) A 1`. -/
+/-- Proposition 1.1 (`Thesis.tex:35-43`): full rank is equivalent to
+Hermitian congruence to the identity matrix: `A.rank = n + 1 ↔ HermitianEquiv (p ^ e) A 1`. -/
 theorem shimadaProp_i_iff_iv {k : Type u} [Field k] [IsAlgClosed k]
     (p : ℕ) [Fact p.Prime] [CharP k p] {e : ℕ} (he : 0 < e) {n : ℕ} (hn : 1 ≤ n)
     {A : Matrix (Fin (n + 1)) (Fin (n + 1)) k} (hA : A ≠ 0) :
     A.rank = n + 1 ↔ HermitianEquiv (p ^ e) A 1 :=
   (shimadaProp_tfae p he hn hA).out 1 4
 
-/-- Full rank is equivalent to smoothness of the Hermitian hypersurface:
+/-- Proposition 1.1 (`Thesis.tex:35-43`): full rank is equivalent to
+smoothness of the Hermitian hypersurface:
 `A.rank = n + 1 ↔ Smooth (hermitianScheme (p ^ e) A ↘ Spec (.of k))`. -/
 theorem shimadaProp_i_iff_ii {k : Type u} [Field k] [IsAlgClosed k]
     (p : ℕ) [Fact p.Prime] [CharP k p] {e : ℕ} (he : 0 < e) {n : ℕ} (hn : 1 ≤ n)
@@ -1045,8 +1047,9 @@ theorem shimadaProp_i_iff_ii {k : Type u} [Field k] [IsAlgClosed k]
     A.rank = n + 1 ↔ Smooth (hermitianScheme (p ^ e) A ↘ Spec (.of k)) :=
   (shimadaProp_tfae p he hn hA).out 1 2
 
-/-- Smoothness of the Hermitian hypersurface is equivalent to scheme isomorphism with the Fermat
-hypersurface: `Smooth (hermitianScheme (p ^ e) A ↘ Spec (.of k)) ↔ Nonempty
+/-- Proposition 1.1 (`Thesis.tex:35-43`): smoothness of the Hermitian
+hypersurface is equivalent to scheme isomorphism with the Fermat hypersurface:
+`Smooth (hermitianScheme (p ^ e) A ↘ Spec (.of k)) ↔ Nonempty
 (hermitianScheme (p ^ e) A ≅ hermitianScheme (p ^ e) 1)`. -/
 theorem shimadaProp_ii_iff_iii {k : Type u} [Field k] [IsAlgClosed k]
     (p : ℕ) [Fact p.Prime] [CharP k p] {e : ℕ} (he : 0 < e) {n : ℕ} (hn : 1 ≤ n)
@@ -1056,8 +1059,9 @@ theorem shimadaProp_ii_iff_iii {k : Type u} [Field k] [IsAlgClosed k]
         hermitianScheme (p ^ e) (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) k)) :=
   (shimadaProp_tfae p he hn hA).out 2 3
 
-/-- Scheme isomorphism with the Fermat hypersurface is equivalent to Hermitian congruence to the
-identity matrix: `Nonempty (hermitianScheme (p ^ e) A ≅ hermitianScheme (p ^ e) 1) ↔
+/-- Proposition 1.1 (`Thesis.tex:35-43`): scheme isomorphism with the
+Fermat hypersurface is equivalent to Hermitian congruence to the identity matrix:
+`Nonempty (hermitianScheme (p ^ e) A ≅ hermitianScheme (p ^ e) 1) ↔
 HermitianEquiv (p ^ e) A 1`. -/
 theorem shimadaProp_iii_iff_iv {k : Type u} [Field k] [IsAlgClosed k]
     (p : ℕ) [Fact p.Prime] [CharP k p] {e : ℕ} (he : 0 < e) {n : ℕ} (hn : 1 ≤ n)
@@ -1067,7 +1071,8 @@ theorem shimadaProp_iii_iff_iv {k : Type u} [Field k] [IsAlgClosed k]
       HermitianEquiv (p ^ e) A 1 :=
   (shimadaProp_tfae p he hn hA).out 3 4
 
-/-- Full rank is equivalent to scheme isomorphism with the Fermat hypersurface:
+/-- Proposition 1.1 (`Thesis.tex:35-43`): full rank is equivalent to
+scheme isomorphism with the Fermat hypersurface:
 `A.rank = n + 1 ↔ Nonempty (hermitianScheme (p ^ e) A ≅ hermitianScheme (p ^ e) 1)`. -/
 theorem shimadaProp_i_iff_iii {k : Type u} [Field k] [IsAlgClosed k]
     (p : ℕ) [Fact p.Prime] [CharP k p] {e : ℕ} (he : 0 < e) {n : ℕ} (hn : 1 ≤ n)

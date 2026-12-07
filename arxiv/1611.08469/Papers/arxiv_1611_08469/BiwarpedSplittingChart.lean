@@ -42,7 +42,7 @@ multiply-warped splitting theorem (`BiwarpedSplitting.lean`), proved under stand
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:1611.08469v1`, Section 5, Remark 5.1; Dillen–Nölker 1993,
+From `main.tex` (`arXiv:1611.08469v2`, Section 5, Remark 5.1; Dillen–Nölker 1993,
 *J. Reine Angew. Math.* 435, Remark 2.1): `IsTotallyUmbilicalDist`, `IsParallelInNormalDist`,
 `IsSphericalDist`, and the coordinate chart/frame construction used in
 `dillenNolker_local_biwarped_splitting`.

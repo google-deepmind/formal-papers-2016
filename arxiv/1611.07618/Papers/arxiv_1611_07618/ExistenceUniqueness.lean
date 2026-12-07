@@ -23,36 +23,46 @@ stochastic fractional Volterra diffusion operator $G_2$ in Section 3 (Eqs. (3.6)
 Guang-an Zou and Bo Wang, *On the study of stochastic fractional-order differential equation
 systems* (`arXiv:1611.07618v1`), under standard Lean axioms:
 
-1. **Wiener integral linearity and increment isometries**: `wienerIntegral_sub_isometry` and
-   `wienerIntegral_increment_isometry`.
+1. **Wiener integral linearity and increment isometries**:
+   `wienerIntegral_sub_isometry_cylindrical`, `wienerIntegral_sub_isometry`,
+   `wienerIntegral_increment_isometry_cylindrical`, and `wienerIntegral_increment_isometry`.
 2. **Carathéodory moment-growth composition and product integrability**:
-   `caratheodory_comp_moment_props` and `prod_integrable_of_stronglyProgressiveOn`.
-3. **Volterra drift operator (`driftVolterra_props`, Eq. (3.10))**: maps `IsL2ProgressiveOn`
-   processes to `IsL2ProgressiveOn` versions with the Cauchy–Schwarz energy bound
+   `caratheodory_comp_moment_props_cylindrical`, `caratheodory_comp_moment_props`, and
+   `prod_integrable_of_stronglyProgressiveOn`.
+3. **Volterra drift operator (`driftVolterra_props_cylindrical`, `driftVolterra_props`,
+   Eq. (3.10))**: maps `IsL2ProgressiveOn` processes to `IsL2ProgressiveOn` versions with the
+   Cauchy–Schwarz energy bound
    $\mathbf{E}\|G_1(y)(t)\|^2 \le \frac{T^{2\alpha-1}}{\Gamma(\alpha)^2(2\alpha-1)}
    \int_0^t \mathbf{E}\|f(s, y(s))\|^2\,\mathrm{d}s$.
-4. **Stochastic Volterra diffusion operator (`exists_noiseVolterra_props`, Eq. (3.11))**:
-   constructs the cylindrical Hilbert–Schmidt Wiener integral $I_t(r)$ for each $t \in [0, T]$,
-   extracts an `IsL2ProgressiveOn` diagonal modification $z(t) =_{\text{a.s.}} I_t(t)$, and
-   proves the exact Itô-isometry energy formula
+4. **Stochastic Volterra diffusion operator (`exists_noiseVolterra_props_cylindrical`,
+   `exists_noiseVolterra_props`, Eq. (3.11))**: constructs the cylindrical Hilbert–Schmidt Wiener
+   integral $I_t(r)$ for each $t \in [0, T]$, extracts an `IsL2ProgressiveOn` diagonal
+   modification $z(t) =_{\text{a.s.}} I_t(t)$, and proves the exact Itô-isometry energy formula
    $\mathbf{E}\|I_t(t)\|^2 = \Gamma(\alpha)^{-2} \int_0^t (t - s)^{2\alpha-2}
-   \mathbf{E}\|\sigma(s, y(s))\|^2\,\mathrm{d}s$ for all $\alpha > 1/2$.
+   \mathbf{E}\|\sigma(s, y(s))\|_{\mathrm{HS}}^2\,\mathrm{d}s$ for all $\alpha > 1/2$.
 
 ## Main declarations
 
-- `Papers.arxiv_1611_07618.wienerIntegral_sub_isometry`,
+- `Papers.arxiv_1611_07618.wienerIntegral_sub_isometry_cylindrical`,
+  `Papers.arxiv_1611_07618.wienerIntegral_sub_isometry`,
+  `Papers.arxiv_1611_07618.wienerIntegral_increment_isometry_cylindrical`,
+  `Papers.arxiv_1611_07618.wienerIntegral_increment_isometry`,
+  `Papers.arxiv_1611_07618.caratheodory_comp_moment_props_cylindrical`,
   `Papers.arxiv_1611_07618.caratheodory_comp_moment_props`,
   `Papers.arxiv_1611_07618.prod_integrable_of_stronglyProgressiveOn`
-- `Papers.arxiv_1611_07618.driftVolterra_props`,
+- `Papers.arxiv_1611_07618.driftVolterra_props_cylindrical`,
+  `Papers.arxiv_1611_07618.driftVolterra_props`,
+  `Papers.arxiv_1611_07618.exists_noiseVolterra_props_cylindrical`,
   `Papers.arxiv_1611_07618.exists_noiseVolterra_props`
 
 ## Source correspondence
 
 - Section 3, Eqs. (3.7), (3.10), and (3.11) (`SFOCS.tex`, lines 232–265):
-  `driftVolterra_props`, `exists_noiseVolterra_props`.
+  `driftVolterra_props_cylindrical`, `driftVolterra_props`,
+  `exists_noiseVolterra_props_cylindrical`, `exists_noiseVolterra_props`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal Topology InnerProductSpace
@@ -64,6 +74,50 @@ namespace Papers.arxiv_1611_07618
 section VolterraEstimates
 
 variable {Ω H : Type*} {mΩ : MeasurableSpace Ω} [NormedAddCommGroup H]
+
+/-- Itô isometry for the difference of two cylindrical Hilbert–Schmidt Wiener integrals. -/
+lemma wienerIntegral_sub_isometry_cylindrical
+    {U κ : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
+    [TopologicalSpace.SeparableSpace U] [InnerProductSpace ℝ H] [CompleteSpace H]
+    {ℱ : Filtration ℝ≥0 mΩ} {W : κ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    (hW : IsNormalCylindricalBrownian ℱ W P) (e : HilbertBasis κ ℝ U) {T : ℝ≥0}
+    {Φ₁ Φ₂ : ℝ≥0 → Ω → (U →L[ℝ] H)} {I₁ I₂ : ℝ≥0 → Ω → H}
+    (hΦ₁_prog : IsStronglyProgressiveOn ℱ T Φ₁)
+    (hΦ₂_prog : IsStronglyProgressiveOn ℱ T Φ₂)
+    (hΦ₁_hs : ∀ s ≤ T, ∀ ω, (Φ₁ s ω).IsHilbertSchmidt)
+    (hΦ₂_hs : ∀ s ≤ T, ∀ ω, (Φ₂ s ω).IsHilbertSchmidt)
+    (hI₁ : IsCylindricalHSWienerIntegral ℱ P W e T Φ₁ I₁)
+    (hI₂ : IsCylindricalHSWienerIntegral ℱ P W e T Φ₂ I₂) :
+    ∀ t ≤ T, ∫ ω, ‖I₁ t ω - I₂ t ω‖ ^ 2 ∂P =
+      ∫ s in Icc (0 : ℝ) t,
+        (∫ ω, (Φ₁ s.toNNReal ω - Φ₂ s.toNNReal ω).hilbertSchmidtNorm ^ 2 ∂P) := by
+  let _ : IsProbabilityMeasure P := hW.isProbabilityMeasure
+  let negOp : Ω → (H →L[ℝ] H) := fun _ ↦ -ContinuousLinearMap.id ℝ H
+  have hneg := hI₂.indicator_Ioc_comp_left hW (zero_le : (0 : ℝ≥0) ≤ T) le_rfl
+    (L := negOp) stronglyMeasurable_const zero_le_one
+    (fun _ ↦ by dsimp only [negOp]; rw [norm_neg]; exact ContinuousLinearMap.norm_id_le)
+  have hsum := hI₁.wAdd hW hneg
+  have hdiff_int : IsCylindricalHSWienerIntegral ℱ P W e T
+      (fun s ω ↦ Φ₁ s ω - Φ₂ s ω)
+      (fun t ω ↦ I₁ t ω + negOp ω (I₂ (min (max t 0) T) ω - I₂ 0 ω)) := by
+    refine hsum.congr_integrand_ae
+      (hΦ₁_prog.sub hΦ₂_prog)
+      (fun s hs ω ↦ (hΦ₁_hs s hs ω).sub (hΦ₂_hs s hs ω)) (Eventually.of_forall fun ω ↦ ?_)
+    filter_upwards [ae_restrict_mem measurableSet_Icc,
+      ae_restrict_of_ae (compl_mem_ae_iff.mpr (Real.volume_singleton (a := (0 : ℝ))))]
+      with s hs hne
+    have hs_pos : 0 < s := lt_of_le_of_ne hs.1 (Ne.symm hne)
+    have hmem : s.toNNReal ∈ Ioc 0 T :=
+      ⟨Real.toNNReal_pos.mpr hs_pos, Real.toNNReal_le_iff_le_coe.mpr hs.2⟩
+    simp only [hmem, ↓reduceIte, negOp]
+    ext; simp [sub_eq_add_neg]
+  intro t ht
+  have heq_t : ∀ ω, I₁ t ω + negOp ω (I₂ (min (max t 0) T) ω - I₂ 0 ω) = I₁ t ω - I₂ t ω :=
+    fun ω ↦ by simp [negOp, min_eq_left ht, hI₂.eval_zero ω, sub_eq_add_neg]
+  have hiso := (ito_isometry_of_isCylindricalHSWienerIntegral hW e
+    (hΦ₁_prog.sub hΦ₂_prog) hdiff_int).2 t ht
+  simp_rw [heq_t] at hiso
+  exact hiso
 
 /-- Itô isometry for the difference of two scalar cylindrical Wiener integrals. -/
 lemma wienerIntegral_sub_isometry [InnerProductSpace ℝ H] [CompleteSpace H]
@@ -77,34 +131,104 @@ lemma wienerIntegral_sub_isometry [InnerProductSpace ℝ H] [CompleteSpace H]
       (fun s ω ↦ scalarNoiseOp (v₂ s ω)) I₂) :
     ∀ t ≤ T, ∫ ω, ‖I₁ t ω - I₂ t ω‖ ^ 2 ∂P =
       ∫ s in Icc (0 : ℝ) t, (∫ ω, ‖v₁ s.toNNReal ω - v₂ s.toNNReal ω‖ ^ 2 ∂P) := by
+  simpa only [← scalarNoiseOp_sub, hilbertSchmidtNorm_scalarNoiseOp] using
+    wienerIntegral_sub_isometry_cylindrical (isNormalScalarBrownian_iff.mp hW) unitHilbertBasis
+      (hv₁_prog.comp_continuous continuous_scalarNoiseOp)
+      (hv₂_prog.comp_continuous continuous_scalarNoiseOp)
+      (fun _ _ _ ↦ isHilbertSchmidt_scalarNoiseOp _)
+      (fun _ _ _ ↦ isHilbertSchmidt_scalarNoiseOp _) hI₁ hI₂
+
+theorem wienerIntegral_increment_isometry_cylindrical
+    {U κ : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
+    [TopologicalSpace.SeparableSpace U] [InnerProductSpace ℝ H] [CompleteSpace H]
+    {ℱ : Filtration ℝ≥0 mΩ} {W : κ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    (hW : IsNormalCylindricalBrownian ℱ W P) (e : HilbertBasis κ ℝ U)
+    {T t₁ t₂ : ℝ≥0} (ht₁₂ : t₁ ≤ t₂) (ht₂ : t₂ ≤ T)
+    {Φ : ℝ≥0 → Ω → (U →L[ℝ] H)} {I : ℝ≥0 → Ω → H}
+    (hΦ_prog : IsStronglyProgressiveOn ℱ T Φ)
+    (hΦ_hs : ∀ s ≤ T, ∀ ω, (Φ s ω).IsHilbertSchmidt)
+    (hI : IsCylindricalHSWienerIntegral ℱ P W e T Φ I)
+    (hΦ_pt_int : ∀ s ∈ Icc (0 : ℝ) T,
+      Integrable (fun ω ↦ (Φ s.toNNReal ω).hilbertSchmidtNorm ^ 2) P)
+    (hΦ_int : IntegrableOn
+      (fun s : ℝ ↦ ∫ ω, (Φ s.toNNReal ω).hilbertSchmidtNorm ^ 2 ∂P) (Icc (0 : ℝ) T)) :
+    ∫ ω, ‖I t₂ ω - I t₁ ω‖ ^ 2 ∂P ≤
+      ∫ s in Icc (t₁ : ℝ) t₂, (∫ ω, (Φ s.toNNReal ω).hilbertSchmidtNorm ^ 2 ∂P) := by
   let _ : IsProbabilityMeasure P := hW.isProbabilityMeasure
-  let hW_cyl : IsNormalCylindricalBrownian ℱ (fun _ : Unit ↦ W) P := hW
-  let negOp : Ω → (H →L[ℝ] H) := fun _ ↦ -ContinuousLinearMap.id ℝ H
-  have hneg := hI₂.indicator_Ioc_comp_left hW_cyl (zero_le : (0 : ℝ≥0) ≤ T) le_rfl
-    (L := negOp) stronglyMeasurable_const zero_le_one
-    (fun _ ↦ by dsimp only [negOp]; rw [norm_neg]; exact ContinuousLinearMap.norm_id_le)
-  have hsum := hI₁.wAdd hW_cyl hneg
-  have hdiff_int : IsCylindricalHSWienerIntegral ℱ P (fun _ : Unit ↦ W) unitHilbertBasis T
-      (fun s ω ↦ scalarNoiseOp (v₁ s ω - v₂ s ω))
-      (fun t ω ↦ I₁ t ω + negOp ω (I₂ (min (max t 0) T) ω - I₂ 0 ω)) := by
-    refine hsum.congr_integrand_ae
-      ((hv₁_prog.sub hv₂_prog).comp_continuous continuous_scalarNoiseOp)
-      (fun s _ ω ↦ isHilbertSchmidt_scalarNoiseOp _) (Eventually.of_forall fun ω ↦ ?_)
-    filter_upwards [ae_restrict_mem measurableSet_Icc,
-      ae_restrict_of_ae (compl_mem_ae_iff.mpr (Real.volume_singleton (a := (0 : ℝ))))]
-      with s hs hne
-    have hs_pos : 0 < s := lt_of_le_of_ne hs.1 (Ne.symm hne)
-    have hmem : s.toNNReal ∈ Ioc 0 T :=
-      ⟨Real.toNNReal_pos.mpr hs_pos, Real.toNNReal_le_iff_le_coe.mpr hs.2⟩
-    simp only [hmem, ↓reduceIte, negOp]
-    ext; simp [scalarNoiseOp_def, sub_eq_add_neg]
-  intro t ht
-  have heq_t : ∀ ω, I₁ t ω + negOp ω (I₂ (min (max t 0) T) ω - I₂ 0 ω) = I₁ t ω - I₂ t ω :=
-    fun ω ↦ by simp [negOp, min_eq_left ht, hI₂.eval_zero ω, sub_eq_add_neg]
-  have hiso := (ito_isometry_of_isCylindricalHSWienerIntegral_scalarNoiseOp hW
-    (hv₁_prog.sub hv₂_prog) hdiff_int).2 t ht
-  simp_rw [heq_t] at hiso
-  exact hiso
+  let idOp : Ω → (H →L[ℝ] H) := fun _ ↦ ContinuousLinearMap.id ℝ H
+  have hinc := hI.indicator_Ioc_comp_left hW ht₁₂ ht₂
+    (L := idOp) stronglyMeasurable_const zero_le_one (fun _ ↦ ContinuousLinearMap.norm_id_le)
+  let ΦInc : ℝ≥0 → Ω → (U →L[ℝ] H) := fun s ω ↦ if s ∈ Ioc t₁ t₂ then Φ s ω else 0
+  have hΦInc_prog : IsStronglyProgressiveOn ℱ T ΦInc := by
+    intro t ht
+    let mP : MeasurableSpace (Iic t × Ω) := Subtype.instMeasurableSpace.prod (ℱ t)
+    have hset : @MeasurableSet (Iic t × Ω) mP {p : Iic t × Ω | p.1.1 ∈ Ioc t₁ t₂} :=
+      measurableSet_Ioc.preimage (measurable_subtype_coe.comp (@measurable_fst (Iic t) Ω _ (ℱ t)))
+    have heq : (fun p : Iic t × Ω ↦ ΦInc p.1 p.2) =
+        {p : Iic t × Ω | p.1.1 ∈ Ioc t₁ t₂}.indicator (fun p ↦ Φ p.1 p.2) := by
+      ext p
+      by_cases hs : p.1.1 ∈ Ioc t₁ t₂
+      · simp only [ΦInc, hs, ↓reduceIte,
+          indicator_of_mem (show p ∈ {q : Iic t × Ω | q.1.1 ∈ Ioc t₁ t₂} from hs)]
+      · simp only [ΦInc, hs, ↓reduceIte,
+          indicator_of_notMem (show p ∉ {q : Iic t × Ω | q.1.1 ∈ Ioc t₁ t₂} from hs)]
+    rw [heq]; exact (hΦ_prog t ht).indicator hset
+  have hinc_sc : IsCylindricalHSWienerIntegral ℱ P W e T
+      ΦInc (fun t ω ↦ idOp ω (I (min (max t t₁) t₂) ω - I t₁ ω)) := by
+    refine hinc.congr_integrand_ae hΦInc_prog
+      (fun s hs ω ↦ by
+        dsimp only [ΦInc]; split_ifs
+        · exact hΦ_hs s hs ω
+        · exact ContinuousLinearMap.isHilbertSchmidt_zero)
+      (Eventually.of_forall fun ω ↦ ?_)
+    filter_upwards with s
+    by_cases hs : s.toNNReal ∈ Ioc t₁ t₂
+    · simp only [ΦInc, hs, ↓reduceIte, idOp, ContinuousLinearMap.id_comp]
+    · simp only [ΦInc, hs, ↓reduceIte]
+  have hiso := (ito_isometry_of_isCylindricalHSWienerIntegral hW e
+    hΦInc_prog hinc_sc).2 t₂ ht₂
+  have heq_t₂ : ∀ ω, idOp ω (I (min (max t₂ t₁) t₂) ω - I t₁ ω) = I t₂ ω - I t₁ ω :=
+    fun ω ↦ by simp [idOp, max_eq_left ht₁₂]
+  simp_rw [heq_t₂] at hiso
+  rw [hiso, integral_Icc_eq_integral_Ioc, integral_Icc_eq_integral_Ioc]
+  conv_rhs =>
+    rw [← inter_eq_right.mpr (Ioc_subset_Ioc_left t₁.coe_nonneg),
+      ← setIntegral_indicator measurableSet_Ioc]
+  have hsub1 : Ioc (0 : ℝ) t₂ ⊆ Icc (0 : ℝ) T :=
+    Ioc_subset_Icc_self.trans (Icc_subset_Icc_right (NNReal.coe_le_coe.mpr ht₂))
+  have hΦInc_int : IntegrableOn
+      (fun s : ℝ ↦ ∫ ω, (ΦInc s.toNNReal ω).hilbertSchmidtNorm ^ 2 ∂P) (Ioc (0 : ℝ) t₂) := by
+    have hsm_inc : AEStronglyMeasurable
+        (fun s : ℝ ↦ ∫ ω, (ΦInc s.toNNReal ω).hilbertSchmidtNorm ^ 2 ∂P)
+        (volume.restrict (Ioc (0 : ℝ) t₂)) := by
+      have hsq : IsStronglyProgressiveOn ℱ T (fun s ω ↦ (ΦInc s ω).hilbertSchmidtNorm ^ 2) :=
+        isStronglyProgressiveOn_hilbertSchmidtNorm_sq hΦInc_prog
+      have h1 : AEStronglyMeasurable
+          (fun s : ℝ ↦ ∫ ω, Set.indicator (Icc (0 : ℝ) T)
+            (fun r ↦ (ΦInc r.toNNReal ω).hilbertSchmidtNorm ^ 2) s ∂P)
+          (volume.restrict (Ioc (0 : ℝ) t₂)) :=
+        ((hsq.stronglyMeasurable_indicator_Icc.integral_prod_right'
+          (ν := P)).aestronglyMeasurable).restrict
+      exact h1.congr (ae_restrict_of_forall_mem measurableSet_Ioc fun s hs ↦
+        integral_congr_ae (Eventually.of_forall fun ω ↦ by
+          dsimp only; rw [Set.indicator_of_mem (hsub1 hs)]))
+    refine (hΦ_int.mono_set hsub1).mono' hsm_inc
+      (ae_restrict_of_forall_mem measurableSet_Ioc fun s hs ↦ ?_)
+    rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ sq_nonneg _)]
+    refine integral_mono_of_nonneg (Eventually.of_forall fun _ ↦ sq_nonneg _)
+      (hΦ_pt_int s (hsub1 hs)) (Eventually.of_forall fun ω ↦ ?_)
+    dsimp only [ΦInc]; split_ifs <;> simp [sq_nonneg]
+  refine setIntegral_mono_on hΦInc_int
+    ((hΦ_int.mono_set hsub1).indicator measurableSet_Ioc) measurableSet_Ioc fun s _ ↦ ?_
+  by_cases hm : s ∈ Ioc (t₁ : ℝ) t₂
+  · have hm' : s.toNNReal ∈ Ioc t₁ t₂ :=
+      ⟨Real.lt_toNNReal_iff_coe_lt.mpr hm.1, Real.toNNReal_le_iff_le_coe.mpr hm.2⟩
+    dsimp only [ΦInc]
+    split_ifs; simp [hm]
+  · have hm' : s.toNNReal ∉ Ioc t₁ t₂ := fun h ↦ hm
+      ⟨Real.lt_toNNReal_iff_coe_lt.mp h.1, Real.toNNReal_le_iff_le_coe.mp h.2⟩
+    dsimp only [ΦInc]
+    split_ifs; simp [hm]
 
 theorem wienerIntegral_increment_isometry [InnerProductSpace ℝ H] [CompleteSpace H]
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -116,77 +240,13 @@ theorem wienerIntegral_increment_isometry [InnerProductSpace ℝ H] [CompleteSpa
     (hv_int : IntegrableOn (fun s : ℝ ↦ ∫ ω, ‖v s.toNNReal ω‖ ^ 2 ∂P) (Icc (0 : ℝ) T)) :
     ∫ ω, ‖I t₂ ω - I t₁ ω‖ ^ 2 ∂P ≤
       ∫ s in Icc (t₁ : ℝ) t₂, (∫ ω, ‖v s.toNNReal ω‖ ^ 2 ∂P) := by
-  let _ : IsProbabilityMeasure P := hW.isProbabilityMeasure
-  let hW_cyl : IsNormalCylindricalBrownian ℱ (fun _ : Unit ↦ W) P := hW
-  let idOp : Ω → (H →L[ℝ] H) := fun _ ↦ ContinuousLinearMap.id ℝ H
-  have hinc := hI.indicator_Ioc_comp_left hW_cyl ht₁₂ ht₂
-    (L := idOp) stronglyMeasurable_const zero_le_one (fun _ ↦ ContinuousLinearMap.norm_id_le)
-  let vInc : ℝ≥0 → Ω → H := fun s ω ↦ if s ∈ Ioc t₁ t₂ then v s ω else 0
-  have hvInc_prog : IsStronglyProgressiveOn ℱ T vInc := by
-    intro t ht
-    let mP : MeasurableSpace (Iic t × Ω) := Subtype.instMeasurableSpace.prod (ℱ t)
-    have hset : @MeasurableSet (Iic t × Ω) mP {p : Iic t × Ω | p.1.1 ∈ Ioc t₁ t₂} :=
-      measurableSet_Ioc.preimage (measurable_subtype_coe.comp (@measurable_fst (Iic t) Ω _ (ℱ t)))
-    have heq : (fun p : Iic t × Ω ↦ vInc p.1 p.2) =
-        {p : Iic t × Ω | p.1.1 ∈ Ioc t₁ t₂}.indicator (fun p ↦ v p.1 p.2) := by
-      ext p
-      by_cases hs : p.1.1 ∈ Ioc t₁ t₂
-      · simp only [vInc, hs, ↓reduceIte,
-          indicator_of_mem (show p ∈ {q : Iic t × Ω | q.1.1 ∈ Ioc t₁ t₂} from hs)]
-      · simp only [vInc, hs, ↓reduceIte,
-          indicator_of_notMem (show p ∉ {q : Iic t × Ω | q.1.1 ∈ Ioc t₁ t₂} from hs)]
-    rw [heq]; exact (hv_prog t ht).indicator hset
-  have hinc_sc : IsCylindricalHSWienerIntegral ℱ P (fun _ : Unit ↦ W) unitHilbertBasis T
-      (fun s ω ↦ scalarNoiseOp (vInc s ω))
-      (fun t ω ↦ idOp ω (I (min (max t t₁) t₂) ω - I t₁ ω)) := by
-    refine hinc.congr_integrand_ae (hvInc_prog.comp_continuous continuous_scalarNoiseOp)
-      (fun s _ ω ↦ isHilbertSchmidt_scalarNoiseOp _) (Eventually.of_forall fun ω ↦ ?_)
-    filter_upwards with s
-    by_cases hs : s.toNNReal ∈ Ioc t₁ t₂
-    · simp only [vInc, hs, ↓reduceIte, idOp, ContinuousLinearMap.id_comp]
-    · simp only [vInc, hs, ↓reduceIte, scalarNoiseOp_zero]
-  have hiso := (ito_isometry_of_isCylindricalHSWienerIntegral_scalarNoiseOp hW
-    hvInc_prog hinc_sc).2 t₂ ht₂
-  have heq_t₂ : ∀ ω, idOp ω (I (min (max t₂ t₁) t₂) ω - I t₁ ω) = I t₂ ω - I t₁ ω :=
-    fun ω ↦ by simp [idOp, max_eq_left ht₁₂]
-  simp_rw [heq_t₂] at hiso
-  rw [hiso, integral_Icc_eq_integral_Ioc, integral_Icc_eq_integral_Ioc]
-  conv_rhs =>
-    rw [← inter_eq_right.mpr (Ioc_subset_Ioc_left t₁.coe_nonneg),
-      ← setIntegral_indicator measurableSet_Ioc]
-  have hsub1 : Ioc (0 : ℝ) t₂ ⊆ Icc (0 : ℝ) T :=
-    Ioc_subset_Icc_self.trans (Icc_subset_Icc_right (NNReal.coe_le_coe.mpr ht₂))
-  have hvInc_int : IntegrableOn (fun s : ℝ ↦ ∫ ω, ‖vInc s.toNNReal ω‖ ^ 2 ∂P) (Ioc (0 : ℝ) t₂) := by
-    have hsm_inc : AEStronglyMeasurable (fun s : ℝ ↦ ∫ ω, ‖vInc s.toNNReal ω‖ ^ 2 ∂P)
-        (volume.restrict (Ioc (0 : ℝ) t₂)) := by
-      have hsq : IsStronglyProgressiveOn ℱ T (fun s ω ↦ ‖vInc s ω‖ ^ 2) :=
-        fun r hr ↦ ((hvInc_prog r hr).norm).pow 2
-      have h1 : AEStronglyMeasurable
-          (fun s : ℝ ↦ ∫ ω, Set.indicator (Icc (0 : ℝ) T)
-            (fun r ↦ ‖vInc r.toNNReal ω‖ ^ 2) s ∂P)
-          (volume.restrict (Ioc (0 : ℝ) t₂)) :=
-        ((hsq.stronglyMeasurable_indicator_Icc.integral_prod_right'
-          (ν := P)).aestronglyMeasurable).restrict
-      exact h1.congr (ae_restrict_of_forall_mem measurableSet_Ioc fun s hs ↦
-        integral_congr_ae (Eventually.of_forall fun ω ↦ by
-          dsimp only; rw [Set.indicator_of_mem (hsub1 hs)]))
-    refine (hv_int.mono_set hsub1).mono' hsm_inc
-      (ae_restrict_of_forall_mem measurableSet_Ioc fun s hs ↦ ?_)
-    rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ sq_nonneg _)]
-    refine integral_mono_of_nonneg (Eventually.of_forall fun _ ↦ sq_nonneg _)
-      (hv_pt_int s (hsub1 hs)) (Eventually.of_forall fun ω ↦ ?_)
-    dsimp only [vInc]; split_ifs <;> simp
-  refine setIntegral_mono_on hvInc_int
-    ((hv_int.mono_set hsub1).indicator measurableSet_Ioc) measurableSet_Ioc fun s _ ↦ ?_
-  by_cases hm : s ∈ Ioc (t₁ : ℝ) t₂
-  · have hm' : s.toNNReal ∈ Ioc t₁ t₂ :=
-      ⟨Real.lt_toNNReal_iff_coe_lt.mpr hm.1, Real.toNNReal_le_iff_le_coe.mpr hm.2⟩
-    dsimp only [vInc]
-    split_ifs; simp [hm]
-  · have hm' : s.toNNReal ∉ Ioc t₁ t₂ := fun h ↦ hm
-      ⟨Real.lt_toNNReal_iff_coe_lt.mp h.1, Real.toNNReal_le_iff_le_coe.mp h.2⟩
-    dsimp only [vInc]
-    split_ifs; simp [hm]
+  simpa only [hilbertSchmidtNorm_scalarNoiseOp] using
+    wienerIntegral_increment_isometry_cylindrical
+      (isNormalScalarBrownian_iff.mp hW) unitHilbertBasis ht₁₂ ht₂
+      (hv_prog.comp_continuous continuous_scalarNoiseOp)
+      (fun _ _ _ ↦ isHilbertSchmidt_scalarNoiseOp _) hI
+      (by simpa only [hilbertSchmidtNorm_scalarNoiseOp] using hv_pt_int)
+      (by simpa only [hilbertSchmidtNorm_scalarNoiseOp] using hv_int)
 
 private lemma exists_exp_weight_sub_rpow_le {β T C : ℝ} (hβ : 0 < β) (hT : 0 ≤ T) (hC : 0 ≤ C) :
     ∃ lam > 0, ∀ t ∈ Icc 0 T,
@@ -344,9 +404,121 @@ private lemma exists_exp_weight_sub_rpow_le {β T C : ℝ} (hβ : 0 < β) (hT : 
                   mul_le_mul_of_nonneg_right hc2 (Real.exp_pos _).le
           rw [hsplit, mul_add]; linarith
 
+lemma isCaratheodoryPairOn_scalarNoiseOp
+    [InnerProductSpace ℝ H]
+    {T : ℝ} {f σ : ℝ → H → H} (hcara : IsScalarCaratheodoryPairOn T f σ) :
+    IsCaratheodoryPairOn (U := ℝ) T f (fun t x ↦ scalarNoiseOp (σ t x)) := by
+  have hcara' := isScalarCaratheodoryPairOn_iff.mp hcara
+  refine isCaratheodoryPairOn_iff.mpr
+    ⟨hcara'.1, ?_, hcara'.2.2.1, fun t ht ↦ continuous_scalarNoiseOp.comp (hcara'.2.2.2 t ht),
+      fun _ _ _ ↦ isHilbertSchmidt_scalarNoiseOp _⟩
+  intro x
+  have heq : indicator (Icc 0 T) (fun t ↦ scalarNoiseOp (σ t x)) =
+      fun t ↦ scalarNoiseOp (indicator (Icc 0 T) (σ · x) t) := by
+    ext t; by_cases ht : t ∈ Icc 0 T <;> simp [ht]
+  rw [heq]; exact continuous_scalarNoiseOp.comp_stronglyMeasurable (hcara'.2.1 x)
+
+lemma isMomentGrowthBoundOn_scalarNoiseOp
+    [InnerProductSpace ℝ H]
+    {P : Measure Ω} {T : ℝ} {f σ : ℝ → H → H} {L : ℝ → ℝ → ℝ}
+    (hgrowth : IsScalarMomentGrowthBoundOn P T f σ L) :
+    IsMomentGrowthBoundOn (U := ℝ) P T f (fun t x ↦ scalarNoiseOp (σ t x)) L := by
+  simpa only [isMomentGrowthBoundOn_iff, isScalarMomentGrowthBoundOn_iff,
+    hilbertSchmidtNorm_scalarNoiseOp] using hgrowth
+
+lemma isMomentDiffBoundOn_scalarNoiseOp
+    [InnerProductSpace ℝ H]
+    {P : Measure Ω} {T : ℝ} {f σ : ℝ → H → H} {K : ℝ → ℝ → ℝ}
+    (hdiff : IsScalarMomentDiffBoundOn P T f σ K) :
+    IsMomentDiffBoundOn (U := ℝ) P T f (fun t x ↦ scalarNoiseOp (σ t x)) K := by
+  simpa only [isMomentDiffBoundOn_iff, isScalarMomentDiffBoundOn_iff,
+    ← scalarNoiseOp_sub, hilbertSchmidtNorm_scalarNoiseOp] using hdiff
+
+/-- Progressive measurability and second-moment bounds for cylindrical Carathéodory compositions
+along an `IsL2ProgressiveOn` process. -/
+theorem caratheodory_comp_moment_props_cylindrical
+    {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
+    [InnerProductSpace ℝ H]
+    {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω} [IsProbabilityMeasure P] {T : ℝ≥0} {a b : ℝ}
+    {f : ℝ → H → H} {σ : ℝ → H → (U →L[ℝ] H)} {L : ℝ → ℝ → ℝ} {y : ℝ≥0 → Ω → H}
+    (hcara : IsCaratheodoryPairOn T f σ)
+    (hgrowth : IsMomentGrowthBoundOn P T f σ L)
+    (hL_bd : ∀ t ∈ Icc (0 : ℝ) T, ∀ u ≥ 0, 0 ≤ L t u ∧ L t u ≤ a + b * u)
+    (hy : IsL2ProgressiveOn ℱ P T y) :
+    ∃ M ≥ 0,
+      IsStronglyProgressiveOn ℱ T (fun s ω ↦ f (s : ℝ) (y s ω)) ∧
+      IsStronglyProgressiveOn ℱ T (fun s ω ↦ σ (s : ℝ) (y s ω)) ∧
+      (∀ s ∈ Icc (0 : ℝ) T, Integrable (fun ω ↦ ‖f s (y s.toNNReal ω)‖ ^ 2) P ∧
+        Integrable (fun ω ↦ (σ s (y s.toNNReal ω)).hilbertSchmidtNorm ^ 2) P ∧
+        ∫ ω, ‖f s (y s.toNNReal ω)‖ ^ 2 ∂P ≤ M ∧
+        ∫ ω, (σ s (y s.toNNReal ω)).hilbertSchmidtNorm ^ 2 ∂P ≤ M) ∧
+      IntegrableOn (fun s : ℝ ↦ ∫ ω, ‖f s (y s.toNNReal ω)‖ ^ 2 ∂P) (Icc (0 : ℝ) T) ∧
+      IntegrableOn
+        (fun s : ℝ ↦ ∫ ω, (σ s (y s.toNNReal ω)).hilbertSchmidtNorm ^ 2 ∂P) (Icc (0 : ℝ) T) := by
+  obtain ⟨My, hMy_nn, hMy⟩ := hy.exists_bounded_integral_norm_sq
+  have ha_nn : 0 ≤ a := by have := hL_bd 0 ⟨le_rfl, T.coe_nonneg⟩ 0 le_rfl; linarith
+  let b' : ℝ := max b 0
+  have hb'_nn : 0 ≤ b' := le_max_right b 0
+  let M : ℝ := a + b' * My
+  have hM_nn : 0 ≤ M := by positivity
+  have hcara' := isCaratheodoryPairOn_iff.mp hcara
+  have hy' := isL2ProgressiveOn_iff.mp hy
+  have hf_prog := comp_caratheodory_isStronglyProgressiveOn hcara'.1 hcara'.2.2.1 hy'.1
+  have hσ_prog := comp_caratheodory_isStronglyProgressiveOn_target hcara'.2.1 hcara'.2.2.2.1 hy'.1
+  have hpt : ∀ s ∈ Icc (0 : ℝ) T, Integrable (fun ω ↦ ‖f s (y s.toNNReal ω)‖ ^ 2) P ∧
+      Integrable (fun ω ↦ (σ s (y s.toNNReal ω)).hilbertSchmidtNorm ^ 2) P ∧
+      ∫ ω, ‖f s (y s.toNNReal ω)‖ ^ 2 ∂P ≤ M ∧
+      ∫ ω, (σ s (y s.toNNReal ω)).hilbertSchmidtNorm ^ 2 ∂P ≤ M := fun s hs ↦ by
+    have hs_le : s.toNNReal ≤ T := Real.toNNReal_le_iff_le_coe.mpr hs.2
+    obtain ⟨hf_int, hσ_int, hsum⟩ :=
+      isMomentGrowthBoundOn_iff.mp hgrowth s hs (y s.toNNReal) (hy'.2.1 s.toNNReal hs_le)
+    have h1 : 0 ≤ ∫ ω, ‖f s (y s.toNNReal ω)‖ ^ 2 ∂P := integral_nonneg fun _ ↦ sq_nonneg _
+    have h2 : 0 ≤ ∫ ω, (σ s (y s.toNNReal ω)).hilbertSchmidtNorm ^ 2 ∂P :=
+      integral_nonneg fun _ ↦ sq_nonneg _
+    have hu_nn : 0 ≤ ∫ ω, ‖y s.toNNReal ω‖ ^ 2 ∂P := integral_nonneg fun _ ↦ sq_nonneg _
+    have hL_le := (hL_bd s hs _ hu_nn).2
+    have hL_le' : L s (∫ ω, ‖y s.toNNReal ω‖ ^ 2 ∂P) ≤ M := by
+      dsimp only [M]
+      calc L s (∫ ω, ‖y s.toNNReal ω‖ ^ 2 ∂P)
+          ≤ a + b * (∫ ω, ‖y s.toNNReal ω‖ ^ 2 ∂P) := hL_le
+        _ ≤ a + b' * (∫ ω, ‖y s.toNNReal ω‖ ^ 2 ∂P) := by
+            gcongr; exact le_max_left b 0
+        _ ≤ a + b' * My := by gcongr; exact hMy s.toNNReal hs_le
+    refine ⟨hf_int, hσ_int, ?_, ?_⟩ <;> linarith
+  have mk_int {φ : ℝ≥0 → Ω → ℝ} (hφ_prog : IsStronglyProgressiveOn ℱ T φ)
+      (hφ_nn : ∀ s ω, 0 ≤ φ s ω)
+      (hφ_bd : ∀ s ∈ Icc (0 : ℝ) T, ∫ ω, φ s.toNNReal ω ∂P ≤ M) :
+      IntegrableOn (fun s : ℝ ↦ ∫ ω, φ s.toNNReal ω ∂P) (Icc (0 : ℝ) T) := by
+    have hsm : AEStronglyMeasurable (fun s : ℝ ↦ ∫ ω, φ s.toNNReal ω ∂P)
+        (volume.restrict (Icc (0 : ℝ) T)) := by
+      have h1 : AEStronglyMeasurable
+          (fun s : ℝ ↦ ∫ ω, Set.indicator (Icc (0 : ℝ) T) (fun r ↦ φ r.toNNReal ω) s ∂P)
+          (volume.restrict (Icc (0 : ℝ) T)) :=
+        ((hφ_prog.stronglyMeasurable_indicator_Icc.integral_prod_right'
+          (ν := P)).aestronglyMeasurable).restrict
+      exact h1.congr (ae_restrict_of_forall_mem measurableSet_Icc fun s hs ↦
+        integral_congr_ae (Eventually.of_forall fun ω ↦ by
+          dsimp only; rw [Set.indicator_of_mem hs]))
+    refine (integrableOn_const (C := M) (hs := measure_Icc_lt_top.ne)).mono' hsm
+      (ae_restrict_of_forall_mem measurableSet_Icc fun s hs ↦ ?_)
+    rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ hφ_nn _ _)]
+    exact hφ_bd s hs
+  have hf_sq_prog : IsStronglyProgressiveOn ℱ T (fun s ω ↦ ‖f (s : ℝ) (y s ω)‖ ^ 2) :=
+    fun t ht ↦ ((hf_prog t ht).norm).pow 2
+  have hσ_sq_prog : IsStronglyProgressiveOn ℱ T
+      (fun s ω ↦ (σ (s : ℝ) (y s ω)).hilbertSchmidtNorm ^ 2) :=
+    isStronglyProgressiveOn_hilbertSchmidtNorm_sq hσ_prog
+  refine ⟨M, hM_nn, hf_prog, hσ_prog, hpt,
+    (mk_int hf_sq_prog (fun _ _ ↦ sq_nonneg _) fun s hs ↦ by
+      simpa only [Real.coe_toNNReal s hs.1] using (hpt s hs).2.2.1).congr_fun
+      (fun s hs ↦ by dsimp only; rw [Real.coe_toNNReal s hs.1]) measurableSet_Icc,
+    (mk_int hσ_sq_prog (fun _ _ ↦ sq_nonneg _) fun s hs ↦ by
+      simpa only [Real.coe_toNNReal s hs.1] using (hpt s hs).2.2.2).congr_fun
+      (fun s hs ↦ by dsimp only; rw [Real.coe_toNNReal s hs.1]) measurableSet_Icc⟩
+
 /-- Progressive measurability and second-moment bounds for Carathéodory compositions along an
 `IsL2ProgressiveOn` process. -/
-theorem caratheodory_comp_moment_props
+theorem caratheodory_comp_moment_props [InnerProductSpace ℝ H]
     {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω} [IsProbabilityMeasure P] {T : ℝ≥0} {a b : ℝ}
     {f σ : ℝ → H → H} {L : ℝ → ℝ → ℝ} {y : ℝ≥0 → Ω → H}
     (hcara : IsScalarCaratheodoryPairOn T f σ)
@@ -362,55 +534,43 @@ theorem caratheodory_comp_moment_props
         ∫ ω, ‖σ s (y s.toNNReal ω)‖ ^ 2 ∂P ≤ M) ∧
       IntegrableOn (fun s : ℝ ↦ ∫ ω, ‖f s (y s.toNNReal ω)‖ ^ 2 ∂P) (Icc (0 : ℝ) T) ∧
       IntegrableOn (fun s : ℝ ↦ ∫ ω, ‖σ s (y s.toNNReal ω)‖ ^ 2 ∂P) (Icc (0 : ℝ) T) := by
-  obtain ⟨My, hMy_nn, hMy⟩ := hy.exists_bounded_integral_norm_sq
-  have ha_nn : 0 ≤ a := by have := hL_bd 0 ⟨le_rfl, T.coe_nonneg⟩ 0 le_rfl; linarith
-  let b' : ℝ := max b 0
-  have hb'_nn : 0 ≤ b' := le_max_right b 0
-  let M : ℝ := a + b' * My
-  have hM_nn : 0 ≤ M := by positivity
-  have hf_prog := comp_caratheodory_isStronglyProgressiveOn hcara.1 hcara.2.2.1 hy.1
-  have hσ_prog := comp_caratheodory_isStronglyProgressiveOn hcara.2.1 hcara.2.2.2 hy.1
-  have hpt : ∀ s ∈ Icc (0 : ℝ) T, Integrable (fun ω ↦ ‖f s (y s.toNNReal ω)‖ ^ 2) P ∧
-      Integrable (fun ω ↦ ‖σ s (y s.toNNReal ω)‖ ^ 2) P ∧
-      ∫ ω, ‖f s (y s.toNNReal ω)‖ ^ 2 ∂P ≤ M ∧
-      ∫ ω, ‖σ s (y s.toNNReal ω)‖ ^ 2 ∂P ≤ M := fun s hs ↦ by
-    have hs_le : s.toNNReal ≤ T := Real.toNNReal_le_iff_le_coe.mpr hs.2
-    obtain ⟨hf_int, hσ_int, hsum⟩ := hgrowth s hs (y s.toNNReal) (hy.2.1 s.toNNReal hs_le)
-    have h1 : 0 ≤ ∫ ω, ‖f s (y s.toNNReal ω)‖ ^ 2 ∂P := integral_nonneg fun _ ↦ sq_nonneg _
-    have h2 : 0 ≤ ∫ ω, ‖σ s (y s.toNNReal ω)‖ ^ 2 ∂P := integral_nonneg fun _ ↦ sq_nonneg _
-    have hu_nn : 0 ≤ ∫ ω, ‖y s.toNNReal ω‖ ^ 2 ∂P := integral_nonneg fun _ ↦ sq_nonneg _
-    have hL_le := (hL_bd s hs _ hu_nn).2
-    have hL_le' : L s (∫ ω, ‖y s.toNNReal ω‖ ^ 2 ∂P) ≤ M := by
-      dsimp only [M]
-      calc L s (∫ ω, ‖y s.toNNReal ω‖ ^ 2 ∂P)
-          ≤ a + b * (∫ ω, ‖y s.toNNReal ω‖ ^ 2 ∂P) := hL_le
-        _ ≤ a + b' * (∫ ω, ‖y s.toNNReal ω‖ ^ 2 ∂P) := by
-            gcongr; exact le_max_left b 0
-        _ ≤ a + b' * My := by gcongr; exact hMy s.toNNReal hs_le
-    refine ⟨hf_int, hσ_int, ?_, ?_⟩ <;> linarith
-  have mk_int {g : ℝ → H → H} (hg_prog : IsStronglyProgressiveOn ℱ T (fun s ω ↦ g (s : ℝ) (y s ω)))
-      (hg_bd : ∀ s ∈ Icc (0 : ℝ) T, ∫ ω, ‖g s (y s.toNNReal ω)‖ ^ 2 ∂P ≤ M) :
-      IntegrableOn (fun s : ℝ ↦ ∫ ω, ‖g s (y s.toNNReal ω)‖ ^ 2 ∂P) (Icc (0 : ℝ) T) := by
-    have hsq_prog : IsStronglyProgressiveOn ℱ T (fun s ω ↦ ‖g (s : ℝ) (y s ω)‖ ^ 2) :=
-      fun t ht ↦ ((hg_prog t ht).norm).pow 2
-    have hsm : AEStronglyMeasurable (fun s : ℝ ↦ ∫ ω, ‖g s (y s.toNNReal ω)‖ ^ 2 ∂P)
-        (volume.restrict (Icc (0 : ℝ) T)) := by
-      have h1 : AEStronglyMeasurable
-          (fun s : ℝ ↦ ∫ ω, Set.indicator (Icc (0 : ℝ) T)
-            (fun r ↦ ‖g (r.toNNReal : ℝ) (y r.toNNReal ω)‖ ^ 2) s ∂P)
-          (volume.restrict (Icc (0 : ℝ) T)) :=
-        ((hsq_prog.stronglyMeasurable_indicator_Icc.integral_prod_right'
-          (ν := P)).aestronglyMeasurable).restrict
-      exact h1.congr (ae_restrict_of_forall_mem measurableSet_Icc fun s hs ↦
-        integral_congr_ae (Eventually.of_forall fun ω ↦ by
-          dsimp only; rw [Set.indicator_of_mem hs, Real.coe_toNNReal s hs.1]))
-    refine (integrableOn_const (C := M) (hs := measure_Icc_lt_top.ne)).mono' hsm
-      (ae_restrict_of_forall_mem measurableSet_Icc fun s hs ↦ ?_)
-    rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ sq_nonneg _)]
-    exact hg_bd s hs
-  refine ⟨M, hM_nn, hf_prog, hσ_prog, hpt,
-    mk_int hf_prog (fun s hs ↦ (hpt s hs).2.2.1),
-    mk_int hσ_prog (fun s hs ↦ (hpt s hs).2.2.2)⟩
+  obtain ⟨M, hM, hf_prog, _, hpt, hf_int, hσ_int⟩ :=
+    caratheodory_comp_moment_props_cylindrical (isCaratheodoryPairOn_scalarNoiseOp hcara)
+      (isMomentGrowthBoundOn_scalarNoiseOp hgrowth) hL_bd hy
+  have hσ_prog := comp_caratheodory_isStronglyProgressiveOn
+    (isScalarCaratheodoryPairOn_iff.mp hcara).2.1 (isScalarCaratheodoryPairOn_iff.mp hcara).2.2.2
+    (isL2ProgressiveOn_iff.mp hy).1
+  simp only [hilbertSchmidtNorm_scalarNoiseOp] at hpt hσ_int
+  exact ⟨M, hM, hf_prog, hσ_prog, hpt, hf_int, hσ_int⟩
+
+/-- Product-space and pathwise Fubini integrability for nonnegative `IsStronglyProgressiveOn`
+processes. -/
+theorem prod_integrable_of_stronglyProgressiveOn_nonneg
+    {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω} [IsProbabilityMeasure P] {T : ℝ≥0}
+    {φ : ℝ≥0 → Ω → ℝ} (hφ_prog : IsStronglyProgressiveOn ℱ T φ)
+    (hφ_nn : ∀ s ω, 0 ≤ φ s ω)
+    (hφ_pt_int : ∀ s ∈ Icc (0 : ℝ) T, Integrable (fun ω ↦ φ s.toNNReal ω) P)
+    (hφ_s_int : IntegrableOn (fun s : ℝ ↦ ∫ ω, φ s.toNNReal ω ∂P) (Icc (0 : ℝ) T)) :
+    Integrable (fun p : ℝ × Ω ↦ φ p.1.toNNReal p.2)
+      ((volume.restrict (Icc (0 : ℝ) T)).prod P) ∧
+    (∀ᵐ ω ∂P, IntegrableOn (fun s : ℝ ↦ φ s.toNNReal ω) (Icc (0 : ℝ) T)) ∧
+    Integrable (fun ω ↦ ∫ s in Icc (0 : ℝ) T, φ s.toNNReal ω) P := by
+  let μs : Measure ℝ := volume.restrict (Icc (0 : ℝ) T)
+  have _ : SigmaFinite μs := inferInstance
+  have hsm : AEStronglyMeasurable (fun p : ℝ × Ω ↦ φ p.1.toNNReal p.2) (μs.prod P) := by
+    refine hφ_prog.stronglyMeasurable_indicator_Icc.aestronglyMeasurable.congr ?_
+    filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Icc)]
+      with p hp
+    exact Set.indicator_of_mem hp (fun s : ℝ ↦ φ s.toNNReal p.2)
+  have hprod : Integrable (fun p : ℝ × Ω ↦ φ p.1.toNNReal p.2) (μs.prod P) := by
+    rw [integrable_prod_iff hsm]
+    refine ⟨ae_restrict_of_forall_mem measurableSet_Icc fun s hs ↦ hφ_pt_int s hs, ?_⟩
+    refine hφ_s_int.congr (Eventually.of_forall fun s ↦ ?_)
+    refine integral_congr_ae (Eventually.of_forall fun ω ↦ ?_)
+    exact (Real.norm_of_nonneg (hφ_nn _ _)).symm
+  obtain ⟨hae, hint⟩ := (integrable_prod_iff' hsm).mp hprod
+  refine ⟨hprod, hae, hint.congr (Eventually.of_forall fun ω ↦ ?_)⟩
+  exact setIntegral_congr_fun measurableSet_Icc fun s _ ↦ Real.norm_of_nonneg (hφ_nn _ _)
 
 /-- Product-space and pathwise Fubini integrability for squared norms of `IsStronglyProgressiveOn`
 processes. -/
@@ -422,25 +582,9 @@ theorem prod_integrable_of_stronglyProgressiveOn
     Integrable (fun p : ℝ × Ω ↦ ‖v p.1.toNNReal p.2‖ ^ 2)
       ((volume.restrict (Icc (0 : ℝ) T)).prod P) ∧
     (∀ᵐ ω ∂P, IntegrableOn (fun s : ℝ ↦ ‖v s.toNNReal ω‖ ^ 2) (Icc (0 : ℝ) T)) ∧
-    Integrable (fun ω ↦ ∫ s in Icc (0 : ℝ) T, ‖v s.toNNReal ω‖ ^ 2) P := by
-  let μs : Measure ℝ := volume.restrict (Icc (0 : ℝ) T)
-  have _ : SigmaFinite μs := inferInstance
-  have hsq_prog : IsStronglyProgressiveOn ℱ T (fun s ω ↦ ‖v s ω‖ ^ 2) :=
-    fun t ht ↦ ((hv_prog t ht).norm).pow 2
-  have hsm : AEStronglyMeasurable (fun p : ℝ × Ω ↦ ‖v p.1.toNNReal p.2‖ ^ 2) (μs.prod P) := by
-    refine hsq_prog.stronglyMeasurable_indicator_Icc.aestronglyMeasurable.congr ?_
-    filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Icc)]
-      with p hp
-    exact Set.indicator_of_mem hp (fun s : ℝ ↦ ‖v s.toNNReal p.2‖ ^ 2)
-  have hprod : Integrable (fun p : ℝ × Ω ↦ ‖v p.1.toNNReal p.2‖ ^ 2) (μs.prod P) := by
-    rw [integrable_prod_iff hsm]
-    refine ⟨ae_restrict_of_forall_mem measurableSet_Icc fun s hs ↦ hv_pt_int s hs, ?_⟩
-    refine hv_s_int.congr (Eventually.of_forall fun s ↦ ?_)
-    refine integral_congr_ae (Eventually.of_forall fun ω ↦ ?_)
-    exact (Real.norm_of_nonneg (sq_nonneg _)).symm
-  obtain ⟨hae, hint⟩ := (integrable_prod_iff' hsm).mp hprod
-  refine ⟨hprod, hae, hint.congr (Eventually.of_forall fun ω ↦ ?_)⟩
-  exact setIntegral_congr_fun measurableSet_Icc fun s _ ↦ Real.norm_of_nonneg (sq_nonneg _)
+    Integrable (fun ω ↦ ∫ s in Icc (0 : ℝ) T, ‖v s.toNNReal ω‖ ^ 2) P :=
+  prod_integrable_of_stronglyProgressiveOn_nonneg (φ := fun s ω ↦ ‖v s ω‖ ^ 2)
+    (fun t ht ↦ ((hv_prog t ht).norm).pow 2) (fun _ _ ↦ sq_nonneg _) hv_pt_int hv_s_int
 
 end VolterraEstimates
 
@@ -516,13 +660,15 @@ theorem integral_mul_norm_sq_le_of_integrableOn {S : Set ℝ} {u : ℝ → ℝ} 
   exact (pow_le_pow_left₀ (norm_nonneg _) hnorm_le 2).trans hI2
 
 /-- Mapping, $L^2(\Omega, H)$-continuity, adaptedness, and $L^2$ energy estimate for the
-deterministic fractional Volterra drift operator `driftVolterra α f y` on $[0, T]$. -/
-theorem driftVolterra_props
+deterministic fractional Volterra drift operator `driftVolterra α f y` on $[0, T]$ under
+cylindrical Carathéodory hypotheses. -/
+theorem driftVolterra_props_cylindrical
+    {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
     {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω} [IsProbabilityMeasure P]
     {α : ℝ} (hα : 1 / 2 < α) {T : ℝ≥0} {a b : ℝ}
-    {f σ : ℝ → H → H} {L : ℝ → ℝ → ℝ}
-    (hcara : IsScalarCaratheodoryPairOn T f σ)
-    (hgrowth : IsScalarMomentGrowthBoundOn P T f σ L)
+    {f : ℝ → H → H} {σ : ℝ → H → (U →L[ℝ] H)} {L : ℝ → ℝ → ℝ}
+    (hcara : IsCaratheodoryPairOn T f σ)
+    (hgrowth : IsMomentGrowthBoundOn P T f σ L)
     (hL_bd : ∀ t ∈ Icc (0 : ℝ) T, ∀ u ≥ 0, 0 ≤ L t u ∧ L t u ≤ a + b * u)
     {y : ℝ≥0 → Ω → H} (hy : IsL2ProgressiveOn ℱ P T y) :
     ∃ y_ae : ℝ≥0 → Ω → H,
@@ -533,7 +679,7 @@ theorem driftVolterra_props
           volterraKernelConst α T *
             ∫ s in Ioo (0 : ℝ) t, (∫ ω, ‖f s (y s.toNNReal ω)‖ ^ 2 ∂P)) := by
   obtain ⟨M, hM_nn, hf_prog, _, hpt, hf_s_int, _⟩ :=
-    caratheodory_comp_moment_props hcara hgrowth hL_bd hy
+    caratheodory_comp_moment_props_cylindrical hcara hgrowth hL_bd hy
   let g : ℝ≥0 → Ω → H := fun s ω ↦ f (s : ℝ) (y s ω)
   obtain ⟨hg_prod, hg_ae, hg_ω_int⟩ :=
     prod_integrable_of_stronglyProgressiveOn hf_prog
@@ -603,6 +749,7 @@ theorem driftVolterra_props
     have hae_le : ∀ᵐ ω ∂P, ‖driftVolterra α f y t ω‖ ^ 2 ≤
         volterraKernelConst α T * ∫ s in Ioo (0 : ℝ) t, ‖f s (y s.toNNReal ω)‖ ^ 2 := by
       filter_upwards [hg_ae'] with ω hω
+      rw [driftVolterra_def]
       exact (norm_riemannLiouvilleIntegral_sq_le hα ⟨t.coe_nonneg, NNReal.coe_le_coe.mpr ht⟩
         ((hmeas_slice ω).mono_set hsub) (hω.mono_set hsub)).2
     have hrhs_int : Integrable
@@ -778,6 +925,431 @@ theorem driftVolterra_props
     exists_isStronglyProgressiveOn_ae_eq_of_l2Continuous (T := T) hadapt hmem hcont
   exact ⟨y_ae, hy_ae_prog, hy_ae_eq, hbound⟩
 
+/-- Mapping, $L^2(\Omega, H)$-continuity, adaptedness, and $L^2$ energy estimate for the
+deterministic fractional Volterra drift operator `driftVolterra α f y` on $[0, T]$. -/
+theorem driftVolterra_props
+    {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω} [IsProbabilityMeasure P]
+    {α : ℝ} (hα : 1 / 2 < α) {T : ℝ≥0} {a b : ℝ}
+    {f σ : ℝ → H → H} {L : ℝ → ℝ → ℝ}
+    (hcara : IsScalarCaratheodoryPairOn T f σ)
+    (hgrowth : IsScalarMomentGrowthBoundOn P T f σ L)
+    (hL_bd : ∀ t ∈ Icc (0 : ℝ) T, ∀ u ≥ 0, 0 ≤ L t u ∧ L t u ≤ a + b * u)
+    {y : ℝ≥0 → Ω → H} (hy : IsL2ProgressiveOn ℱ P T y) :
+    ∃ y_ae : ℝ≥0 → Ω → H,
+      IsL2ProgressiveOn ℱ P T y_ae ∧
+      (∀ t ≤ T, y_ae t =ᵐ[P] driftVolterra α f y t) ∧
+      (∀ t ≤ T, Integrable (fun ω ↦ ‖driftVolterra α f y t ω‖ ^ 2) P ∧
+        ∫ ω, ‖driftVolterra α f y t ω‖ ^ 2 ∂P ≤
+          volterraKernelConst α T *
+            ∫ s in Ioo (0 : ℝ) t, (∫ ω, ‖f s (y s.toNNReal ω)‖ ^ 2 ∂P)) :=
+  driftVolterra_props_cylindrical hα (isCaratheodoryPairOn_scalarNoiseOp hcara)
+    (isMomentGrowthBoundOn_scalarNoiseOp hgrowth) hL_bd hy
+
+/-- Existence, $L^2(\Omega, H)$-continuity, adaptedness, and exact Itô-isometry energy formula for
+the cylindrical Hilbert–Schmidt stochastic fractional Volterra diffusion operator $G_2(y)(t)$ on
+$[0, T]$. -/
+theorem exists_noiseVolterra_props_cylindrical
+    {U κ : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
+    [TopologicalSpace.SeparableSpace U]
+    {ℱ : Filtration ℝ≥0 mΩ} {W : κ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    (hW : IsNormalCylindricalBrownian ℱ W P) (e : HilbertBasis κ ℝ U)
+    {α : ℝ} (hα : 1 / 2 < α) {T : ℝ≥0} {a b : ℝ}
+    {f : ℝ → H → H} {σ : ℝ → H → (U →L[ℝ] H)} {L : ℝ → ℝ → ℝ}
+    (hcara : IsCaratheodoryPairOn T f σ)
+    (hgrowth : IsMomentGrowthBoundOn P T f σ L)
+    (hL_bd : ∀ t ∈ Icc (0 : ℝ) T, ∀ u ≥ 0, 0 ≤ L t u ∧ L t u ≤ a + b * u)
+    {y : ℝ≥0 → Ω → H} (hy : IsL2ProgressiveOn ℱ P T y) :
+    ∃ (I : ℝ≥0 → ℝ≥0 → Ω → H) (z : ℝ≥0 → Ω → H),
+      (∀ t ≤ T, IsCylindricalHSWienerIntegral ℱ P W e T
+        (volterraDiffusionOpIntegrand α σ y t) (I t)) ∧
+      IsL2ProgressiveOn ℱ P T z ∧
+      (∀ t ≤ T, z t =ᵐ[P] I t t) ∧
+      (∀ t ≤ T, Integrable (fun ω ↦ ‖I t t ω‖ ^ 2) P ∧
+        ∫ ω, ‖I t t ω‖ ^ 2 ∂P =
+          (Real.Gamma α ^ 2)⁻¹ *
+            ∫ s in Ioo (0 : ℝ) t,
+              ((t : ℝ) - s) ^ (2 * α - 2) *
+                (∫ ω, (σ s (y s.toNNReal ω)).hilbertSchmidtNorm ^ 2 ∂P)) := by
+  classical
+  let _ : IsProbabilityMeasure P := hW.isProbabilityMeasure
+  let b₀ := (exists_hilbertBasis ℝ U).choose_spec.choose
+  obtain ⟨M, hM_nn, _, hσ_prog, hpt, _, hσ_s_int⟩ :=
+    caratheodory_comp_moment_props_cylindrical hcara hgrowth hL_bd hy
+  let g : ℝ≥0 → Ω → (U →L[ℝ] H) := fun s ω ↦ σ (s : ℝ) (y s ω)
+  let v : ℝ≥0 → ℝ≥0 → Ω → (U →L[ℝ] H) := fun t ↦ volterraDiffusionOpIntegrand α σ y t
+  have hv_prog (t : ℝ≥0) : IsStronglyProgressiveOn ℱ T (v t) := by
+    intro r hr
+    let mP : MeasurableSpace (Iic r × Ω) := Subtype.instMeasurableSpace.prod (ℱ r)
+    have hfst : @Measurable (Iic r × Ω) ℝ≥0 mP _ (fun p : Iic r × Ω ↦ p.1.val) :=
+      measurable_subtype_coe.comp (@measurable_fst (Iic r) Ω _ (ℱ r))
+    have hsc : @Measurable (Iic r × Ω) ℝ mP _
+        (fun p ↦ if (p.1.val : ℝ) < (t : ℝ) then ((t : ℝ) - (p.1.val : ℝ)) ^ (α - 1) / Real.Gamma α
+          else 0) :=
+      Measurable.ite (MeasurableSet.preimage measurableSet_Iio
+        (NNReal.continuous_coe.measurable.comp hfst))
+        (((measurable_const.sub (NNReal.continuous_coe.measurable.comp hfst)).pow_const
+          (α - 1)).div_const _)
+        measurable_const
+    have heq : (fun p : Iic r × Ω ↦ v t p.1 p.2) =
+        fun p : Iic r × Ω ↦
+          (if (p.1.val : ℝ) < (t : ℝ) then ((t : ℝ) - (p.1.val : ℝ)) ^ (α - 1) / Real.Gamma α
+            else 0) • g p.1 p.2 := by
+      ext p; simp [v, volterraDiffusionOpIntegrand_def, g]
+    rw [heq]
+    exact hsc.stronglyMeasurable.smul (hσ_prog r hr)
+  have hv_hs (t s : ℝ≥0) (hs : s ≤ T) (ω : Ω) : (v t s ω).IsHilbertSchmidt := by
+    dsimp only [v]; rw [volterraDiffusionOpIntegrand_def]
+    split_ifs
+    · exact ((isCaratheodoryPairOn_iff.mp hcara).2.2.2.2 (s : ℝ)
+        ⟨s.coe_nonneg, NNReal.coe_le_coe.mpr hs⟩ (y s ω)).smul _
+    · exact ContinuousLinearMap.isHilbertSchmidt_zero
+  let k : ℝ → ℝ → ℝ := fun t s ↦ (Real.Gamma α ^ 2)⁻¹ * (volterraKernel α t s) ^ 2
+  have hk_meas (t : ℝ) : Measurable (k t) :=
+    measurable_const.mul ((measurable_volterraKernel α t).pow_const 2)
+  have hk_int {t : ℝ≥0} (ht : t ≤ T) : IntegrableOn (k (t : ℝ)) (Icc (0 : ℝ) T) := by
+    rw [integrableOn_Icc_iff_integrableOn_Ioo]
+    exact (integrableOn_volterraKernel_sq hα
+      ⟨t.coe_nonneg, NNReal.coe_le_coe.mpr ht⟩).const_mul _
+  have hv_prod {t : ℝ≥0} (ht : t ≤ T) :
+      Integrable (fun p : ℝ × Ω ↦ (v t p.1.toNNReal p.2).hilbertSchmidtNorm ^ 2)
+        ((volume.restrict (Icc (0 : ℝ) T)).prod P) := by
+    let μT : Measure ℝ := volume.restrict (Icc (0 : ℝ) T)
+    obtain ⟨hg_prod, _, _⟩ :=
+      prod_integrable_of_stronglyProgressiveOn_nonneg
+        (isStronglyProgressiveOn_hilbertSchmidtNorm_sq hσ_prog) (fun _ _ ↦ sq_nonneg _)
+        (fun s hs ↦ by simpa only [g, Real.coe_toNNReal s hs.1] using (hpt s hs).2.1)
+        (hσ_s_int.congr_fun (fun s hs ↦ by dsimp only [g]; rw [Real.coe_toNNReal s hs.1])
+          measurableSet_Icc)
+    have hg_prod' : Integrable
+        (fun p : ℝ × Ω ↦ (σ p.1 (y p.1.toNNReal p.2)).hilbertSchmidtNorm ^ 2) (μT.prod P) := by
+      refine hg_prod.congr ?_
+      filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Icc)]
+        with p hp
+      rw [Real.coe_toNNReal p.1 hp.1]
+    have hmaj_asm : AEStronglyMeasurable
+        (fun p : ℝ × Ω ↦ k (t : ℝ) p.1 * (σ p.1 (y p.1.toNNReal p.2)).hilbertSchmidtNorm ^ 2)
+        (μT.prod P) :=
+      ((hk_meas (t : ℝ)).comp measurable_fst).aestronglyMeasurable.mul hg_prod'.aestronglyMeasurable
+    have hmaj_int : Integrable
+        (fun p : ℝ × Ω ↦ k (t : ℝ) p.1 * (σ p.1 (y p.1.toNNReal p.2)).hilbertSchmidtNorm ^ 2)
+        (μT.prod P) := by
+      refine ⟨hmaj_asm, ?_⟩
+      rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall fun p ↦ mul_nonneg
+        (mul_nonneg (by positivity) (sq_nonneg _)) (sq_nonneg _)),
+        lintegral_prod _ hmaj_asm.aemeasurable.ennreal_ofReal]
+      calc ∫⁻ s, (∫⁻ ω, ENNReal.ofReal
+            (k (t : ℝ) s * (σ s (y s.toNNReal ω)).hilbertSchmidtNorm ^ 2) ∂P) ∂μT
+          ≤ ∫⁻ s, ENNReal.ofReal (k (t : ℝ) s) * ENNReal.ofReal M ∂μT := by
+            refine lintegral_mono_ae ?_
+            filter_upwards [ae_restrict_mem measurableSet_Icc] with s hs
+            have h_of :
+                (fun ω ↦ ENNReal.ofReal
+                  (k (t : ℝ) s * (σ s (y s.toNNReal ω)).hilbertSchmidtNorm ^ 2)) =
+                fun ω ↦ ENNReal.ofReal (k (t : ℝ) s) *
+                  ENNReal.ofReal ((σ s (y s.toNNReal ω)).hilbertSchmidtNorm ^ 2) := by
+              ext ω
+              exact ENNReal.ofReal_mul (mul_nonneg (by positivity) (sq_nonneg _))
+            rw [h_of, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+              ← ofReal_integral_eq_lintegral_ofReal (hpt s hs).2.1
+                (Eventually.of_forall fun _ ↦ sq_nonneg _)]
+            exact mul_le_mul_of_nonneg_left
+              (ENNReal.ofReal_le_ofReal (hpt s hs).2.2.2) zero_le
+        _ = (∫⁻ s, ENNReal.ofReal (k (t : ℝ) s) ∂μT) * ENNReal.ofReal M :=
+            lintegral_mul_const' _ _ ENNReal.ofReal_ne_top
+        _ < ⊤ := ENNReal.mul_lt_top
+            (by
+              have hk2 := (hk_int ht).2
+              rwa [hasFiniteIntegral_iff_ofReal
+                (Eventually.of_forall fun s ↦ mul_nonneg (by positivity) (sq_nonneg _))] at hk2)
+            ENNReal.ofReal_lt_top
+    have hv_asm : AEStronglyMeasurable
+        (fun p : ℝ × Ω ↦ (v t p.1.toNNReal p.2).hilbertSchmidtNorm ^ 2) (μT.prod P) := by
+      have hv_sp : IsStronglyProgressiveOn ℱ T (fun s ω ↦ (v t s ω).hilbertSchmidtNorm ^ 2) :=
+        isStronglyProgressiveOn_hilbertSchmidtNorm_sq (hv_prog t)
+      refine hv_sp.stronglyMeasurable_indicator_Icc.aestronglyMeasurable.congr ?_
+      filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Icc)]
+        with p hp
+      exact Set.indicator_of_mem hp _
+    refine hmaj_int.mono' hv_asm ?_
+    filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Icc)]
+      with p hp
+    rw [Real.norm_of_nonneg (sq_nonneg _)]
+    have hcoe : (p.1.toNNReal : ℝ) = p.1 := Real.coe_toNNReal p.1 hp.1
+    by_cases hst : p.1 < (t : ℝ)
+    · have hst' : p.1.toNNReal < t := by rw [← NNReal.coe_lt_coe, hcoe]; exact hst
+      simp only [v, volterraDiffusionOpIntegrand_def, hst', ↓reduceIte, k, volterraKernel_def, hst,
+        ContinuousLinearMap.hilbertSchmidtNorm_smul, Real.norm_eq_abs, mul_pow, div_pow, sq_abs]
+      have hp : ((t : ℝ) - (p.1.toNNReal : ℝ)) ^ (α - 1) = ((t : ℝ) - p.1) ^ (α - 1) := by
+        rw [hcoe]
+      rw [hp, hcoe]; ring_nf; exact le_rfl
+    · have hst' : ¬ (p.1.toNNReal < t) := by rw [← NNReal.coe_lt_coe, hcoe]; exact hst
+      simp [v, volterraDiffusionOpIntegrand_def, hst', k, volterraKernel_def, hst]
+  have hv_ae {t : ℝ≥0} (ht : t ≤ T) :
+      ∀ᵐ ω ∂P, IntegrableOn (fun s : ℝ ↦ (v t s.toNNReal ω).hilbertSchmidtNorm ^ 2) (Icc 0 T) :=
+    ((integrable_prod_iff' (hv_prod ht).aestronglyMeasurable).mp (hv_prod ht)).1
+  have hv_int {t : ℝ≥0} (ht : t ≤ T) :
+      Integrable (fun ω ↦ ∫ s in Icc (0 : ℝ) T, (v t s.toNNReal ω).hilbertSchmidtNorm ^ 2) P := by
+    refine ((integrable_prod_iff' (hv_prod ht).aestronglyMeasurable).mp (hv_prod ht)).2.congr
+      (Eventually.of_forall fun ω ↦ ?_)
+    exact setIntegral_congr_fun measurableSet_Icc fun s _ ↦ Real.norm_of_nonneg (sq_nonneg _)
+  have hv_pt_int {t : ℝ≥0} (_ : t ≤ T) (s : ℝ) (hs : s ∈ Icc (0 : ℝ) T) :
+      Integrable (fun ω ↦ (v t s.toNNReal ω).hilbertSchmidtNorm ^ 2) P := by
+    have hcoe : (s.toNNReal : ℝ) = s := Real.coe_toNNReal s hs.1
+    by_cases hst : s.toNNReal < t
+    · have heq : (fun ω ↦ (v t s.toNNReal ω).hilbertSchmidtNorm ^ 2) =
+          fun ω ↦ (((t : ℝ) - s) ^ (α - 1) / Real.Gamma α) ^ 2 *
+            (σ s (y s.toNNReal ω)).hilbertSchmidtNorm ^ 2 := by
+        ext ω
+        simp only [v, volterraDiffusionOpIntegrand_def, hst, ↓reduceIte, hcoe,
+          ContinuousLinearMap.hilbertSchmidtNorm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
+      rw [heq]; exact (hpt s hs).2.1.const_mul _
+    · have heq : (fun ω ↦ (v t s.toNNReal ω).hilbertSchmidtNorm ^ 2) = fun _ ↦ (0 : ℝ) := by
+        ext ω; simp [v, volterraDiffusionOpIntegrand_def, hst]
+      rw [heq]; exact integrable_zero Ω ℝ P
+  have hv_s_int {t : ℝ≥0} (ht : t ≤ T) :
+      IntegrableOn (fun s : ℝ ↦ ∫ ω, (v t s.toNNReal ω).hilbertSchmidtNorm ^ 2 ∂P)
+        (Icc (0 : ℝ) T) := by
+    refine ((integrable_prod_iff (hv_prod ht).aestronglyMeasurable).mp (hv_prod ht)).2.congr
+      (Eventually.of_forall fun s ↦ ?_)
+    exact integral_congr_ae (Eventually.of_forall fun ω ↦ Real.norm_of_nonneg (sq_nonneg _))
+  have hex (t : ℝ≥0) (ht : t ≤ T) :
+      ∃ It : ℝ≥0 → Ω → H,
+        IsCylindricalHSWienerIntegral ℱ P W e T (v t) It ∧
+        Martingale It ℱ P ∧
+        ∀ r ≤ T, ∫ ω, ‖It r ω‖ ^ 2 ∂P =
+          ∫ s in Icc (0 : ℝ) r, (∫ ω, (v t s.toNNReal ω).hilbertSchmidtNorm ^ 2 ∂P) := by
+    obtain ⟨It, hIt_wiener, hIt_mart, _, _⟩ :=
+      ProbabilityTheory.IsNormalCylindricalBrownian.exists_isCylindricalHSWienerIntegral
+        hW e T (hv_prog t) (hv_hs t) (hv_ae ht) (hv_int ht)
+    obtain ⟨_, hiso_swapped⟩ :=
+      ito_isometry_of_isCylindricalHSWienerIntegral hW e (hv_prog t) hIt_wiener
+    exact ⟨It, hIt_wiener, hIt_mart, hiso_swapped⟩
+  let I : ℝ≥0 → ℝ≥0 → Ω → H := fun t ↦ if ht : t ≤ T then (hex t ht).choose else 0
+  have hI_wiener (t : ℝ≥0) (ht : t ≤ T) :
+      IsCylindricalHSWienerIntegral ℱ P W e T (v t) (I t) := by
+    simp only [I, ht, ↓reduceDIte]; exact (hex t ht).choose_spec.1
+  have hI_mart (t : ℝ≥0) (ht : t ≤ T) : Martingale (I t) ℱ P := by
+    simp only [I, ht, ↓reduceDIte]; exact (hex t ht).choose_spec.2.1
+  have hI_iso (t : ℝ≥0) (ht : t ≤ T) (r : ℝ≥0) (hr : r ≤ T) :
+      ∫ ω, ‖I t r ω‖ ^ 2 ∂P =
+        ∫ s in Icc (0 : ℝ) r, (∫ ω, (v t s.toNNReal ω).hilbertSchmidtNorm ^ 2 ∂P) := by
+    simp only [I, ht, ↓reduceDIte]; exact (hex t ht).choose_spec.2.2 r hr
+  have hbound : ∀ t ≤ T, Integrable (fun ω ↦ ‖I t t ω‖ ^ 2) P ∧
+      ∫ ω, ‖I t t ω‖ ^ 2 ∂P =
+        (Real.Gamma α ^ 2)⁻¹ *
+          ∫ s in Ioo (0 : ℝ) t,
+            ((t : ℝ) - s) ^ (2 * α - 2) *
+              (∫ ω, (σ s (y s.toNNReal ω)).hilbertSchmidtNorm ^ 2 ∂P) := by
+    intro t ht
+    refine ⟨((hI_wiener t ht).2.2.2.2.1.memLp_eval ht).norm.integrable_sq, ?_⟩
+    rw [hI_iso t ht t ht, integral_Icc_eq_integral_Ioo, ← integral_const_mul]
+    refine setIntegral_congr_fun measurableSet_Ioo fun s hs ↦ ?_
+    have hcoe : (s.toNNReal : ℝ) = s := Real.coe_toNNReal s hs.1.le
+    have hst : s.toNNReal < t := by rw [← NNReal.coe_lt_coe, hcoe]; exact hs.2
+    have hpt_eq : (fun ω ↦ (v t s.toNNReal ω).hilbertSchmidtNorm ^ 2) =
+        fun ω ↦ ((Real.Gamma α ^ 2)⁻¹ * ((t : ℝ) - s) ^ (2 * α - 2)) *
+          (σ s (y s.toNNReal ω)).hilbertSchmidtNorm ^ 2 := by
+      ext ω
+      simp only [v, volterraDiffusionOpIntegrand_def, hst, ↓reduceIte, hcoe,
+        ContinuousLinearMap.hilbertSchmidtNorm_smul, Real.norm_eq_abs, mul_pow, div_pow, sq_abs]
+      have hp : (((t : ℝ) - s) ^ (α - 1)) ^ 2 = ((t : ℝ) - s) ^ (2 * α - 2) := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul (sub_pos.mpr hs.2).le]; congr 1; ring
+      rw [hp]; ring
+    rw [hpt_eq, integral_const_mul]; ring
+  have hI_diag_eq_T {t : ℝ≥0} (ht : t ≤ T) : I t t =ᵐ[P] I t T := by
+    have hinc := wienerIntegral_increment_isometry_cylindrical hW e ht le_rfl (hv_prog t)
+      (hv_hs t) (hI_wiener t ht) (hv_pt_int ht) (hv_s_int ht)
+    rw [integral_Icc_eq_integral_Ioo] at hinc
+    have hzero_int : (∫ s in Ioo (t : ℝ) T,
+        ∫ ω, (v t s.toNNReal ω).hilbertSchmidtNorm ^ 2 ∂P) = 0 := by
+      refine setIntegral_eq_zero_of_forall_eq_zero fun s hs ↦ ?_
+      have hcoe : (s.toNNReal : ℝ) = s := Real.coe_toNNReal s (t.coe_nonneg.trans hs.1.le)
+      have hnot : ¬ (s.toNNReal < t) := by rw [← NNReal.coe_lt_coe, hcoe]; exact hs.1.not_gt
+      simp [v, volterraDiffusionOpIntegrand_def, hnot]
+    rw [hzero_int] at hinc
+    have hnonneg : 0 ≤ ∫ ω, ‖I t T ω - I t t ω‖ ^ 2 ∂P := integral_nonneg fun _ ↦ sq_nonneg _
+    have heq0 : ∫ ω, ‖I t T ω - I t t ω‖ ^ 2 ∂P = 0 := le_antisymm hinc hnonneg
+    have hint_diff : Integrable (fun ω ↦ ‖I t T ω - I t t ω‖ ^ 2) P :=
+      (((hI_wiener t ht).2.2.2.2.1.memLp_eval le_rfl).sub
+        ((hI_wiener t ht).2.2.2.2.1.memLp_eval ht)).norm.integrable_sq
+    filter_upwards [(integral_eq_zero_iff_of_nonneg_ae (Eventually.of_forall fun _ ↦ sq_nonneg _)
+      hint_diff).mp heq0] with ω hω
+    exact (sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp hω))).symm
+  have hhs_sub_sq_le {S₁ S₂ : U →L[ℝ] H} (hS₁ : S₁.IsHilbertSchmidt) :
+      (S₁ - S₂).hilbertSchmidtNorm ^ 2 ≤
+        2 * (S₁.hilbertSchmidtNorm ^ 2 + S₂.hilbertSchmidtNorm ^ 2) := by
+    have htri : (S₁ - S₂).hilbertSchmidtNorm ≤ S₁.hilbertSchmidtNorm + S₂.hilbertSchmidtNorm := by
+      have h := ContinuousLinearMap.hilbertSchmidtNorm_add_le S₁ (-S₂) b₀
+        (hS₁.hilbertSchmidtEnergy_ne_top b₀)
+      rw [← sub_eq_add_neg, ← neg_one_smul ℝ S₂,
+        ContinuousLinearMap.hilbertSchmidtNorm_smul] at h
+      simpa using h
+    nlinarith [sq_nonneg (S₁.hilbertSchmidtNorm - S₂.hilbertSchmidtNorm),
+      (S₁ - S₂).hilbertSchmidtNorm_nonneg, htri]
+  have hcont : ∀ ε > 0, ∃ δ > 0, ∀ t₁ ≤ T, ∀ t₂ ≤ T, |(t₁ : ℝ) - (t₂ : ℝ)| < δ →
+      ∫ ω, ‖I t₁ t₁ ω - I t₂ t₂ ω‖ ^ 2 ∂P < ε := by
+    intro ε hε
+    let K_const : ℝ := (Real.Gamma α ^ 2)⁻¹ * (M + 1)
+    have hK_pos : 0 < K_const := by positivity
+    obtain ⟨δ, hδ, hkern_diff⟩ :=
+      tendsto_kernel_diff_sq_integral hα T.coe_nonneg (ε / K_const) (div_pos hε hK_pos)
+    refine ⟨δ, hδ, fun t₁ ht₁ t₂ ht₂ hdist ↦ ?_⟩
+    have hae_sub : (fun ω ↦ ‖I t₁ t₁ ω - I t₂ t₂ ω‖ ^ 2) =ᵐ[P]
+        fun ω ↦ ‖I t₁ T ω - I t₂ T ω‖ ^ 2 := by
+      filter_upwards [hI_diag_eq_T ht₁, hI_diag_eq_T ht₂] with ω h1 h2
+      rw [h1, h2]
+    rw [integral_congr_ae hae_sub,
+      wienerIntegral_sub_isometry_cylindrical hW e (hv_prog t₁) (hv_prog t₂)
+        (hv_hs t₁) (hv_hs t₂) (hI_wiener t₁ ht₁) (hI_wiener t₂ ht₂) T le_rfl,
+      integral_Icc_eq_integral_Ioo]
+    have hint_diff_s : IntegrableOn
+        (fun s : ℝ ↦ ∫ ω, (v t₁ s.toNNReal ω - v t₂ s.toNNReal ω).hilbertSchmidtNorm ^ 2 ∂P)
+        (Ioo (0 : ℝ) T) := by
+      have hmaj_cc : IntegrableOn
+          (fun s : ℝ ↦ 2 * ((∫ ω, (v t₁ s.toNNReal ω).hilbertSchmidtNorm ^ 2 ∂P) +
+            (∫ ω, (v t₂ s.toNNReal ω).hilbertSchmidtNorm ^ 2 ∂P))) (Icc (0 : ℝ) T) :=
+        ((hv_s_int ht₁).add (hv_s_int ht₂)).const_mul 2
+      refine (hmaj_cc.mono_set Ioo_subset_Icc_self).mono' ?_
+        (ae_restrict_of_forall_mem measurableSet_Ioo fun s hs ↦ ?_)
+      · have hv12_prod : Integrable
+            (fun p : ℝ × Ω ↦
+              (v t₁ p.1.toNNReal p.2 - v t₂ p.1.toNNReal p.2).hilbertSchmidtNorm ^ 2)
+            ((volume.restrict (Icc (0 : ℝ) T)).prod P) := by
+          refine (((hv_prod ht₁).add (hv_prod ht₂)).const_mul 2).mono' ?_ ?_
+          · have hsp : IsStronglyProgressiveOn ℱ T
+                (fun s ω ↦ (v t₁ s ω - v t₂ s ω).hilbertSchmidtNorm ^ 2) :=
+              isStronglyProgressiveOn_hilbertSchmidtNorm_sq ((hv_prog t₁).sub (hv_prog t₂))
+            refine hsp.stronglyMeasurable_indicator_Icc.aestronglyMeasurable.congr ?_
+            filter_upwards
+              [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Icc)]
+              with p hp
+            exact Set.indicator_of_mem hp _
+          · filter_upwards
+              [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Icc)]
+              with p hp
+            rw [Real.norm_of_nonneg (sq_nonneg _)]
+            exact hhs_sub_sq_le (hv_hs t₁ p.1.toNNReal (Real.toNNReal_le_iff_le_coe.mpr hp.2) p.2)
+        have h12_on : IntegrableOn
+            (fun r : ℝ ↦ ∫ ω, (v t₁ r.toNNReal ω - v t₂ r.toNNReal ω).hilbertSchmidtNorm ^ 2 ∂P)
+            (Icc (0 : ℝ) T) :=
+          ((integrable_prod_iff hv12_prod.aestronglyMeasurable).mp hv12_prod).2.congr
+            (Eventually.of_forall fun r ↦ integral_congr_ae (Eventually.of_forall fun ω ↦
+              Real.norm_of_nonneg (sq_nonneg _)))
+        exact (h12_on.mono_set Ioo_subset_Icc_self).aestronglyMeasurable
+      · rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ sq_nonneg _)]
+        have hs' : s ∈ Icc (0 : ℝ) T := Ioo_subset_Icc_self hs
+        have hs_nn : s.toNNReal ≤ T := Real.toNNReal_le_iff_le_coe.mpr hs'.2
+        have hcoe : (s.toNNReal : ℝ) = s := Real.coe_toNNReal s hs'.1
+        rw [← integral_add (hv_pt_int ht₁ s hs') (hv_pt_int ht₂ s hs'), ← integral_const_mul]
+        have hmk : @Measurable Ω (Iic s.toNNReal × Ω) (ℱ s.toNNReal)
+            (Subtype.instMeasurableSpace.prod (ℱ s.toNNReal))
+            (fun ω ↦ (⟨s.toNNReal, le_rfl⟩, ω)) :=
+          Measurable.prodMk measurable_const (@measurable_id Ω (ℱ s.toNNReal))
+        let _ : MeasurableSpace (U →L[ℝ] H) := borel (U →L[ℝ] H)
+        have _ : BorelSpace (U →L[ℝ] H) := ⟨rfl⟩
+        have hv12_sm : StronglyMeasurable[ℱ s.toNNReal]
+            (fun ω ↦ (v t₁ s.toNNReal ω - v t₂ s.toNNReal ω).hilbertSchmidtNorm ^ 2) := by
+          have hsp := isStronglyProgressiveOn_hilbertSchmidtNorm_sq ((hv_prog t₁).sub (hv_prog t₂))
+          simpa only [Function.comp_def] using (hsp s.toNNReal hs_nn).comp_measurable hmk
+        have h12_int : Integrable
+            (fun ω ↦ (v t₁ s.toNNReal ω - v t₂ s.toNNReal ω).hilbertSchmidtNorm ^ 2) P :=
+          (((hv_pt_int ht₁ s hs').add (hv_pt_int ht₂ s hs')).const_mul 2).mono'
+            ((hv12_sm.mono (ℱ.le _)).aestronglyMeasurable)
+            (Eventually.of_forall fun ω ↦ by
+              rw [Real.norm_of_nonneg (sq_nonneg _)]
+              exact hhs_sub_sq_le (hv_hs t₁ s.toNNReal hs_nn ω))
+        refine integral_mono h12_int
+          (((hv_pt_int ht₁ s hs').add (hv_pt_int ht₂ s hs')).const_mul 2) fun ω ↦ ?_
+        exact hhs_sub_sq_le (hv_hs t₁ s.toNNReal hs_nn ω)
+    have hint_rhs : IntegrableOn
+        (fun s : ℝ ↦ K_const * (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s) ^ 2)
+        (Ioo (0 : ℝ) T) := by
+      refine (((integrableOn_volterraKernel_sq hα ⟨t₁.coe_nonneg, NNReal.coe_le_coe.mpr ht₁⟩).add
+        (integrableOn_volterraKernel_sq hα
+          ⟨t₂.coe_nonneg, NNReal.coe_le_coe.mpr ht₂⟩)).const_mul (2 * K_const)).mono'
+        (((measurable_volterraKernel α t₁).sub (measurable_volterraKernel α t₂)).pow_const 2
+          |>.aestronglyMeasurable.const_mul K_const)
+        (ae_restrict_of_forall_mem measurableSet_Ioo fun s _ ↦ ?_)
+      rw [Real.norm_of_nonneg (mul_nonneg hK_pos.le (sq_nonneg _))]
+      dsimp only [Pi.add_apply]
+      have hsq_le : (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s) ^ 2 ≤
+          2 * ((volterraKernel α (t₁ : ℝ) s) ^ 2 + (volterraKernel α (t₂ : ℝ) s) ^ 2) := by
+        nlinarith [sq_nonneg (volterraKernel α t₁ s + volterraKernel α t₂ s)]
+      calc K_const * (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s) ^ 2
+          ≤ K_const *
+              (2 * ((volterraKernel α (t₁ : ℝ) s) ^ 2 + (volterraKernel α (t₂ : ℝ) s) ^ 2)) :=
+            mul_le_mul_of_nonneg_left hsq_le hK_pos.le
+        _ = 2 * K_const *
+              ((volterraKernel α (t₁ : ℝ) s) ^ 2 + (volterraKernel α (t₂ : ℝ) s) ^ 2) := by ring
+    have hmono : (∫ s in Ioo (0 : ℝ) T,
+          ∫ ω, (v t₁ s.toNNReal ω - v t₂ s.toNNReal ω).hilbertSchmidtNorm ^ 2 ∂P) ≤
+        ∫ s in Ioo (0 : ℝ) T,
+          K_const * (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s) ^ 2 := by
+      refine setIntegral_mono_on hint_diff_s hint_rhs measurableSet_Ioo fun s hs ↦ ?_
+      have hcoe : (s.toNNReal : ℝ) = s := Real.coe_toNNReal s hs.1.le
+      have hdiff_pt (ω : Ω) :
+          v t₁ s.toNNReal ω - v t₂ s.toNNReal ω =
+            ((Real.Gamma α)⁻¹ * (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s)) •
+              σ s (y s.toNNReal ω) := by
+        have h1 : v t₁ s.toNNReal ω =
+            ((Real.Gamma α)⁻¹ * volterraKernel α (t₁ : ℝ) s) • σ s (y s.toNNReal ω) := by
+          by_cases hst : s < (t₁ : ℝ)
+          · have hst' : s.toNNReal < t₁ := by rw [← NNReal.coe_lt_coe, hcoe]; exact hst
+            simp only [v, volterraDiffusionOpIntegrand_def, hst', ↓reduceIte,
+              volterraKernel_def, hst, hcoe]
+            ring_nf
+          · have hst' : ¬ (s.toNNReal < t₁) := by rw [← NNReal.coe_lt_coe, hcoe]; exact hst
+            simp [v, volterraDiffusionOpIntegrand_def, hst', volterraKernel_def, hst]
+        have h2 : v t₂ s.toNNReal ω =
+            ((Real.Gamma α)⁻¹ * volterraKernel α (t₂ : ℝ) s) • σ s (y s.toNNReal ω) := by
+          by_cases hst : s < (t₂ : ℝ)
+          · have hst' : s.toNNReal < t₂ := by rw [← NNReal.coe_lt_coe, hcoe]; exact hst
+            simp only [v, volterraDiffusionOpIntegrand_def, hst', ↓reduceIte,
+              volterraKernel_def, hst, hcoe]
+            ring_nf
+          · have hst' : ¬ (s.toNNReal < t₂) := by rw [← NNReal.coe_lt_coe, hcoe]; exact hst
+            simp [v, volterraDiffusionOpIntegrand_def, hst', volterraKernel_def, hst]
+        rw [h1, h2, ← sub_smul]; congr 1; ring
+      have heq_int : (∫ ω, (v t₁ s.toNNReal ω - v t₂ s.toNNReal ω).hilbertSchmidtNorm ^ 2 ∂P) =
+          ((Real.Gamma α ^ 2)⁻¹ *
+            (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s) ^ 2) *
+          (∫ ω, (σ s (y s.toNNReal ω)).hilbertSchmidtNorm ^ 2 ∂P) := by
+        have hfn : (fun ω ↦ (v t₁ s.toNNReal ω - v t₂ s.toNNReal ω).hilbertSchmidtNorm ^ 2) =
+            fun ω ↦ ((Real.Gamma α ^ 2)⁻¹ *
+              (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s) ^ 2) *
+              (σ s (y s.toNNReal ω)).hilbertSchmidtNorm ^ 2 := by
+          ext ω
+          rw [hdiff_pt ω, ContinuousLinearMap.hilbertSchmidtNorm_smul, Real.norm_eq_abs,
+            mul_pow, sq_abs, mul_pow, inv_pow]
+        rw [hfn, integral_const_mul]
+      rw [heq_int]
+      have hM_le : ∫ ω, (σ s (y s.toNNReal ω)).hilbertSchmidtNorm ^ 2 ∂P ≤ M + 1 := by
+        linarith [(hpt s (Ioo_subset_Icc_self hs)).2.2.2]
+      calc ((Real.Gamma α ^ 2)⁻¹ *
+              (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s) ^ 2) *
+            (∫ ω, (σ s (y s.toNNReal ω)).hilbertSchmidtNorm ^ 2 ∂P)
+          ≤ ((Real.Gamma α ^ 2)⁻¹ *
+              (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s) ^ 2) * (M + 1) :=
+            mul_le_mul_of_nonneg_left hM_le (by positivity)
+        _ = K_const * (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s) ^ 2 := by
+            dsimp only [K_const]; ring
+    rw [integral_const_mul] at hmono
+    have hD_lt := hkern_diff (t₁ : ℝ) ⟨t₁.coe_nonneg, NNReal.coe_le_coe.mpr ht₁⟩
+      (t₂ : ℝ) ⟨t₂.coe_nonneg, NNReal.coe_le_coe.mpr ht₂⟩ hdist
+    calc ∫ s in Ioo (0 : ℝ) T,
+          ∫ ω, (v t₁ s.toNNReal ω - v t₂ s.toNNReal ω).hilbertSchmidtNorm ^ 2 ∂P
+        ≤ K_const * ∫ s in Ioo (0 : ℝ) T,
+            (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s) ^ 2 := hmono
+      _ < K_const * (ε / K_const) := mul_lt_mul_of_pos_left hD_lt hK_pos
+      _ = ε := mul_div_cancel₀ ε hK_pos.ne'
+  have hadapt : ∀ t ≤ T, StronglyMeasurable[ℱ t] (I t t) := fun t ht ↦ (hI_mart t ht).1 t
+  have hmem : ∀ t ≤ T, MemLp (I t t) 2 P := fun t ht ↦
+    memLp_two_iff_integrable_sq_norm
+      ((hadapt t ht).mono (ℱ.le t) |>.aestronglyMeasurable) |>.mpr (hbound t ht).1
+  obtain ⟨z, hz_prog, hz_eq⟩ :=
+    exists_isStronglyProgressiveOn_ae_eq_of_l2Continuous (T := T) hadapt hmem hcont
+  exact ⟨I, z, hI_wiener, hz_prog, hz_eq, hbound⟩
+
 /-- Existence, $L^2(\Omega, H)$-continuity, adaptedness, and exact Itô-isometry energy formula for
 the stochastic fractional Volterra diffusion operator $G_2(y)(t) = I_t(t)$ on $[0, T]$. -/
 theorem exists_noiseVolterra_props
@@ -799,370 +1371,16 @@ theorem exists_noiseVolterra_props
           (Real.Gamma α ^ 2)⁻¹ *
             ∫ s in Ioo (0 : ℝ) t,
               ((t : ℝ) - s) ^ (2 * α - 2) * (∫ ω, ‖σ s (y s.toNNReal ω)‖ ^ 2 ∂P)) := by
-  classical
-  let _ : IsProbabilityMeasure P := hW.isProbabilityMeasure
-  obtain ⟨M, hM_nn, _, hσ_prog, hpt, _, hσ_s_int⟩ :=
-    caratheodory_comp_moment_props hcara hgrowth hL_bd hy
-  let g : ℝ≥0 → Ω → H := fun s ω ↦ σ (s : ℝ) (y s ω)
-  obtain ⟨hg_prod, _, _⟩ :=
-    prod_integrable_of_stronglyProgressiveOn hσ_prog
-      (fun s hs ↦ by simpa only [Real.coe_toNNReal s hs.1] using (hpt s hs).2.1)
-      (hσ_s_int.congr_fun (fun s hs ↦ by dsimp only [g]; rw [Real.coe_toNNReal s hs.1])
-        measurableSet_Icc)
-  have hg_prod' : Integrable (fun p : ℝ × Ω ↦ ‖σ p.1 (y p.1.toNNReal p.2)‖ ^ 2)
-      ((volume.restrict (Icc (0 : ℝ) T)).prod P) := by
-    refine hg_prod.congr ?_
-    filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Icc)]
-      with p hp
-    rw [Real.coe_toNNReal p.1 hp.1]
-  have hG_pos : 0 < Real.Gamma α := Real.Gamma_pos_of_pos (by linarith)
-  let v : ℝ≥0 → ℝ≥0 → Ω → H := fun t ↦ volterraDiffusionIntegrand α σ y t
-  have hv_prog (t : ℝ≥0) : IsStronglyProgressiveOn ℱ T (v t) := by
-    intro r hr
-    let mP : MeasurableSpace (Iic r × Ω) := Subtype.instMeasurableSpace.prod (ℱ r)
-    have hfst : @Measurable (Iic r × Ω) ℝ≥0 mP _ (fun p : Iic r × Ω ↦ p.1.val) :=
-      measurable_subtype_coe.comp (@measurable_fst (Iic r) Ω _ (ℱ r))
-    have hsc : @Measurable (Iic r × Ω) ℝ mP _
-        (fun p ↦ if (p.1.val : ℝ) < (t : ℝ) then ((t : ℝ) - (p.1.val : ℝ)) ^ (α - 1) / Real.Gamma α
-          else 0) :=
-      Measurable.ite (MeasurableSet.preimage measurableSet_Iio
-        (NNReal.continuous_coe.measurable.comp hfst))
-        (((measurable_const.sub (NNReal.continuous_coe.measurable.comp hfst)).pow_const
-          (α - 1)).div_const _)
-        measurable_const
-    have heq : (fun p : Iic r × Ω ↦ v t p.1 p.2) =
-        fun p : Iic r × Ω ↦
-          (if (p.1.val : ℝ) < (t : ℝ) then ((t : ℝ) - (p.1.val : ℝ)) ^ (α - 1) / Real.Gamma α
-            else 0) • g p.1 p.2 := by
-      ext p; simp [v, volterraDiffusionIntegrand_def, g]
-    rw [heq]
-    exact hsc.stronglyMeasurable.smul (hσ_prog r hr)
-  let k : ℝ → ℝ → ℝ := fun t s ↦ (Real.Gamma α ^ 2)⁻¹ * (volterraKernel α t s) ^ 2
-  have hk_meas (t : ℝ) : Measurable (k t) :=
-    measurable_const.mul ((measurable_volterraKernel α t).pow_const 2)
-  have hk_int {t : ℝ≥0} (ht : t ≤ T) : IntegrableOn (k (t : ℝ)) (Icc (0 : ℝ) T) := by
-    rw [integrableOn_Icc_iff_integrableOn_Ioo]
-    exact (integrableOn_volterraKernel_sq hα
-      ⟨t.coe_nonneg, NNReal.coe_le_coe.mpr ht⟩).const_mul _
-  have hv_prod {t : ℝ≥0} (ht : t ≤ T) :
-      Integrable (fun p : ℝ × Ω ↦ ‖v t p.1.toNNReal p.2‖ ^ 2)
-        ((volume.restrict (Icc (0 : ℝ) T)).prod P) := by
-    let μT : Measure ℝ := volume.restrict (Icc (0 : ℝ) T)
-    have hmaj_asm : AEStronglyMeasurable
-        (fun p : ℝ × Ω ↦ k (t : ℝ) p.1 * ‖σ p.1 (y p.1.toNNReal p.2)‖ ^ 2) (μT.prod P) :=
-      ((hk_meas (t : ℝ)).comp measurable_fst).aestronglyMeasurable.mul hg_prod'.aestronglyMeasurable
-    have hmaj_int : Integrable
-        (fun p : ℝ × Ω ↦ k (t : ℝ) p.1 * ‖σ p.1 (y p.1.toNNReal p.2)‖ ^ 2) (μT.prod P) := by
-      refine ⟨hmaj_asm, ?_⟩
-      rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall fun p ↦ mul_nonneg
-        (mul_nonneg (by positivity) (sq_nonneg _)) (sq_nonneg _)),
-        lintegral_prod _ hmaj_asm.aemeasurable.ennreal_ofReal]
-      calc ∫⁻ s, (∫⁻ ω, ENNReal.ofReal (k (t : ℝ) s * ‖σ s (y s.toNNReal ω)‖ ^ 2) ∂P) ∂μT
-          ≤ ∫⁻ s, ENNReal.ofReal (k (t : ℝ) s) * ENNReal.ofReal M ∂μT := by
-            refine lintegral_mono_ae ?_
-            filter_upwards [ae_restrict_mem measurableSet_Icc] with s hs
-            have h_of :
-                (fun ω ↦ ENNReal.ofReal (k (t : ℝ) s * ‖σ s (y s.toNNReal ω)‖ ^ 2)) =
-                fun ω ↦
-                  ENNReal.ofReal (k (t : ℝ) s) * ENNReal.ofReal (‖σ s (y s.toNNReal ω)‖ ^ 2) := by
-              ext ω
-              exact ENNReal.ofReal_mul (mul_nonneg (by positivity) (sq_nonneg _))
-            rw [h_of, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-              ← ofReal_integral_eq_lintegral_ofReal (hpt s hs).2.1
-                (Eventually.of_forall fun _ ↦ sq_nonneg _)]
-            exact mul_le_mul_of_nonneg_left
-              (ENNReal.ofReal_le_ofReal (hpt s hs).2.2.2) zero_le
-        _ = (∫⁻ s, ENNReal.ofReal (k (t : ℝ) s) ∂μT) * ENNReal.ofReal M :=
-            lintegral_mul_const' _ _ ENNReal.ofReal_ne_top
-        _ < ⊤ := ENNReal.mul_lt_top
-            (by
-              have hk2 := (hk_int ht).2
-              rwa [hasFiniteIntegral_iff_ofReal
-                (Eventually.of_forall fun s ↦ mul_nonneg (by positivity) (sq_nonneg _))] at hk2)
-            ENNReal.ofReal_lt_top
-    have hv_asm : AEStronglyMeasurable
-        (fun p : ℝ × Ω ↦ ‖v t p.1.toNNReal p.2‖ ^ 2) (μT.prod P) := by
-      have hv_sp : IsStronglyProgressiveOn ℱ T (fun s ω ↦ ‖v t s ω‖ ^ 2) :=
-        fun r hr ↦ ((hv_prog t r hr).norm).pow 2
-      refine hv_sp.stronglyMeasurable_indicator_Icc.aestronglyMeasurable.congr ?_
-      filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Icc)]
-        with p hp
-      exact Set.indicator_of_mem hp _
-    refine hmaj_int.mono' hv_asm ?_
-    filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Icc)]
-      with p hp
-    rw [Real.norm_of_nonneg (sq_nonneg _)]
-    have hcoe : (p.1.toNNReal : ℝ) = p.1 := Real.coe_toNNReal p.1 hp.1
-    by_cases hst : p.1 < (t : ℝ)
-    · have hst' : p.1.toNNReal < t := by rw [← NNReal.coe_lt_coe, hcoe]; exact hst
-      simp only [v, volterraDiffusionIntegrand_def, hst', ↓reduceIte, k, volterraKernel_def, hst,
-        norm_smul, Real.norm_eq_abs, mul_pow, div_pow, sq_abs]
-      have hp : ((t : ℝ) - (p.1.toNNReal : ℝ)) ^ (α - 1) = ((t : ℝ) - p.1) ^ (α - 1) := by
-        rw [hcoe]
-      rw [hp, hcoe]; ring_nf; exact le_rfl
-    · have hst' : ¬ (p.1.toNNReal < t) := by rw [← NNReal.coe_lt_coe, hcoe]; exact hst
-      simp [v, volterraDiffusionIntegrand_def, hst', k, volterraKernel_def, hst]
-  have hv_ae {t : ℝ≥0} (ht : t ≤ T) :
-      ∀ᵐ ω ∂P, IntegrableOn (fun s : ℝ ↦ ‖v t s.toNNReal ω‖ ^ 2) (Icc 0 T) :=
-    ((integrable_prod_iff' (hv_prod ht).aestronglyMeasurable).mp (hv_prod ht)).1
-  have hv_int {t : ℝ≥0} (ht : t ≤ T) :
-      Integrable (fun ω ↦ ∫ s in Icc (0 : ℝ) T, ‖v t s.toNNReal ω‖ ^ 2) P := by
-    refine ((integrable_prod_iff' (hv_prod ht).aestronglyMeasurable).mp (hv_prod ht)).2.congr
-      (Eventually.of_forall fun ω ↦ ?_)
-    exact setIntegral_congr_fun measurableSet_Icc fun s _ ↦ Real.norm_of_nonneg (sq_nonneg _)
-  have hv_pt_int {t : ℝ≥0} (_ : t ≤ T) (s : ℝ) (hs : s ∈ Icc (0 : ℝ) T) :
-      Integrable (fun ω ↦ ‖v t s.toNNReal ω‖ ^ 2) P := by
-    have hcoe : (s.toNNReal : ℝ) = s := Real.coe_toNNReal s hs.1
-    by_cases hst : s.toNNReal < t
-    · have heq : (fun ω ↦ ‖v t s.toNNReal ω‖ ^ 2) =
-          fun ω ↦ (((t : ℝ) - s) ^ (α - 1) / Real.Gamma α) ^ 2 * ‖σ s (y s.toNNReal ω)‖ ^ 2 := by
-        ext ω
-        simp only [v, volterraDiffusionIntegrand_def, hst, ↓reduceIte, hcoe, norm_smul,
-          Real.norm_eq_abs, mul_pow, sq_abs]
-      rw [heq]; exact (hpt s hs).2.1.const_mul _
-    · have heq : (fun ω ↦ ‖v t s.toNNReal ω‖ ^ 2) = fun _ ↦ (0 : ℝ) := by
-        ext ω; simp [v, volterraDiffusionIntegrand_def, hst]
-      rw [heq]; exact integrable_zero Ω ℝ P
-  have hv_s_int {t : ℝ≥0} (ht : t ≤ T) :
-      IntegrableOn (fun s : ℝ ↦ ∫ ω, ‖v t s.toNNReal ω‖ ^ 2 ∂P) (Icc (0 : ℝ) T) := by
-    refine ((integrable_prod_iff (hv_prod ht).aestronglyMeasurable).mp (hv_prod ht)).2.congr
-      (Eventually.of_forall fun s ↦ ?_)
-    exact integral_congr_ae (Eventually.of_forall fun ω ↦ Real.norm_of_nonneg (sq_nonneg _))
-  have hex (t : ℝ≥0) (ht : t ≤ T) :
-      ∃ It : ℝ≥0 → Ω → H,
-        IsCylindricalHSWienerIntegral ℱ P (fun _ : Unit ↦ W) unitHilbertBasis T
-          (fun s ω ↦ scalarNoiseOp (v t s ω)) It ∧
-        Martingale It ℱ P ∧
-        ∀ r ≤ T, ∫ ω, ‖It r ω‖ ^ 2 ∂P =
-          ∫ s in Icc (0 : ℝ) r, (∫ ω, ‖v t s.toNNReal ω‖ ^ 2 ∂P) := by
-    have hΦ_prog : IsStronglyProgressiveOn ℱ T (fun s ω ↦ scalarNoiseOp (v t s ω)) :=
-      (hv_prog t).comp_continuous continuous_scalarNoiseOp
-    have hΦ_hs : ∀ s ≤ T, ∀ ω, (scalarNoiseOp (v t s ω)).IsHilbertSchmidt :=
-      fun s _ ω ↦ isHilbertSchmidt_scalarNoiseOp _
-    have hΦ_ae : ∀ᵐ ω ∂P, IntegrableOn
-        (fun s : ℝ ↦ (scalarNoiseOp (v t s.toNNReal ω)).hilbertSchmidtNorm ^ 2) (Icc 0 T) := by
-      simpa only [hilbertSchmidtNorm_scalarNoiseOp] using hv_ae ht
-    have hΦ_int : Integrable
-        (fun ω ↦ ∫ s in Icc (0 : ℝ) T,
-          (scalarNoiseOp (v t s.toNNReal ω)).hilbertSchmidtNorm ^ 2) P := by
-      simpa only [hilbertSchmidtNorm_scalarNoiseOp] using hv_int ht
-    obtain ⟨It, hIt_wiener, hIt_mart, _, _⟩ :=
-      ProbabilityTheory.IsNormalCylindricalBrownian.exists_isCylindricalHSWienerIntegral
-        hW unitHilbertBasis T hΦ_prog hΦ_hs hΦ_ae hΦ_int
-    obtain ⟨_, hiso_swapped⟩ :=
-      ito_isometry_of_isCylindricalHSWienerIntegral_scalarNoiseOp hW (hv_prog t) hIt_wiener
-    exact ⟨It, hIt_wiener, hIt_mart, hiso_swapped⟩
-  let I : ℝ≥0 → ℝ≥0 → Ω → H := fun t ↦ if ht : t ≤ T then (hex t ht).choose else 0
-  have hI_wiener (t : ℝ≥0) (ht : t ≤ T) :
-      IsCylindricalHSWienerIntegral ℱ P (fun _ : Unit ↦ W) unitHilbertBasis T
-        (fun s ω ↦ scalarNoiseOp (v t s ω)) (I t) := by
-    simp only [I, ht, ↓reduceDIte]; exact (hex t ht).choose_spec.1
-  have hI_mart (t : ℝ≥0) (ht : t ≤ T) : Martingale (I t) ℱ P := by
-    simp only [I, ht, ↓reduceDIte]; exact (hex t ht).choose_spec.2.1
-  have hI_iso (t : ℝ≥0) (ht : t ≤ T) (r : ℝ≥0) (hr : r ≤ T) :
-      ∫ ω, ‖I t r ω‖ ^ 2 ∂P = ∫ s in Icc (0 : ℝ) r, (∫ ω, ‖v t s.toNNReal ω‖ ^ 2 ∂P) := by
-    simp only [I, ht, ↓reduceDIte]; exact (hex t ht).choose_spec.2.2 r hr
-  have hbound : ∀ t ≤ T, Integrable (fun ω ↦ ‖I t t ω‖ ^ 2) P ∧
-      ∫ ω, ‖I t t ω‖ ^ 2 ∂P =
-        (Real.Gamma α ^ 2)⁻¹ *
-          ∫ s in Ioo (0 : ℝ) t,
-            ((t : ℝ) - s) ^ (2 * α - 2) * (∫ ω, ‖σ s (y s.toNNReal ω)‖ ^ 2 ∂P) := by
-    intro t ht
-    refine ⟨((hI_wiener t ht).2.2.2.2.1.memLp_eval ht).norm.integrable_sq, ?_⟩
-    rw [hI_iso t ht t ht, integral_Icc_eq_integral_Ioo, ← integral_const_mul]
-    refine setIntegral_congr_fun measurableSet_Ioo fun s hs ↦ ?_
-    have hcoe : (s.toNNReal : ℝ) = s := Real.coe_toNNReal s hs.1.le
-    have hst : s.toNNReal < t := by rw [← NNReal.coe_lt_coe, hcoe]; exact hs.2
-    have hpt_eq : (fun ω ↦ ‖v t s.toNNReal ω‖ ^ 2) =
-        fun ω ↦ ((Real.Gamma α ^ 2)⁻¹ * ((t : ℝ) - s) ^ (2 * α - 2)) *
-          ‖σ s (y s.toNNReal ω)‖ ^ 2 := by
-      ext ω
-      simp only [v, volterraDiffusionIntegrand_def, hst, ↓reduceIte, hcoe, norm_smul,
-        Real.norm_eq_abs, mul_pow, div_pow, sq_abs]
-      have hp : (((t : ℝ) - s) ^ (α - 1)) ^ 2 = ((t : ℝ) - s) ^ (2 * α - 2) := by
-        rw [← Real.rpow_natCast, ← Real.rpow_mul (sub_pos.mpr hs.2).le]; congr 1; ring
-      rw [hp]; ring
-    rw [hpt_eq, integral_const_mul]; ring
-  have hI_diag_eq_T {t : ℝ≥0} (ht : t ≤ T) : I t t =ᵐ[P] I t T := by
-    have hinc := wienerIntegral_increment_isometry hW ht le_rfl (hv_prog t) (hI_wiener t ht)
-      (hv_pt_int ht) (hv_s_int ht)
-    rw [integral_Icc_eq_integral_Ioo] at hinc
-    have hzero_int : (∫ s in Ioo (t : ℝ) T, ∫ ω, ‖v t s.toNNReal ω‖ ^ 2 ∂P) = 0 := by
-      refine setIntegral_eq_zero_of_forall_eq_zero fun s hs ↦ ?_
-      have hcoe : (s.toNNReal : ℝ) = s := Real.coe_toNNReal s (t.coe_nonneg.trans hs.1.le)
-      have hnot : ¬ (s.toNNReal < t) := by rw [← NNReal.coe_lt_coe, hcoe]; exact hs.1.not_gt
-      simp [v, volterraDiffusionIntegrand_def, hnot]
-    rw [hzero_int] at hinc
-    have hnonneg : 0 ≤ ∫ ω, ‖I t T ω - I t t ω‖ ^ 2 ∂P := integral_nonneg fun _ ↦ sq_nonneg _
-    have heq0 : ∫ ω, ‖I t T ω - I t t ω‖ ^ 2 ∂P = 0 := le_antisymm hinc hnonneg
-    have hint_diff : Integrable (fun ω ↦ ‖I t T ω - I t t ω‖ ^ 2) P :=
-      (((hI_wiener t ht).2.2.2.2.1.memLp_eval le_rfl).sub
-        ((hI_wiener t ht).2.2.2.2.1.memLp_eval ht)).norm.integrable_sq
-    filter_upwards [(integral_eq_zero_iff_of_nonneg_ae (Eventually.of_forall fun _ ↦ sq_nonneg _)
-      hint_diff).mp heq0] with ω hω
-    exact (sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp hω))).symm
-  have hcont : ∀ ε > 0, ∃ δ > 0, ∀ t₁ ≤ T, ∀ t₂ ≤ T, |(t₁ : ℝ) - (t₂ : ℝ)| < δ →
-      ∫ ω, ‖I t₁ t₁ ω - I t₂ t₂ ω‖ ^ 2 ∂P < ε := by
-    intro ε hε
-    let K_const : ℝ := (Real.Gamma α ^ 2)⁻¹ * (M + 1)
-    have hK_pos : 0 < K_const := by positivity
-    obtain ⟨δ, hδ, hkern_diff⟩ :=
-      tendsto_kernel_diff_sq_integral hα T.coe_nonneg (ε / K_const) (div_pos hε hK_pos)
-    refine ⟨δ, hδ, fun t₁ ht₁ t₂ ht₂ hdist ↦ ?_⟩
-    have hae_sub : (fun ω ↦ ‖I t₁ t₁ ω - I t₂ t₂ ω‖ ^ 2) =ᵐ[P]
-        fun ω ↦ ‖I t₁ T ω - I t₂ T ω‖ ^ 2 := by
-      filter_upwards [hI_diag_eq_T ht₁, hI_diag_eq_T ht₂] with ω h1 h2
-      rw [h1, h2]
-    rw [integral_congr_ae hae_sub,
-      wienerIntegral_sub_isometry hW (hv_prog t₁) (hv_prog t₂)
-        (hI_wiener t₁ ht₁) (hI_wiener t₂ ht₂) T le_rfl,
-      integral_Icc_eq_integral_Ioo]
-    have hint_diff_s : IntegrableOn
-        (fun s : ℝ ↦ ∫ ω, ‖v t₁ s.toNNReal ω - v t₂ s.toNNReal ω‖ ^ 2 ∂P) (Ioo (0 : ℝ) T) := by
-      have hmaj_cc : IntegrableOn
-          (fun s : ℝ ↦ 2 * ((∫ ω, ‖v t₁ s.toNNReal ω‖ ^ 2 ∂P) +
-            (∫ ω, ‖v t₂ s.toNNReal ω‖ ^ 2 ∂P))) (Icc (0 : ℝ) T) :=
-        ((hv_s_int ht₁).add (hv_s_int ht₂)).const_mul 2
-      refine (hmaj_cc.mono_set Ioo_subset_Icc_self).mono' ?_
-        (ae_restrict_of_forall_mem measurableSet_Ioo fun s hs ↦ ?_)
-      · have hv12_prod :
-            Integrable (fun p : ℝ × Ω ↦ ‖v t₁ p.1.toNNReal p.2 - v t₂ p.1.toNNReal p.2‖ ^ 2)
-              ((volume.restrict (Icc (0 : ℝ) T)).prod P) := by
-          refine (((hv_prod ht₁).add (hv_prod ht₂)).const_mul 2).mono' ?_
-            (Eventually.of_forall fun p ↦ ?_)
-          · have hsp : IsStronglyProgressiveOn ℱ T (fun s ω ↦ ‖v t₁ s ω - v t₂ s ω‖ ^ 2) :=
-              fun r hr ↦ (((hv_prog t₁ r hr).sub (hv_prog t₂ r hr)).norm).pow 2
-            refine hsp.stronglyMeasurable_indicator_Icc.aestronglyMeasurable.congr ?_
-            filter_upwards
-              [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Icc)]
-              with p hp
-            exact Set.indicator_of_mem hp _
-          · rw [Real.norm_of_nonneg (sq_nonneg _)]
-            dsimp only [Pi.add_apply]
-            have hsub := norm_sub_le (v t₁ p.1.toNNReal p.2) (v t₂ p.1.toNNReal p.2)
-            nlinarith [sq_nonneg (‖v t₁ p.1.toNNReal p.2‖ - ‖v t₂ p.1.toNNReal p.2‖),
-              norm_nonneg (v t₁ p.1.toNNReal p.2 - v t₂ p.1.toNNReal p.2), hsub]
-        have h12_on : IntegrableOn
-            (fun r : ℝ ↦ ∫ ω, ‖v t₁ r.toNNReal ω - v t₂ r.toNNReal ω‖ ^ 2 ∂P) (Icc (0 : ℝ) T) :=
-          ((integrable_prod_iff hv12_prod.aestronglyMeasurable).mp hv12_prod).2.congr
-            (Eventually.of_forall fun r ↦ integral_congr_ae (Eventually.of_forall fun ω ↦
-              Real.norm_of_nonneg (sq_nonneg _)))
-        exact (h12_on.mono_set Ioo_subset_Icc_self).aestronglyMeasurable
-      · rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ sq_nonneg _)]
-        have hs' : s ∈ Icc (0 : ℝ) T := Ioo_subset_Icc_self hs
-        have hs_nn : s.toNNReal ≤ T := Real.toNNReal_le_iff_le_coe.mpr hs'.2
-        have hcoe : (s.toNNReal : ℝ) = s := Real.coe_toNNReal s hs'.1
-        rw [← integral_add (hv_pt_int ht₁ s hs') (hv_pt_int ht₂ s hs'), ← integral_const_mul]
-        have hmk : @Measurable Ω (Iic s.toNNReal × Ω) (ℱ s.toNNReal)
-            (Subtype.instMeasurableSpace.prod (ℱ s.toNNReal))
-            (fun ω ↦ (⟨s.toNNReal, le_rfl⟩, ω)) :=
-          Measurable.prodMk measurable_const (@measurable_id Ω (ℱ s.toNNReal))
-        have hσ_sm : StronglyMeasurable[ℱ s.toNNReal] (fun ω ↦ σ s (y s.toNNReal ω)) := by
-          simpa only [Function.comp_def, hcoe] using (hσ_prog s.toNNReal hs_nn).comp_measurable hmk
-        have hv_sm (t : ℝ≥0) : StronglyMeasurable[ℱ s.toNNReal] (fun ω ↦ v t s.toNNReal ω) := by
-          have heq : (fun ω ↦ v t s.toNNReal ω) =
-              fun ω ↦
-                (if s.toNNReal < t then ((t : ℝ) - s) ^ (α - 1) / Real.Gamma α else 0) •
-                  σ s (y s.toNNReal ω) := by
-            ext ω; simp [v, volterraDiffusionIntegrand_def, hcoe]
-          rw [heq]; exact hσ_sm.const_smul _
-        have hm1 : MemLp (fun ω ↦ v t₁ s.toNNReal ω) 2 P :=
-          memLp_two_iff_integrable_sq_norm
-            ((hv_sm t₁).mono (ℱ.le _) |>.aestronglyMeasurable) |>.mpr (hv_pt_int ht₁ s hs')
-        have hm2 : MemLp (fun ω ↦ v t₂ s.toNNReal ω) 2 P :=
-          memLp_two_iff_integrable_sq_norm
-            ((hv_sm t₂).mono (ℱ.le _) |>.aestronglyMeasurable) |>.mpr (hv_pt_int ht₂ s hs')
-        refine integral_mono (hm1.sub hm2).norm.integrable_sq
-          (((hv_pt_int ht₁ s hs').add (hv_pt_int ht₂ s hs')).const_mul 2) fun ω ↦ ?_
-        dsimp only [Pi.add_apply]
-        have hsub := norm_sub_le (v t₁ s.toNNReal ω) (v t₂ s.toNNReal ω)
-        nlinarith [sq_nonneg (‖v t₁ s.toNNReal ω‖ - ‖v t₂ s.toNNReal ω‖),
-          norm_nonneg (v t₁ s.toNNReal ω - v t₂ s.toNNReal ω), hsub]
-    have hint_rhs : IntegrableOn
-        (fun s : ℝ ↦ K_const * (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s) ^ 2)
-        (Ioo (0 : ℝ) T) := by
-      refine (((integrableOn_volterraKernel_sq hα ⟨t₁.coe_nonneg, NNReal.coe_le_coe.mpr ht₁⟩).add
-        (integrableOn_volterraKernel_sq hα
-          ⟨t₂.coe_nonneg, NNReal.coe_le_coe.mpr ht₂⟩)).const_mul (2 * K_const)).mono'
-        (((measurable_volterraKernel α t₁).sub (measurable_volterraKernel α t₂)).pow_const 2
-          |>.aestronglyMeasurable.const_mul K_const)
-        (ae_restrict_of_forall_mem measurableSet_Ioo fun s _ ↦ ?_)
-      rw [Real.norm_of_nonneg (mul_nonneg hK_pos.le (sq_nonneg _))]
-      dsimp only [Pi.add_apply]
-      have hsq_le : (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s) ^ 2 ≤
-          2 * ((volterraKernel α (t₁ : ℝ) s) ^ 2 + (volterraKernel α (t₂ : ℝ) s) ^ 2) := by
-        nlinarith [sq_nonneg (volterraKernel α (t₁ : ℝ) s + volterraKernel α (t₂ : ℝ) s)]
-      calc K_const * (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s) ^ 2
-          ≤ K_const *
-              (2 * ((volterraKernel α (t₁ : ℝ) s) ^ 2 + (volterraKernel α (t₂ : ℝ) s) ^ 2)) :=
-            mul_le_mul_of_nonneg_left hsq_le hK_pos.le
-        _ = 2 * K_const *
-              ((volterraKernel α (t₁ : ℝ) s) ^ 2 + (volterraKernel α (t₂ : ℝ) s) ^ 2) := by ring
-    have hmono : (∫ s in Ioo (0 : ℝ) T, ∫ ω, ‖v t₁ s.toNNReal ω - v t₂ s.toNNReal ω‖ ^ 2 ∂P) ≤
-        ∫ s in Ioo (0 : ℝ) T,
-          K_const * (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s) ^ 2 := by
-      refine setIntegral_mono_on hint_diff_s hint_rhs measurableSet_Ioo fun s hs ↦ ?_
-      have hcoe : (s.toNNReal : ℝ) = s := Real.coe_toNNReal s hs.1.le
-      have hdiff_pt (ω : Ω) :
-          v t₁ s.toNNReal ω - v t₂ s.toNNReal ω =
-            ((Real.Gamma α)⁻¹ * (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s)) •
-              σ s (y s.toNNReal ω) := by
-        have h1 : v t₁ s.toNNReal ω =
-            ((Real.Gamma α)⁻¹ * volterraKernel α (t₁ : ℝ) s) • σ s (y s.toNNReal ω) := by
-          by_cases hst : s < (t₁ : ℝ)
-          · have hst' : s.toNNReal < t₁ := by rw [← NNReal.coe_lt_coe, hcoe]; exact hst
-            simp only [v, volterraDiffusionIntegrand_def, hst', ↓reduceIte,
-              volterraKernel_def, hst, hcoe]
-            ring_nf
-          · have hst' : ¬ (s.toNNReal < t₁) := by rw [← NNReal.coe_lt_coe, hcoe]; exact hst
-            simp [v, volterraDiffusionIntegrand_def, hst', volterraKernel_def, hst]
-        have h2 : v t₂ s.toNNReal ω =
-            ((Real.Gamma α)⁻¹ * volterraKernel α (t₂ : ℝ) s) • σ s (y s.toNNReal ω) := by
-          by_cases hst : s < (t₂ : ℝ)
-          · have hst' : s.toNNReal < t₂ := by rw [← NNReal.coe_lt_coe, hcoe]; exact hst
-            simp only [v, volterraDiffusionIntegrand_def, hst', ↓reduceIte,
-              volterraKernel_def, hst, hcoe]
-            ring_nf
-          · have hst' : ¬ (s.toNNReal < t₂) := by rw [← NNReal.coe_lt_coe, hcoe]; exact hst
-            simp [v, volterraDiffusionIntegrand_def, hst', volterraKernel_def, hst]
-        rw [h1, h2, ← sub_smul]; congr 1; ring
-      have heq_int : (∫ ω, ‖v t₁ s.toNNReal ω - v t₂ s.toNNReal ω‖ ^ 2 ∂P) =
-          ((Real.Gamma α ^ 2)⁻¹ *
-            (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s) ^ 2) *
-          (∫ ω, ‖σ s (y s.toNNReal ω)‖ ^ 2 ∂P) := by
-        have hfn : (fun ω ↦ ‖v t₁ s.toNNReal ω - v t₂ s.toNNReal ω‖ ^ 2) =
-            fun ω ↦ ((Real.Gamma α ^ 2)⁻¹ *
-              (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s) ^ 2) *
-              ‖σ s (y s.toNNReal ω)‖ ^ 2 := by
-          ext ω
-          rw [hdiff_pt ω, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, mul_pow, inv_pow]
-        rw [hfn, integral_const_mul]
-      rw [heq_int]
-      have hM_le : ∫ ω, ‖σ s (y s.toNNReal ω)‖ ^ 2 ∂P ≤ M + 1 := by
-        linarith [(hpt s (Ioo_subset_Icc_self hs)).2.2.2]
-      calc ((Real.Gamma α ^ 2)⁻¹ *
-              (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s) ^ 2) *
-            (∫ ω, ‖σ s (y s.toNNReal ω)‖ ^ 2 ∂P)
-          ≤ ((Real.Gamma α ^ 2)⁻¹ *
-              (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s) ^ 2) * (M + 1) :=
-            mul_le_mul_of_nonneg_left hM_le (by positivity)
-        _ = K_const * (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s) ^ 2 := by
-            dsimp only [K_const]; ring
-    rw [integral_const_mul] at hmono
-    have hD_lt := hkern_diff (t₁ : ℝ) ⟨t₁.coe_nonneg, NNReal.coe_le_coe.mpr ht₁⟩
-      (t₂ : ℝ) ⟨t₂.coe_nonneg, NNReal.coe_le_coe.mpr ht₂⟩ hdist
-    calc ∫ s in Ioo (0 : ℝ) T, ∫ ω, ‖v t₁ s.toNNReal ω - v t₂ s.toNNReal ω‖ ^ 2 ∂P
-        ≤ K_const * ∫ s in Ioo (0 : ℝ) T,
-            (volterraKernel α (t₁ : ℝ) s - volterraKernel α (t₂ : ℝ) s) ^ 2 := hmono
-      _ < K_const * (ε / K_const) := mul_lt_mul_of_pos_left hD_lt hK_pos
-      _ = ε := mul_div_cancel₀ ε hK_pos.ne'
-  have hadapt : ∀ t ≤ T, StronglyMeasurable[ℱ t] (I t t) := fun t ht ↦ (hI_mart t ht).1 t
-  have hmem : ∀ t ≤ T, MemLp (I t t) 2 P := fun t ht ↦
-    memLp_two_iff_integrable_sq_norm
-      ((hadapt t ht).mono (ℱ.le t) |>.aestronglyMeasurable) |>.mpr (hbound t ht).1
-  obtain ⟨z, hz_prog, hz_eq⟩ :=
-    exists_isStronglyProgressiveOn_ae_eq_of_l2Continuous (T := T) hadapt hmem hcont
-  exact ⟨I, z, hI_wiener, hz_prog, hz_eq, hbound⟩
+  obtain ⟨I, z, hI, hz, hzeq, hbd⟩ :=
+    exists_noiseVolterra_props_cylindrical (isNormalScalarBrownian_iff.mp hW) unitHilbertBasis hα
+      (isCaratheodoryPairOn_scalarNoiseOp hcara) (isMomentGrowthBoundOn_scalarNoiseOp hgrowth)
+      hL_bd hy
+  have heq_int (t : ℝ≥0) :
+      volterraDiffusionOpIntegrand α (fun r x ↦ scalarNoiseOp (σ r x)) y t =
+        fun s ω ↦ scalarNoiseOp (volterraDiffusionIntegrand α σ y t s ω) := by
+    funext s ω; exact (scalarNoiseOp_volterraDiffusionIntegrand α σ y t s ω).symm
+  simp only [heq_int, hilbertSchmidtNorm_scalarNoiseOp] at hI hbd
+  exact ⟨I, z, hI, hz, hzeq, hbd⟩
 
 end VolterraOperators
 

@@ -68,7 +68,7 @@ equation systems* (`arXiv:1611.07618v1`), under standard Lean axioms:
   `isOsgoodModulus_logPowModulus`, `not_lipschitz_logPowModulus`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal NNReal Topology InnerProductSpace
@@ -95,7 +95,7 @@ theorem isCaratheodoryPairOn_def (T : ℝ) (f : ℝ → H → H) (σ : ℝ → H
     IsCaratheodoryPairOn T f σ = ((∀ x : H, StronglyMeasurable (indicator (Icc 0 T) (f · x))) ∧
       (∀ x : H, StronglyMeasurable (indicator (Icc 0 T) (σ · x))) ∧
       (∀ t ∈ Icc 0 T, Continuous (f t)) ∧ (∀ t ∈ Icc 0 T, Continuous (σ t)) ∧
-      (∀ t ∈ Icc 0 T, ∀ x : H, (σ t x).IsHilbertSchmidt)) := rfl
+      (∀ t ∈ Icc 0 T, ∀ x : H, (σ t x).IsHilbertSchmidt)) := by rfl
 
 /-- Characterization of `IsCaratheodoryPairOn`. -/
 @[simp, grind =]
@@ -121,7 +121,7 @@ theorem isMomentGrowthBoundOn_def (P : Measure Ω) (T : ℝ) (f : ℝ → H → 
       Integrable (fun ω ↦ ‖f t (X ω)‖ ^ 2) P ∧
         Integrable (fun ω ↦ (σ t (X ω)).hilbertSchmidtNorm ^ 2) P ∧
         (∫ ω, ‖f t (X ω)‖ ^ 2 ∂P) + (∫ ω, (σ t (X ω)).hilbertSchmidtNorm ^ 2 ∂P) ≤
-          L t (∫ ω, ‖X ω‖ ^ 2 ∂P)) := rfl
+          L t (∫ ω, ‖X ω‖ ^ 2 ∂P)) := by rfl
 
 /-- Characterization of `IsMomentGrowthBoundOn`. -/
 @[simp, grind =]
@@ -151,7 +151,7 @@ theorem isMomentDiffBoundOn_def (P : Measure Ω) (T : ℝ) (f : ℝ → H → H)
         Integrable (fun ω ↦ (σ t (X ω) - σ t (Y ω)).hilbertSchmidtNorm ^ 2) P ∧
         (∫ ω, ‖f t (X ω) - f t (Y ω)‖ ^ 2 ∂P) +
           (∫ ω, (σ t (X ω) - σ t (Y ω)).hilbertSchmidtNorm ^ 2 ∂P) ≤
-            K t (∫ ω, ‖X ω - Y ω‖ ^ 2 ∂P)) := rfl
+            K t (∫ ω, ‖X ω - Y ω‖ ^ 2 ∂P)) := by rfl
 
 /-- Characterization of `IsMomentDiffBoundOn`. -/
 @[simp, grind =]
@@ -181,7 +181,7 @@ theorem isScalarCaratheodoryPairOn_def (T : ℝ) (f σ : ℝ → H → H) :
     IsScalarCaratheodoryPairOn T f σ =
       ((∀ x : H, StronglyMeasurable (indicator (Icc 0 T) (f · x))) ∧
         (∀ x : H, StronglyMeasurable (indicator (Icc 0 T) (σ · x))) ∧
-        (∀ t ∈ Icc 0 T, Continuous (f t)) ∧ (∀ t ∈ Icc 0 T, Continuous (σ t))) := rfl
+        (∀ t ∈ Icc 0 T, Continuous (f t)) ∧ (∀ t ∈ Icc 0 T, Continuous (σ t))) := by rfl
 
 /-- Characterization of `IsScalarCaratheodoryPairOn`. -/
 @[simp, grind =]
@@ -204,7 +204,7 @@ theorem isScalarMomentGrowthBoundOn_def (P : Measure Ω) (T : ℝ) (f σ : ℝ �
     IsScalarMomentGrowthBoundOn P T f σ L = (∀ t ∈ Icc 0 T, ∀ X : Ω → H, MemLp X 2 P →
       Integrable (fun ω ↦ ‖f t (X ω)‖ ^ 2) P ∧ Integrable (fun ω ↦ ‖σ t (X ω)‖ ^ 2) P ∧
         (∫ ω, ‖f t (X ω)‖ ^ 2 ∂P) + (∫ ω, ‖σ t (X ω)‖ ^ 2 ∂P) ≤
-          L t (∫ ω, ‖X ω‖ ^ 2 ∂P)) := rfl
+          L t (∫ ω, ‖X ω‖ ^ 2 ∂P)) := by rfl
 
 /-- Characterization of `IsScalarMomentGrowthBoundOn`. -/
 @[simp, grind =]
@@ -230,7 +230,7 @@ theorem isScalarMomentDiffBoundOn_def (P : Measure Ω) (T : ℝ) (f σ : ℝ →
       Integrable (fun ω ↦ ‖f t (X ω) - f t (Y ω)‖ ^ 2) P ∧
         Integrable (fun ω ↦ ‖σ t (X ω) - σ t (Y ω)‖ ^ 2) P ∧
         (∫ ω, ‖f t (X ω) - f t (Y ω)‖ ^ 2 ∂P) + (∫ ω, ‖σ t (X ω) - σ t (Y ω)‖ ^ 2 ∂P) ≤
-          K t (∫ ω, ‖X ω - Y ω‖ ^ 2 ∂P)) := rfl
+          K t (∫ ω, ‖X ω - Y ω‖ ^ 2 ∂P)) := by rfl
 
 /-- Characterization of `IsScalarMomentDiffBoundOn`. -/
 @[simp, grind =]
@@ -268,7 +268,7 @@ private lemma aestronglyMeasurable_norm_sub_sq [NormedAddCommGroup H] {P : Measu
 
 private lemma aestronglyMeasurable_hilbertSchmidtNorm_sq
     [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
-    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     {P : Measure Ω} {Ψ : Ω → U →L[ℝ] H} (hΨ : AEStronglyMeasurable Ψ P) :
     AEStronglyMeasurable (fun ω ↦ (Ψ ω).hilbertSchmidtNorm ^ 2) P := by
   let b₀ := (exists_hilbertBasis ℝ U).choose_spec.choose
@@ -351,7 +351,7 @@ private lemma moment_pair_of_concaveOn {P : Measure Ω} [IsProbabilityMeasure P]
 Hilbert–Schmidt coefficients). -/
 theorem isMomentDiffBoundOn_of_concaveOn
     [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
-    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     {P : Measure Ω} [IsProbabilityMeasure P] {T : ℝ}
     {f : ℝ → H → H} {σ : ℝ → H → (U →L[ℝ] H)} {K : ℝ → ℝ → ℝ}
     (hf : ∀ t ∈ Icc 0 T, Continuous (f t)) (hσ : ∀ t ∈ Icc 0 T, Continuous (σ t))
@@ -390,7 +390,7 @@ theorem isScalarMomentDiffBoundOn_of_concaveOn [NormedAddCommGroup H]
 Hilbert–Schmidt coefficients). -/
 theorem isMomentDiffBoundOn_linear_iff_lipschitz
     [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
-    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     {P : Measure Ω} [IsProbabilityMeasure P] {T M : ℝ}
     {f : ℝ → H → H} {σ : ℝ → H → (U →L[ℝ] H)}
     (hf : ∀ t ∈ Icc 0 T, Continuous (f t)) (hσ : ∀ t ∈ Icc 0 T, Continuous (σ t)) :
@@ -435,7 +435,7 @@ theorem isScalarMomentDiffBoundOn_linear_iff_lipschitz [NormedAddCommGroup H]
 /-- **Separable concave Osgood modulus transfer** (cylindrical Hilbert–Schmidt coefficients). -/
 theorem isMomentDiffBoundOn_mul_of_concaveOn_osgood
     [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
-    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     {P : Measure Ω} [IsProbabilityMeasure P] {T : ℝ}
     {f : ℝ → H → H} {σ : ℝ → H → (U →L[ℝ] H)} {m ρ : ℝ → ℝ}
     (hf : ∀ t ∈ Icc 0 T, Continuous (f t)) (hσ : ∀ t ∈ Icc 0 T, Continuous (σ t))
@@ -476,7 +476,7 @@ noncomputable def logPowModulus (θ u : ℝ) : ℝ :=
 theorem logPowModulus_def (θ u : ℝ) :
     logPowModulus θ u =
       (if u ≤ 0 then 0 else if u < Real.exp (-1) then u * (-Real.log u) ^ θ else Real.exp (-1)) :=
-  rfl
+  by rfl
 
 /-- Evaluation of `logPowModulus` at $0$. -/
 @[simp, grind =]

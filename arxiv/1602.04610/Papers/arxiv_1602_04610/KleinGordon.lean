@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sêcloka Lazare Guedezounme, Antonin Danvidé
    Kanfon, Dine Ousmane Samary, "Spherically symmetric potential in noncommutative spacetime
-   with a compactified extra dimensions", arXiv:1602.04610, https://arxiv.org/abs/1602.04610v1,
+   with a compactified extra dimensions", arXiv:1602.04610, https://arxiv.org/abs/1602.04610v5,
    DOI: https://doi.org/10.1140/epjc/s10052-016-4359-3. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -57,13 +57,13 @@ standard Lean axioms, building on `PaperLib.Analysis.SpecialFunctions.PeriodicCy
 ## Source correspondence
 
 * `DLK-Reponse.tex` (`arXiv:1602.04610`):
-  - `\label{KG}`, `\label{oui}` (lines 468-488):
+  - Section 4, Eqs. (47)–(51) (lines 468-492):
     `kgOperator_first_order_expansion`, `deriv_compactifiedKernelClosedForm_sq_r`.
-  - `\label{malfra2}` (lines 497-500): `compactifiedKernelClosedForm_sq_eq_fourier`.
-  - `\label{eqnaprox}`, `\label{svgarde}` (lines 503-535): `kgEffectivePotential_from_zero_mode`,
+  - Section 4, Eq. (53) (lines 498-500): `compactifiedKernelClosedForm_sq_eq_fourier`.
+  - Section 4, Eqs. (54)–(57) (lines 503-534): `kgEffectivePotential_from_zero_mode`,
     `kgEffectivePotential_sub_taylor_eq`, `kgEffectivePotential_taylor_expansion`.
-  - Lines 538-552: `tendsto_kgEffectivePotential_atTop`, `kgAsymptoticInfinite_solves_ode`,
-    `kgAsymptoticSubstitution_ode`.
+  - Section 4, Eqs. (58)–(61) (lines 538-552): `tendsto_kgEffectivePotential_atTop`,
+    `kgAsymptoticInfinite_solves_ode`, `kgAsymptoticSubstitution_ode`.
 
 ## Formalization Notes
 
@@ -86,7 +86,7 @@ namespace Papers.arxiv_1602_04610
 /-! ### Section 1: `D = 4` Compactified Noncommutative Klein-Gordon Equation -/
 
 /-- Radial derivative identity `2 A(r, w) \partial_r A(r, w) = \partial_r(A(r, w)^2)` for
-`0 < r` and `0 < R`. -/
+`0 < r` and `0 < R` (Eqs. (50)–(51), `DLK-Reponse.tex:484-492`). -/
 theorem deriv_compactifiedKernelClosedForm_sq_r {R r : ℝ} (hr : 0 < r) (hR : 0 < R) (w : ℝ) :
     deriv (fun ρ ↦ compactifiedKernelClosedForm R ρ w ^ 2) r =
       2 * compactifiedKernelClosedForm R r w *
@@ -101,7 +101,8 @@ theorem deriv_compactifiedKernelClosedForm_sq_r {R r : ℝ} (hr : 0 < r) (hR : 0
 
 /-- Exact operator expansion and plane-wave evaluation of `(i \hbar \partial_0 - V)^2` for
 `V = -\wp \hbar c A + i \wp \hbar c \theta A_r \partial_0` acting on `e^{-i E t / \hbar}`,
-with the corrected first-order commutator factor `2 \theta A_r \partial_0^2`. -/
+with the corrected first-order commutator factor `2 \theta A_r \partial_0^2`
+(Eqs. (47)–(50), `DLK-Reponse.tex:468-488`). -/
 theorem kgOperator_first_order_expansion {hbar : ℝ} (hhbar : hbar ≠ 0) (c wp E θ A A_r t : ℝ) :
     let ψ : ℝ → ℂ := fun s ↦ Complex.exp (-Complex.I * (E : ℂ) * (s : ℂ) / (hbar : ℂ))
     let V : (ℝ → ℂ) → ℝ → ℂ := fun f s ↦
@@ -209,7 +210,7 @@ theorem kgOperator_first_order_expansion {hbar : ℝ} (hhbar : hbar ≠ 0) (c wp
 
 /-- Exact `ℤ`-Fourier series expansion of the squared compactified kernel `A(r, w)^2` for
 `0 < r` and `0 < R`: `A(r, w)^2 = (2 R r)^{-2} \sum_{n \in \mathbb{Z}} (|n| + \coth(r / R))`
-`e^{-|n| r / R} e^{i n w / R}`. -/
+`e^{-|n| r / R} e^{i n w / R}` (Eq. (53), `DLK-Reponse.tex:498-500`). -/
 theorem compactifiedKernelClosedForm_sq_eq_fourier {R r : ℝ} (hr : 0 < r) (hR : 0 < R) (w : ℝ) :
     ((compactifiedKernelClosedForm R r w ^ 2 : ℝ) : ℂ) =
       ∑' n : ℤ,
@@ -262,7 +263,8 @@ private lemma hasDerivAt_zeroMode_ASq {R r : ℝ} (hr : 0 < r) (hR : 0 < R) :
 
 /-- Substituting the `n = 0` Fourier modes `A_0(r) = (2 R r)^{-1}` and
 `(A^2)_0(r) = (2 R r)^{-2} \coth(r / R)` into the `(4 + 1)`-dimensional noncommutative
-Klein-Gordon equation yields the radial differential equation with `kgEffectivePotential`. -/
+Klein-Gordon equation yields the radial differential equation with `kgEffectivePotential`
+(Eqs. (54)–(55), `DLK-Reponse.tex:501-511`). -/
 theorem kgEffectivePotential_from_zero_mode {hbar c R r : ℝ} (hhbar : hbar ≠ 0) (hc : c ≠ 0)
     (hR : 0 < R) (hr : 0 < r) (m wp E θ : ℝ) (ℓ : ℕ) (n : ℤ) (Ψ : ℝ → ℝ) :
     let aZero := (1 / (2 * R * r)) * Real.exp (-((|(0 : ℤ)| : ℝ) * r / R))
@@ -327,7 +329,8 @@ theorem kgEffectivePotential_from_zero_mode {hbar c R r : ℝ} (hhbar : hbar ≠
     ring
 
 /-- Large-radius vanishing `\lim_{r \to +\infty} V_{\mathrm{eff}}(r) = 0` of the
-`(4 + 1)`-dimensional compactified noncommutative Klein-Gordon effective potential for `0 < R`. -/
+`(4 + 1)`-dimensional compactified noncommutative Klein-Gordon effective potential for `0 < R`
+(Eq. (58), `DLK-Reponse.tex:536-540`). -/
 theorem tendsto_kgEffectivePotential_atTop (hbar c wp E θ : ℝ) {R : ℝ} (hR : 0 < R) (ℓ : ℕ) :
     Tendsto (kgEffectivePotential hbar c wp E θ R ℓ) atTop (𝓝 0) := by
   have hdiv : Tendsto (fun r : ℝ ↦ r / R) atTop atTop :=
@@ -383,7 +386,8 @@ theorem tendsto_kgEffectivePotential_atTop (hbar c wp E θ : ℝ) {R : ℝ} (hR 
 
 /-- Exact remainder identity decomposing `kgEffectivePotential` minus its five inverse-power
 Taylor terms (`j = 0, \dots, 4`) into the small-`u = r / R` remainders of `\coth u` and
-`1 / \sinh^2 u` for `0 < r` and `0 < R`. -/
+`1 / \sinh^2 u` for `0 < r` and `0 < R` (Eqs. (56)–(57),
+`DLK-Reponse.tex:518-534`). -/
 theorem kgEffectivePotential_sub_taylor_eq {hbar c R r : ℝ} (hhbar : hbar ≠ 0) (hc : c ≠ 0)
     (hR : 0 < R) (hr : 0 < r) (m wp E θ : ℝ) (ℓ : ℕ) (n : ℤ) :
     let u : ℝ := r / R
@@ -404,7 +408,8 @@ theorem kgEffectivePotential_sub_taylor_eq {hbar c R r : ℝ} (hhbar : hbar ≠ 
 
 /-- Small-`r / R` asymptotic error bound (`O(1)` as `r \to 0^+`) for the compactified
 `(4 + 1)`-dimensional noncommutative Klein-Gordon radial potential relative to its five-term
-inverse-power expansion `kgTaylorCoeff`. -/
+inverse-power expansion `kgTaylorCoeff` (Eqs. (56)–(57),
+`DLK-Reponse.tex:518-534`). -/
 theorem kgEffectivePotential_taylor_expansion {hbar c R : ℝ} (hhbar : hbar ≠ 0) (hc : c ≠ 0)
     (hR : 0 < R) (m wp E θ : ℝ) (ℓ : ℕ) (n : ℤ) :
     (fun r : ℝ ↦
@@ -487,7 +492,8 @@ theorem kgEffectivePotential_taylor_expansion {hbar c R : ℝ} (hhbar : hbar ≠
 
 /-- Equivalence under the asymptotic substitution `\Psi(r) = U(r) e^{-\sqrt{-b_0} r} / r`
 between the small-`r / R` radial Klein-Gordon differential equation and the reduced `U(r)`
-differential equation for `b_0 < 0` and `0 < r`. -/
+differential equation for `b_0 < 0` and `0 < r`
+(Eqs. (57), (60)–(61), `DLK-Reponse.tex:524-526,545-552`). -/
 theorem kgAsymptoticSubstitution_ode {b₀ r : ℝ} (hb₀ : b₀ < 0) (hr : 0 < r) (b : ℕ → ℝ)
     (U : ℝ → ℝ) (hU1 : ∀ᶠ ρ in 𝓝 r, DifferentiableAt ℝ U ρ)
     (hU2 : DifferentiableAt ℝ (deriv U) r) :
@@ -564,7 +570,7 @@ theorem kgAsymptoticSubstitution_ode {b₀ r : ℝ} (hb₀ : b₀ < 0) (hr : 0 <
 
 /-- Asymptotic radial wavefunction `\Psi^\infty_n(r) = U_0 e^{-\sqrt{-b_0} r} / r` solving the
 large-`r` radial Klein-Gordon differential equation `\Psi'' + (2 / r) \Psi' + b_0 \Psi = 0` for
-`b_0 < 0` and `0 < r`. -/
+`b_0 < 0` and `0 < r` (Eqs. (58)–(59), `DLK-Reponse.tex:536-544`). -/
 theorem kgAsymptoticInfinite_solves_ode {b₀ r : ℝ} (hb₀ : b₀ < 0) (hr : 0 < r) (U₀ : ℝ) :
     let Ψ_inf : ℝ → ℝ := fun ρ ↦ U₀ * Real.exp (-Real.sqrt (-b₀) * ρ) / ρ
     deriv (deriv Ψ_inf) r + (2 / r) * deriv Ψ_inf r + b₀ * Ψ_inf r = 0 := by

@@ -33,7 +33,7 @@ Formalizes **Proposition 4.5** (`p:loop`, uniform prefix-monotone word-machine c
   `isComputablePartial_realLimitFlat`.
 -/
 
-@[expose] public section
+public section
 
 open Computability Weihrauch
 open scoped Topology
@@ -321,6 +321,7 @@ theorem isComputablePlotkin_whileLfp {X : Type*} {δX : Representation X}
 /-! ### 5. Limit Operator for Real Programs (`Definition 4.7` & `Theorem 4.8`) -/
 /-- Exact real limit operator of a real program (`Definition 4.7`): returns `x` if every
 nondeterministic output at every precision `p : ℤ` is non-`⊥` and within `2^p` of `x`, else `⊥`. -/
+@[expose]
 noncomputable def realLimitFlat {X : Type*} (g : ℤ × X → PlotkinFlat ℝ) (x : X) : Flat ℝ :=
   @dite (Flat ℝ)
     (∃ y : ℝ, ∀ p : ℤ, ∀ a ∈ g (p, x), ∃ r : ℝ, a = .val r ∧ |r - y| ≤ (2 : ℝ) ^ p)

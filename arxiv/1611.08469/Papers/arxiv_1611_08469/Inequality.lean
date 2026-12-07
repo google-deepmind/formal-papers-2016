@@ -18,7 +18,7 @@ import TauCeti.Geometry.Manifold.Riemannian.WarpedProd
 /-!
 # Chen-Type Inequality for Biwarped Product Generalized `J`-Induced Submanifolds
 
-Section 6 (Remark 6.1 and Theorem 6.2 inequality Eq. (6.1)) of Taştan (`arXiv:1611.08469v1`):
+Section 6 (Remark 6.1 and Theorem 6.2 inequality Eq. (6.1)) of Taştan (`arXiv:1611.08469v2`):
 - adapted orthonormal frames `{Je_i}`, `{sec θ T ē_r}`, `{csc θ F ē_r}`
   (Remark 6.1);
 - canonical squared Hilbert–Schmidt norm `‖h_p‖²` (`secondFundamentalFormNormSq`);
@@ -44,7 +44,7 @@ Section 6 (Remark 6.1 and Theorem 6.2 inequality Eq. (6.1)) of Taştan (`arXiv:1
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:1611.08469v1`, Section 6):
+From `main.tex` (`arXiv:1611.08469v2`, Section 6):
 
 - Remark 6.1: `remark61_orthonormalBasis_distT`,
   `remark61_orthonormalBasis_distTheta`, `remark61_orthonormalBasis_F_distTheta`.

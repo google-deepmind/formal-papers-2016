@@ -26,7 +26,7 @@ Supporting infrastructure for `HoareLogic.lean`:
   preservation (`evalCmd_rel_of_ctxSub`) for the `while`-loop rule of Figure 3.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 
@@ -35,6 +35,7 @@ namespace Papers.arxiv_1608_05787
 section Substitution
 
 /-- Strict upper bound on all Kleene variable indices in `t`. -/
+@[expose]
 def SpecKleeneTerm.allVarBound : SpecKleeneTerm → ℕ
   | .ff | .uu | .tt => 0
   | .var k => k + 1
@@ -43,6 +44,7 @@ def SpecKleeneTerm.allVarBound : SpecKleeneTerm → ℕ
 
 mutual
 /-- Strict upper bound on all integer and real variable indices in `t`. -/
+@[expose]
 def SpecIntTerm.allVarBound : SpecIntTerm → ℕ
   | .zero | .one => 0
   | .var k => k + 1
@@ -51,6 +53,7 @@ def SpecIntTerm.allVarBound : SpecIntTerm → ℕ
   | .floorLog2Abs r => r.allVarBound
 
 /-- Strict upper bound on all integer and real variable indices in `r`. -/
+@[expose]
 def SpecRealTerm.allVarBound : SpecRealTerm → ℕ
   | .zero | .one => 0
   | .var k => k + 1
@@ -60,6 +63,7 @@ def SpecRealTerm.allVarBound : SpecRealTerm → ℕ
 end
 
 /-- Strict upper bound on all variable indices in a `SpecInputTerm`. -/
+@[expose]
 def SpecInputTerm.allVarBound : {τ : InputTy} → SpecInputTerm τ → ℕ
   | .int, t => SpecIntTerm.allVarBound t
   | .real, r => SpecRealTerm.allVarBound r
@@ -67,11 +71,13 @@ def SpecInputTerm.allVarBound : {τ : InputTy} → SpecInputTerm τ → ℕ
       (List.finRange n.val).foldr (fun i acc ↦ max (SpecRealTerm.allVarBound (ts i)) acc) 0
 
 /-- Strict upper bound on all variable indices in a `SpecInputArgs`. -/
+@[expose]
 def SpecInputArgs.allVarBound : {tys : List InputTy} → SpecInputArgs tys → ℕ
   | [], _ => 0
   | _ :: _, (t, rest) => max (SpecInputTerm.allVarBound t) (SpecInputArgs.allVarBound rest)
 
 /-- Strict upper bound on all (free or bound) integer, real, and Kleene variable indices in `φ`. -/
+@[expose]
 def SpecFormula.allVarBound {sig : ExtSig} : SpecFormula sig → ℕ
   | .kleeneEq a b => max a.allVarBound b.allVarBound
   | .intEq a b | .intLe a b => max a.allVarBound b.allVarBound
@@ -84,6 +90,7 @@ def SpecFormula.allVarBound {sig : ExtSig} : SpecFormula sig → ℕ
   | .existsKleene k φ | .existsInt k φ | .existsReal k φ => max (k + 1) φ.allVarBound
 
 /-- Predicate asserting all free variables of a `SpecRealTerm` belong to context `Γ`. -/
+@[expose]
 def SpecRealTerm.VarsInCtx (Γ : Ctx) (r : SpecRealTerm) : Prop :=
   (∀ k ∈ r.freeVars.1, Γ.lookup k = some .int) ∧
   (∀ k ∈ r.freeVars.2,
@@ -604,6 +611,7 @@ section FramePreservation
 
 /-- Relational lifting of a binary relation `R : A → B → Prop` to `PlotkinFlat A` and
 `PlotkinFlat B`. -/
+@[expose]
 def PlotkinRel {A B : Type*} (R : A → B → Prop) (p : PlotkinFlat A)
     (q : PlotkinFlat B) : Prop :=
   (Flat.bot ∈ p ↔ Flat.bot ∈ q) ∧
@@ -719,10 +727,12 @@ private lemma plotkinRel_whileLfp {A B : Type*} {R : A → B → Prop}
     exact ⟨a, PlotkinFlat.val_mem_whileLfp_iff.mpr ⟨n, ha⟩, hr⟩
 
 /-- Context inclusion: every typing binding in `Γ` is preserved in `Γ'`. -/
+@[expose]
 def CtxSub (Γ Γ' : Ctx) : Prop :=
   ∀ {x : Var} {τ : Ty}, Γ.lookup x = some τ → Γ'.lookup x = some τ
 
 /-- Two states over `Γ` and `Γ'` agree on every variable typed in `Γ`. -/
+@[expose]
 def StatesAgreeOn {Γ Γ' : Ctx} (hsub : CtxSub Γ Γ') (σ : State Γ) (σ' : State Γ') :
     Prop :=
   ∀ {x : Var} {τ : Ty} (hx : Γ.lookup x = some τ), σ'.getVar (hsub hx) = σ.getVar hx

@@ -25,7 +25,7 @@ Extends `PartrecCompiler` to multivariate `ℕ`/`ℤ` partial recursive and comp
 5.3 of `arXiv:1608.05787v10` (`lmcs_final.tex` lines 2149–2196).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 
@@ -186,6 +186,7 @@ theorem exists_erc_cmd_of_computable_fin {sig : ExtSig} {d : ℕ} {f : (Fin d �
   exact ⟨S, hS, fun I σ v hv ↦ hspec I σ v (f v) hv (Part.mem_some _)⟩
 
 /-- Signed-integer encoder command `y :≡ encodeInt(x)` (`2*x` if `x ≥ 0`, else `-2*x - 1`). -/
+@[expose]
 def intToNatCmd {sig : ExtSig} (x y : Var) : Cmd sig :=
   .ite (.binOp .intLe (.intLit 0) (.var x))
     (.assign y (.binOp .add (.var x) (.var x)))

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sêcloka Lazare Guedezounme, Antonin Danvidé
    Kanfon, Dine Ousmane Samary, "Spherically symmetric potential in noncommutative spacetime
-   with a compactified extra dimensions", arXiv:1602.04610, https://arxiv.org/abs/1602.04610v1,
+   with a compactified extra dimensions", arXiv:1602.04610, https://arxiv.org/abs/1602.04610v5,
    DOI: https://doi.org/10.1140/epjc/s10052-016-4359-3. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -88,24 +88,25 @@ Yukawa potentials from Guedezounme, Kanfon, and Samary (`arXiv:1602.04610`):
 ## Source correspondence
 
 * `DLK-Reponse.tex` (`arXiv:1602.04610`):
-  - Lines 174-178, line 219: `timeHarmonicMode`, `timeHarmonicMode_deriv`, `boppTimeOp`,
-    `boppSpaceOp`, `boppMomentumOp`, `boppSpaceOp_mul_timeHarmonicMode`,
-    `boppShift_time_space_comm`, `boppShift_space_space_comm`, `boppShift_space_momentum_comm`,
+  - Section 1, Eq. (1) and Section 2 (lines 173-178, 218-220): `timeHarmonicMode`,
+    `timeHarmonicMode_deriv`, `boppTimeOp`, `boppSpaceOp`, `boppMomentumOp`,
+    `boppSpaceOp_mul_timeHarmonicMode`, `boppShift_time_space_comm`,
+    `boppShift_space_space_comm`, `boppShift_space_momentum_comm`,
     `boppShift_momentum_momentum_comm`.
-  - `\label{intpot}` (lines 206-209): `hasDerivAt_coulombPotential_shift`,
+  - Section 2, Eqs. (3), (5) (lines 197-210): `hasDerivAt_coulombPotential_shift`,
     `hasDerivAt_coulombPotential_ncShift`, `coulombPotential_first_order_taylor`.
-  - `\label{Hamilton}`, `\label{sch1}` (lines 202-232):
+  - Section 2, Eqs. (4), (6)–(8) (lines 201-233):
     `hypersphericalHarmonic_eigenvalue`, `laplacian_radial_mul_sphericalHarmonic`,
     `radialSchrodingerOp_eq_euclidean_iff`, `radialSchrodingerOp_eq_zero_iff`,
     `radialSchrodingerOp_four_eq`.
-  - `\label{sol1}` (lines 237-244): `radialSchrodingerOp4_zero_theta_solution`.
-  - `\label{eqnow}` (lines 246-250): `radialSchrodingerOp4_first_order_expansion`,
+  - Section 2, Eqs. (8)–(10) (lines 231-244): `radialSchrodingerOp4_zero_theta_solution`.
+  - Section 2, Eqs. (9), (11) (lines 237-250): `radialSchrodingerOp4_first_order_expansion`,
     `hasDerivAt_radialSchrodingerOp4_perturb`.
-  - `\label{malade}` (lines 252-256): `wronskianParticularChi`,
+  - Section 2, Eqs. (11)–(12) (lines 246-256): `wronskianParticularChi`,
     `hasDerivAt_wronskianParticularChi`, `wronskianParticularChi_solves_inhomogeneous`,
     `wronskianGeneralChi`, `wronskianGeneralChi_solves_inhomogeneous`,
     `wronskianGeneralChi_solves_firstOrder_radial`.
-  - `\label{Yukawa}` (lines 260-282): `hasDerivAt_yukawaPotential_shift`,
+  - Section 2, Eqs. (13)–(16) (lines 260-281): `hasDerivAt_yukawaPotential_shift`,
     `yukawaPotential_first_order_taylor`, `yukawaRadialSchrodinger_eq_zero_iff`,
     `yukawaRadialSchrodinger4_eq_zero_iff`.
 
@@ -132,11 +133,12 @@ namespace Papers.arxiv_1602_04610
 
 /-! ### Bopp-Shift Operators, Commutation Relations, and Stationary Time-Harmonic Modes -/
 
-/-- Stationary time-harmonic factor `f(t) = \exp(-i E t / \hbar)` of energy `E`. -/
+/-- Stationary time-harmonic factor `f(t) = \exp(-i E t / \hbar)` of energy `E`
+(Section 2, `DLK-Reponse.tex:218-220`). -/
 def timeHarmonicMode (E hbar t : ℝ) : ℂ :=
   Complex.exp (-Complex.I * (E : ℂ) * (t : ℂ) / (hbar : ℂ))
 
-/-- Definitional unfolding of `timeHarmonicMode`. -/
+/-- Definitional unfolding of `timeHarmonicMode` (Section 2, `DLK-Reponse.tex:218-220`). -/
 theorem timeHarmonicMode_def (E hbar t : ℝ) :
     timeHarmonicMode E hbar t =
       Complex.exp (-Complex.I * (E : ℂ) * (t : ℂ) / (hbar : ℂ)) := by
@@ -157,7 +159,7 @@ private lemma hasDerivAt_timeHarmonicMode (E hbar t : ℝ) :
   exact harg.cexp
 
 /-- Time-derivative eigenvalue identity `i \hbar f'(t) = E f(t)` for `timeHarmonicMode E hbar`
-when `\hbar \ne 0`. -/
+when `\hbar \ne 0` (Sections 1 & 2, `DLK-Reponse.tex:178,218-220`). -/
 theorem timeHarmonicMode_deriv (E : ℝ) {hbar : ℝ} (hhbar : hbar ≠ 0) (t : ℝ) :
     Complex.I * (hbar : ℂ) * deriv (timeHarmonicMode E hbar) t =
       (E : ℂ) * timeHarmonicMode E hbar t := by
@@ -170,32 +172,34 @@ theorem timeHarmonicMode_deriv (E : ℝ) {hbar : ℝ} (hhbar : hbar ≠ 0) (t : 
     _ = (E : ℂ) * timeHarmonicMode E hbar t := by rw [Complex.I_mul_I, div_self hhc]; ring
 
 /-- Commutative time-coordinate multiplication operator `(x^0 \psi)(t, x) = t \psi(t, x)` on
-`(D + 1)`-dimensional spacetime wavefunctions. -/
+`(D + 1)`-dimensional spacetime wavefunctions (Eq. (1), `DLK-Reponse.tex:173-178`). -/
 def boppTimeOp {D : ℕ} (ψ : ℝ × (Fin D → ℝ) → ℂ) (tx : ℝ × (Fin D → ℝ)) : ℂ :=
   (tx.1 : ℂ) * ψ tx
 
-/-- Definitional unfolding of `boppTimeOp`. -/
+/-- Definitional unfolding of `boppTimeOp` (Eq. (1), `DLK-Reponse.tex:173-178`). -/
 theorem boppTimeOp_def {D : ℕ} (ψ : ℝ × (Fin D → ℝ) → ℂ) (tx : ℝ × (Fin D → ℝ)) :
     boppTimeOp ψ tx = (tx.1 : ℂ) * ψ tx := by rfl
 
 /-- Bopp-shifted noncommutative spatial coordinate operator
-`(x^j \psi)(t, x) = x_c^j \psi(t, x) - i \theta^j \partial_t \psi(t, x)`. -/
+`(x^j \psi)(t, x) = x_c^j \psi(t, x) - i \theta^j \partial_t \psi(t, x)`
+(Section 1, `DLK-Reponse.tex:176-178`). -/
 def boppSpaceOp {D : ℕ} (θ : Fin D → ℝ) (j : Fin D) (ψ : ℝ × (Fin D → ℝ) → ℂ)
     (tx : ℝ × (Fin D → ℝ)) : ℂ :=
   (tx.2 j : ℂ) * ψ tx - Complex.I * (θ j : ℂ) * deriv (fun s : ℝ ↦ ψ (s, tx.2)) tx.1
 
-/-- Definitional unfolding of `boppSpaceOp`. -/
+/-- Definitional unfolding of `boppSpaceOp` (`DLK-Reponse.tex:176-178`). -/
 theorem boppSpaceOp_def {D : ℕ} (θ : Fin D → ℝ) (j : Fin D) (ψ : ℝ × (Fin D → ℝ) → ℂ)
     (tx : ℝ × (Fin D → ℝ)) :
     boppSpaceOp θ j ψ tx =
       (tx.2 j : ℂ) * ψ tx - Complex.I * (θ j : ℂ) * deriv (fun s : ℝ ↦ ψ (s, tx.2)) tx.1 := by rfl
 
-/-- Spatial momentum operator `(p^k \psi)(t, x) = -i \hbar \partial_{x_k} \psi(t, x)`. -/
+/-- Spatial momentum operator `(p^k \psi)(t, x) = -i \hbar \partial_{x_k} \psi(t, x)`
+(Eq. (1), `DLK-Reponse.tex:173-178`). -/
 def boppMomentumOp {D : ℕ} (hbar : ℝ) (k : Fin D) (ψ : ℝ × (Fin D → ℝ) → ℂ)
     (tx : ℝ × (Fin D → ℝ)) : ℂ :=
   -Complex.I * (hbar : ℂ) * deriv (fun u : ℝ ↦ ψ (tx.1, Function.update tx.2 k u)) (tx.2 k)
 
-/-- Definitional unfolding of `boppMomentumOp`. -/
+/-- Definitional unfolding of `boppMomentumOp` (Eq. (1), `DLK-Reponse.tex:173-178`). -/
 theorem boppMomentumOp_def {D : ℕ} (hbar : ℝ) (k : Fin D) (ψ : ℝ × (Fin D → ℝ) → ℂ)
     (tx : ℝ × (Fin D → ℝ)) :
     boppMomentumOp hbar k ψ tx =
@@ -204,7 +208,7 @@ theorem boppMomentumOp_def {D : ℕ} (hbar : ℝ) (k : Fin D) (ψ : ℝ × (Fin 
 
 /-- Action of `boppSpaceOp` on a separable stationary wavefunction `\phi(x) \exp(-i E t / \hbar)`:
 the time-derivative shift `-i \theta^j \partial_t` reduces to multiplication by the shifted
-coordinate `x^j - \theta^j E / \hbar`. -/
+coordinate `x^j - \theta^j E / \hbar` (Sections 1 & 2, `DLK-Reponse.tex:178,218-220`). -/
 theorem boppSpaceOp_mul_timeHarmonicMode {D : ℕ} (θ : Fin D → ℝ) (j : Fin D) (E : ℝ)
     {hbar : ℝ} (hhbar : hbar ≠ 0) (φ : (Fin D → ℝ) → ℂ) (t : ℝ) (x : Fin D → ℝ) :
     boppSpaceOp θ j (fun tx ↦ φ tx.2 * timeHarmonicMode E hbar tx.1) (t, x) =
@@ -223,7 +227,7 @@ theorem boppSpaceOp_mul_timeHarmonicMode {D : ℕ} (θ : Fin D → ℝ) (j : Fin
           rw [Complex.I_mul_I]; ring
 
 /-- Space-time noncommutativity relation `[x^0, x^j] \psi = i \theta^j \psi` for `boppSpaceOp` and
-`boppTimeOp`. -/
+`boppTimeOp` (Eq. (1), `DLK-Reponse.tex:173-178`). -/
 theorem boppShift_time_space_comm {D : ℕ} (θ : Fin D → ℝ) (j : Fin D)
     (ψ : ℝ × (Fin D → ℝ) → ℂ) (t : ℝ) (x : Fin D → ℝ)
     (hψ : DifferentiableAt ℝ (fun s : ℝ ↦ ψ (s, x)) t) :
@@ -236,7 +240,7 @@ theorem boppShift_time_space_comm {D : ℕ} (θ : Fin D → ℝ) (j : Fin D)
   rw [hprod.deriv]; ring
 
 /-- Spatial coordinate commutativity `[x^j, x^k] \psi = 0` (`\theta^{jk} = 0`) for the space-time
-Bopp shift `x^j = x_c^j - i \theta^j \partial_t`. -/
+Bopp shift `x^j = x_c^j - i \theta^j \partial_t` (Eq. (1), `DLK-Reponse.tex:173-178`). -/
 theorem boppShift_space_space_comm {D : ℕ} (θ : Fin D → ℝ) (j k : Fin D)
     (ψ : ℝ × (Fin D → ℝ) → ℂ) (t : ℝ) (x : Fin D → ℝ)
     (hψ₁ : DifferentiableAt ℝ (fun s : ℝ ↦ ψ (s, x)) t)
@@ -287,7 +291,8 @@ private lemma hasDerivAt_fderiv_space {D : ℕ} {ψ : ℝ × (Fin D → ℝ) →
   rwa [hpt] at hc
 
 /-- Canonical Heisenberg commutation relation `[x^j, p^k] \psi = i \hbar \delta^{jk} \psi` for
-`boppSpaceOp` and `boppMomentumOp` on `C^2` spacetime wavefunctions. -/
+`boppSpaceOp` and `boppMomentumOp` on `C^2` spacetime wavefunctions
+(Eq. (1), `DLK-Reponse.tex:173-178`). -/
 theorem boppShift_space_momentum_comm {D : ℕ} (θ : Fin D → ℝ) (hbar : ℝ) (j k : Fin D)
     {ψ : ℝ × (Fin D → ℝ) → ℂ} (hψ : ContDiff ℝ 2 ψ) (t : ℝ) (x : Fin D → ℝ) :
     boppSpaceOp θ j (boppMomentumOp hbar k ψ) (t, x) -
@@ -343,7 +348,7 @@ theorem boppShift_space_momentum_comm {D : ℕ} (θ : Fin D → ℝ) (hbar : ℝ
   ring
 
 /-- Spatial momentum commutativity `[p^j, p^k] \psi = 0` (`\gamma^{jk} = 0`) on `C^2` spacetime
-wavefunctions. -/
+wavefunctions (Eq. (1), `DLK-Reponse.tex:173-178`). -/
 theorem boppShift_momentum_momentum_comm {D : ℕ} (hbar : ℝ) (j k : Fin D)
     {ψ : ℝ × (Fin D → ℝ) → ℂ} (hψ : ContDiff ℝ 2 ψ) (t : ℝ) (x : Fin D → ℝ) :
     boppMomentumOp hbar j (boppMomentumOp hbar k ψ) (t, x) -
@@ -381,7 +386,8 @@ private lemma hasDerivAt_shift_pow {D : ℕ} (hD : 3 ≤ D) {r : ℝ} :
   rw [add_zero, hcast, hsub]; ring
 
 /-- Spatial radial derivative at `s = 0` of the shifted `D`-dimensional Coulomb potential
-`s \mapsto -q_e^2 / (r + s)^{D - 2}` for `D \ge 3` and `r \ne 0`. -/
+`s \mapsto -q_e^2 / (r + s)^{D - 2}` for `D \ge 3` and `r \ne 0`
+(Eqs. (3), (5), `DLK-Reponse.tex:197-209`). -/
 theorem hasDerivAt_coulombPotential_shift (q_e : ℝ) {D : ℕ} (hD : 3 ≤ D) {r : ℝ} (hr : r ≠ 0) :
     HasDerivAt (fun s : ℝ ↦ coulombPotential q_e D (r + s))
       (((D : ℝ) - 2) * q_e ^ 2 / r ^ (D - 1)) 0 := by
@@ -399,7 +405,8 @@ theorem hasDerivAt_coulombPotential_shift (q_e : ℝ) {D : ℕ} (hD : 3 ≤ D) {
   field_simp [hr, hr3]; ring
 
 /-- First-order `\theta`-derivative at `\theta = 0` of the noncommutative shifted `D`-dimensional
-Coulomb potential `\theta \mapsto -q_e^2 / (r - \theta E / \hbar)^{D - 2}`. -/
+Coulomb potential `\theta \mapsto -q_e^2 / (r - \theta E / \hbar)^{D - 2}`
+(Eq. (5), `DLK-Reponse.tex:205-210`). -/
 theorem hasDerivAt_coulombPotential_ncShift (q_e E hbar : ℝ) {D : ℕ} (hD : 3 ≤ D)
     {r : ℝ} (hr : r ≠ 0) :
     HasDerivAt (fun θ : ℝ ↦ coulombPotential q_e D (r - θ * E / hbar))
@@ -418,7 +425,8 @@ theorem hasDerivAt_coulombPotential_ncShift (q_e E hbar : ℝ) {D : ℕ} (hD : 3
   exact hcomp.congr_deriv (by ring)
 
 /-- Exact agreement between the first-order Taylor expansion at `\theta = 0` of the shifted
-`D`-dimensional Coulomb potential and `ncCoulombPotentialFirstOrder`. -/
+`D`-dimensional Coulomb potential and `ncCoulombPotentialFirstOrder`
+(Eq. (5), `DLK-Reponse.tex:205-210`). -/
 theorem coulombPotential_first_order_taylor (q_e θ E hbar : ℝ) {D : ℕ} (hD : 3 ≤ D)
     {r : ℝ} (hr : r ≠ 0) (hhbar : hbar ≠ 0) :
     coulombPotential q_e D r +
@@ -432,7 +440,7 @@ theorem coulombPotential_first_order_taylor (q_e θ E hbar : ℝ) {D : ℕ} (hD 
 
 /-- First-order `\theta`-derivative at `\theta = 0` of the noncommutative shifted `D`-dimensional
 Yukawa potential `\theta \mapsto -V_0 \exp(-\eta (r - \theta E / \hbar)) /
-(r - \theta E / \hbar)^{D - 2}`. -/
+(r - \theta E / \hbar)^{D - 2}` (Eqs. (13)–(14), `DLK-Reponse.tex:260-266`). -/
 theorem hasDerivAt_yukawaPotential_shift (V₀ η E hbar : ℝ) {D : ℕ} (hD : 3 ≤ D)
     {r : ℝ} (hr : r ≠ 0) :
     HasDerivAt (fun θ : ℝ ↦ yukawaPotential V₀ η D (r - θ * E / hbar))
@@ -464,7 +472,8 @@ theorem hasDerivAt_yukawaPotential_shift (V₀ η E hbar : ℝ) {D : ℕ} (hD : 
   rw [hpow1]; field_simp [hr, hr3]; ring
 
 /-- Exact agreement between the first-order Taylor expansion at `\theta = 0` of the shifted
-`D`-dimensional Yukawa potential and `ncYukawaPotentialFirstOrder`. -/
+`D`-dimensional Yukawa potential and `ncYukawaPotentialFirstOrder`
+(Eqs. (13)–(14), `DLK-Reponse.tex:260-266`). -/
 theorem yukawaPotential_first_order_taylor (V₀ η θ E hbar : ℝ) {D : ℕ} (hD : 3 ≤ D)
     {r : ℝ} (hr : r ≠ 0) (hhbar : hbar ≠ 0) :
     yukawaPotential V₀ η D r +
@@ -479,7 +488,8 @@ theorem yukawaPotential_first_order_taylor (V₀ η θ E hbar : ℝ) {D : ℕ} (
 
 /-- Eigenvalue equation `-\Delta_{S^{n}} Y = \lambda_{n + 1} Y` on the unit round `n`-sphere
 `S^n \subset \mathbb{R}^{n + 1}` (`D = n + 1`) for any spherical harmonic
-`Y \in MvPolynomial.sphericalHarmonicSubmodule (Fin (n + 1)) \ell`. -/
+`Y \in MvPolynomial.sphericalHarmonicSubmodule (Fin (n + 1)) \ell`
+(Eq. (6), `DLK-Reponse.tex:211-214`). -/
 theorem hypersphericalHarmonic_eigenvalue (n ℓ : ℕ)
     {Y : ContinuousMap (Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1) ℝ}
     (hY : Y ∈ MvPolynomial.sphericalHarmonicSubmodule (Fin (n + 1)) ℓ)
@@ -512,7 +522,8 @@ private lemma inv_norm_smul_eq_sphere {n : ℕ} {t : ℝ} (ht : 0 < t)
 radial profile `\psi` at `r > 0` and a spherical harmonic
 `Y \in MvPolynomial.sphericalHarmonicSubmodule (Fin (n + 1)) \ell`, the separated wavefunction
 `\Phi(x) = \psi(\|x\|) Y(x / \|x\|)` satisfies
-`\Delta \Phi(r p) = (\psi''(r) + (n / r) \psi'(r) - (\lambda_{n + 1} / r^2) \psi(r)) Y(p)`. -/
+`\Delta \Phi(r p) = (\psi''(r) + (n / r) \psi'(r) - (\lambda_{n + 1} / r^2) \psi(r)) Y(p)`
+(Eqs. (4) and (6), `DLK-Reponse.tex:201-214`). -/
 theorem laplacian_radial_mul_sphericalHarmonic (n ℓ : ℕ)
     {Y : ContinuousMap (Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1) ℝ}
     (hY : Y ∈ MvPolynomial.sphericalHarmonicSubmodule (Fin (n + 1)) ℓ)
@@ -600,7 +611,8 @@ theorem laplacian_radial_mul_sphericalHarmonic (n ℓ : ℕ)
 /-- Equivalence on `r > 0` between the full `(D + 1)`-dimensional noncommutative Coulomb
 Schrödinger equation (with `D = n + 1 \ge 2`) for the separated ansatz
 `\Phi(x) = \psi(\|x\|) Y(x / \|x\|)` and
-`radialSchrodingerOp (n + 1) m hbar E q_e \theta \ell \psi r * Y(p) = 0`. -/
+`radialSchrodingerOp (n + 1) m hbar E q_e \theta \ell \psi r * Y(p) = 0`
+(Eqs. (4) and (7), `DLK-Reponse.tex:201-229`). -/
 theorem radialSchrodingerOp_eq_euclidean_iff {n : ℕ} (hn : 1 ≤ n) (ℓ : ℕ)
     {Y : ContinuousMap (Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1) ℝ}
     (hY : Y ∈ MvPolynomial.sphericalHarmonicSubmodule (Fin (n + 1)) ℓ)
@@ -646,7 +658,8 @@ theorem radialSchrodingerOp_eq_euclidean_iff {n : ℕ} (hn : 1 ≤ n) (ℓ : ℕ
 
 /-- Equivalence on `r > 0` between the `(D + 1)`-dimensional noncommutative Coulomb radial
 Schrödinger eigenvalue equation and `radialSchrodingerOp D m hbar E q_e \theta \ell \psi r = 0`
-for `D \ge 2`. -/
+for `D \ge 2`
+(Eqs. (4) and (7), `DLK-Reponse.tex:201-229`). -/
 theorem radialSchrodingerOp_eq_zero_iff {D : ℕ} (hD : 2 ≤ D) {m hbar : ℝ} (hm : m ≠ 0)
     (hhbar : hbar ≠ 0) (E q_e θ : ℝ) (ℓ : ℕ) (ψ : ℝ → ℝ) {r : ℝ} (hr : 0 < r) :
     -hbar ^ 2 / (2 * m) *
@@ -672,7 +685,8 @@ theorem radialSchrodingerOp_eq_zero_iff {D : ℕ} (hD : 2 ≤ D) {m hbar : ℝ} 
     convert hmul using 1
     field_simp [hm, hhbar, hr0, hrpow]; ring
 
-/-- Specialization of `radialSchrodingerOp` to `D = 4` spatial dimensions. -/
+/-- Specialization of `radialSchrodingerOp` to `D = 4` spatial dimensions
+(Eq. (8), `DLK-Reponse.tex:230-233`). -/
 theorem radialSchrodingerOp_four_eq (m hbar E q_e θ : ℝ) (ℓ : ℕ) (ψ : ℝ → ℝ) (r : ℝ) :
     radialSchrodingerOp 4 m hbar E q_e θ ℓ ψ r =
       radialSchrodingerOp4 m hbar E q_e θ ℓ ψ r := by
@@ -681,7 +695,7 @@ theorem radialSchrodingerOp_four_eq (m hbar E q_e θ : ℝ) (ℓ : ℕ) (ψ : �
 
 /-- Equivalence on `r > 0` between the `(D + 1)`-dimensional noncommutative Yukawa radial
 Schrödinger eigenvalue equation and `\psi''(r) + ((D - 1) / r) \psi'(r) + s_D(r) \psi(r) = 0`
-for `D \ge 2`. -/
+for `D \ge 2` (Eq. (15), `DLK-Reponse.tex:268-277`). -/
 theorem yukawaRadialSchrodinger_eq_zero_iff {D : ℕ} (hD : 2 ≤ D) {m hbar : ℝ} (hm : m ≠ 0)
     (hhbar : hbar ≠ 0) (E V₀ η θ : ℝ) (ℓ : ℕ) (ψ : ℝ → ℝ) {r : ℝ} (hr : 0 < r) :
     -hbar ^ 2 / (2 * m) *
@@ -709,7 +723,7 @@ theorem yukawaRadialSchrodinger_eq_zero_iff {D : ℕ} (hD : 2 ≤ D) {m hbar : �
     field_simp [hm, hhbar, hr0, hrpow]; ring
 
 /-- Specialization of the noncommutative Yukawa radial Schrödinger equation on `r > 0`
-to `D = 4`. -/
+to `D = 4` (Eq. (16), `DLK-Reponse.tex:278-281`). -/
 theorem yukawaRadialSchrodinger4_eq_zero_iff {m hbar : ℝ} (hm : m ≠ 0) (hhbar : hbar ≠ 0)
     (E V₀ η θ : ℝ) (ℓ : ℕ) (ψ : ℝ → ℝ) {r : ℝ} (hr : 0 < r) :
     -hbar ^ 2 / (2 * m) *
@@ -751,7 +765,8 @@ private lemma differentiableAt_deriv_besselY (ε : ℝ) {x : ℝ} (hx : 0 < x) :
     (Real.hasDerivAt_besselY (ε + 1) hx).differentiableAt).congr_of_eventuallyEq hev
 
 /-- Lommel's Wronskian `J_\varepsilon(x) Y_\varepsilon'(x) - J_\varepsilon'(x) Y_\varepsilon(x) =
-2 / (\pi x)` for any real order `\varepsilon` and `x > 0`. -/
+2 / (\pi x)` for any real order `\varepsilon` and `x > 0`, underlying the variation-of-parameters
+formula (Eq. (12), `DLK-Reponse.tex:251-256`). -/
 theorem besselJY_wronskian (ε : ℝ) {x : ℝ} (hx : 0 < x) :
     Real.besselJ ε x * deriv (Real.besselY ε) x -
       deriv (Real.besselJ ε) x * Real.besselY ε x = 2 / (Real.pi * x) := by
@@ -887,7 +902,8 @@ private lemma homogeneous_bessel_properties {α : ℝ} (hα : 0 < α) (ε c c' :
 
 /-- Zero-order (`\theta = 0`) general solution `\psi_0(r) = (c / r) J_\varepsilon(\alpha r) +
 (c' / r) Y_\varepsilon(\alpha r)` of the `(4 + 1)`-dimensional radial Schrödinger equation on
-`r > 0`, where `\alpha^2 = 2 m E / \hbar^2` and `\varepsilon^2 = 1 + \lambda_4 - \nu^2`. -/
+`r > 0`, where `\alpha^2 = 2 m E / \hbar^2` and `\varepsilon^2 = 1 + \lambda_4 - \nu^2`
+(Eq. (8) and corrected Eq. (10), `DLK-Reponse.tex:231-233,241-244`). -/
 theorem radialSchrodingerOp4_zero_theta_solution (m hbar E q_e α ε c c' : ℝ) (ℓ : ℕ)
     (hα : 0 < α) (hα_sq : α ^ 2 = 2 * m * E / hbar ^ 2)
     (hε_sq : ε ^ 2 = 1 + hypersphericalEigenvalue 4 ℓ - 2 * m * q_e ^ 2 / hbar ^ 2)
@@ -907,7 +923,8 @@ theorem radialSchrodingerOp4_zero_theta_solution (m hbar E q_e α ε c c' : ℝ)
 
 /-- Exact expansion of `radialSchrodingerOp4` on the first-order perturbative ansatz
 `\psi(r, \theta) = \psi_0(r) + \theta \chi(r)` into zeroth-, first-, and second-order terms
-in `\theta`. -/
+in `\theta` (Eqs. (8), (9), and (11),
+`DLK-Reponse.tex:231-250`). -/
 theorem radialSchrodingerOp4_first_order_expansion (m hbar E q_e θ : ℝ) (ℓ : ℕ)
     (ψ₀ χ : ℝ → ℝ) {r : ℝ}
     (hψ₀₁ : ∀ᶠ s in 𝓝 r, DifferentiableAt ℝ ψ₀ s)
@@ -931,7 +948,8 @@ theorem radialSchrodingerOp4_first_order_expansion (m hbar E q_e θ : ℝ) (ℓ 
 
 /-- First-order `\theta`-derivative at `\theta = 0` of `radialSchrodingerOp4` evaluated on the
 perturbative ansatz `\psi(r, \theta) = \psi_0(r) + \theta \chi(r)`, yielding the inhomogeneous
-radial equation for `\chi(r)`. -/
+radial equation for `\chi(r)`
+(Eqs. (9) and (11), `DLK-Reponse.tex:237-250`). -/
 theorem hasDerivAt_radialSchrodingerOp4_perturb (m hbar E q_e : ℝ) (ℓ : ℕ)
     (ψ₀ χ : ℝ → ℝ) {r : ℝ}
     (hψ₀₁ : ∀ᶠ s in 𝓝 r, DifferentiableAt ℝ ψ₀ s)
@@ -961,14 +979,16 @@ theorem hasDerivAt_radialSchrodingerOp4_perturb (m hbar E q_e : ℝ) (ℓ : ℕ)
 /-- Variation-of-parameters particular integral solution
 `\chi_p(r) = -(\pi / (2 r)) J_\varepsilon(\alpha r) \int_1^r x^2 Y_\varepsilon(\alpha x) g(x)\,dx
 + (\pi / (2 r)) Y_\varepsilon(\alpha r) \int_1^r x^2 J_\varepsilon(\alpha x) g(x)\,dx`
-of `\chi''(r) + (3 / r) \chi'(r) + (\alpha^2 - (\varepsilon^2 - 1) / r^2) \chi(r) = g(r)`. -/
+of `\chi''(r) + (3 / r) \chi'(r) + (\alpha^2 - (\varepsilon^2 - 1) / r^2) \chi(r) = g(r)`
+(Eq. (12), `DLK-Reponse.tex:251-256`). -/
 def wronskianParticularChi (α ε : ℝ) (g : ℝ → ℝ) (r : ℝ) : ℝ :=
   -(Real.pi / (2 * r)) * Real.besselJ ε (α * r) *
       (∫ x in (1 : ℝ)..r, x ^ 2 * Real.besselY ε (α * x) * g x) +
     (Real.pi / (2 * r)) * Real.besselY ε (α * r) *
       (∫ x in (1 : ℝ)..r, x ^ 2 * Real.besselJ ε (α * x) * g x)
 
-/-- Definitional unfolding of `wronskianParticularChi`. -/
+/-- Definitional unfolding of `wronskianParticularChi`
+(Eq. (12), `DLK-Reponse.tex:251-256`). -/
 theorem wronskianParticularChi_def (α ε : ℝ) (g : ℝ → ℝ) (r : ℝ) :
     wronskianParticularChi α ε g r =
       -(Real.pi / (2 * r)) * Real.besselJ ε (α * r) *
@@ -978,12 +998,14 @@ theorem wronskianParticularChi_def (α ε : ℝ) (g : ℝ → ℝ) (r : ℝ) :
 
 /-- Full general Wronskian variation-of-parameters solution
 `\tilde{\chi}(r) = (c / r) J_\varepsilon(\alpha r) + (c' / r) Y_\varepsilon(\alpha r) +
-\chi_p(r)` of the inhomogeneous `(4 + 1)`-dimensional radial ODE. -/
+\chi_p(r)` of the inhomogeneous `(4 + 1)`-dimensional radial ODE
+(corrected Eq. (12), `DLK-Reponse.tex:251-256`). -/
 def wronskianGeneralChi (α ε c c' : ℝ) (g : ℝ → ℝ) (r : ℝ) : ℝ :=
   (c / r) * Real.besselJ ε (α * r) + (c' / r) * Real.besselY ε (α * r) +
     wronskianParticularChi α ε g r
 
-/-- Definitional unfolding of `wronskianGeneralChi`. -/
+/-- Definitional unfolding of `wronskianGeneralChi`
+(corrected Eq. (12), `DLK-Reponse.tex:251-256`). -/
 theorem wronskianGeneralChi_def (α ε c c' : ℝ) (g : ℝ → ℝ) (r : ℝ) :
     wronskianGeneralChi α ε c c' g r =
       (c / r) * Real.besselJ ε (α * r) + (c' / r) * Real.besselY ε (α * r) +
@@ -1022,7 +1044,8 @@ private lemma hasDerivAt_integral_J {α : ℝ} (hα : 0 < α) (ε : ℝ) {g : �
     (hcont.continuousAt (isOpen_Ioi.mem_nhds hr))
 
 /-- First radial derivative of `wronskianParticularChi` on `r > 0`: the integral boundary terms
-cancel identically, leaving derivatives only on the homogeneous basis functions. -/
+cancel identically, leaving derivatives only on the homogeneous basis functions
+(Eq. (12), `DLK-Reponse.tex:251-256`). -/
 theorem hasDerivAt_wronskianParticularChi {α : ℝ} (hα : 0 < α) (ε : ℝ) {g : ℝ → ℝ}
     (hg : ContinuousOn g (Set.Ioi 0)) {r : ℝ} (hr : 0 < r) :
     HasDerivAt (wronskianParticularChi α ε g)
@@ -1080,7 +1103,8 @@ private lemma hasDerivAt_deriv_wronskianParticularChi_aux {α : ℝ} (hα : 0 < 
 
 /-- Variation-of-parameters verification: `wronskianParticularChi \alpha \varepsilon g` satisfies
 `\chi''(r) + (3 / r) \chi'(r) + (\alpha^2 - (\varepsilon^2 - 1) / r^2) \chi(r) = g(r)` for
-every `r > 0` and every `g` continuous on `(0, \infty)`. -/
+every `r > 0` and every `g` continuous on `(0, \infty)`
+(Eqs. (11) and (12), `DLK-Reponse.tex:246-256`). -/
 theorem wronskianParticularChi_solves_inhomogeneous {α : ℝ} (hα : 0 < α) (ε : ℝ) {g : ℝ → ℝ}
     (hg : ContinuousOn g (Set.Ioi 0)) {r : ℝ} (hr : 0 < r) :
     deriv (deriv (wronskianParticularChi α ε g)) r +
@@ -1136,7 +1160,9 @@ theorem wronskianParticularChi_solves_inhomogeneous {α : ℝ} (hα : 0 < α) (�
 /-- General Wronskian solution verification: for any real constants `c, c'` and any `g` continuous
 on `(0, \infty)`, `wronskianGeneralChi \alpha \varepsilon c c' g` solves
 `\chi''(r) + (3 / r) \chi'(r) + (\alpha^2 - (\varepsilon^2 - 1) / r^2) \chi(r) = g(r)`
-on `r > 0`. -/
+on `r > 0`
+(Eq. (11) and corrected Eq. (12),
+`DLK-Reponse.tex:246-256`). -/
 theorem wronskianGeneralChi_solves_inhomogeneous {α : ℝ} (hα : 0 < α) (ε c c' : ℝ)
     {g : ℝ → ℝ} (hg : ContinuousOn g (Set.Ioi 0)) {r : ℝ} (hr : 0 < r) :
     deriv (deriv (wronskianGeneralChi α ε c c' g)) r +
@@ -1189,7 +1215,9 @@ private lemma continuousOn_firstOrder_source (m hbar E q_e α ε c₀ c₀' : �
 /-- Specialization of `wronskianGeneralChi` to the first-order inhomogeneous radial Schrödinger
 source `g(x) = -(2 \nu^2 E / (\hbar x^3)) \psi_0(x)` in `D = 4`: `g` is continuous on `(0, \infty)`
 and `wronskianGeneralChi \alpha \varepsilon c c' g` solves the first-order radial equation on
-`r > 0` when `\alpha^2 = 2 m E / \hbar^2` and `\varepsilon^2 = 1 + \lambda_4 - \nu^2`. -/
+`r > 0` when `\alpha^2 = 2 m E / \hbar^2` and `\varepsilon^2 = 1 + \lambda_4 - \nu^2`
+(Eq. (11) and corrected Eq. (12),
+`DLK-Reponse.tex:246-256`). -/
 theorem wronskianGeneralChi_solves_firstOrder_radial (m hbar E q_e α ε c₀ c₀' c c' : ℝ) (ℓ : ℕ)
     (hα : 0 < α) (hα_sq : α ^ 2 = 2 * m * E / hbar ^ 2)
     (hε_sq : ε ^ 2 = 1 + hypersphericalEigenvalue 4 ℓ - 2 * m * q_e ^ 2 / hbar ^ 2) :

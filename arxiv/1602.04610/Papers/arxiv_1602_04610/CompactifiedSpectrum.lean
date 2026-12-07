@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sêcloka Lazare Guedezounme, Antonin Danvidé
    Kanfon, Dine Ousmane Samary, "Spherically symmetric potential in noncommutative spacetime
-   with a compactified extra dimensions", arXiv:1602.04610, https://arxiv.org/abs/1602.04610v1,
+   with a compactified extra dimensions", arXiv:1602.04610, https://arxiv.org/abs/1602.04610v5,
    DOI: https://doi.org/10.1140/epjc/s10052-016-4359-3. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -124,7 +124,8 @@ private lemma compactifiedRadialWave_eq_eigenfunction (m hbar q_e θ E R : ℝ) 
 compactified `(4 + 1)`-dimensional radial Schrödinger eigenvalue equation with Kaluza-Klein
 kinetic eigenvalue `kkEigenvalue R n` and zero-mode Fourier potential
 `coulombFourierA q_e R r 0 + (θ * E / hbar) * coulombFourierB q_e R r 0` is algebraically
-equivalent to the reduced confluent radial differential equation. -/
+equivalent to the reduced confluent radial differential equation
+(Section 3, Eq. (26), `DLK-Reponse.tex:322-331`). -/
 theorem compactifiedCoulomb4_radial_ode_zero_mode
     {m hbar R r : ℝ} (hm : m ≠ 0) (hhbar : hbar ≠ 0) (hR : R ≠ 0) (hr : r ≠ 0)
     (q_e E θ : ℝ) (ℓ : ℕ) (n : ℤ) (ψ : ℝ → ℝ) :
@@ -164,7 +165,8 @@ theorem compactifiedCoulomb4_radial_ode_zero_mode
 `E < (\hbar^2 / (2 m)) (n^2 / R^2)`, and the bound-state quantization condition
 `l = radialQuantumNumber m hbar q_e θ E R ℓ n`, the normalized wavefunction
 `compactifiedRadialWave m hbar q_e θ E R ℓ l` solves the compactified `(4 + 1)`-dimensional
-radial Schrödinger equation for all `r > 0`. -/
+radial Schrödinger equation for all `r > 0` (Eqs. (26)–(28),
+`DLK-Reponse.tex:325-347`). -/
 theorem compactifiedRadialWave_solves_radialSchrodinger
     (m hbar q_e θ E R : ℝ) (ℓ l : ℕ) (n : ℤ)
     (hm : 0 < m) (hhbar : 0 < hbar) (hq : q_e ≠ 0) (hR : 0 < R)
@@ -216,7 +218,8 @@ theorem compactifiedRadialWave_solves_radialSchrodinger
 
 /-- Spherical `L^2` normalization `\int_0^\infty |\psi_{n,l}(r)|^2 r^2 dr = 1` of the compactified
 `(4 + 1)`-dimensional radial wavefunction `compactifiedRadialWave m hbar q_e θ E R ℓ l` for
-positive mass, Planck constant, and compactification radius and nonzero charge. -/
+positive mass, Planck constant, and compactification radius and nonzero charge
+(Eq. (27), `DLK-Reponse.tex:336-343`). -/
 theorem integral_compactifiedRadialWave_sq_mul_r_sq (m hbar q_e θ E R : ℝ) (ℓ l : ℕ)
     (hm : 0 < m) (hhbar : 0 < hbar) (hq : q_e ≠ 0) (hR : 0 < R) :
     ∫ r in Set.Ioi (0 : ℝ), (compactifiedRadialWave m hbar q_e θ E R ℓ l r) ^ 2 * r ^ 2 = 1 := by
@@ -243,7 +246,8 @@ private lemma hypersphericalEigenvalue_four_nonneg (ℓ : ℕ) :
 /-- Equivalence between the bound-state radial quantum number relation
 `l = radialQuantumNumber m hbar q_e θ E R ℓ n` and its squared dispersion form
 `(2 l + 1 + \sqrt{4 \nu_\theta^2 + 1})^2 (n^2 / R^2 - \alpha^2) = \zeta^2` for `m > 0`,
-`\hbar > 0`, `R > 0`, and `n^2 - \alpha^2 R^2 > 0`. -/
+`\hbar > 0`, `R > 0`, and `n^2 - \alpha^2 R^2 > 0`
+(Eq. (28), `DLK-Reponse.tex:345-347`). -/
 theorem radialQuantumNumber_eq_iff (m hbar q_e θ E R : ℝ) (ℓ l : ℕ) (n : ℤ)
     (hm : 0 < m) (hhbar : 0 < hbar) (hR : 0 < R)
     (hdisc : 0 < (n : ℝ) ^ 2 - (2 * m * E / hbar ^ 2) * R ^ 2) :
@@ -306,7 +310,8 @@ theorem radialQuantumNumber_eq_iff (m hbar q_e θ E R : ℝ) (ℓ l : ℕ) (n : 
 
 /-- At `\theta = 0`, the physical first-order energy `compactifiedEnergySpectrum m hbar q_e R ℓ l n`
 lies strictly below the Kaluza-Klein continuum threshold `(\hbar^2 / (2 m)) (n^2 / R^2)` and
-satisfies the bound-state radial quantum number relation `radialQuantumNumber = l` identically. -/
+satisfies the bound-state radial quantum number relation `radialQuantumNumber = l` identically
+(Eqs. (28), (31), `DLK-Reponse.tex:345-365`). -/
 theorem radialQuantumNumber_at_zero_theta (m hbar q_e R : ℝ) (ℓ l : ℕ) (n : ℤ)
     (hm : 0 < m) (hhbar : 0 < hbar) (hq : q_e ≠ 0) (hR : 0 < R) :
     let E₁ := compactifiedEnergySpectrum m hbar q_e R ℓ l n
@@ -342,7 +347,8 @@ theorem radialQuantumNumber_at_zero_theta (m hbar q_e R : ℝ) (ℓ l : ℕ) (n 
 
 /-- Sum, product, and quadratic factorization identities for the two energy branches
 `energyBranch1` and `energyBranch2` arising from the first-order `\theta`-expanded
-quantization equation. -/
+quantization equation (Eqs. (28)–(30),
+`DLK-Reponse.tex:345-356`). -/
 theorem firstOrder_energy_quadratic_roots (m hbar q_e θ R : ℝ) (ℓ l : ℕ) (n : ℤ)
     (hm : m ≠ 0) (hhbar : hbar ≠ 0) (hq : q_e ≠ 0) (hθ : θ ≠ 0) (hR : R ≠ 0) :
     let ζ := (2 * m * q_e ^ 2 / hbar ^ 2) / (2 * R)
@@ -391,7 +397,8 @@ theorem firstOrder_energy_quadratic_roots (m hbar q_e θ R : ℝ) (ℓ l : ℕ) 
 `F(\theta, E) = (2 l + 1 + \sqrt{4 \nu_\theta^2 + 1})^2 (n^2 / R^2 - 2 m E / \hbar^2) - \zeta^2`
 at `\theta = 0`: its `\theta`-derivative at `\theta = 0` yields the first-order Taylor polynomial
 vanishing condition `A E^2 - (1 + A E_{\mathrm{KK}}) E + E_1 = 0`, whereas replacing the constant
-term `E_1` by `E_1 (1 + A \Delta)` yields the quadratic with roots `E_1` and `energyBranch2`. -/
+term `E_1` by `E_1 (1 + A \Delta)` yields the quadratic with roots `E_1` and `energyBranch2`
+(Eqs. (28)–(30), `DLK-Reponse.tex:345-356`). -/
 theorem hasDerivAt_quantization_dispersion_theta (m hbar q_e R : ℝ) (ℓ l : ℕ) (n : ℤ)
     (hm : 0 < m) (hhbar : 0 < hbar) (hq : q_e ≠ 0) (hR : 0 < R) :
     let ζ := (2 * m * q_e ^ 2 / hbar ^ 2) / (2 * R)
@@ -534,7 +541,9 @@ private lemma hasDerivAt_radialQuantumNumber_comp_zero
 `E = E_1` constant leaves derivative `\zeta E_1 / (\hbar s)` at `\theta = 0` (nonzero whenever
 `E_1 \neq 0`), whereas the repaired first-order energy
 `E_{\mathrm{corr}}(\theta) = E_1 - \theta (4 \zeta \Delta E_1 / (\hbar s (2 l + 1 + s)))` cancels
-the `O(\theta)` variation so that `radialQuantumNumber` has zero derivative at `\theta = 0`. -/
+the `O(\theta)` variation so that `radialQuantumNumber` has zero derivative at `\theta = 0`
+(Eqs. (28)–(31),
+`DLK-Reponse.tex:345-365`). -/
 theorem hasDerivAt_radialQuantumNumber_const_and_repaired
     (m hbar q_e R : ℝ) (ℓ l : ℕ) (n : ℤ)
     (hm : 0 < m) (hhbar : 0 < hbar) (hq : q_e ≠ 0) (hR : 0 < R) :
@@ -577,7 +586,8 @@ theorem hasDerivAt_radialQuantumNumber_const_and_repaired
 
 /-- Decomposition of the physical compactified `(4 + 1)`-dimensional energy spectrum into the
 Kaluza-Klein kinetic contribution `(\hbar^2 / (2 m)) (n^2 / R^2)` and the reduced-dimension
-binding energy `reducedDimensionEnergy m hbar q_e R ℓ l` for nonzero `m`, `\hbar`, and `R`. -/
+binding energy `reducedDimensionEnergy m hbar q_e R ℓ l` for nonzero `m`, `\hbar`, and `R`
+(Eqs. (31)–(32), `DLK-Reponse.tex:358-370`). -/
 theorem compactifiedEnergySpectrum_eq_kk_add_reduced (m hbar q_e R : ℝ) (ℓ l : ℕ) (n : ℤ)
     (hm : m ≠ 0) (hhbar : hbar ≠ 0) (hR : R ≠ 0) :
     compactifiedEnergySpectrum m hbar q_e R ℓ l n =
@@ -592,7 +602,8 @@ theorem compactifiedEnergySpectrum_eq_kk_add_reduced (m hbar q_e R : ℝ) (ℓ l
 
 /-- As the noncommutativity parameter `\theta \to 0` (`\theta \neq 0`), the magnitude of the
 singular branch `energyBranch2 m hbar q_e θ R ℓ l` diverges to `+\infty` for positive mass,
-Planck constant, and compactification radius and nonzero charge. -/
+Planck constant, and compactification radius and nonzero charge
+(Eq. (30), `DLK-Reponse.tex:353-357`). -/
 theorem tendsto_energyBranch2_at_zero (m hbar q_e R : ℝ) (ℓ l : ℕ)
     (hm : 0 < m) (hhbar : 0 < hbar) (hq : q_e ≠ 0) (hR : 0 < R) :
     Filter.Tendsto (fun θ : ℝ ↦ ‖energyBranch2 m hbar q_e θ R ℓ l‖)
@@ -622,7 +633,8 @@ theorem tendsto_energyBranch2_at_zero (m hbar q_e R : ℝ) (ℓ l : ℕ)
   linarith
 
 /-- The physical energy spectrum `compactifiedEnergySpectrum` is independent of `\theta` and
-therefore converges trivially to itself as `\theta \to 0` (`\theta \neq 0`). -/
+therefore converges trivially to itself as `\theta \to 0` (`\theta \neq 0`)
+(Eq. (31), Remark 1, `DLK-Reponse.tex:358-365`). -/
 theorem tendsto_compactifiedEnergySpectrum_at_zero (m hbar q_e R : ℝ) (ℓ l : ℕ) (n : ℤ) :
     Filter.Tendsto (fun _θ : ℝ ↦ compactifiedEnergySpectrum m hbar q_e R ℓ l n)
       (nhdsWithin 0 {0}ᶜ) (nhds (compactifiedEnergySpectrum m hbar q_e R ℓ l n)) :=
@@ -633,7 +645,8 @@ theorem tendsto_compactifiedEnergySpectrum_at_zero (m hbar q_e R : ℝ) (ℓ l :
 `m = 1`, `hbar = 1`, `q_e = 1`, `\theta = 1 / 10 \neq 0`, `R = 1`, `\ell = 1`, `l = 1`, `n = 2`:
 there exists a positive sub-threshold bound-state energy `E \in (0, 2)` satisfying the exact
 noncommutative quantization condition `1 = radialQuantumNumber 1 1 1 (1 / 10) E 1 1 2` and the
-compactified radial Schrödinger equation on `(0, \infty)`. -/
+compactified radial Schrödinger equation on `(0, \infty)`
+(Eqs. (26)–(28), `DLK-Reponse.tex:325-347`). -/
 theorem exists_nondegenerate_compactified_boundState :
     ∃ E : ℝ,
       0 < E ∧
@@ -703,7 +716,8 @@ theorem exists_nondegenerate_compactified_boundState :
 `(4 + 1)`-dimensional Coulomb parameters `(\zeta, \nu_\theta^2)` coincide with the compactified
 `(4 + 1)`-dimensional Yukawa parameters `u = m V_0 / (\hbar^2 R)` and
 `v = \lambda_4 - m V_0 E \theta / (\hbar^3 R)`, so `compactifiedRadialWave` and
-`compactifiedEnergySpectrum` solve the compactified Yukawa radial equation and spectrum. -/
+`compactifiedEnergySpectrum` solve the compactified Yukawa radial equation and spectrum
+(Eq. (43), `DLK-Reponse.tex:431-435`). -/
 theorem yukawa_compactified_spectrum_correspondence
     (m hbar V₀ θ E R : ℝ) (ℓ l : ℕ) (n : ℤ)
     (hhbar : hbar ≠ 0) (hR : R ≠ 0) (hV₀ : 0 ≤ V₀) :

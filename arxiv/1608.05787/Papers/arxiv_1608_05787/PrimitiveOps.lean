@@ -40,7 +40,7 @@ array projection and update.
   `isComputablePartial_semupdateFin`.
 -/
 
-@[expose] public section
+public section
 
 open Computability Weihrauch
 open scoped Topology
@@ -323,6 +323,7 @@ theorem isComputablePartial_realNeg :
   exact isComputablePartial_of_isComputableMap_total h
 
 /-- Partial multiplicative inverse `x⁻¹` on `ℝ` (`0 ↦ ⊥`, `x ≠ 0 ↦ val x⁻¹`). -/
+@[expose]
 noncomputable def realInvFlat (x : ℝ) : Flat ℝ :=
   if x = 0 then .bot else .val x⁻¹
 

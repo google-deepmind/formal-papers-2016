@@ -46,7 +46,7 @@ Completes **Theorem 6.2(c)** (`lmcs_final.tex` lines 2475–2492) and **Example 
   and `exp_not_definable_in_S0`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 
@@ -74,6 +74,7 @@ inductive SpecUnaryRealTerm : Type
   deriving DecidableEq, Repr
 
 /-- Evaluates a `SpecUnaryRealTerm` using `unaryRecip`. -/
+@[expose]
 noncomputable def SpecUnaryRealTerm.eval (ρ : SpecEnv) : SpecUnaryRealTerm → ℝ
   | .zero => 0
   | .one => 1
@@ -85,10 +86,11 @@ noncomputable def SpecUnaryRealTerm.eval (ρ : SpecEnv) : SpecUnaryRealTerm → 
   | .neg a => -(a.eval ρ)
 
 /-- Free `(int, real)` variables of a `SpecUnaryRealTerm`. -/
+@[expose]
 def SpecUnaryRealTerm.freeVars : SpecUnaryRealTerm → List ℕ × List ℕ
   | .zero | .one => ([], [])
   | .var k => ([], [k])
-  | .recip t => (t.freeVars.1, [])
+  | .recip t => t.freeVars
   | .add a b | .sub a b | .mul a b => (a.freeVars.1 ++ b.freeVars.1, a.freeVars.2 ++ b.freeVars.2)
   | .neg a => a.freeVars
 
@@ -217,6 +219,7 @@ inductive SpecUnaryRecipFormula : Type
   deriving DecidableEq
 
 /-- Semantic evaluation of `SpecUnaryRecipFormula` in the `j`-variant of `S_0`. -/
+@[expose]
 noncomputable def SpecUnaryRecipFormula.eval (ρ : SpecEnv) : SpecUnaryRecipFormula → Prop
   | .kleeneEq a b => a.eval ρ = b.eval ρ
   | .intEq a b => a.eval ρ = b.eval ρ
@@ -231,10 +234,11 @@ noncomputable def SpecUnaryRecipFormula.eval (ρ : SpecEnv) : SpecUnaryRecipForm
   | .existsReal k φ => ∃ r : ℝ, φ.eval (ρ.setReal k r)
 
 /-- Free `(int, real, kleene)` variables of a `SpecUnaryRecipFormula`. -/
+@[expose]
 def SpecUnaryRecipFormula.freeVars : SpecUnaryRecipFormula → List ℕ × List ℕ × List ℕ
   | .kleeneEq a b => ([], [], a.freeVars ++ b.freeVars)
-  | .intEq a b | .intLe a b => (a.freeVars.1 ++ b.freeVars.1, [], [])
-  | .divMult _ t => (t.freeVars.1, [], [])
+  | .intEq a b | .intLe a b => (a.freeVars.1 ++ b.freeVars.1, a.freeVars.2 ++ b.freeVars.2, [])
+  | .divMult _ t => (t.freeVars.1, t.freeVars.2, [])
   | .realEq a b | .realLt a b =>
       (a.freeVars.1 ++ b.freeVars.1, a.freeVars.2 ++ b.freeVars.2, [])
   | .not φ => φ.freeVars
@@ -246,6 +250,7 @@ def SpecUnaryRecipFormula.freeVars : SpecUnaryRecipFormula → List ℕ × List 
   | .existsReal k φ => let f := φ.freeVars; (f.1, f.2.1.filter (· ≠ k), f.2.2)
 
 /-- Closedness of a `SpecUnaryRecipFormula`. -/
+@[expose]
 def SpecUnaryRecipFormula.IsClosed (φ : SpecUnaryRecipFormula) : Prop :=
   let fv := φ.freeVars
   fv.1 = [] ∧ fv.2.1 = [] ∧ fv.2.2 = []
@@ -689,6 +694,7 @@ inductive SpecTranscRealTerm : Type
   deriving DecidableEq, Repr
 
 /-- Evaluates a `SpecTranscRealTerm` in `(ℝ, 0, 1, +, -, ·, 2^·, exp, sin, π, ln 2)`. -/
+@[expose]
 noncomputable def SpecTranscRealTerm.eval (ρ : SpecEnv) : SpecTranscRealTerm → ℝ
   | .zero => 0
   | .one => 1
@@ -704,10 +710,11 @@ noncomputable def SpecTranscRealTerm.eval (ρ : SpecEnv) : SpecTranscRealTerm �
   | .sin a => Real.sin (a.eval ρ)
 
 /-- Free `(int, real)` variables of a `SpecTranscRealTerm`. -/
+@[expose]
 def SpecTranscRealTerm.freeVars : SpecTranscRealTerm → List ℕ × List ℕ
   | .zero | .one | .pi | .ln2 => ([], [])
   | .var k => ([], [k])
-  | .iota t => (t.freeVars.1, [])
+  | .iota t => t.freeVars
   | .add a b | .sub a b | .mul a b => (a.freeVars.1 ++ b.freeVars.1, a.freeVars.2 ++ b.freeVars.2)
   | .neg a | .exp a | .sin a => a.freeVars
 
@@ -846,10 +853,12 @@ instance instPrimcodableSpecTranscRealTerm : Primcodable SpecTranscRealTerm :=
 abbrev SpecTranscFormula := ExpandedFormula (SpecTranscRealTerm × SpecTranscRealTerm)
 
 /-- Evaluation of `SpecTranscFormula` over `S_0` expanded with `(exp, sin, π, ln 2)`. -/
+@[expose]
 noncomputable def SpecTranscFormula.eval (ρ : SpecEnv) (φ : SpecTranscFormula) : Prop :=
   ExpandedFormula.eval (fun ρ' p ↦ p.1.eval ρ' = p.2.eval ρ') ρ φ
 
 /-- Closedness of a `SpecTranscFormula`. -/
+@[expose]
 def SpecTranscFormula.IsClosed (φ : SpecTranscFormula) : Prop :=
   ExpandedFormula.IsClosed (fun p ↦ (p.1.freeVars.1 ++ p.2.freeVars.1,
     p.1.freeVars.2 ++ p.2.freeVars.2, [])) φ

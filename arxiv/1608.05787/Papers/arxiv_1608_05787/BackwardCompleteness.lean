@@ -34,7 +34,7 @@ Figure `fig:completemachine` directly:
   integer program.
 -/
 
-@[expose] public section
+public section
 
 open Computability Weihrauch
 open scoped Topology
@@ -679,6 +679,7 @@ theorem exists_realProg_realizes_of_isComputablePartial
 
 /-- Canonical lift of a set-valued function `f : X → Set ℤ` to `Set (Flat ℤ)` following the
 `X_{⊥}` convention (`lmcs_final.tex` line 1934): `∅ ↦ {⊥}`, nonempty `S ↦ Flat.val '' S`. -/
+@[expose]
 def liftPartialMulti {X : Type*} (f : X → Set ℤ) (x : X) : Set (Flat ℤ) :=
   {a : Flat ℤ | (∃ z ∈ f x, a = Flat.val z) ∨ (f x = ∅ ∧ a = Flat.bot)}
 

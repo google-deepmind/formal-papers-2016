@@ -62,7 +62,7 @@ and the ESPUKF).
   \widetilde{\bm{S}}^{-1}\bm{S}_e(\widetilde{\bm{S}} + \bm{S}_e)^{-1}$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05497
 
@@ -75,6 +75,7 @@ open Matrix PaperLib.Quadrature
 section MeanError
 
 /-- Pointwise sigma-point approximation error $\bm{e}_i = \bm{Y}_i - \widetilde{\bm{Y}}_i$. -/
+@[expose]
 def sigmaPointError {ι : Type*} {n : ℕ} (Y YTil : ι → (Fin n → ℝ)) (i : ι) : Fin n → ℝ :=
   Y i - YTil i
 
@@ -86,7 +87,7 @@ variable {ι : Type*} [Fintype ι] {n : ℕ}
 
 /-- Predicted mean approximation error $\bar{\bm{e}} = \widehat{\bm{Y}}^- -
 \widetilde{\bm{Y}}^-$. -/
-def meanError (w : ι → ℝ) (Y YTil : ι → (Fin n → ℝ)) : Fin n → ℝ :=
+@[expose] def meanError (w : ι → ℝ) (Y YTil : ι → (Fin n → ℝ)) : Fin n → ℝ :=
   weightedMean w Y - weightedMean w YTil
 
 /-- Definitional unfolding of `meanError`. -/
@@ -148,7 +149,7 @@ variable {ι : Type*} [Fintype ι] {n m : ℕ}
 
 /-- Exact bilinear perturbation remainder in the cross-covariance $\bm{P}_{UV} -
 \widetilde{\bm{P}}_{UV}$ induced by replacing $(U_i, V_i)$ with $(U'_i, V'_i)$. -/
-def crossCovErrorTerm (w : ι → ℝ) (U U' : ι → (Fin n → ℝ))
+@[expose] def crossCovErrorTerm (w : ι → ℝ) (U U' : ι → (Fin n → ℝ))
     (V V' : ι → (Fin m → ℝ)) : Matrix (Fin n) (Fin m) ℝ :=
   let eU := sigmaPointError U U'
   let eV := sigmaPointError V V'
@@ -283,7 +284,7 @@ theorem inv_add_eq_sub_mul_inv
 /-- Exact Kalman-gain perturbation $\bm{K}_e = \bm{K} - \widetilde{\bm{K}}$ arising from
 $\bm{P}_{YZ} = \widetilde{\bm{P}}_{YZ} + \bm{P}_{e_{YZ}}$ and
 $\bm{S} = \widetilde{\bm{S}} + \bm{S}_e$ (repaired form of eq. (36)). -/
-def kalmanGainError (P_tilde P_e : Matrix (Fin n) (Fin m) ℝ)
+@[expose] def kalmanGainError (P_tilde P_e : Matrix (Fin n) (Fin m) ℝ)
     (S_tilde S_e : Matrix (Fin m) (Fin m) ℝ) : Matrix (Fin n) (Fin m) ℝ :=
   P_e * S_tilde⁻¹ - (P_tilde + P_e) * (S_tilde⁻¹ * S_e * (S_tilde + S_e)⁻¹)
 
@@ -307,7 +308,7 @@ theorem utKalmanGain_eq_add
 
 /-- Exact posterior state error $\widehat{\bm{Y}}^+ - \widetilde{\bm{Y}}^+$
 (eq. (37)). -/
-def postMeanError (K_tilde K_e : Matrix (Fin n) (Fin m) ℝ)
+@[expose] def postMeanError (K_tilde K_e : Matrix (Fin n) (Fin m) ℝ)
     (eBar : Fin n → ℝ) (eBarZ ΔZTil : Fin m → ℝ) : Fin n → ℝ :=
   eBar + K_e *ᵥ ΔZTil - K_tilde *ᵥ eBarZ - K_e *ᵥ eBarZ
 
@@ -336,6 +337,7 @@ theorem utPostMean_eq_add (yTilMean : Fin n → ℝ) (eBar : Fin n → ℝ)
 
 /-- Exact posterior covariance error $\bm{P}_{YY}^+ - \widetilde{\bm{P}}_{YY}^+$
 (eq. (38)). -/
+@[expose]
 def postCovError (P_YY_e : Matrix (Fin n) (Fin n) ℝ) (K_tilde K_e : Matrix (Fin n) (Fin m) ℝ)
     (S_tilde S_e : Matrix (Fin m) (Fin m) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   P_YY_e - (K_tilde * S_e * K_tildeᵀ + K_tilde * S_tilde * K_eᵀ +

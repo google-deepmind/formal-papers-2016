@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeremy Tillay, "Spectra of Half-Infinite
-   Quantum Graph Tubes", arXiv:1601.05029 (v1), https://arxiv.org/abs/1601.05029. Original paper
+   Quantum Graph Tubes", arXiv:1601.05029 (v2), https://arxiv.org/abs/1601.05029. Original paper
    copyright (c) 2016 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,6 +20,8 @@ public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Papers.arxiv_1601_05029.Defs
+public import TauCeti.Analysis.Sobolev.W1p.Interval.Representative
+public import TauCeti.Analysis.Sobolev.Wkp.Basic
 
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -29,6 +31,8 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
+import TauCeti.Analysis.Sobolev.W1p.Interval.Trace
+import TauCeti.Analysis.Sobolev.Wkp.Classical
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinFour
 
 /-!
@@ -37,7 +41,7 @@ import TauCeti.LinearAlgebra.Matrix.Determinant.FinFour
 Formalization of `squareLatticeGraph`, Kirchhoff symmetry of `d^2/dx^2`, the Floquet-Bloch
 fundamental-domain system (with counterexamples and disproofs of three literal formula typos in
 `thesis.tex` and their repairs), and the tube periodicity condition from Jeremy Tillay's
-*Spectra of Half-Infinite Quantum Graph Tubes* (`arXiv:1601.05029v1`), under standard Lean axioms.
+*Spectra of Half-Infinite Quantum Graph Tubes* (`arXiv:1601.05029v2`), under standard Lean axioms.
 -/
 
 public section
@@ -150,7 +154,7 @@ theorem planeWave_eq_trigWave (k a b : ℂ) (x : ℝ) :
   linear_combination -((a - b) * (exp (-I * k * x) - exp (I * k * x)) / 2) * I_sq
 
 /-- Linear isomorphism `(ℂ × ℂ) ≃ₗ[ℂ] (ℂ × ℂ)` from `(a, b)` to `(A, B)`. -/
-@[expose] noncomputable def planeWave_eq_trig : (ℂ × ℂ) ≃ₗ[ℂ] (ℂ × ℂ) where
+@[expose] noncomputable def planeWaveTrigEquiv : (ℂ × ℂ) ≃ₗ[ℂ] (ℂ × ℂ) where
   toFun p := (I * (p.1 - p.2), p.1 + p.2)
   invFun q := ((q.2 - I * q.1) / 2, (q.2 + I * q.1) / 2)
   map_add' _ _ := by ext <;> dsimp <;> ring
@@ -158,10 +162,14 @@ theorem planeWave_eq_trigWave (k a b : ℂ) (x : ℝ) :
   left_inv p := by ext <;> dsimp <;> [linear_combination -(p.1 - p.2) / 2 * I_sq;
     linear_combination (p.1 - p.2) / 2 * I_sq]
   right_inv q := by ext <;> dsimp <;> [linear_combination -q.1 * I_sq; ring]
-@[simp] theorem planeWave_eq_trig_apply (p : ℂ × ℂ) :
-    planeWave_eq_trig p = (I * (p.1 - p.2), p.1 + p.2) := rfl
-@[simp] theorem planeWave_eq_trig_symm_apply (q : ℂ × ℂ) :
-    planeWave_eq_trig.symm q = ((q.2 - I * q.1) / 2, (q.2 + I * q.1) / 2) := rfl
+@[simp] theorem planeWaveTrigEquiv_apply (p : ℂ × ℂ) :
+    planeWaveTrigEquiv p = (I * (p.1 - p.2), p.1 + p.2) := rfl
+@[simp] theorem planeWaveTrigEquiv_symm_apply (q : ℂ × ℂ) :
+    planeWaveTrigEquiv.symm q = ((q.2 - I * q.1) / 2, (q.2 + I * q.1) / 2) := rfl
+theorem planeWave_eq_trig_apply (p : ℂ × ℂ) :
+    planeWaveTrigEquiv p = (I * (p.1 - p.2), p.1 + p.2) := rfl
+theorem planeWave_eq_trig_symm_apply (q : ℂ × ℂ) :
+    planeWaveTrigEquiv.symm q = ((q.2 - I * q.1) / 2, (q.2 + I * q.1) / 2) := rfl
 
 private lemma contDiff_two_deriv_data {w : ℝ → ℂ} (hw : ContDiff ℝ 2 w) :
     Continuous (deriv (deriv w)) ∧
@@ -201,7 +209,7 @@ theorem kirchhoff_integration_by_parts_edge {u v : ℝ → ℂ}
   u ((m, n + 1), true) 1 = u ((m, n), false) 0 ∧
   deriv (u ((m, n), false)) 0 + deriv (u ((m, n), true)) 0 -
     deriv (u ((m - 1, n), false)) 1 - deriv (u ((m, n + 1), true)) 1 = 0
-@[simp] theorem HasKirchhoffAt_iff (u : ((ℤ × ℤ) × Bool) → ℝ → ℂ) (m n : ℤ) :
+theorem HasKirchhoffAt_iff (u : ((ℤ × ℤ) × Bool) → ℝ → ℂ) (m n : ℤ) :
     HasKirchhoffAt u m n ↔ u ((m, n), false) 0 = u ((m, n), true) 0 ∧
       u ((m - 1, n), false) 1 = u ((m, n), false) 0 ∧
       u ((m, n + 1), true) 1 = u ((m, n), false) 0 ∧
@@ -213,7 +221,7 @@ theorem kirchhoff_integration_by_parts_edge {u v : ℝ → ℂ}
   ∀ m n : ℤ, HasKirchhoffAt u m n
 theorem HasKirchhoffCond_def :
     HasKirchhoffCond = fun u : ((ℤ × ℤ) × Bool) → ℝ → ℂ ↦ ∀ m n : ℤ, HasKirchhoffAt u m n := rfl
-@[simp] theorem HasKirchhoffCond_iff (u : ((ℤ × ℤ) × Bool) → ℝ → ℂ) :
+theorem HasKirchhoffCond_iff (u : ((ℤ × ℤ) × Bool) → ℝ → ℂ) :
     HasKirchhoffCond u ↔ ∀ m n : ℤ, HasKirchhoffAt u m n := Iff.rfl
 
 private lemma sum_shift_eq (f : (ℤ × ℤ) → ℂ) (e e' : (ℤ × ℤ) → (ℤ × ℤ))
@@ -339,7 +347,8 @@ theorem literalFundDomainMatrix_def (z₁ z₂ k : ℂ) : literalFundDomainMatri
       | 3, 0 => 1 - exp (I * k) * z₁⁻¹ | 3, 1 => 0 | 3, 2 => 1 - exp (I * k) * z₂ | 3, 3 => 0 :=
   rfl
 
-/-- Candidate kernel vector `[z₁ - e^{-ik}, -z₁ + e^{ik}, z₂⁻¹ - e^{-ik}, -z₂⁻¹ + e^{ik}]^T`. -/
+/-- Candidate kernel vector `[z₁ - e^{-ik}, -z₁ + e^{ik}, z₂⁻¹ - e^{-ik}, -z₂⁻¹ + e^{ik}]^T`
+(Equation (1.10), `thesis.tex:305-318`). -/
 @[expose] noncomputable def fundDomainNullVec (z₁ z₂ k : ℂ) : Fin 4 → ℂ :=
   fun i ↦ match i with
   | 0 => z₁ - exp (-I * k) | 1 => -z₁ + exp (I * k)
@@ -366,7 +375,8 @@ private lemma fundDomainMatrix_mulVec_coords (z₁ z₂ k a₁ b₁ a₂ b₂ : 
     simp only [Fin.isValue, fundDomainMatrix_entry, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]; ring
 
-/-- Local Kirchhoff equivalence at vertex `(m, n)` for `z₁ ≠ 0`, `z₂ ≠ 0`, `k ≠ 0`. -/
+/-- Local Kirchhoff equivalence (Equations (1.5)–(1.8), `thesis.tex:254-265`) at vertex `(m, n)`
+for `z₁ ≠ 0`, `z₂ ≠ 0`, `k ≠ 0`. -/
 theorem floquetWave_kirchhoffAt_iff {z₁ z₂ k : ℂ}
     (hz₁ : z₁ ≠ 0) (hz₂ : z₂ ≠ 0) (hk : k ≠ 0) (a₁ b₁ a₂ b₂ : ℂ) (m n : ℤ) :
     HasKirchhoffAt (fun e ↦ floquetWave z₁ z₂ k a₁ b₁ a₂ b₂ e.1 e.2) m n ↔
@@ -403,7 +413,8 @@ theorem floquetWave_kirchhoffAt_iff {z₁ z₂ k : ℂ}
   exact ⟨fun ⟨h0, h1, h2, h3⟩ ↦ ⟨h0, h1, by rwa [h0, mul_zero, add_zero] at h2, h3⟩,
     fun ⟨h0, h1, h2, h3⟩ ↦ ⟨h0, h1, by simp [h0, h2], h3⟩⟩
 
-/-- Global Kirchhoff equivalence for `floquetWave` when `z₁ ≠ 0`, `z₂ ≠ 0`, `k ≠ 0`. -/
+/-- Global Kirchhoff equivalence (Equations (1.5)–(1.8), `thesis.tex:254-265`) for `floquetWave`
+when `z₁ ≠ 0`, `z₂ ≠ 0`, `k ≠ 0`. -/
 theorem floquetWave_kirchhoff_iff_fundDomainMatrix {z₁ z₂ k : ℂ}
     (hz₁ : z₁ ≠ 0) (hz₂ : z₂ ≠ 0) (hk : k ≠ 0) (a₁ b₁ a₂ b₂ : ℂ) :
     HasKirchhoffCond (fun e ↦ floquetWave z₁ z₂ k a₁ b₁ a₂ b₂ e.1 e.2) ↔
@@ -419,7 +430,8 @@ private lemma witness_pi_div_two_data :
       exact exp_neg_pi_div_two_mul_I, by simp, by simp,
    by rw [show cos ((Real.pi : ℂ) / 2) = 0 by simp]; norm_num⟩
 
-/-- Counterexample and disproof (`thesis.tex:261`): `fundDomainNullVec` fails literal `lineqn3`. -/
+/-- Counterexample and disproof (Equation (1.7), `thesis.tex:260-262`):
+`fundDomainNullVec` fails the literal printed Equation (1.7). -/
 theorem not_literal_lineqn3 :
     ¬ (∀ z₁ z₂ k : ℂ, z₁ ≠ 0 → z₂ ≠ 0 → sin k ≠ 0 → z₁ + z₁⁻¹ + z₂ + z₂⁻¹ = 4 * cos k →
       let v := fundDomainNullVec z₁ z₂ k
@@ -543,7 +555,8 @@ theorem planeWave_eq_zero_iff {k : ℂ} (hk : k ≠ 0) (a b : ℂ) :
     linear_combination hd0)).resolve_left (mul_ne_zero I_ne_zero hk)
   exact ⟨by linear_combination (hval + hdiff) / 2, by linear_combination (hval - hdiff) / 2⟩
 
-/-- Tube periodicity (`thesis.tex:328-334`) for a non-identically-zero `floquetWave`. -/
+/-- Tube periodicity (Equation (1.11), `thesis.tex:328-334`) for a
+non-identically-zero `floquetWave`. -/
 theorem floquetWave_tube_periodic_iff_of_ne_zero {z₁ z₂ k a₁ b₁ a₂ b₂ : ℂ}
     (hz₁ : z₁ ≠ 0) (hz₂ : z₂ ≠ 0) (p q : ℤ)
     (hne : ∃ (m₀ n₀ : ℤ) (dir₀ : Bool) (x₀ : ℝ),
@@ -560,7 +573,8 @@ theorem floquetWave_tube_periodic_iff_of_ne_zero {z₁ z₂ k a₁ b₁ a₂ b�
   exact mul_right_cancel₀ hne0
     ((hshift m₀ n₀ dir₀ x₀).symm.trans ((h m₀ n₀ dir₀ x₀).trans (one_mul _).symm))
 
-/-- Tube periodicity (`thesis.tex:328-334`) along `(α * δ, β * δ)` for nontrivial amplitudes. -/
+/-- Tube periodicity (Equation (1.11), `thesis.tex:328-334`) along
+`(α * δ, β * δ)` for nontrivial amplitudes. -/
 theorem floquetWave_tube_periodic_iff {z₁ z₂ k : ℂ} (hz₁ : z₁ ≠ 0) (hz₂ : z₂ ≠ 0) (hk : k ≠ 0)
     {a₁ b₁ a₂ b₂ : ℂ} (hab : (a₁, b₁) ≠ (0, 0) ∨ (a₂, b₂) ≠ (0, 0)) (α β δ : ℕ) :
     (∀ (m n : ℤ) (dir : Bool) (x : ℝ),
@@ -671,16 +685,14 @@ theorem kirchhoff_schrodinger_symmetric_nonvacuity :
 `finrank_ker_fundDomainMatrix = 1`, and tube periodicity for `(α, β, δ) = (1, 2, 1)` at
 `k = π / 2`, `z₁ = 1`, `z₂ = -1`. -/
 theorem floquetWave_dispersion_nonvacuity :
-    let z₁ : ℂ := 1
-    let z₂ : ℂ := -1
-    let k : ℂ := (Real.pi : ℂ) / 2
-    let v₀ := fundDomainNullVec z₁ z₂ k
-    dispCond1 1 2 1 k z₁ z₂ ∧ sin k ≠ 0 ∧ v₀ ≠ 0 ∧
-      HasKirchhoffCond (fun e ↦ floquetWave z₁ z₂ k (v₀ 0) (v₀ 1) (v₀ 2) (v₀ 3) e.1 e.2) ∧
-      (∀ (m n : ℤ) (dir : Bool) (x : ℝ),
-        floquetWave z₁ z₂ k (v₀ 0) (v₀ 1) (v₀ 2) (v₀ 3) (m + (1 * 1 : ℕ), n + (2 * 1 : ℕ)) dir x =
-          floquetWave z₁ z₂ k (v₀ 0) (v₀ 1) (v₀ 2) (v₀ 3) (m, n) dir x) := by
-  dsimp only
+    ∃ z₁ z₂ k : ℂ, ∃ v₀ : Fin 4 → ℂ,
+      z₁ = 1 ∧ z₂ = -1 ∧ k = (Real.pi : ℂ) / 2 ∧ v₀ = fundDomainNullVec z₁ z₂ k ∧
+        dispCond1 1 2 1 k z₁ z₂ ∧ sin k ≠ 0 ∧ v₀ ≠ 0 ∧
+        HasKirchhoffCond (fun e ↦ floquetWave z₁ z₂ k (v₀ 0) (v₀ 1) (v₀ 2) (v₀ 3) e.1 e.2) ∧
+        (∀ (m n : ℤ) (dir : Bool) (x : ℝ),
+          floquetWave z₁ z₂ k (v₀ 0) (v₀ 1) (v₀ 2) (v₀ 3)
+            (m + (1 * 1 : ℕ), n + (2 * 1 : ℕ)) dir x =
+            floquetWave z₁ z₂ k (v₀ 0) (v₀ 1) (v₀ 2) (v₀ 3) (m, n) dir x) := by
   set z₁ : ℂ := 1
   set z₂ : ℂ := -1
   set k : ℂ := (Real.pi : ℂ) / 2
@@ -709,6 +721,770 @@ theorem floquetWave_dispersion_nonvacuity :
   have hper := (floquetWave_tube_periodic_iff one_ne_zero (neg_ne_zero.mpr one_ne_zero) hk0
     (a₁ := v₀ 0) (b₁ := v₀ 1) (a₂ := v₀ 2) (b₂ := v₀ 3)
     (Or.inl fun h ↦ hv0_0 (congrArg Prod.fst h)) 1 2 1).mpr (by norm_num [z₁, z₂])
-  exact ⟨hcond1, hsin ▸ one_ne_zero, hv0_ne, hkirch, hper⟩
+  exact ⟨z₁, z₂, k, v₀, rfl, rfl, rfl, rfl, hcond1, hsin ▸ one_ne_zero, hv0_ne, hkirch, hper⟩
+
+/-! ### 5. Infinite-Lattice `H²[0, 1]` Kirchhoff Symmetry -/
+
+/-- Open unit interval `(0, 1)` as `TopologicalSpace.Opens ℝ`. -/
+abbrev unitIntervalOpen : TopologicalSpace.Opens ℝ :=
+  ⟨Set.Ioo (0 : ℝ) 1, isOpen_Ioo⟩
+
+/-- Edgewise Sobolev space `H²(0, 1) = W^{2,2}(0, 1)` on a unit-length edge of
+`squareLatticeGraph` (`thesis.tex:206`). -/
+abbrev EdgeH2 : Type :=
+  TauCeti.Wkp (volume : Measure ℝ) unitIntervalOpen 2 2
+
+/-- Weak first derivative of `y : EdgeH2` as an element of `W^{1,2}(0, 1)`. -/
+@[expose] noncomputable def edgeH2DerivW1p (y : EdgeH2) :
+    TauCeti.W1p (volume : Measure ℝ) unitIntervalOpen 2 :=
+  let g := TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1 y)
+  let h := (ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).compLpL 2
+    (volume.restrict (Set.Ioo (0 : ℝ) 1)) (TauCeti.Wkp.iteratedGradient 1 y)
+  have hweak : TauCeti.HasWeakFDerivOn volume unitIntervalOpen g
+      (fun x ↦ InnerProductSpace.toDual ℝ ℝ (h x)) := by
+    have hH := TauCeti.Wkp.hasWeakFDerivOn_iteratedGradient 0 y
+    rw [TauCeti.Wkp.iteratedGradient_zero, ← TauCeti.Wkp.firstOrder_one y] at hH
+    refine hH.congr_ae_deriv ?_
+    filter_upwards [(ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).coeFn_compLpL
+      (μ := volume.restrict (Set.Ioo (0 : ℝ) 1)) (p := 2)
+      (TauCeti.Wkp.iteratedGradient 1 y)] with x hx
+    refine ContinuousLinearMap.ext fun v ↦ ?_
+    rw [hx, ContinuousLinearMap.apply_apply, InnerProductSpace.toDual_apply_apply]
+    simp only [RCLike.inner_apply, conj_trivial]
+    have hv : TauCeti.Wkp.iteratedGradient 1 y x v = v * TauCeti.Wkp.iteratedGradient 1 y x 1 := by
+      simpa only [smul_eq_mul, mul_one] using map_smul (TauCeti.Wkp.iteratedGradient 1 y x) v 1
+    rw [hv, mul_comm]
+  TauCeti.W1p.mk g h hweak
+
+private lemma edgeH2DerivW1p_value (y : EdgeH2) :
+    TauCeti.W1p.value (edgeH2DerivW1p y) = TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1 y) :=
+  TauCeti.W1p.value_mk _ _ _
+
+private lemma edgeH2DerivW1p_gradient (y : EdgeH2) :
+    TauCeti.W1p.gradient (edgeH2DerivW1p y) =
+      (ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).compLpL 2 (volume.restrict (Set.Ioo (0 : ℝ) 1))
+        (TauCeti.Wkp.iteratedGradient 1 y) :=
+  TauCeti.W1p.gradient_mk _ _ _
+
+private lemma edgeH2DerivW1p_zero : edgeH2DerivW1p 0 = 0 := by
+  apply TauCeti.W1p.ext_value
+  rw [edgeH2DerivW1p_value, ← TauCeti.Wkp.firstOrderL_apply 1 (0 : EdgeH2), map_zero,
+    TauCeti.W1p.gradient_zero, TauCeti.W1p.value_zero]
+
+private lemma edgeH2DerivW1p_neg (y : EdgeH2) : edgeH2DerivW1p (-y) = -edgeH2DerivW1p y := by
+  apply TauCeti.W1p.ext_value
+  rw [edgeH2DerivW1p_value, ← TauCeti.Wkp.firstOrderL_apply 1 (-y), map_neg,
+    TauCeti.Wkp.firstOrderL_apply, TauCeti.W1p.gradient_neg, TauCeti.W1p.value_neg,
+    edgeH2DerivW1p_value]
+
+/-- Continuous value representative on `[0, 1]` of `y : EdgeH2`. -/
+@[expose] noncomputable def edgeH2Val (y : EdgeH2) (x : ℝ) : ℝ :=
+  TauCeti.W1p.intervalRepresentativeL zero_lt_one (TauCeti.Wkp.firstOrder 1 y)
+    (Set.projIcc 0 1 zero_le_one x)
+
+theorem edgeH2Val_def : edgeH2Val = fun (y : EdgeH2) (x : ℝ) ↦
+    TauCeti.W1p.intervalRepresentativeL zero_lt_one (TauCeti.Wkp.firstOrder 1 y)
+      (Set.projIcc 0 1 zero_le_one x) := rfl
+
+private lemma edgeH2Val_zero (x : ℝ) : edgeH2Val 0 x = 0 := by
+  rw [edgeH2Val, ← TauCeti.Wkp.firstOrderL_apply 1 (0 : EdgeH2), map_zero, map_zero]; rfl
+
+private lemma edgeH2Val_neg (y : EdgeH2) (x : ℝ) : edgeH2Val (-y) x = -edgeH2Val y x := by
+  rw [edgeH2Val, ← TauCeti.Wkp.firstOrderL_apply 1 (-y), map_neg, map_neg,
+    TauCeti.Wkp.firstOrderL_apply]
+  rfl
+
+/-- Continuous first-derivative representative on `[0, 1]` of `y : EdgeH2`. -/
+@[expose] noncomputable def edgeH2Deriv (y : EdgeH2) (x : ℝ) : ℝ :=
+  TauCeti.W1p.intervalRepresentativeL zero_lt_one (edgeH2DerivW1p y)
+    (Set.projIcc 0 1 zero_le_one x)
+
+theorem edgeH2Deriv_def : edgeH2Deriv = fun (y : EdgeH2) (x : ℝ) ↦
+    TauCeti.W1p.intervalRepresentativeL zero_lt_one (edgeH2DerivW1p y)
+      (Set.projIcc 0 1 zero_le_one x) := rfl
+
+private lemma edgeH2Deriv_zero (x : ℝ) : edgeH2Deriv 0 x = 0 := by
+  rw [edgeH2Deriv, edgeH2DerivW1p_zero, map_zero]; rfl
+
+private lemma edgeH2Deriv_neg (y : EdgeH2) (x : ℝ) : edgeH2Deriv (-y) x = -edgeH2Deriv y x := by
+  rw [edgeH2Deriv, edgeH2DerivW1p_neg, map_neg]
+  simp [edgeH2Deriv]
+
+/-- Weak second derivative `y''` of `y : EdgeH2` on `(0, 1)`. -/
+@[expose] noncomputable def edgeH2SecondDeriv (y : EdgeH2) (x : ℝ) : ℝ :=
+  TauCeti.Wkp.iteratedGradient 1 y x 1
+
+theorem edgeH2SecondDeriv_def : edgeH2SecondDeriv = fun (y : EdgeH2) (x : ℝ) ↦
+    TauCeti.Wkp.iteratedGradient 1 y x 1 := rfl
+
+/-- Kirchhoff continuity and outgoing flux condition at vertex `(m, n)` for `H²(0, 1)` edge
+functions (`thesis.tex:227-230`). -/
+@[expose] def HasKirchhoffAtH2 (u : ((ℤ × ℤ) × Bool) → EdgeH2) (m n : ℤ) : Prop :=
+  edgeH2Val (u ((m, n), false)) 0 = edgeH2Val (u ((m, n), true)) 0 ∧
+  edgeH2Val (u ((m - 1, n), false)) 1 = edgeH2Val (u ((m, n), false)) 0 ∧
+  edgeH2Val (u ((m, n + 1), true)) 1 = edgeH2Val (u ((m, n), false)) 0 ∧
+  edgeH2Deriv (u ((m, n), false)) 0 + edgeH2Deriv (u ((m, n), true)) 0 -
+    edgeH2Deriv (u ((m - 1, n), false)) 1 - edgeH2Deriv (u ((m, n + 1), true)) 1 = 0
+
+theorem HasKirchhoffAtH2_iff (u : ((ℤ × ℤ) × Bool) → EdgeH2) (m n : ℤ) :
+    HasKirchhoffAtH2 u m n ↔
+      edgeH2Val (u ((m, n), false)) 0 = edgeH2Val (u ((m, n), true)) 0 ∧
+      edgeH2Val (u ((m - 1, n), false)) 1 = edgeH2Val (u ((m, n), false)) 0 ∧
+      edgeH2Val (u ((m, n + 1), true)) 1 = edgeH2Val (u ((m, n), false)) 0 ∧
+      edgeH2Deriv (u ((m, n), false)) 0 + edgeH2Deriv (u ((m, n), true)) 0 -
+        edgeH2Deriv (u ((m - 1, n), false)) 1 - edgeH2Deriv (u ((m, n + 1), true)) 1 = 0 :=
+  Iff.rfl
+
+/-- Global Kirchhoff vertex conditions on `squareLatticeGraph` for `H²(0, 1)` edge functions. -/
+@[expose] def HasKirchhoffCondH2 (u : ((ℤ × ℤ) × Bool) → EdgeH2) : Prop :=
+  ∀ m n : ℤ, HasKirchhoffAtH2 u m n
+
+theorem HasKirchhoffCondH2_def :
+    HasKirchhoffCondH2 = fun u : ((ℤ × ℤ) × Bool) → EdgeH2 ↦ ∀ m n : ℤ, HasKirchhoffAtH2 u m n :=
+  rfl
+
+theorem HasKirchhoffCondH2_iff (u : ((ℤ × ℤ) × Bool) → EdgeH2) :
+    HasKirchhoffCondH2 u ↔ ∀ m n : ℤ, HasKirchhoffAtH2 u m n :=
+  Iff.rfl
+
+private lemma norm_edgeH2DerivW1p_grad_le (y : EdgeH2) :
+    ‖TauCeti.W1p.gradient (edgeH2DerivW1p y)‖ ≤ ‖y‖ := by
+  rw [edgeH2DerivW1p_gradient]
+  have hop : ‖ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)‖ ≤ 1 :=
+    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun A ↦ by
+      rw [one_mul]; simpa using A.le_opNorm (1 : ℝ)
+  have hcomp :
+      ‖(ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).compLpL 2 (volume.restrict (Set.Ioo (0 : ℝ) 1))‖ ≤
+        1 :=
+    (ContinuousLinearMap.norm_compLpL_le (p := 2) (μ := volume.restrict (Set.Ioo (0 : ℝ) 1))
+      (L := ContinuousLinearMap.apply ℝ ℝ (1 : ℝ))).trans hop
+  calc
+    ‖(ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).compLpL 2 (volume.restrict (Set.Ioo (0 : ℝ) 1))
+        (TauCeti.Wkp.iteratedGradient 1 y)‖
+        ≤ ‖(ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).compLpL 2
+              (volume.restrict (Set.Ioo (0 : ℝ) 1))‖ * ‖TauCeti.Wkp.iteratedGradient 1 y‖ :=
+          ContinuousLinearMap.le_opNorm _ _
+    _ ≤ 1 * ‖TauCeti.Wkp.iteratedGradient 1 y‖ := mul_le_mul_of_nonneg_right hcomp (norm_nonneg _)
+    _ = ‖TauCeti.Wkp.iteratedGradient 1 y‖ := one_mul _
+    _ ≤ ‖y‖ := TauCeti.Wkp.norm_iteratedGradient_le 1 y
+
+private lemma norm_edgeH2DerivW1p_le (y : EdgeH2) : ‖edgeH2DerivW1p y‖ ≤ 2 * ‖y‖ := by
+  have h1 : ‖TauCeti.W1p.value (edgeH2DerivW1p y)‖ ≤ ‖y‖ := by
+    rw [edgeH2DerivW1p_value, TauCeti.Wkp.firstOrder_one]
+    exact (TauCeti.W1p.norm_gradient_le (TauCeti.Wkp.lowerOrder 1 y)).trans
+      (TauCeti.Wkp.norm_lowerOrder_le 1 y)
+  linarith [norm_edgeH2DerivW1p_grad_le y,
+    TauCeti.W1p.norm_le_norm_value_add_norm_gradient (edgeH2DerivW1p y)]
+
+private lemma abs_edgeH2Val_endpoint_le (y : EdgeH2) {x : ℝ} (hx : x = 0 ∨ x = 1) :
+    |edgeH2Val y x| ≤ 2 * ‖y‖ := by
+  have htr := TauCeti.W1p.norm_intervalTraceL_le zero_lt_one (TauCeti.Wkp.firstOrder 1 y)
+  have hconst :
+      (((1 - 0 : ℝ)⁻¹ + 1) * (ENNReal.ofReal (1 - 0) ^ (1 - 1 / (2 : ENNReal).toReal)).toReal) =
+        2 := by norm_num
+  rw [hconst] at htr
+  have hlo : ‖TauCeti.Wkp.firstOrder 1 y‖ ≤ ‖y‖ := by
+    rw [TauCeti.Wkp.firstOrder_one]; exact TauCeti.Wkp.norm_lowerOrder_le 1 y
+  have hle : ‖TauCeti.W1p.intervalTraceL zero_lt_one (TauCeti.Wkp.firstOrder 1 y)‖ ≤ 2 * ‖y‖ :=
+    htr.trans (mul_le_mul_of_nonneg_left hlo (by norm_num))
+  rw [TauCeti.W1p.intervalTraceL_apply] at hle
+  rcases hx with rfl | rfl
+  · have hv : edgeH2Val y 0 = (TauCeti.W1p.intervalRepresentativeL zero_lt_one
+        (TauCeti.Wkp.firstOrder 1 y) ⟨0, Set.left_mem_Icc.mpr zero_le_one⟩) := by
+      simp [edgeH2Val, Set.projIcc_left]
+    rw [hv]
+    exact (le_max_left _ _).trans (by simpa [Prod.norm_def] using hle)
+  · have hv : edgeH2Val y 1 = (TauCeti.W1p.intervalRepresentativeL zero_lt_one
+        (TauCeti.Wkp.firstOrder 1 y) ⟨1, Set.right_mem_Icc.mpr zero_le_one⟩) := by
+      simp [edgeH2Val, Set.projIcc_right]
+    rw [hv]
+    exact (le_max_right _ _).trans (by simpa [Prod.norm_def] using hle)
+
+private lemma abs_edgeH2Deriv_endpoint_le (y : EdgeH2) {x : ℝ} (hx : x = 0 ∨ x = 1) :
+    |edgeH2Deriv y x| ≤ 4 * ‖y‖ := by
+  have htr := TauCeti.W1p.norm_intervalTraceL_le zero_lt_one (edgeH2DerivW1p y)
+  have hconst :
+      (((1 - 0 : ℝ)⁻¹ + 1) * (ENNReal.ofReal (1 - 0) ^ (1 - 1 / (2 : ENNReal).toReal)).toReal) =
+        2 := by norm_num
+  rw [hconst] at htr
+  have hle : ‖TauCeti.W1p.intervalTraceL zero_lt_one (edgeH2DerivW1p y)‖ ≤ 4 * ‖y‖ :=
+    htr.trans (by linarith [norm_edgeH2DerivW1p_le y])
+  rw [TauCeti.W1p.intervalTraceL_apply] at hle
+  rcases hx with rfl | rfl
+  · have hv : edgeH2Deriv y 0 = (TauCeti.W1p.intervalRepresentativeL zero_lt_one
+        (edgeH2DerivW1p y) ⟨0, Set.left_mem_Icc.mpr zero_le_one⟩) := by
+      simp [edgeH2Deriv, Set.projIcc_left]
+    rw [hv]
+    exact (le_max_left _ _).trans (by simpa [Prod.norm_def] using hle)
+  · have hv : edgeH2Deriv y 1 = (TauCeti.W1p.intervalRepresentativeL zero_lt_one
+        (edgeH2DerivW1p y) ⟨1, Set.right_mem_Icc.mpr zero_le_one⟩) := by
+      simp [edgeH2Deriv, Set.projIcc_right]
+    rw [hv]
+    exact (le_max_right _ _).trans (by simpa [Prod.norm_def] using hle)
+
+private lemma integral_secondDeriv_mul_value_eq (u v : EdgeH2) :
+    ∫ x in Set.Ioo (0 : ℝ) 1, edgeH2SecondDeriv u x * (TauCeti.Wkp.value 2 v : ℝ → ℝ) x =
+      @inner ℝ _ _ (TauCeti.W1p.gradient (edgeH2DerivW1p u)) (TauCeti.Wkp.value 2 v) := by
+  rw [L2.inner_def]
+  refine MeasureTheory.integral_congr_ae ?_
+  have h1 : (TauCeti.W1p.gradient (edgeH2DerivW1p u) : ℝ → ℝ) =ᵐ[volume.restrict (Set.Ioo 0 1)]
+      edgeH2SecondDeriv u := by
+    rw [edgeH2DerivW1p_gradient]
+    filter_upwards [(ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).coeFn_compLpL
+      (μ := volume.restrict (Set.Ioo (0 : ℝ) 1)) (p := 2)
+      (TauCeti.Wkp.iteratedGradient 1 u)] with x hx
+    exact hx
+  filter_upwards [h1] with x hx
+  simp only [RCLike.inner_apply, conj_trivial]
+  rw [hx, mul_comm]
+
+private lemma abs_integral_secondDeriv_mul_value_le (u v : EdgeH2) :
+    |∫ x in Set.Ioo (0 : ℝ) 1, edgeH2SecondDeriv u x * (TauCeti.Wkp.value 2 v : ℝ → ℝ) x| ≤
+      ‖u‖ * ‖v‖ := by
+  rw [integral_secondDeriv_mul_value_eq u v]
+  have hcs := abs_real_inner_le_norm (TauCeti.W1p.gradient (edgeH2DerivW1p u))
+    (TauCeti.Wkp.value 2 v)
+  have hu := norm_edgeH2DerivW1p_grad_le u
+  have hv : ‖TauCeti.Wkp.value 2 v‖ ≤ ‖v‖ := by
+    rw [← TauCeti.Wkp.value_lowerOrder_one v]
+    exact (TauCeti.W1p.norm_value_le (TauCeti.Wkp.lowerOrder 1 v)).trans
+      (TauCeti.Wkp.norm_lowerOrder_le 1 v)
+  exact hcs.trans (mul_le_mul hu hv (norm_nonneg _) (norm_nonneg _))
+
+/-- Edgewise integration by parts on `(0, 1)` for `H²(0, 1)` functions (Equations (1.3)–(1.4),
+`thesis.tex:219-225`). -/
+theorem kirchhoff_integration_by_parts_edge_H2 (u v : EdgeH2) :
+    (∫ x in Set.Ioo (0 : ℝ) 1, edgeH2SecondDeriv u x * (TauCeti.Wkp.value 2 v : ℝ → ℝ) x) -
+      (∫ x in Set.Ioo (0 : ℝ) 1, edgeH2SecondDeriv v x * (TauCeti.Wkp.value 2 u : ℝ → ℝ) x) =
+      (edgeH2Deriv u 1 * edgeH2Val v 1 - edgeH2Deriv u 0 * edgeH2Val v 0) -
+        (edgeH2Deriv v 1 * edgeH2Val u 1 - edgeH2Deriv v 0 * edgeH2Val u 0) := by
+  have hibp (a b : EdgeH2) :
+      ∫ x in Set.Ioo (0 : ℝ) 1, edgeH2Deriv a x * edgeH2Deriv b x =
+        (edgeH2Deriv a 1 * edgeH2Val b 1 - edgeH2Deriv a 0 * edgeH2Val b 0) -
+          ∫ x in Set.Ioo (0 : ℝ) 1, edgeH2SecondDeriv a x * (TauCeti.Wkp.value 2 b : ℝ → ℝ) x := by
+    have h := TauCeti.W1p.integral_intervalRepresentativeL_mul_gradient_eq_sub zero_lt_one
+      (edgeH2DerivW1p a) (TauCeti.Wkp.firstOrder 1 b)
+    rw [intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo,
+      intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo] at h
+    have hL : ∫ x in Set.Ioo (0 : ℝ) 1, edgeH2Deriv a x * edgeH2Deriv b x =
+        ∫ t in Set.Ioo (0 : ℝ) 1, TauCeti.W1p.intervalRepresentativeL zero_lt_one
+          (edgeH2DerivW1p a) (Set.projIcc 0 1 zero_le_one t) *
+          (TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1 b) : ℝ → ℝ) t := by
+      refine MeasureTheory.integral_congr_ae ?_
+      have hgb : (TauCeti.W1p.value (edgeH2DerivW1p b) : ℝ → ℝ) =
+          TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1 b) := by rw [edgeH2DerivW1p_value]
+      filter_upwards [TauCeti.W1p.value_ae_eq_intervalRepresentativeL zero_lt_one
+        (edgeH2DerivW1p b)] with t ht
+      rw [hgb] at ht; rw [ht, edgeH2Deriv_def]
+    have hR : ∫ t in Set.Ioo (0 : ℝ) 1, (TauCeti.W1p.gradient (edgeH2DerivW1p a) : ℝ → ℝ) t *
+          TauCeti.W1p.intervalRepresentativeL zero_lt_one (TauCeti.Wkp.firstOrder 1 b)
+            (Set.projIcc 0 1 zero_le_one t) =
+        ∫ x in Set.Ioo (0 : ℝ) 1, edgeH2SecondDeriv a x * (TauCeti.Wkp.value 2 b : ℝ → ℝ) x := by
+      refine MeasureTheory.integral_congr_ae ?_
+      have hga : (TauCeti.W1p.gradient (edgeH2DerivW1p a) : ℝ → ℝ) =ᵐ[volume.restrict (Set.Ioo 0 1)]
+          edgeH2SecondDeriv a := by
+        rw [edgeH2DerivW1p_gradient]
+        filter_upwards [(ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).coeFn_compLpL
+          (μ := volume.restrict (Set.Ioo (0 : ℝ) 1)) (p := 2)
+          (TauCeti.Wkp.iteratedGradient 1 a)] with x hx
+        exact hx
+      have hvb := TauCeti.W1p.value_ae_eq_intervalRepresentativeL zero_lt_one
+        (TauCeti.Wkp.firstOrder 1 b)
+      rw [TauCeti.Wkp.value_firstOrder 1 b] at hvb
+      filter_upwards [hga, hvb] with t ht1 ht2
+      rw [ht1, ht2]
+    have ha0 : (TauCeti.W1p.intervalTraceL zero_lt_one (edgeH2DerivW1p a)).1 = edgeH2Deriv a 0 := by
+      simp [edgeH2Deriv, Set.projIcc_left]
+    have ha1 : (TauCeti.W1p.intervalTraceL zero_lt_one (edgeH2DerivW1p a)).2 = edgeH2Deriv a 1 := by
+      simp [edgeH2Deriv, Set.projIcc_right]
+    have hb0 : (TauCeti.W1p.intervalTraceL zero_lt_one (TauCeti.Wkp.firstOrder 1 b)).1 =
+        edgeH2Val b 0 := by
+      simp [edgeH2Val, Set.projIcc_left]
+    have hb1 : (TauCeti.W1p.intervalTraceL zero_lt_one (TauCeti.Wkp.firstOrder 1 b)).2 =
+        edgeH2Val b 1 := by
+      simp [edgeH2Val, Set.projIcc_right]
+    rw [hL, h, hR, ha0, ha1, hb0, hb1]
+  have huv := hibp u v
+  have hvu := hibp v u
+  have hcomm : (∫ x in Set.Ioo (0 : ℝ) 1, edgeH2Deriv u x * edgeH2Deriv v x) =
+      ∫ x in Set.Ioo (0 : ℝ) 1, edgeH2Deriv v x * edgeH2Deriv u x :=
+    MeasureTheory.integral_congr_ae (Eventually.of_forall fun _ ↦ mul_comm _ _)
+  linarith
+
+private lemma summable_prod_of_sq {u v : ((ℤ × ℤ) × Bool) → EdgeH2}
+    (hu : Summable fun e ↦ ‖u e‖ ^ 2) (hv : Summable fun e ↦ ‖v e‖ ^ 2)
+    {C : ℝ} (hC : 0 ≤ C) {f : ((ℤ × ℤ) × Bool) → ℝ}
+    (hf : ∀ e, |f e| ≤ C * (‖u e‖ * ‖v e‖)) : Summable f := by
+  have hmaj : Summable fun e ↦ (C / 2) * (‖u e‖ ^ 2 + ‖v e‖ ^ 2) :=
+    (hu.add hv).mul_left (C / 2)
+  refine hmaj.of_norm_bounded fun e ↦ ?_
+  rw [Real.norm_eq_abs]
+  refine (hf e).trans ?_
+  have hsq : 0 ≤ (‖u e‖ - ‖v e‖) ^ 2 := sq_nonneg _
+  have h2ab : ‖u e‖ * ‖v e‖ ≤ (‖u e‖ ^ 2 + ‖v e‖ ^ 2) / 2 := by linarith
+  calc
+    C * (‖u e‖ * ‖v e‖) ≤ C * ((‖u e‖ ^ 2 + ‖v e‖ ^ 2) / 2) :=
+        mul_le_mul_of_nonneg_left h2ab hC
+    _ = C / 2 * (‖u e‖ ^ 2 + ‖v e‖ ^ 2) := by ring
+
+/-- Symmetry of `u ↦ u''` as an infinite lattice sum over `squareLatticeGraph`
+(Equations (1.1)–(1.4), `thesis.tex:206-233`) for `H²(0, 1)` edge functions with finite
+`ℓ²`-`H²` energy satisfying Kirchhoff vertex conditions. -/
+theorem kirchhoff_schrodinger_symmetric_H2 {u v : ((ℤ × ℤ) × Bool) → EdgeH2}
+    (huL2 : Summable fun e ↦ ‖u e‖ ^ 2) (hvL2 : Summable fun e ↦ ‖v e‖ ^ 2)
+    (huK : HasKirchhoffCondH2 u) (hvK : HasKirchhoffCondH2 v) :
+    Summable (fun e ↦
+        ∫ x in Set.Ioo (0 : ℝ) 1,
+          edgeH2SecondDeriv (u e) x * (TauCeti.Wkp.value 2 (v e) : ℝ → ℝ) x) ∧
+      Summable (fun e ↦
+        ∫ x in Set.Ioo (0 : ℝ) 1,
+          edgeH2SecondDeriv (v e) x * (TauCeti.Wkp.value 2 (u e) : ℝ → ℝ) x) ∧
+      (∑' e : (ℤ × ℤ) × Bool,
+        ∫ x in Set.Ioo (0 : ℝ) 1,
+          edgeH2SecondDeriv (u e) x * (TauCeti.Wkp.value 2 (v e) : ℝ → ℝ) x) =
+        ∑' e : (ℤ × ℤ) × Bool,
+          ∫ x in Set.Ioo (0 : ℝ) 1,
+            edgeH2SecondDeriv (v e) x * (TauCeti.Wkp.value 2 (u e) : ℝ → ℝ) x := by
+  let Iuv : ((ℤ × ℤ) × Bool) → ℝ := fun e ↦
+    ∫ x in Set.Ioo (0 : ℝ) 1, edgeH2SecondDeriv (u e) x * (TauCeti.Wkp.value 2 (v e) : ℝ → ℝ) x
+  let Ivu : ((ℤ × ℤ) × Bool) → ℝ := fun e ↦
+    ∫ x in Set.Ioo (0 : ℝ) 1, edgeH2SecondDeriv (v e) x * (TauCeti.Wkp.value 2 (u e) : ℝ → ℝ) x
+  have hIuv : Summable Iuv := summable_prod_of_sq huL2 hvL2 zero_le_one fun e ↦ by
+    simpa [one_mul] using abs_integral_secondDeriv_mul_value_le (u e) (v e)
+  have hIvu : Summable Ivu := summable_prod_of_sq hvL2 huL2 zero_le_one fun e ↦ by
+    simpa [one_mul] using abs_integral_secondDeriv_mul_value_le (v e) (u e)
+  refine ⟨hIuv, hIvu, ?_⟩
+  let g : ((ℤ × ℤ) × Bool) → ℝ := fun e ↦
+    edgeH2Deriv (u e) 1 * edgeH2Val (v e) 1 - edgeH2Deriv (v e) 1 * edgeH2Val (u e) 1
+  let h : ((ℤ × ℤ) × Bool) → ℝ := fun e ↦
+    edgeH2Deriv (u e) 0 * edgeH2Val (v e) 0 - edgeH2Deriv (v e) 0 * edgeH2Val (u e) 0
+  have hg : Summable g := summable_prod_of_sq huL2 hvL2 (by norm_num : (0 : ℝ) ≤ 16) fun e ↦ by
+    have h1 := mul_le_mul (abs_edgeH2Deriv_endpoint_le (u e) (Or.inr rfl))
+      (abs_edgeH2Val_endpoint_le (v e) (Or.inr rfl)) (abs_nonneg _) (by positivity)
+    have h2 := mul_le_mul (abs_edgeH2Deriv_endpoint_le (v e) (Or.inr rfl))
+      (abs_edgeH2Val_endpoint_le (u e) (Or.inr rfl)) (abs_nonneg _) (by positivity)
+    calc
+      |g e| ≤ |edgeH2Deriv (u e) 1 * edgeH2Val (v e) 1| +
+          |edgeH2Deriv (v e) 1 * edgeH2Val (u e) 1| := abs_sub _ _
+      _ = |edgeH2Deriv (u e) 1| * |edgeH2Val (v e) 1| +
+          |edgeH2Deriv (v e) 1| * |edgeH2Val (u e) 1| := by simp only [abs_mul]
+      _ ≤ (4 * ‖u e‖) * (2 * ‖v e‖) + (4 * ‖v e‖) * (2 * ‖u e‖) := add_le_add h1 h2
+      _ = 16 * (‖u e‖ * ‖v e‖) := by ring
+  have hh : Summable h := summable_prod_of_sq huL2 hvL2 (by norm_num : (0 : ℝ) ≤ 16) fun e ↦ by
+    have h1 := mul_le_mul (abs_edgeH2Deriv_endpoint_le (u e) (Or.inl rfl))
+      (abs_edgeH2Val_endpoint_le (v e) (Or.inl rfl)) (abs_nonneg _) (by positivity)
+    have h2 := mul_le_mul (abs_edgeH2Deriv_endpoint_le (v e) (Or.inl rfl))
+      (abs_edgeH2Val_endpoint_le (u e) (Or.inl rfl)) (abs_nonneg _) (by positivity)
+    calc
+      |h e| ≤ |edgeH2Deriv (u e) 0 * edgeH2Val (v e) 0| +
+          |edgeH2Deriv (v e) 0 * edgeH2Val (u e) 0| := abs_sub _ _
+      _ = |edgeH2Deriv (u e) 0| * |edgeH2Val (v e) 0| +
+          |edgeH2Deriv (v e) 0| * |edgeH2Val (u e) 0| := by simp only [abs_mul]
+      _ ≤ (4 * ‖u e‖) * (2 * ‖v e‖) + (4 * ‖v e‖) * (2 * ‖u e‖) := add_le_add h1 h2
+      _ = 16 * (‖u e‖ * ‖v e‖) := by ring
+  have hgF : Summable fun p : ℤ × ℤ ↦ g (p, false) :=
+    hg.comp_injective fun p q hpq ↦ by simpa using hpq
+  have hgT : Summable fun p : ℤ × ℤ ↦ g (p, true) :=
+    hg.comp_injective fun p q hpq ↦ by simpa using hpq
+  have hhF : Summable fun p : ℤ × ℤ ↦ h (p, false) :=
+    hh.comp_injective fun p q hpq ↦ by simpa using hpq
+  have hhT : Summable fun p : ℤ × ℤ ↦ h (p, true) :=
+    hh.comp_injective fun p q hpq ↦ by simpa using hpq
+  let eShiftX : (ℤ × ℤ) ≃ (ℤ × ℤ) :=
+    ⟨fun p ↦ (p.1 - 1, p.2), fun p ↦ (p.1 + 1, p.2), fun ⟨_, _⟩ ↦ by simp, fun ⟨_, _⟩ ↦ by simp⟩
+  let eShiftY : (ℤ × ℤ) ≃ (ℤ × ℤ) :=
+    ⟨fun p ↦ (p.1, p.2 + 1), fun p ↦ (p.1, p.2 - 1), fun ⟨_, _⟩ ↦ by simp, fun ⟨_, _⟩ ↦ by simp⟩
+  have hgF' : Summable fun p : ℤ × ℤ ↦ g (eShiftX p, false) :=
+    hgF.comp_injective eShiftX.injective
+  have hgT' : Summable fun p : ℤ × ℤ ↦ g (eShiftY p, true) :=
+    hgT.comp_injective eShiftY.injective
+  have hsum_split : ∀ {f : ((ℤ × ℤ) × Bool) → ℝ}, Summable f →
+      (∑' e : (ℤ × ℤ) × Bool, f e) = (∑' p : ℤ × ℤ, f (p, false)) + ∑' p : ℤ × ℤ, f (p, true) := by
+    intro f hf
+    let eqv : (ℤ × ℤ) ⊕ (ℤ × ℤ) ≃ ((ℤ × ℤ) × Bool) :=
+      { toFun := Sum.elim (fun p ↦ (p, false)) (fun p ↦ (p, true))
+        invFun := fun ⟨p, b⟩ ↦ if b then Sum.inr p else Sum.inl p
+        left_inv := by rintro (p | p) <;> rfl
+        right_inv := by rintro ⟨p, b⟩; cases b <;> rfl }
+    rw [← eqv.tsum_eq]
+    have hL : Summable ((f ∘ eqv) ∘ Sum.inl) := (hf.comp_injective eqv.injective).comp_injective
+      Sum.inl_injective
+    have hR : Summable ((f ∘ eqv) ∘ Sum.inr) := (hf.comp_injective eqv.injective).comp_injective
+      Sum.inr_injective
+    exact hL.tsum_sum hR
+  rw [← sub_eq_zero, ← hIuv.tsum_sub hIvu]
+  have hibp_fun : (fun e ↦ Iuv e - Ivu e) = fun e ↦ g e - h e := by
+    ext e; dsimp [Iuv, Ivu, g, h]
+    rw [kirchhoff_integration_by_parts_edge_H2 (u e) (v e)]; ring
+  rw [hibp_fun, hg.tsum_sub hh, hsum_split hg, hsum_split hh,
+    ← eShiftX.tsum_eq (fun p ↦ g (p, false)), ← eShiftY.tsum_eq (fun p ↦ g (p, true))]
+  have hcomb :
+      ((∑' p : ℤ × ℤ, g (eShiftX p, false)) + ∑' p : ℤ × ℤ, g (eShiftY p, true)) -
+        ((∑' p : ℤ × ℤ, h (p, false)) + ∑' p : ℤ × ℤ, h (p, true)) =
+      ∑' p : ℤ × ℤ,
+        ((g (eShiftX p, false) + g (eShiftY p, true)) - (h (p, false) + h (p, true))) := by
+    rw [← hgF'.tsum_add hgT', ← hhF.tsum_add hhT, ← (hgF'.add hgT').tsum_sub (hhF.add hhT)]
+  rw [hcomb]
+  have hzero : ∀ p : ℤ × ℤ,
+      (g (eShiftX p, false) + g (eShiftY p, true)) - (h (p, false) + h (p, true)) = 0 := by
+    rintro ⟨m, n⟩
+    rcases huK m n with ⟨hu1, hu2, hu3, huf⟩; rcases hvK m n with ⟨hv1, hv2, hv3, hvf⟩
+    dsimp [g, h, eShiftX, eShiftY]
+    rw [← hv1, hv2, hv3, ← hu1, hu2, hu3]
+    linear_combination -edgeH2Val (v ((m, n), false)) 0 * huf +
+      edgeH2Val (u ((m, n), false)) 0 * hvf
+  simp_rw [hzero, tsum_zero]
+
+private lemma integrable_secondDeriv_mul_value (a b : EdgeH2) :
+    IntegrableOn (fun x ↦ edgeH2SecondDeriv a x * (TauCeti.Wkp.value 2 b : ℝ → ℝ) x)
+      (Set.Ioo (0 : ℝ) 1) volume := by
+  have ha : MemLp (edgeH2SecondDeriv a) 2 (volume.restrict (Set.Ioo 0 1)) := by
+    change MemLp (fun x ↦ (ContinuousLinearMap.apply ℝ ℝ (1 : ℝ))
+      (TauCeti.Wkp.iteratedGradient 1 a x)) 2 (volume.restrict (Set.Ioo 0 1))
+    exact (ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).comp_memLp (TauCeti.Wkp.iteratedGradient 1 a)
+  exact ha.integrable_mul (Lp.memLp _)
+
+private lemma integral_complex_pair_split (a₁ a₂ b₁ b₂ : EdgeH2) (s₁ s₂ : ℝ) :
+    (∫ x in Set.Ioo (0 : ℝ) 1,
+      ((edgeH2SecondDeriv a₁ x : ℂ) + I * (s₁ : ℂ) * (edgeH2SecondDeriv a₂ x : ℂ)) *
+        (((TauCeti.Wkp.value 2 b₁ : ℝ → ℝ) x : ℂ) +
+          I * (s₂ : ℂ) * ((TauCeti.Wkp.value 2 b₂ : ℝ → ℝ) x : ℂ))) =
+      ((∫ x in Set.Ioo (0 : ℝ) 1,
+          edgeH2SecondDeriv a₁ x * (TauCeti.Wkp.value 2 b₁ : ℝ → ℝ) x : ℝ) : ℂ) -
+        (s₁ : ℂ) * (s₂ : ℂ) * ((∫ x in Set.Ioo (0 : ℝ) 1,
+          edgeH2SecondDeriv a₂ x * (TauCeti.Wkp.value 2 b₂ : ℝ → ℝ) x : ℝ) : ℂ) +
+        I * ((s₂ : ℂ) * ((∫ x in Set.Ioo (0 : ℝ) 1,
+            edgeH2SecondDeriv a₁ x * (TauCeti.Wkp.value 2 b₂ : ℝ → ℝ) x : ℝ) : ℂ) +
+          (s₁ : ℂ) * ((∫ x in Set.Ioo (0 : ℝ) 1,
+            edgeH2SecondDeriv a₂ x * (TauCeti.Wkp.value 2 b₁ : ℝ → ℝ) x : ℝ) : ℂ)) := by
+  let f11 : ℝ → ℝ := fun x ↦ edgeH2SecondDeriv a₁ x * (TauCeti.Wkp.value 2 b₁ : ℝ → ℝ) x
+  let f22 : ℝ → ℝ := fun x ↦ edgeH2SecondDeriv a₂ x * (TauCeti.Wkp.value 2 b₂ : ℝ → ℝ) x
+  let f12 : ℝ → ℝ := fun x ↦ edgeH2SecondDeriv a₁ x * (TauCeti.Wkp.value 2 b₂ : ℝ → ℝ) x
+  let f21 : ℝ → ℝ := fun x ↦ edgeH2SecondDeriv a₂ x * (TauCeti.Wkp.value 2 b₁ : ℝ → ℝ) x
+  have hcongr :
+      (fun x ↦ ((edgeH2SecondDeriv a₁ x : ℂ) + I * (s₁ : ℂ) * (edgeH2SecondDeriv a₂ x : ℂ)) *
+        (((TauCeti.Wkp.value 2 b₁ : ℝ → ℝ) x : ℂ) +
+          I * (s₂ : ℂ) * ((TauCeti.Wkp.value 2 b₂ : ℝ → ℝ) x : ℂ))) =
+        fun x ↦ (((f11 x : ℂ) - (s₁ : ℂ) * (s₂ : ℂ) * (f22 x : ℂ)) +
+          I * ((s₂ : ℂ) * (f12 x : ℂ) + (s₁ : ℂ) * (f21 x : ℂ))) := by
+    ext x; dsimp [f11, f22, f12, f21]
+    have hI2 : I * I = -1 := by simp
+    calc
+      ((edgeH2SecondDeriv a₁ x : ℂ) + I * (s₁ : ℂ) * (edgeH2SecondDeriv a₂ x : ℂ)) *
+          (((TauCeti.Wkp.value 2 b₁ : ℝ → ℝ) x : ℂ) +
+            I * (s₂ : ℂ) * ((TauCeti.Wkp.value 2 b₂ : ℝ → ℝ) x : ℂ))
+          = ((edgeH2SecondDeriv a₁ x : ℂ) * ((TauCeti.Wkp.value 2 b₁ : ℝ → ℝ) x : ℂ)) +
+              (I * I) * (s₁ : ℂ) * (s₂ : ℂ) *
+                ((edgeH2SecondDeriv a₂ x : ℂ) * ((TauCeti.Wkp.value 2 b₂ : ℝ → ℝ) x : ℂ)) +
+              I * ((s₂ : ℂ) * ((edgeH2SecondDeriv a₁ x : ℂ) *
+                ((TauCeti.Wkp.value 2 b₂ : ℝ → ℝ) x : ℂ)) +
+                (s₁ : ℂ) * ((edgeH2SecondDeriv a₂ x : ℂ) *
+                ((TauCeti.Wkp.value 2 b₁ : ℝ → ℝ) x : ℂ))) := by ring
+      _ = (((edgeH2SecondDeriv a₁ x * (TauCeti.Wkp.value 2 b₁ : ℝ → ℝ) x : ℝ) : ℂ) -
+              (s₁ : ℂ) * (s₂ : ℂ) *
+                ((edgeH2SecondDeriv a₂ x * (TauCeti.Wkp.value 2 b₂ : ℝ → ℝ) x : ℝ) : ℂ)) +
+            I * ((s₂ : ℂ) *
+                ((edgeH2SecondDeriv a₁ x * (TauCeti.Wkp.value 2 b₂ : ℝ → ℝ) x : ℝ) : ℂ) +
+              (s₁ : ℂ) *
+                ((edgeH2SecondDeriv a₂ x * (TauCeti.Wkp.value 2 b₁ : ℝ → ℝ) x : ℝ) : ℂ)) := by
+          rw [hI2]; push_cast; ring
+  have hi11 : Integrable (fun x ↦ (f11 x : ℂ)) (volume.restrict (Set.Ioo 0 1)) :=
+    (integrable_secondDeriv_mul_value a₁ b₁).ofReal
+  have hi22 : Integrable (fun x ↦ (s₁ : ℂ) * (s₂ : ℂ) * (f22 x : ℂ))
+      (volume.restrict (Set.Ioo 0 1)) :=
+    (integrable_secondDeriv_mul_value a₂ b₂).ofReal.const_mul _
+  have hi12 : Integrable (fun x ↦ (s₂ : ℂ) * (f12 x : ℂ)) (volume.restrict (Set.Ioo 0 1)) :=
+    (integrable_secondDeriv_mul_value a₁ b₂).ofReal.const_mul _
+  have hi21 : Integrable (fun x ↦ (s₁ : ℂ) * (f21 x : ℂ)) (volume.restrict (Set.Ioo 0 1)) :=
+    (integrable_secondDeriv_mul_value a₂ b₁).ofReal.const_mul _
+  have hL : Integrable (fun x ↦ (f11 x : ℂ) - (s₁ : ℂ) * (s₂ : ℂ) * (f22 x : ℂ))
+      (volume.restrict (Set.Ioo 0 1)) := hi11.sub hi22
+  have hR12 : Integrable (fun x ↦ (s₂ : ℂ) * (f12 x : ℂ) + (s₁ : ℂ) * (f21 x : ℂ))
+      (volume.restrict (Set.Ioo 0 1)) := hi12.add hi21
+  have hR : Integrable (fun x ↦ I * ((s₂ : ℂ) * (f12 x : ℂ) + (s₁ : ℂ) * (f21 x : ℂ)))
+      (volume.restrict (Set.Ioo 0 1)) := hR12.const_mul I
+  have hio : ∀ a b : EdgeH2,
+      (∫ x in Set.Ioo (0 : ℝ) 1,
+        ((edgeH2SecondDeriv a x * (TauCeti.Wkp.value 2 b : ℝ → ℝ) x : ℝ) : ℂ)) =
+      ((∫ x in Set.Ioo (0 : ℝ) 1,
+        edgeH2SecondDeriv a x * (TauCeti.Wkp.value 2 b : ℝ → ℝ) x : ℝ) : ℂ) := fun a b ↦ by
+    simpa [Complex.ofRealCLM_apply] using
+      Complex.ofRealCLM.integral_comp_comm (integrable_secondDeriv_mul_value a b)
+  rw [hcongr, integral_add hL hR, integral_sub hi11 hi22, integral_const_mul,
+    integral_const_mul, integral_add hi12 hi21, integral_const_mul, integral_const_mul]
+  dsimp only [f11, f22, f12, f21]
+  rw [hio a₁ b₁, hio a₂ b₂, hio a₁ b₂, hio a₂ b₁]
+
+/-- Complex-valued `H²(0, 1)` infinite-lattice Kirchhoff symmetry (Equations (1.1)–(1.4),
+`thesis.tex:206-233`) for bilinear and sesquilinear pairings on `EdgeH2 × EdgeH2`. -/
+theorem kirchhoff_schrodinger_symmetric_H2_complex
+    {u v : ((ℤ × ℤ) × Bool) → EdgeH2 × EdgeH2}
+    (huL2_re : Summable fun e ↦ ‖(u e).1‖ ^ 2) (huL2_im : Summable fun e ↦ ‖(u e).2‖ ^ 2)
+    (hvL2_re : Summable fun e ↦ ‖(v e).1‖ ^ 2) (hvL2_im : Summable fun e ↦ ‖(v e).2‖ ^ 2)
+    (huK_re : HasKirchhoffCondH2 (fun e ↦ (u e).1))
+    (huK_im : HasKirchhoffCondH2 (fun e ↦ (u e).2))
+    (hvK_re : HasKirchhoffCondH2 (fun e ↦ (v e).1))
+    (hvK_im : HasKirchhoffCondH2 (fun e ↦ (v e).2)) :
+    let uDD : ((ℤ × ℤ) × Bool) → ℝ → ℂ := fun e x ↦
+      ((edgeH2SecondDeriv (u e).1 x : ℂ) + I * (edgeH2SecondDeriv (u e).2 x : ℂ))
+    let vDD : ((ℤ × ℤ) × Bool) → ℝ → ℂ := fun e x ↦
+      ((edgeH2SecondDeriv (v e).1 x : ℂ) + I * (edgeH2SecondDeriv (v e).2 x : ℂ))
+    let uVal : ((ℤ × ℤ) × Bool) → ℝ → ℂ := fun e x ↦
+      (((TauCeti.Wkp.value 2 (u e).1 : ℝ → ℝ) x : ℂ) +
+        I * ((TauCeti.Wkp.value 2 (u e).2 : ℝ → ℝ) x : ℂ))
+    let vVal : ((ℤ × ℤ) × Bool) → ℝ → ℂ := fun e x ↦
+      (((TauCeti.Wkp.value 2 (v e).1 : ℝ → ℝ) x : ℂ) +
+        I * ((TauCeti.Wkp.value 2 (v e).2 : ℝ → ℝ) x : ℂ))
+    Summable (fun e : (ℤ × ℤ) × Bool ↦ ∫ x in Set.Ioo (0 : ℝ) 1, uDD e x * vVal e x) ∧
+    Summable (fun e : (ℤ × ℤ) × Bool ↦ ∫ x in Set.Ioo (0 : ℝ) 1, vDD e x * uVal e x) ∧
+    Summable (fun e : (ℤ × ℤ) × Bool ↦
+      ∫ x in Set.Ioo (0 : ℝ) 1, uDD e x * starRingEnd ℂ (vVal e x)) ∧
+    Summable (fun e : (ℤ × ℤ) × Bool ↦
+      ∫ x in Set.Ioo (0 : ℝ) 1, uVal e x * starRingEnd ℂ (vDD e x)) ∧
+    (∑' e : (ℤ × ℤ) × Bool, ∫ x in Set.Ioo (0 : ℝ) 1, uDD e x * vVal e x) =
+      (∑' e : (ℤ × ℤ) × Bool, ∫ x in Set.Ioo (0 : ℝ) 1, vDD e x * uVal e x) ∧
+    (∑' e : (ℤ × ℤ) × Bool, ∫ x in Set.Ioo (0 : ℝ) 1, uDD e x * starRingEnd ℂ (vVal e x)) =
+      ∑' e : (ℤ × ℤ) × Bool, ∫ x in Set.Ioo (0 : ℝ) 1, uVal e x * starRingEnd ℂ (vDD e x) := by
+  dsimp only
+  have h11 := kirchhoff_schrodinger_symmetric_H2 huL2_re hvL2_re huK_re hvK_re
+  have h12 := kirchhoff_schrodinger_symmetric_H2 huL2_re hvL2_im huK_re hvK_im
+  have h21 := kirchhoff_schrodinger_symmetric_H2 huL2_im hvL2_re huK_im hvK_re
+  have h22 := kirchhoff_schrodinger_symmetric_H2 huL2_im hvL2_im huK_im hvK_im
+  have hsum_cast : ∀ {f : ((ℤ × ℤ) × Bool) → ℝ}, Summable f →
+      (∑' e, (f e : ℂ)) = ((∑' e, f e : ℝ) : ℂ) := fun hf ↦
+    (Complex.ofRealCLM.map_tsum hf).symm
+  have hofR : ∀ {f : ((ℤ × ℤ) × Bool) → ℝ}, Summable f →
+      Summable fun e ↦ (f e : ℂ) := fun hf ↦ Complex.ofRealCLM.summable hf
+  have hL_bilin : (fun e ↦ ∫ x in Set.Ioo (0 : ℝ) 1,
+      ((edgeH2SecondDeriv (u e).1 x : ℂ) + I * (edgeH2SecondDeriv (u e).2 x : ℂ)) *
+        (((TauCeti.Wkp.value 2 (v e).1 : ℝ → ℝ) x : ℂ) +
+          I * ((TauCeti.Wkp.value 2 (v e).2 : ℝ → ℝ) x : ℂ))) =
+      fun e ↦
+        (((∫ x in Set.Ioo (0 : ℝ) 1,
+            edgeH2SecondDeriv (u e).1 x * (TauCeti.Wkp.value 2 (v e).1 : ℝ → ℝ) x : ℝ) : ℂ) -
+          ((∫ x in Set.Ioo (0 : ℝ) 1,
+            edgeH2SecondDeriv (u e).2 x * (TauCeti.Wkp.value 2 (v e).2 : ℝ → ℝ) x : ℝ) : ℂ)) +
+        I * (((∫ x in Set.Ioo (0 : ℝ) 1,
+            edgeH2SecondDeriv (u e).1 x * (TauCeti.Wkp.value 2 (v e).2 : ℝ → ℝ) x : ℝ) : ℂ) +
+          ((∫ x in Set.Ioo (0 : ℝ) 1,
+            edgeH2SecondDeriv (u e).2 x * (TauCeti.Wkp.value 2 (v e).1 : ℝ → ℝ) x : ℝ) : ℂ)) := by
+    ext e
+    have hs := integral_complex_pair_split (u e).1 (u e).2 (v e).1 (v e).2 1 1
+    simp only [ofReal_one, one_mul, mul_one] at hs; exact hs
+  have hR_bilin : (fun e ↦ ∫ x in Set.Ioo (0 : ℝ) 1,
+      ((edgeH2SecondDeriv (v e).1 x : ℂ) + I * (edgeH2SecondDeriv (v e).2 x : ℂ)) *
+        (((TauCeti.Wkp.value 2 (u e).1 : ℝ → ℝ) x : ℂ) +
+          I * ((TauCeti.Wkp.value 2 (u e).2 : ℝ → ℝ) x : ℂ))) =
+      fun e ↦
+        (((∫ x in Set.Ioo (0 : ℝ) 1,
+            edgeH2SecondDeriv (v e).1 x * (TauCeti.Wkp.value 2 (u e).1 : ℝ → ℝ) x : ℝ) : ℂ) -
+          ((∫ x in Set.Ioo (0 : ℝ) 1,
+            edgeH2SecondDeriv (v e).2 x * (TauCeti.Wkp.value 2 (u e).2 : ℝ → ℝ) x : ℝ) : ℂ)) +
+        I * (((∫ x in Set.Ioo (0 : ℝ) 1,
+            edgeH2SecondDeriv (v e).1 x * (TauCeti.Wkp.value 2 (u e).2 : ℝ → ℝ) x : ℝ) : ℂ) +
+          ((∫ x in Set.Ioo (0 : ℝ) 1,
+            edgeH2SecondDeriv (v e).2 x * (TauCeti.Wkp.value 2 (u e).1 : ℝ → ℝ) x : ℝ) : ℂ)) := by
+    ext e
+    have hs := integral_complex_pair_split (v e).1 (v e).2 (u e).1 (u e).2 1 1
+    simp only [ofReal_one, one_mul, mul_one] at hs; exact hs
+  have s11 := hofR h11.1; have s22 := hofR h22.1; have s12 := hofR h12.1; have s21 := hofR h21.1
+  have t11 := hofR h11.2.1; have t22 := hofR h22.2.1
+  have t21 := hofR h21.2.1; have t12 := hofR h12.2.1
+  have hstar : ∀ x y : ℝ,
+      starRingEnd ℂ ((x : ℂ) + I * (y : ℂ)) = (x : ℂ) + I * (-1 : ℂ) * (y : ℂ) := by
+    intro x y; simp only [map_add, map_mul, Complex.conj_ofReal, Complex.conj_I]; ring
+  have hL_sesq : (fun e ↦ ∫ x in Set.Ioo (0 : ℝ) 1,
+      ((edgeH2SecondDeriv (u e).1 x : ℂ) + I * (edgeH2SecondDeriv (u e).2 x : ℂ)) *
+        starRingEnd ℂ (((TauCeti.Wkp.value 2 (v e).1 : ℝ → ℝ) x : ℂ) +
+          I * ((TauCeti.Wkp.value 2 (v e).2 : ℝ → ℝ) x : ℂ))) =
+      fun e ↦
+        (((∫ x in Set.Ioo (0 : ℝ) 1,
+            edgeH2SecondDeriv (u e).1 x * (TauCeti.Wkp.value 2 (v e).1 : ℝ → ℝ) x : ℝ) : ℂ) -
+          (1 : ℂ) * (-1 : ℂ) * ((∫ x in Set.Ioo (0 : ℝ) 1,
+            edgeH2SecondDeriv (u e).2 x * (TauCeti.Wkp.value 2 (v e).2 : ℝ → ℝ) x : ℝ) : ℂ)) +
+        I * ((-1 : ℂ) * ((∫ x in Set.Ioo (0 : ℝ) 1,
+            edgeH2SecondDeriv (u e).1 x * (TauCeti.Wkp.value 2 (v e).2 : ℝ → ℝ) x : ℝ) : ℂ) +
+          (1 : ℂ) * ((∫ x in Set.Ioo (0 : ℝ) 1,
+            edgeH2SecondDeriv (u e).2 x * (TauCeti.Wkp.value 2 (v e).1 : ℝ → ℝ) x : ℝ) : ℂ)) := by
+    ext e; simp_rw [hstar]
+    have hs := integral_complex_pair_split (u e).1 (u e).2 (v e).1 (v e).2 1 (-1)
+    simp only [ofReal_one, ofReal_neg, mul_one] at hs; exact hs
+  have hR_sesq : (fun e ↦ ∫ x in Set.Ioo (0 : ℝ) 1,
+      (((TauCeti.Wkp.value 2 (u e).1 : ℝ → ℝ) x : ℂ) +
+        I * ((TauCeti.Wkp.value 2 (u e).2 : ℝ → ℝ) x : ℂ)) *
+        starRingEnd ℂ ((edgeH2SecondDeriv (v e).1 x : ℂ) +
+          I * (edgeH2SecondDeriv (v e).2 x : ℂ))) =
+      fun e ↦
+        (((∫ x in Set.Ioo (0 : ℝ) 1,
+            edgeH2SecondDeriv (v e).1 x * (TauCeti.Wkp.value 2 (u e).1 : ℝ → ℝ) x : ℝ) : ℂ) -
+          (-1 : ℂ) * ((∫ x in Set.Ioo (0 : ℝ) 1,
+            edgeH2SecondDeriv (v e).2 x * (TauCeti.Wkp.value 2 (u e).2 : ℝ → ℝ) x : ℝ) : ℂ)) +
+        I * (((∫ x in Set.Ioo (0 : ℝ) 1,
+            edgeH2SecondDeriv (v e).1 x * (TauCeti.Wkp.value 2 (u e).2 : ℝ → ℝ) x : ℝ) : ℂ) +
+          (-1 : ℂ) * ((∫ x in Set.Ioo (0 : ℝ) 1,
+            edgeH2SecondDeriv (v e).2 x * (TauCeti.Wkp.value 2 (u e).1 : ℝ → ℝ) x : ℝ) : ℂ)) := by
+    ext e; simp_rw [hstar, mul_comm (((TauCeti.Wkp.value 2 (u e).1 : ℝ → ℝ) _ : ℂ) + _)]
+    have hs := integral_complex_pair_split (v e).1 (v e).2 (u e).1 (u e).2 (-1) 1
+    simp only [ofReal_one, ofReal_neg, mul_one, one_mul] at hs; exact hs
+  have ss11 := hofR h11.1; have ss22 := (hofR h22.1).mul_left ((1 : ℂ) * (-1 : ℂ))
+  have ss12 := (hofR h12.1).mul_left (-1 : ℂ); have ss21 := (hofR h21.1).mul_left (1 : ℂ)
+  have st11 := hofR h11.2.1; have st22 := (hofR h22.2.1).mul_left (-1 : ℂ)
+  have st21 := hofR h21.2.1; have st12 := (hofR h12.2.1).mul_left (-1 : ℂ)
+  refine ⟨hL_bilin ▸ (s11.sub s22).add ((s12.add s21).mul_left I),
+    hR_bilin ▸ (t11.sub t22).add ((t21.add t12).mul_left I),
+    hL_sesq ▸ (ss11.sub ss22).add ((ss12.add ss21).mul_left I),
+    hR_sesq ▸ (st11.sub st22).add ((st21.add st12).mul_left I), ?_, ?_⟩
+  · rw [hL_bilin, hR_bilin, (s11.sub s22).tsum_add ((s12.add s21).mul_left I),
+      s11.tsum_sub s22, tsum_mul_left, s12.tsum_add s21,
+      (t11.sub t22).tsum_add ((t21.add t12).mul_left I), t11.tsum_sub t22, tsum_mul_left,
+      t21.tsum_add t12, hsum_cast h11.1, hsum_cast h22.1, hsum_cast h12.1, hsum_cast h21.1,
+      hsum_cast h11.2.1, hsum_cast h22.2.1, hsum_cast h21.2.1, hsum_cast h12.2.1,
+      h11.2.2, h22.2.2, h12.2.2, h21.2.2]
+    ring
+  · rw [hL_sesq, hR_sesq, (ss11.sub ss22).tsum_add ((ss12.add ss21).mul_left I),
+      ss11.tsum_sub ss22, tsum_mul_left, tsum_mul_left, ss12.tsum_add ss21, tsum_mul_left,
+      tsum_mul_left, (st11.sub st22).tsum_add ((st21.add st12).mul_left I),
+      st11.tsum_sub st22, tsum_mul_left, tsum_mul_left, st21.tsum_add st12, tsum_mul_left,
+      hsum_cast h11.1, hsum_cast h22.1, hsum_cast h12.1, hsum_cast h21.1,
+      hsum_cast h11.2.1, hsum_cast h22.2.1, hsum_cast h21.2.1, hsum_cast h12.2.1,
+      h11.2.2, h22.2.2, h12.2.2, h21.2.2]
+    ring
+
+/-- Unconditional non-degenerate witness for `kirchhoff_schrodinger_symmetric_H2`: a nonzero
+`H²(0, 1)` wave supported on a `4`-edge square plaquette with finite `ℓ²`-`H²` energy satisfying
+`HasKirchhoffCondH2`. -/
+theorem kirchhoff_schrodinger_symmetric_H2_nonvacuity :
+    ∃ u : ((ℤ × ℤ) × Bool) → EdgeH2,
+      Summable (fun e ↦ ‖u e‖ ^ 2) ∧ HasKirchhoffCondH2 u ∧
+        edgeH2Val (u ((0, 1), false)) (1 / 2) ≠ 0 := by
+  classical
+  let f : ℝ → ℝ := fun x ↦ Real.sin (Real.pi * x)
+  let f' : ℝ → ℝ := fun x ↦ Real.pi * Real.cos (Real.pi * x)
+  have hf_cd : ContDiff ℝ 2 f := Real.contDiff_sin.comp (contDiff_const.mul contDiff_id)
+  have hf'_cont : Continuous f' :=
+    continuous_const.mul (Real.continuous_cos.comp (continuous_const.mul continuous_id))
+  have hf_deriv : ∀ x : ℝ, HasDerivAt f (f' x) x := fun x ↦ by
+    have h := (Real.hasDerivAt_sin (Real.pi * x)).comp x ((hasDerivAt_id x).const_mul Real.pi)
+    simpa [f, f', Function.comp_def, mul_comm] using h
+  have hf_memLp : ∀ i ≤ 2, MemLp (iteratedFDeriv ℝ i f) 2
+      (volume.restrict (Set.Ioo (0 : ℝ) 1)) := fun i hi ↦ by
+    have hcont : Continuous (iteratedFDeriv ℝ i f) :=
+      hf_cd.continuous_iteratedFDeriv (by exact_mod_cast hi)
+    obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hcont.continuousOn
+    have : IsFiniteMeasure (volume.restrict (Set.Ioo (0 : ℝ) 1)) := ⟨by simp⟩
+    refine MemLp.of_bound hcont.aestronglyMeasurable C ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
+    exact hC x (Set.Ioo_subset_Icc_self hx)
+  obtain ⟨w, hw⟩ := TauCeti.Wkp.exists_value_ae_eq_of_contDiffOn (mu := volume)
+    (Omega := unitIntervalOpen) (p := 2) 2 hf_cd.contDiffOn hf_memLp
+  have hval_eq : ∀ x ∈ Set.Icc (0 : ℝ) 1, edgeH2Val w x = f x := by
+    intro x hx
+    have hrep : TauCeti.W1p.intervalRepresentativeL zero_lt_one (TauCeti.Wkp.firstOrder 1 w) =
+        ⟨fun t : Set.Icc (0 : ℝ) 1 ↦ f t.1, hf_cd.continuous.continuousOn.domRestrict⟩ := by
+      rw [TauCeti.W1p.intervalRepresentativeL_eq_iff, TauCeti.Wkp.value_firstOrder]
+      filter_upwards [hw, ae_restrict_mem measurableSet_Ioo] with t ht ht_mem
+      change (TauCeti.Wkp.value 2 w : ℝ → ℝ) t = f (Set.projIcc 0 1 zero_le_one t)
+      rw [ht, Set.projIcc_of_mem zero_le_one (Set.Ioo_subset_Icc_self ht_mem)]
+    rw [edgeH2Val, hrep]
+    change f (Set.projIcc 0 1 zero_le_one x) = f x
+    rw [Set.projIcc_of_mem zero_le_one hx]
+  have hd_cont : Continuous fun x ↦ edgeH2Deriv w x - f' x :=
+    ((TauCeti.W1p.continuous_intervalRepresentativeL_projIcc zero_lt_one
+      (edgeH2DerivW1p w)).sub hf'_cont)
+  have hint_zero : ∀ x ∈ Set.Icc (0 : ℝ) 1,
+      ∫ r in (0 : ℝ)..x, (edgeH2Deriv w r - f' r) = 0 := by
+    intro x hx
+    have hint1 : ∫ r in (0 : ℝ)..x, edgeH2Deriv w r = edgeH2Val w x - edgeH2Val w 0 := by
+      have h0 : ∫ r in (0 : ℝ)..x,
+          (TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1 w) : ℝ → ℝ) r =
+          edgeH2Val w x - edgeH2Val w 0 := by
+        have hg := TauCeti.W1p.integral_gradient_eq_intervalRepresentativeL_sub zero_lt_one
+          (TauCeti.Wkp.firstOrder 1 w) ⟨0, Set.left_mem_Icc.mpr zero_le_one⟩ ⟨x, hx⟩
+        simpa [edgeH2Val, Set.projIcc_of_mem zero_le_one hx, Set.projIcc_left] using hg
+      rw [← h0, intervalIntegral.integral_of_le hx.1, intervalIntegral.integral_of_le hx.1,
+        integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
+      refine MeasureTheory.integral_congr_ae ?_
+      have hga : (TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1 w) : ℝ → ℝ)
+          =ᵐ[volume.restrict (Set.Ioo 0 1)] edgeH2Deriv w := by
+        rw [← edgeH2DerivW1p_value]
+        exact TauCeti.W1p.value_ae_eq_intervalRepresentativeL zero_lt_one (edgeH2DerivW1p w)
+      exact ae_restrict_of_ae_restrict_of_subset (Set.Ioo_subset_Ioo_right hx.2) hga.symm
+    have hint2 : ∫ r in (0 : ℝ)..x, f' r = f x - f 0 :=
+      intervalIntegral.integral_eq_sub_of_hasDerivAt (fun r _ ↦ hf_deriv r)
+        (hf'_cont.intervalIntegrable 0 x)
+    have hcont1 : IntervalIntegrable (edgeH2Deriv w) volume 0 x :=
+      (TauCeti.W1p.continuous_intervalRepresentativeL_projIcc zero_lt_one
+        (edgeH2DerivW1p w)).intervalIntegrable 0 x
+    rw [intervalIntegral.integral_sub hcont1 (hf'_cont.intervalIntegrable 0 x), hint1, hint2,
+      hval_eq x hx, hval_eq 0 (Set.left_mem_Icc.mpr zero_le_one)]
+    ring
+  have hderiv_Ioo : ∀ x ∈ Set.Ioo (0 : ℝ) 1, edgeH2Deriv w x - f' x = 0 := fun x hx ↦ by
+    have hD := intervalIntegral.integral_hasDerivAt_right (hd_cont.intervalIntegrable 0 x)
+      (hd_cont.stronglyMeasurableAtFilter volume (nhds x)) hd_cont.continuousAt
+    have heq : (fun t ↦ ∫ r in (0 : ℝ)..t, (edgeH2Deriv w r - f' r)) =ᶠ[nhds x] fun _ ↦ 0 := by
+      filter_upwards [isOpen_Ioo.mem_nhds hx] with t ht
+      exact hint_zero t (Set.Ioo_subset_Icc_self ht)
+    exact (hD.congr_of_eventuallyEq heq.symm).unique (hasDerivAt_const x 0)
+  have hderiv_eq : ∀ x ∈ Set.Icc (0 : ℝ) 1, edgeH2Deriv w x = f' x := fun x hx ↦ by
+    have hcl : Set.Icc (0 : ℝ) 1 ⊆ closure (Set.Ioo (0 : ℝ) 1) := by rw [closure_Ioo zero_ne_one]
+    exact sub_eq_zero.mp (Set.EqOn.closure hderiv_Ioo hd_cont continuous_const (hcl hx))
+  have hw0 : edgeH2Val w 0 = 0 := by simpa [f] using hval_eq 0 (Set.left_mem_Icc.mpr zero_le_one)
+  have hw1 : edgeH2Val w 1 = 0 := by simpa [f] using hval_eq 1 (Set.right_mem_Icc.mpr zero_le_one)
+  have hdw0 : edgeH2Deriv w 0 = Real.pi := by
+    simpa [f'] using hderiv_eq 0 (Set.left_mem_Icc.mpr zero_le_one)
+  have hdw1 : edgeH2Deriv w 1 = -Real.pi := by
+    simpa [f', Real.cos_pi] using hderiv_eq 1 (Set.right_mem_Icc.mpr zero_le_one)
+  let e₁ : (ℤ × ℤ) × Bool := ((0, 1), false)
+  let e₂ : (ℤ × ℤ) × Bool := ((1, 1), true)
+  let e₃ : (ℤ × ℤ) × Bool := ((0, 0), false)
+  let e₄ : (ℤ × ℤ) × Bool := ((0, 1), true)
+  let u : ((ℤ × ℤ) × Bool) → EdgeH2 := fun e ↦
+    if e = e₁ ∨ e = e₃ then w else if e = e₂ ∨ e = e₄ then -w else 0
+  let S : Finset ((ℤ × ℤ) × Bool) := {e₁, e₂, e₃, e₄}
+  refine ⟨u, summable_of_ne_finset_zero (s := S) fun e he ↦ ?_, fun m n ↦ ?_, ?_⟩
+  · simp only [S, Finset.mem_insert, Finset.mem_singleton, not_or] at he
+    have hne : ¬(e = e₁ ∨ e = e₃) ∧ ¬(e = e₂ ∨ e = e₄) := by tauto
+    simp [u, hne.1, hne.2]
+  · have hu0 : ∀ e, edgeH2Val (u e) 0 = 0 := fun e ↦ by
+      by_cases h1 : e = e₁ ∨ e = e₃
+      · simp [u, h1, hw0]
+      · by_cases h2 : e = e₂ ∨ e = e₄
+        · simp only [u, h1, h2, ↓reduceIte]; rw [edgeH2Val_neg, hw0, neg_zero]
+        · simp only [u, h1, h2, ↓reduceIte]; rw [edgeH2Val_zero]
+    have hu1 : ∀ e, edgeH2Val (u e) 1 = 0 := fun e ↦ by
+      by_cases h1 : e = e₁ ∨ e = e₃
+      · simp [u, h1, hw1]
+      · by_cases h2 : e = e₂ ∨ e = e₄
+        · simp only [u, h1, h2, ↓reduceIte]; rw [edgeH2Val_neg, hw1, neg_zero]
+        · simp only [u, h1, h2, ↓reduceIte]; rw [edgeH2Val_zero]
+    have hd0 : ∀ e, edgeH2Deriv (u e) 0 =
+        if e = e₁ ∨ e = e₃ then Real.pi else if e = e₂ ∨ e = e₄ then -Real.pi else 0 :=
+      fun e ↦ by
+        by_cases h1 : e = e₁ ∨ e = e₃
+        · simp [u, h1, hdw0]
+        · by_cases h2 : e = e₂ ∨ e = e₄
+          · simp only [u, h1, h2, ↓reduceIte]; rw [edgeH2Deriv_neg, hdw0]
+          · simp only [u, h1, h2, ↓reduceIte]; rw [edgeH2Deriv_zero]
+    have hd1 : ∀ e, edgeH2Deriv (u e) 1 =
+        if e = e₁ ∨ e = e₃ then -Real.pi else if e = e₂ ∨ e = e₄ then Real.pi else 0 :=
+      fun e ↦ by
+        by_cases h1 : e = e₁ ∨ e = e₃
+        · simp [u, h1, hdw1]
+        · by_cases h2 : e = e₂ ∨ e = e₄
+          · simp only [u, h1, h2, ↓reduceIte]; rw [edgeH2Deriv_neg, hdw1, neg_neg]
+          · simp only [u, h1, h2, ↓reduceIte]; rw [edgeH2Deriv_zero]
+    rw [HasKirchhoffAtH2_iff, hu0, hu0, hu1, hu1]
+    refine ⟨rfl, rfl, rfl, ?_⟩
+    rw [hd0, hd0, hd1, hd1]
+    have hm1' : m - 1 = 0 ↔ m = 1 := by omega
+    have hn1' : n + 1 = 1 ↔ n = 0 := by omega
+    by_cases hm0 : m = 0 <;> by_cases hm1 : m = 1 <;>
+      by_cases hn0 : n = 0 <;> by_cases hn1 : n = 1 <;>
+      simp [e₁, e₂, e₃, e₄, hm0, hm1, hn0, hn1, hm1', hn1']
+  · have hu_e1 : u e₁ = w := by simp [u]
+    rw [hu_e1, hval_eq (1 / 2) (by norm_num)]
+    dsimp [f]
+    rw [show Real.pi * (1 / 2 : ℝ) = Real.pi / 2 by ring, Real.sin_pi_div_two]
+    exact one_ne_zero
 
 end Papers.arxiv_1601_05029

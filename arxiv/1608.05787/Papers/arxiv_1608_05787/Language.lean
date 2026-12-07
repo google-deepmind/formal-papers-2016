@@ -43,7 +43,7 @@ Formalizes Section 3 of `arXiv:1608.05787v10` (`lmcs_final.tex`):
   `CmdWellFormed.exists_append` (Lemma 3.2).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 
@@ -56,7 +56,20 @@ inductive Ty : Type
   | int : Ty
   | real : Ty
   | realArr (n : ℕ+) : Ty
-  deriving DecidableEq, Repr
+  deriving Repr
+
+instance : DecidableEq Ty
+  | .kleene, .kleene => isTrue rfl
+  | .int, .int => isTrue rfl
+  | .real, .real => isTrue rfl
+  | .realArr m, .realArr n =>
+    if h : m = n then isTrue (h ▸ rfl)
+    else isFalse fun h' ↦ h (Ty.realArr.inj h')
+  | .kleene, .int | .kleene, .real | .kleene, .realArr _
+  | .int, .kleene | .int, .real | .int, .realArr _
+  | .real, .kleene | .real, .int | .real, .realArr _
+  | .realArr _, .kleene | .realArr _, .int | .realArr _, .real =>
+    isFalse fun h ↦ Ty.noConfusion h
 
 /-- Input data types permitted for programs and primitive extensions `(F, G)`:
 `Z`, `R`, and `R[n]` (`n ≥ 1`), excluding `K` (`Section 3.1.4`, `Convention 3.1`). -/
@@ -67,6 +80,7 @@ inductive InputTy : Type
   deriving DecidableEq, Repr
 
 /-- Embedding of `InputTy` into `Ty`. -/
+@[expose]
 def InputTy.toTy : InputTy → Ty
   | .int => .int
   | .real => .real
@@ -101,6 +115,7 @@ structure ExtSig : Type where
 namespace ExtSig
 
 /-- Empty extension signature for the base language `ERC₀ = ERC(∅, ∅)`. -/
+@[expose]
 def empty : ExtSig where
   numF := 0
   numG := 0
@@ -108,6 +123,7 @@ def empty : ExtSig where
   gArity := Fin.elim0
 
 /-- Extension signature with a single unary real function `f : ℝ → ℝ_⊥` (`ERC({f}, ∅)`). -/
+@[expose]
 def ofUnaryReal : ExtSig where
   numF := 1
   numG := 0
@@ -115,6 +131,7 @@ def ofUnaryReal : ExtSig where
   gArity := Fin.elim0
 
 /-- Extension signature adjoining a new real function of arity `arity` to `sig`. -/
+@[expose]
 def addF (sig : ExtSig) (arity : List InputTy) : ExtSig where
   numF := sig.numF + 1
   numG := sig.numG
@@ -122,6 +139,7 @@ def addF (sig : ExtSig) (arity : List InputTy) : ExtSig where
   gArity := sig.gArity
 
 /-- Extension signature adjoining a new integer multi-valued function of arity `arity` to `sig`. -/
+@[expose]
 def addG (sig : ExtSig) (arity : List InputTy) : ExtSig where
   numF := sig.numF
   numG := sig.numG + 1
@@ -148,12 +166,15 @@ abbrev Ctx := List (Var × Ty)
 namespace Ctx
 
 /-- Domain of variable names bound in a context. -/
+@[expose]
 def dom (Γ : Ctx) : List Var := Γ.map Prod.fst
 
 /-- Context well-formedness: all variable names in `Γ` are pairwise distinct. -/
+@[expose]
 def NoDup (Γ : Ctx) : Prop := Γ.dom.Nodup
 
 /-- Lookup of the type of `x` in `Γ` (matching the first binding; unique under `NoDup`). -/
+@[expose]
 def lookup : Ctx → Var → Option Ty
   | [], _ => none
   | (y, τ) :: rest, x => if x = y then some τ else lookup rest x
@@ -212,6 +233,7 @@ theorem noDup_concat {Γ : Ctx} (hnd : Γ.NoDup) {x : Var} {τ : Ty} (hx : x ∉
   exact fun heq ↦ hx (heq ▸ ha)
 
 /-- Index of a variable in a `NoDup` context when `Γ.lookup x = some τ`. -/
+@[expose]
 def indexOf : (Γ : Ctx) → Var → Option (Fin Γ.length)
   | [], _ => none
   | (y, _) :: rest, x =>
@@ -350,6 +372,7 @@ structure RealProgram (sig : ExtSig) : Type where
   ret : Term sig
 
 /-- Context induced by a program's input parameter list. -/
+@[expose]
 def inputCtx (inputs : List (Var × InputTy)) : Ctx :=
   inputs.map fun p ↦ (p.1, p.2.toTy)
 
@@ -499,11 +522,13 @@ theorem CmdWellFormed.noDup {sig : ExtSig} {Γ Γ' : Ctx} {S : Cmd sig}
   | whileLoop _ _ _ => exact hnd
 
 /-- Well-typedness of an integer program `P_Z : τ₁ × ⋯ × τ_d → Z` (`Section 3.2.3`). -/
+@[expose]
 def IntProgram.WellTyped {sig : ExtSig} (P : IntProgram sig) : Prop :=
   Ctx.NoDup (inputCtx P.inputs) ∧
     ∃ Γ' : Ctx, CmdWellFormed (inputCtx P.inputs) P.body Γ' ∧ HasType Γ' P.ret .int
 
 /-- Well-typedness of a real program `P_R : τ₁ × ⋯ × τ_d → R` (`Section 3.2.3`). -/
+@[expose]
 def RealProgram.WellTyped {sig : ExtSig} (P : RealProgram sig) : Prop :=
   Ctx.NoDup ((P.precVar, Ty.int) :: inputCtx P.inputs) ∧
     ∃ Γ' : Ctx,
@@ -513,36 +538,44 @@ def RealProgram.WellTyped {sig : ExtSig} (P : RealProgram sig) : Prop :=
 /-! ### 4. Standard Term & Command Abbreviations (`Section 5.1`) -/
 
 /-- Term abbreviation for real subtraction `u - v := u + (-v)` (`Section 5.1.3`). -/
+@[expose]
 def Term.sub {sig : ExtSig} (t₁ t₂ : Term sig) : Term sig :=
   .binOp .add t₁ (.unOp .neg t₂)
 
 /-- Term abbreviation for real division `u / v := u * v⁻¹` (`Section 5.1.3`). -/
+@[expose]
 def Term.div {sig : ExtSig} (u v : Term sig) : Term sig :=
   .binOp .realMul u (.unOp .inv v)
 
 /-- Term abbreviation for nonnegative integer constant as real via `2^0` (`Section 5.1.3`). -/
+@[expose]
 def Term.natReal {sig : ExtSig} : ℕ → Term sig
   | 0 => Term.sub (.unOp .prec (.intLit 0)) (.unOp .prec (.intLit 0))
   | 1 => .unOp .prec (.intLit 0)
   | n + 2 => .binOp .add (Term.natReal (n + 1)) (.unOp .prec (.intLit 0))
 
 /-- Term abbreviation for arbitrary integer constant `k` as real (`Section 5.1.3`). -/
+@[expose]
 def Term.intReal {sig : ExtSig} (k : ℤ) : Term sig :=
   if 0 ≤ k then Term.natReal k.toNat else .unOp .neg (Term.natReal (-k).toNat)
 
 /-- Term abbreviation for real absolute value `|u| := (0 ⋖ u) ? u : -u` (`Section 5.2.4`). -/
+@[expose]
 def Term.absReal {sig : ExtSig} (u : Term sig) : Term sig :=
   .kond (.binOp .realLt (Term.intReal 0) u) u (.unOp .neg u)
 
 /-- Term abbreviation for real maximum `max(u, v) := (u ⋖ v) ? v : u` (`Section 5.2.5`). -/
+@[expose]
 def Term.maxReal {sig : ExtSig} (u v : Term sig) : Term sig :=
   .kond (.binOp .realLt u v) v u
 
 /-- Variable-scope command `{S} := if true then S else skip end` (`Section 5.1.2`). -/
+@[expose]
 def Cmd.scope {sig : ExtSig} (S : Cmd sig) : Cmd sig :=
   .ite (.kleeneLit .tt) S .skip
 
 /-- One-armed conditional `if b then S end := if b then S else skip end` (`Section 5.2.5`). -/
+@[expose]
 def Cmd.ifThen {sig : ExtSig} (b : Term sig) (S : Cmd sig) : Cmd sig :=
   .ite b S .skip
 

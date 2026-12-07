@@ -16,7 +16,7 @@ import Mathlib.Analysis.Matrix.Spectrum
 /-!
 # Appendix A.2 (Part 2): Tilted CHSH Rigidity (Repaired Theorem A.5)
 
-Formalizes **Repaired Theorem A.5** (`\label{thm:psi-test}`, Appendix A.2, `main.tex:815–826`) of
+Formalizes **Repaired Theorem A.5** (Appendix A.2, `main.tex:815–826`) of
 Chao–Reichardt–Sutherland–Vidick (`arXiv:1610.00771`) unconditionally under standard Lean axioms,
 via the exact two-square polynomial identity for `B_α (b_α² I - B_α²) B_α` and spectral-sign
 rounding.
@@ -24,7 +24,7 @@ rounding.
 ## Main results
 
 * `Papers.arxiv_1610_00771.psi_test`: **Repaired Theorem A.5**,
-  deriving Eq. `(eq:s-z-close)` and Eq. `(eq:s-x-close-1)` with `Z_A = A_0`, `X_A = A_1`, and
+  deriving Eq. (15) and Eq. (16) with `Z_A = A_0`, `X_A = A_1`, and
   `tan(2θ) = √((4 - α²)/(2 α²))`.
 -/
 
@@ -574,7 +574,7 @@ private theorem psi_test_core_bounds {ιA ιB : Type*} [Fintype ιA] [DecidableE
     linarith
   exact ⟨le_trans he1 hsqrt_2b, le_trans he2 hsqrt_2b, hM2_bound, hDB_bound⟩
 
-/-- **Repaired Theorem A.5** (`\label{thm:psi-test}`, Appendix A.2, `main.tex:815–826`):
+/-- **Repaired Theorem A.5** (Appendix A.2, `main.tex:815–826`):
 For `0 < α < 2`, `θ = tiltedAngle α` (satisfying `tan(2θ) = √((4 - α²)/(2 α²))`), and any unit
 bipartite state `|ψ⟩` with reflections `A₀, A₁` on Alice and `B₀, B₁` on Bob achieving
 `⟨ψ | B_α | ψ⟩ ≥ b_α - ε`, setting `Z_A := A₀`, `X_A := A₁` (repairing literal L825) there exist
@@ -722,7 +722,7 @@ theorem psi_test {ιA ιB : Type*} [Fintype ιA] [DecidableEq ιA]
       _ ≤ (4 - α ^ 2)⁻¹ * ((96 / (4 - α ^ 2)) * Real.sqrt ε) :=
           mul_le_mul_of_nonneg_left hDB_bound (by positivity)
       _ = (96 / (4 - α ^ 2) ^ 2) * Real.sqrt ε := by field_simp [h4ma.ne']
-  -- Step 5: Eq. (eq:s-z-close) via {A₀, B_α} = 2 α I + 2(B₀+B₁) + {A₀, A₁}(B₀-B₁)
+  -- Step 5: Eq. (15) via {A₀, B_α} = 2 α I + 2(B₀+B₁) + {A₀, A₁}(B₀-B₁)
   have hA0_Zt : ‖applyOp (A₀ ⊗ₖ (1 : Matrix ιB ιB ℂ) - (1 : Matrix ιA ιA ℂ) ⊗ₖ Zt) ψ‖ ≤
       (36 / (4 - α ^ 2)) * Real.sqrt ε := by
     have hanti_B : (A₀ ⊗ₖ (1 : Matrix ιB ιB ℂ)) * ((b : ℂ) • 1 - B) + K =
@@ -816,7 +816,7 @@ theorem psi_test {ιA ιB : Type*} [Fintype ιA] [DecidableEq ιA]
       linarith [show (36 / (4 - α ^ 2)) * Real.sqrt ε + (24 / (4 - α ^ 2)) * Real.sqrt ε =
         (60 / (4 - α ^ 2)) * Real.sqrt ε by ring]
     linarith
-  -- Step 6: Eq. (eq:s-x-close-1) without dividing by sμ!
+  -- Step 6: Eq. (16) without dividing by sμ!
   obtain ⟨_, hθ_lt, _, hcos2, hsin2, hsin_pos, hcos_pos⟩ := tiltedAngle_props hα0 hα2
   have hcos_gt : (1 / 2 : ℝ) < Real.cos θ := by
     have hpi3 : Real.pi / 4 < Real.pi / 3 := by linarith [Real.pi_pos]

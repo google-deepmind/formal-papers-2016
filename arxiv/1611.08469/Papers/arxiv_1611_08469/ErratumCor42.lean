@@ -16,7 +16,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
-# Explicit Counterexample to Printed Corollary 4.2 (`arXiv:1611.08469v1`)
+# Explicit Counterexample to Printed Corollary 4.2 (`arXiv:1611.08469v2`)
 
 Section 4.1 (`main.tex` lines 398–400) claims that there do not exist (non-trivial) biwarped
 product submanifolds of type `M_θ ×_f M_T ×_σ M_⊥` in a Kähler manifold `M̄` with `M_θ` proper
@@ -39,7 +39,7 @@ slant (hence also proper pointwise slant) with constant slant angle `θ₀ = π 
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:1611.08469v1`, Section 4.1):
+From `main.tex` (`arXiv:1611.08469v2`, Section 4.1):
 
 - Refutes the printed `IsTrivialBiwarpedProduct` conclusion of Corollary 4.2 (`lines 398–400`; see
   `ExistenceExample.lean` for the sharp `df₁ = 0` claim and `README.md` (`## Formalization Notes`)).

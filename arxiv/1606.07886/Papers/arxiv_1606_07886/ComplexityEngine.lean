@@ -51,10 +51,9 @@ Kanovich et al. (`arXiv:1606.07886`, Section 5):
    labelled traces (`graph_boundedTrace_mem_NP`), yielding `NP` membership for `n`-time-bounded
    realizability and `coNP` membership for `n`-time-bounded critical-state avoidance, and hence
    `Δ₂ᵖ` membership for `n`-time-bounded survivability.
-4. **General first-order PTS upper bounds**: parameterized forms of Theorems 1, 2, 3, and 4
-   (`th:PSPACE-feasibility`, `th:PSPACE-survivability`, `thm:np-feasible`, and Theorem 4 of
-   Section 5.2) for arbitrary finite first-order signatures with polynomial-time `δ`-configuration
-   step and criticality oracles.
+4. **General first-order PTS upper bounds**: parameterized forms of Theorems 1–4
+   (`main.tex:708-711, 722-725, 748-751, 768-771`, Section 5) for arbitrary finite first-order
+   signatures with polynomial-time `δ`-configuration step and criticality oracles.
 
 ## Main definitions
 
@@ -140,7 +139,7 @@ theorem inter_mem_Delta2P {α : Type} {enc : α ↪ List Bool} {A B : Set α}
   exact inter_mem_PWithOracle hA hB
 
 /-- The intersection of an `NP` problem and a `coNP` problem lies in `Δ₂ᵖ` (as used in Section 5.2
-and Appendix H of Kanovich et al., `arXiv:1606.07886`). -/
+of Kanovich et al., `arXiv:1606.07886`). -/
 theorem inter_NP_coNP_mem_Delta2P {α : Type} {enc : α ↪ List Bool} {A B : Set α}
     (hA : A ∈ NP enc) (hB : B ∈ coNP enc) : A ∩ B ∈ Delta2P enc :=
   inter_mem_Delta2P (NP_subset_Delta2P enc hA) (coNP_subset_Delta2P enc hB)
@@ -1101,7 +1100,7 @@ theorem concrete_trace_iff_delta_steps {sig : TypedSignature} [LinearOrder (Grou
 
 /-! ### General First-Order Parameterized Theorems 1–4 -/
 
-/-- **Theorem 1 (`th:PSPACE-feasibility`, `main.tex:704-706`, general first-order oracle form)**:
+/-- **Theorem 1 (Section 5.1, `main.tex:708-711`, general first-order oracle form)**:
 for any finite first-order signature `sig`, PTS `A`, critical specification `CS`, fact-size bound
 `k`, numeric bound `Dmax`, and polynomial-time `δ`-configuration operations over an encoded family
 of initial configurations, realizability lies in `PSPACE`. -/
@@ -1224,7 +1223,7 @@ theorem pts_realizable_mem_PSPACE_of_oracle {sig : TypedSignature}
       ⟨hnu, hnv, (hedge_spec x _ _ hu hv).mp huv⟩,
       (hreach_eq v' u').mpr hr2⟩
 
-/-- **Theorem 2 (`th:PSPACE-survivability`, `main.tex:718-720`, general first-order oracle form)**:
+/-- **Theorem 2 (Section 5.1, `main.tex:722-725`, general first-order oracle form)**:
 for any finite first-order signature `sig`, PTS `A`, critical specification `CS`, fact-size bound
 `k`, numeric bound `Dmax`, and polynomial-time `δ`-configuration operations, survivability lies
 in `PSPACE`. -/
@@ -1320,7 +1319,7 @@ theorem pts_survivable_mem_PSPACE_of_oracle {sig : TypedSignature}
     obtain ⟨L, seq, hL, h0, hlast, hs⟩ := reachable_within_card hrt
     exact ⟨L, seq, hL, h0, hlast ▸ (hbad_spec x _ hu).mp hbadu, hs⟩
 
-/-- **Theorem 3 (`thm:np-feasible`, `main.tex:747-749`, general first-order oracle form)**:
+/-- **Theorem 3 (Section 5.2, `main.tex:748-751`, general first-order oracle form)**:
 for any finite first-order signature `sig`, PTS `A`, critical specification `CS`, fact-size bound
 `k`, numeric bound `Dmax`, and polynomial-time labelled `δ`-configuration operations,
 `n`-time-bounded realizability (with `n` in unary) lies in `NP`. -/
@@ -1379,7 +1378,7 @@ theorem pts_timeBoundedRealizable_mem_NP_of_oracle {sig : TypedSignature}
   · rintro ⟨L, P, -, hPlazy, hticks, hcomp⟩
     exact ⟨L, P, hPlazy, hcomp, hticks⟩
 
-/-- **Theorem 4 (`main.tex:768-771`, Appendix H, general first-order oracle form)**:
+/-- **Theorem 4 (Section 5.2, `main.tex:768-771`, general first-order oracle form)**:
 for any finite first-order signature `sig`, PTS `A`, critical specification `CS`, fact-size bound
 `k`, numeric bound `Dmax`, and polynomial-time labelled `δ`-configuration operations,
 `n`-time-bounded survivability (with `n` in unary) lies in `Δ₂ᵖ = P^{NP}`. -/

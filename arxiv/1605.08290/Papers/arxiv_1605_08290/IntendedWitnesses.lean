@@ -57,7 +57,7 @@ intended-domain witnesses jointly inhabiting the main convergence theorems of `a
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1605_08290
 
@@ -478,6 +478,7 @@ theorem exists_bregmanAM_kl_witness :
     have hdesc_mono : ∀ k, Φ (WithLp.toLp 2 (y (k + 1), z (k + 1))) ≤
         Φ (WithLp.toLp 2 (y k, z k)) := fun k ↦ by
       have hm := bregmanAM_monotone_descent hbreq
+        (fun j ↦ Set.mem_univ (y j)) (fun j ↦ Set.mem_univ (z j))
         (fun j ↦ strongConvexOn_zero.mp ((hφ_sc j).mono (by norm_num)))
         (fun j ↦ strongConvexOn_zero.mp ((hψ_sc j).mono (by norm_num)))
         (fun j ↦ hφ_diff j (y j)) (fun j ↦ hψ_diff j (z j)) k
@@ -577,10 +578,13 @@ theorem exists_bregmanAM_kl_witness :
     bregmanAM_kl_tendsto hbreq
       (fun _ ↦ EReal.coe_ne_bot _) (fun _ ↦ EReal.coe_ne_bot _)
       ⟨0, EReal.coe_ne_top _⟩ ⟨0, EReal.coe_ne_top _⟩
-      hf_lsc hf_lsc
-      hH_c1 hH_grad hφ_sc hψ_sc hφ_diff hψ_diff (by norm_num : (0 : ℝ) < 8)
-      (fun _ ↦ by norm_num) hL_φ hL_ψ (fun _ ↦ ⟨le_rfl, le_rfl⟩)
-      hg₁_lip_bdd hkl hbdd
+      hf_lsc hf_lsc convex_univ convex_univ
+      (Set.subset_univ _) (Set.subset_univ _)
+      (fun p _ ↦ hH_c1 p) (fun p _ ↦ hH_grad p) hφ_sc hψ_sc
+      (fun k u _ ↦ hφ_diff k u) (fun k v _ ↦ hψ_diff k v) (by norm_num : (0 : ℝ) < 8)
+      (fun _ ↦ by norm_num) (fun k u₁ _ u₂ _ ↦ hL_φ k u₁ u₂) (fun k v₁ _ v₂ _ ↦ hL_ψ k v₁ v₂)
+      (fun _ ↦ ⟨le_rfl, le_rfl⟩)
+      (fun s _ ↦ hg₁_lip_bdd s) hkl hbdd
   have hy0 : y 0 ≠ 0 := fun h ↦ by
     have h0 := congr_arg (fun w : Y ↦ w 0) h
     norm_num [y, seq] at h0
@@ -807,6 +811,7 @@ theorem exists_multiBlock_kl_witness :
         (multiBlockCompositeObj_ne_bot (fun _ _ ↦ EReal.coe_ne_bot _) _)]
     have hdesc_mono : ∀ k, Φ (WithLp.toLp 2 (x (k + 1))) ≤ Φ (WithLp.toLp 2 (x k)) := fun k ↦
       (multiBlock_monotone_descent hseq
+        (fun _ _ ↦ Set.mem_univ _)
         (fun i k ↦ strongConvexOn_zero.mp ((hφ_sc i k).mono zero_le_one))
         (fun i k ↦ hφ_diff i k (x k i)) k).2
     have hle_C : ∀ k, Φ (WithLp.toLp 2 (x k)) ≤ (C : EReal) := fun k ↦ by
@@ -922,8 +927,11 @@ theorem exists_multiBlock_kl_witness :
   obtain ⟨hsumm, x_star, hx_lim, hcrit⟩ :=
     multiBlock_kl_tendsto hseq (fun _ _ ↦ EReal.coe_ne_bot _)
       (fun _ ↦ ⟨0, EReal.coe_ne_top _⟩) hf_lsc
-      hH_c1 hH_grad hφ_sc hφ_diff zero_lt_one (fun _ _ ↦ le_rfl) hL_φ (fun _ _ ↦ le_rfl)
-      hg_lip_bdd hkl hbdd
+      (fun _ ↦ convex_univ) (fun _ ↦ Set.subset_univ _)
+      (fun p _ ↦ hH_c1 p) (fun p _ ↦ hH_grad p) hφ_sc
+      (fun i k u _ ↦ hφ_diff i k u) zero_lt_one (fun _ _ ↦ le_rfl)
+      (fun i k u₁ _ u₂ _ ↦ hL_φ i k u₁ u₂) (fun _ _ ↦ le_rfl)
+      (fun s _ ↦ hg_lip_bdd s) hkl hbdd
   have hx0 : x 0 0 ≠ 0 := fun h ↦ by
     have h0 := congr_arg (fun w : E 0 ↦ w 0) h; norm_num [x, x₀] at h0
   have hx1 : x 0 1 ≠ 0 := fun h ↦ by

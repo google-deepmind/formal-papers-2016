@@ -1,5 +1,7 @@
 # Generalization of Sylow's Theorem (`arXiv:1608.08813v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of R. Andreev's English translation of F. G. Frobenius's 1895 paper
 *Verallgemeinerung des Sylow'schen Satzes* (*Sitzungsberichte der Königlich Preußischen Akademie
 der Wissenschaften zu Berlin*, 1895, pp. 981–993), verified **under standard Lean axioms**

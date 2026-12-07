@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Akihiro Munemasa and Pritta Etriana Putri, "Transforming a matrix into a standard form",
-arXiv:1610.07389 (v1), https://arxiv.org/abs/1610.07389. Original paper copyright (c) 2016
+arXiv:1610.07389 (v2), https://arxiv.org/abs/1610.07389. Original paper copyright (c) 2016
 Akihiro Munemasa and Pritta Etriana Putri, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5; see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import Mathlib.Order.WellFoundedSet
 
 Foundational definitions and algebraic/order infrastructure for transforming matrices over a
 subgroup-with-zero alphabet $T_0 = T \cup \{0\}$ of a commutative ring $R$ into standard form
-under monomial equivalence (`arXiv:1610.07389v1`, Section 1 and beginning of Section 2).
+under monomial equivalence (`arXiv:1610.07389v2`, Section 1 and beginning of Section 2).
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ All declarations live in `namespace Papers.arxiv_1610_07389`:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1610.07389v1`):
+- `main.tex` (`arXiv:1610.07389v2`):
   - Section 1, lines 84–102 ($T_0 = T \cup \{0\}$, $T_0^{m \times n}$, $\min(T_0) = 1$,
     $\max(T_0) = 0$, lexicographical order): `unitSubgroupWithZero`, `TZero`, `tZeroMatrices`,
     `IsTZeroLinearOrder`, `RowLexLT`, `RowLexLE`.

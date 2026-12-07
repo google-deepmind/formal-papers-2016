@@ -1,5 +1,7 @@
 # Formalization of `arXiv:1610.01845` — *A phase transition in a Curie-Weiss system with binary interactions*
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper:** Yu. V. Kozitsky, M. P. Kozlovskii, and O. A. Dobush, *A phase transition in a Curie-Weiss system with binary interactions*
 - **Source:** [arXiv:1610.01845v4](https://arxiv.org/abs/1610.01845) (submitted 2016-10-06, revised 2020-05-28; published in *Condens. Matter Phys.*, 2020, vol. 23, No. 2, 23502, DOI: [10.5488/CMP.23.23502](https://doi.org/10.5488/CMP.23.23502))
 - **Root namespace:** `Papers.arxiv_1610_01845` (`Papers/arxiv_1610_01845/*.lean`)

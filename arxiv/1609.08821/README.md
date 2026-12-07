@@ -1,5 +1,7 @@
 # Model Reduction from Partial Observations (`arXiv:1609.08821v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory of worst-case optimal model-order reduction from partial linear observations and prior manifold constraints.
 
 ## Formalization Notes

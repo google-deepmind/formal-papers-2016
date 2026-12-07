@@ -46,7 +46,7 @@ local variables (`Cmd.scope`, `Cmd.letDecl`) and the Section 5.1.4 multiplicatio
   `exists_erc_cmd_tailSeq`, `exists_erc_cmd_lengthSeq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 

@@ -1,5 +1,7 @@
 # Bohr Topology and Difference Sets for Some Abelian Groups (`arXiv:1608.01014v5`)
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of John T. Griesmer's preprint
 *"Bohr topology and difference sets for some abelian groups"* (`arXiv:1608.01014v5`, source file
 `Bohr_and_recurrence_revision2_Nov17.tex`) under standard Lean axioms (`propext`,

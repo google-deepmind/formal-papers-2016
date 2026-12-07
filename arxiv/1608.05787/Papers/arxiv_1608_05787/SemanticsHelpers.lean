@@ -38,7 +38,7 @@ in Sections 5 and 7 of `arXiv:1608.05787v10` (`lmcs_final.tex`):
   `evalCmd_scope_pure`, `evalCmd_whileLoop_ff`, `evalCmd_whileLoop_tt`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 

@@ -28,7 +28,7 @@ definitions for primitive ERC operations (`binOpGraph`, `unOpGraph`, `projGraph`
 `SpecTermTrans.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 
@@ -42,6 +42,7 @@ abbrev SpecValTerm : Ty → Type
   | .realArr n => Fin n.val → SpecRealTerm
 
 /-- Evaluates a `SpecValTerm τ` into `τ.Val`. -/
+@[expose]
 noncomputable def SpecValTerm.eval (ρ : SpecEnv) : {τ : Ty} → SpecValTerm τ → τ.Val
   | .int, t => SpecIntTerm.eval ρ t
   | .real, t => SpecRealTerm.eval ρ t
@@ -49,12 +50,14 @@ noncomputable def SpecValTerm.eval (ρ : SpecEnv) : {τ : Ty} → SpecValTerm τ
   | .realArr _, ts => fun i ↦ SpecRealTerm.eval ρ (ts i)
 
 /-- Converts `SpecValTerm τ.toTy` to `SpecInputTerm τ`. -/
+@[expose]
 def SpecValTerm.toInput : {τ : InputTy} → SpecValTerm τ.toTy → SpecInputTerm τ
   | .int, t => t
   | .real, t => t
   | .realArr _, ts => ts
 
 /-- Strictly fresh upper bound on all variables appearing in `SpecKleeneTerm`. -/
+@[expose]
 def SpecKleeneTerm.varBound : SpecKleeneTerm → ℕ
   | .var k => k + 1
   | .ff | .uu | .tt => 0
@@ -63,6 +66,7 @@ def SpecKleeneTerm.varBound : SpecKleeneTerm → ℕ
 
 mutual
 /-- Strictly fresh upper bound on all int/real variables appearing in `SpecIntTerm`. -/
+@[expose]
 def SpecIntTerm.varBound : SpecIntTerm → ℕ
   | .var k => k + 1
   | .zero | .one => 0
@@ -71,6 +75,7 @@ def SpecIntTerm.varBound : SpecIntTerm → ℕ
   | .floorLog2Abs r => r.varBound
 
 /-- Strictly fresh upper bound on all int/real variables appearing in `SpecRealTerm`. -/
+@[expose]
 def SpecRealTerm.varBound : SpecRealTerm → ℕ
   | .var k => k + 1
   | .zero | .one => 0
@@ -80,6 +85,7 @@ def SpecRealTerm.varBound : SpecRealTerm → ℕ
 end
 
 /-- Strictly fresh upper bound on all variables in a `SpecValTerm τ`. -/
+@[expose]
 def SpecValTerm.varBound : {τ : Ty} → SpecValTerm τ → ℕ
   | .int, t => SpecIntTerm.varBound t
   | .real, t => SpecRealTerm.varBound t
@@ -205,6 +211,7 @@ end
 
 /-- Fresh variable block of type `τ` allocated starting at `base : ℕ`, returning `(term,
 nextBase)`. -/
+@[expose]
 def freshValTerm (base : ℕ) : (τ : Ty) → SpecValTerm τ × ℕ
   | .int => (.var base, base + 1)
   | .real => (.var base, base + 1)
@@ -224,6 +231,7 @@ def forallValBlock {sig : ExtSig} (base : ℕ) (τ : Ty) (φ : SpecFormula sig) 
   .not (existsValBlock base τ (.not φ))
 
 /-- Updates `SpecEnv` on the fresh variable block at `base` of type `τ` with `v : τ.Val`. -/
+@[expose]
 def SpecEnv.setValBlock (ρ : SpecEnv) (base : ℕ) : {τ : Ty} → τ.Val → SpecEnv
   | .int, z => ρ.setInt base z
   | .real, r => ρ.setReal base r
@@ -548,6 +556,7 @@ theorem eval_projGraph {sig : ExtSig} (I : ExtInterp sig) (ρ : SpecEnv) {n : �
 
 /-- Helper binding a fresh tuple of specification terms matching `tys : List InputTy`
 starting at `base`, returning `(args, nextBase)`. -/
+@[expose]
 def freshInputArgs (base : ℕ) : (tys : List InputTy) → SpecInputArgs tys × ℕ
   | [] => (PUnit.unit, base)
   | τ :: rest =>
@@ -681,15 +690,18 @@ theorem eval_specValTerm_setInputArgs_fresh {ρ : SpecEnv} {base : ℕ} {στ : 
       eval_specValTerm_setValBlock_fresh hout v]
 
 /-- Quantifies `k` fresh Kleene variables `base, ..., base + k - 1`. -/
+@[expose]
 def existsKleeneBlock {sig : ExtSig} (base : ℕ) : ℕ → SpecFormula sig → SpecFormula sig
   | 0, φ => φ
   | k + 1, φ => .existsKleene base (existsKleeneBlock (base + 1) k φ)
 
 /-- Universally quantifies `k` fresh Kleene variables `base, ..., base + k - 1`. -/
+@[expose]
 def forallKleeneBlock {sig : ExtSig} (base k : ℕ) (φ : SpecFormula sig) : SpecFormula sig :=
   .not (existsKleeneBlock base k (.not φ))
 
 /-- Updates Kleene variables `base, ..., base + k - 1` of `ρ` from a `Fin k` tuple `bs`. -/
+@[expose]
 def SpecEnv.setKleeneBlock (ρ : SpecEnv) (base : ℕ) {k : ℕ} (bs : Fin k → Kleene) : SpecEnv :=
   { ρ with kleeneVar := fun j ↦
       if h : base ≤ j ∧ j < base + k then bs ⟨j - base, by omega⟩ else ρ.kleeneVar j }

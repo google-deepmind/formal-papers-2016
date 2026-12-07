@@ -29,7 +29,7 @@ full-pivoting Gaussian elimination (`detProg_realizes`), with concrete `2 × 2` 
 `detProg_two_witness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 
@@ -43,10 +43,12 @@ noncomputable def detSpec (d : ℕ+) (a : Fin (matDim d).val → ℝ) : Flat ℝ
   if (arrToMat d a).det ≠ 0 then .val (arrToMat d a).det else .bot
 
 /-- Extension signature `ERC(∅, {Pivot_d})` for `Det_d` (`lmcs_final.tex` line 1989). -/
+@[expose]
 def detSig (d : ℕ+) : ExtSig :=
   ExtSig.empty.addG [.realArr (matDim d), .int]
 
 /-- Standard interpretation of `ERC(∅, {Pivot_d})` via `pivotProg d`. -/
+@[expose]
 noncomputable def detInterp (d : ℕ+) : ExtInterp (detSig d) :=
   ExtInterp.empty.extendByIntProg (pivotProg d) (pivotProg_wellTyped d)
 
@@ -64,6 +66,7 @@ def swapMatEntryCmd (d : ℕ+) (ti1 tj1 ti2 tj2 : Term (detSig d)) : Cmd (detSig
 
 /-- **Algorithm 8 (`Det_d`, Figure `fig:Det`)**: `ERC(∅, {Pivot_d})` real program computing `det(A)`
 on `GL(ℝ^d)` via full-pivoting Gaussian elimination (`lmcs_final.tex` lines 1995–2037). -/
+@[expose]
 def detProg (d : ℕ+) : RealProgram (detSig d) where
   precVar := 0
   inputs := [(1, .realArr (matDim d))]

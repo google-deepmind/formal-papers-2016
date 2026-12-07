@@ -40,7 +40,7 @@ Formalizes Section 7 of `arXiv:1608.05787v10` (`lmcs_final.tex` lines 2942–305
   concrete witness `trisection_sqrt_ten_witness` computing `√10` for `f(x) = x^2 - 10` on `[2, 4]`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 
@@ -153,6 +153,7 @@ end TrisectionMath
 section TrisectionProgram
 
 /-- Interpretation of `ERC({f}, ∅)` for a total function `f : ℝ → ℝ`. -/
+@[expose]
 def trisectionInterp (f : ℝ → ℝ) : ExtInterp ExtSig.ofUnaryReal :=
   ExtInterp.ofUnaryReal fun x ↦ .val (f x)
 
@@ -215,10 +216,12 @@ def trisectionS3 : Cmd ExtSig.ofUnaryReal := .assign 1 trisectionMidRight
 def trisectionS1 : Cmd ExtSig.ofUnaryReal := .ite trisectionB2 trisectionS2 trisectionS3
 
 /-- Main loop command `S :≡ while b₁ do S₁` (`lmcs_final.tex` line 2959). -/
+@[expose]
 def trisectionCmd : Cmd ExtSig.ofUnaryReal := .whileLoop trisectionB1 trisectionS1
 
 /-- **Algorithm 9 (`Trisection`)** (`lmcs_final.tex` lines 2952–2964): real program in
 `ERC({f}, ∅)` taking arbitrary interval endpoints `(a, b)` and precision `p`, returning `a`. -/
+@[expose]
 def trisectionProg : RealProgram ExtSig.ofUnaryReal where
   inputs := [(1, .real), (2, .real)]
   precVar := 0
@@ -507,6 +510,7 @@ theorem eval_uniqFormula (f : ℝ → ℝ) (ρ : SpecEnv) {aT bT : SpecRealTerm}
     eval_signChangeFormula f ρ ha hb, eval_uniqRootFormula f ρ ha hb, uniq]
 
 /-- Loop invariant `I := (p = p' ∧ uniq(f, a, b))` (`lmcs_final.tex` line 2991). -/
+@[expose]
 def trisectionInv : SpecFormula ExtSig.ofUnaryReal :=
   .and (.intEq (.var 0) (.var 3)) (uniqFormula (.var (arrSlot 1 0)) (.var (arrSlot 2 0)))
 
@@ -521,6 +525,7 @@ def trisectionL : SpecRealTerm :=
 
 /-- Desired postcondition `∃! z, f(z) = 0 ∧ a < z < b ∧ |a - z| ≤ 2^{p'}` (`lmcs_final.tex`
 line 2980). -/
+@[expose]
 def trisectionPost : SpecFormula ExtSig.ofUnaryReal :=
   .existsReal 100
     (.and (fGraph (.var 100) .zero)

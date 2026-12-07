@@ -1,5 +1,7 @@
 # Communication Complexity of Set-Disjointness for All Probabilities (`toc-v012a009`)
 
+> This formalization is of the published version of the paper (DOI `10.4086/toc.2016.v012a009`) — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then, e.g. in a subsequent revision or extended publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of *Communication Complexity of
 Set-Disjointness for All Probabilities* by Mika Göös and Thomas Watson (*Theory of Computing*,
 12(9):1–23, 2016, DOI: `10.4086/toc.2016.v012a009`), proved unconditionally under **standard Lean

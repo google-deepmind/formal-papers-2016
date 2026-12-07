@@ -20,10 +20,10 @@ import Mathlib.Data.Fintype.Prod
 /-!
 # State-Space Bound, Finite-Prefix Cycle Lemma, and Lasso Characterizations
 
-This module formalizes Lemma 1 (`lemma:numstates`, Section 5.1 & Appendix B), Lemma 2
-(`lem:lengthPSPACE`, Section 5.1), and the finite-graph lasso and bounded-reachability
-characterizations of realizability and survivability for progressive timed systems in Kanovich
-et al. (`arXiv:1606.07886`).
+This module formalizes Lemma 1 (Section 5.1, `main.tex:674-681` & Appendix B,
+`main.tex:1112-1131`), Lemma 2 (Section 5.1, `main.tex:695-698`), and the finite-graph lasso and
+bounded-reachability characterizations of realizability and survivability for progressive timed
+systems in Kanovich et al. (`arXiv:1606.07886`).
 
 ## Main definitions
 
@@ -36,12 +36,12 @@ et al. (`arXiv:1606.07886`).
 
 ## Main results
 
-* `Papers.arxiv_1606_07886.card_validDeltaConfig_le`: Lemma 1 (`lemma:numstates`,
-  `main.tex:674-681` & Appendix B, `main.tex:1112-1131`):
+* `Papers.arxiv_1606_07886.card_validDeltaConfig_le`: Lemma 1 (`main.tex:674-681` & Appendix B,
+  `main.tex:1112-1131`):
   `L_Σ(m, k, Dmax) ≤ (Dmax + 2)^(m - 1) * J^m * (E + 2 * m * k)^(m * k)`.
 * `Papers.arxiv_1606_07886.exists_inf_compliant_deltaTrace_of_length_bound`: Lemma 2
-  (`lem:lengthPSPACE`, `main.tex:695-698`): a compliant lazy `δ`-trace of length `L ≥ L_Σ(m,k,Dmax)`
-  yields an infinite compliant lazy `δ`-trace.
+  (`main.tex:695-698`): a compliant lazy `δ`-trace of length `L ≥ L_Σ(m,k,Dmax)` yields an infinite
+  compliant lazy `δ`-trace.
 * `Papers.arxiv_1606_07886.realizable_iff_delta_lasso`,
   `Papers.arxiv_1606_07886.survivable_iff_no_delta_critical_within_bound`: exact bounded-step
   graph-reachability characterizations of realizability and survivability.
@@ -51,7 +51,7 @@ public section
 
 namespace Papers.arxiv_1606_07886
 
-/-! ### Lemma 1 (`lemma:numstates`, Appendix B): Bound on the Number of Delta-Configurations -/
+/-! ### Lemma 1 (Appendix B): Bound on the Number of Delta-Configurations -/
 
 namespace GroundTerm
 
@@ -252,10 +252,10 @@ noncomputable abbrev numDeltaConfigs (sig : TypedSignature) [Fintype sig.PredSym
     [Fintype sig.FunSym] (m k Dmax : ℕ) : ℕ :=
   Fintype.card (ValidDeltaConfig sig m k Dmax)
 
-/-- **Lemma 1 (`lemma:numstates`, Section 5.1, `main.tex:674-681` & Appendix B,
-`main.tex:1112-1131`)**: for a finite alphabet `sig` with `J = |PredSym|` predicate symbols and
-`E = |FunSym|` constant/function symbols, `m ≥ 1` facts, fact-size bound `k ≥ 1`, and numeric
-bound `Dmax`, the number of different `δ`-configurations satisfies
+/-- **Lemma 1 (Section 5.1, `main.tex:674-681` & Appendix B, `main.tex:1112-1131`)**: for a finite
+alphabet `sig` with `J = |PredSym|` predicate symbols and `E = |FunSym|` constant/function symbols,
+`m ≥ 1` facts, fact-size bound `k ≥ 1`, and numeric bound `Dmax`, the number of different
+`δ`-configurations satisfies
 `L_Σ(m, k, Dmax) ≤ (Dmax + 2)^(m - 1) * J^m * (E + 2 * m * k)^(m * k)`. -/
 theorem card_validDeltaConfig_le (sig : TypedSignature) [Fintype sig.PredSym] [Fintype sig.FunSym]
     {m k Dmax : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k) :
@@ -303,7 +303,7 @@ theorem card_validDeltaConfig_le (sig : TypedSignature) [Fintype sig.PredSym] [F
     _ = (Dmax + 2) ^ (m - 1) * (Fintype.card sig.PredSym) ^ m *
           (Fintype.card sig.FunSym + 2 * m * k) ^ (m * k) := (Nat.mul_assoc _ _ _).symm
 
-/-! ### Lemma 2 (`lem:lengthPSPACE`): Cycle Construction & Reachability Bounds -/
+/-! ### Lemma 2: Cycle Construction & Reachability Bounds -/
 
 /-- Abstract finite-state cycle lemma: in any transition system on a finite state space `α`,
 a compliant trace of length `L ≥ Fintype.card α` contains a repeated state and hence extends to
@@ -396,7 +396,7 @@ theorem toDeltaConfig_valid {sig : TypedSignature} [LinearOrder (GroundFact sig)
     rw [← sortedFacts_coe S, Multiset.mem_coe]; exact htf
   exact ⟨S.toMultiset_wellTyped hmem, hsz tf hmem⟩
 
-/-- **Lemma 2 (`lem:lengthPSPACE`, Section 5.1, `main.tex:695-698`)**:
+/-- **Lemma 2 (Section 5.1, `main.tex:695-698`)**:
 given a finite alphabet `sig`, timed MSR `A`, critical specification `CS`, fact count `m`,
 fact-size bound `k`, and numeric bound `Dmax`: if there is a compliant lazy `δ`-trace starting
 from `W₀` of length `L ≥ L_Σ(m, k, Dmax)` staying within valid `δ`-configurations of `m` facts

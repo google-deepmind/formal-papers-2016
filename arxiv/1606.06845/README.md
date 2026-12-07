@@ -1,5 +1,7 @@
 # Means Refinements via Convexity (`arXiv:1606.06845v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies identified while formalizing Mohammad Sababheh, *Means refinements via convexity* (`arXiv:1606.06845v1`, 2016-06-22, `arxiv.tex`). Each entry cites the exact location in the compiled LaTeX source, summarizes a compiling Lean counterexample satisfying every standing paper assumption, and identifies the sharp amended theorem in `namespace Papers.arxiv_1606_06845`.

@@ -28,7 +28,7 @@ locally nameless de Bruijn levels (`DBPow2Term`, `DBPow2Formula`), transferring 
 (used in **Theorem 6.2(a)**, `t:Eike`, `lmcs_final.tex` lines 2466–2536).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 
@@ -52,6 +52,7 @@ inductive DBPow2Term : Type
   deriving DecidableEq, Repr
 
 /-- Evaluates a `DBPow2Term` under free valuation `ρ : ℕ → ℝ` and level valuation `xs : ℕ → ℝ`. -/
+@[expose]
 noncomputable def DBPow2Term.eval (ρ xs : ℕ → ℝ) : DBPow2Term → ℝ
   | .fvar w => ρ w
   | .bvar l => xs l
@@ -264,6 +265,7 @@ inductive DBPow2Formula : Type
   deriving DecidableEq, Repr
 
 /-- Evaluates a `DBPow2Formula` at quantifier depth `k` under free `ρ` and level `xs`. -/
+@[expose]
 noncomputable def DBPow2Formula.eval (k : ℕ) (ρ xs : ℕ → ℝ) : DBPow2Formula → Prop
   | .isPow2 t => ∃ z : ℤ, iota z = t.eval ρ xs
   | .eq t₁ t₂ => t₁.eval ρ xs = t₂.eval ρ xs
@@ -705,6 +707,7 @@ section FirstOrderCompilation
 
 /-- Default real valuation mapping free variables to `0` when `oddOne = false`, and mapping odd
 variables `2 * k + 1` to `1` and even variables `2 * k` to `0` when `oddOne = true`. -/
+@[expose]
 def defaultPow2Valuation (oddOne : Bool) (w : ℕ) : ℝ :=
   if oddOne && decide (w % 2 = 1) then 1 else 0
 

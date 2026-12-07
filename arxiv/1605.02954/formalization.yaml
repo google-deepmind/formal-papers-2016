@@ -23,7 +23,8 @@ sources:
     year: 2016
     url: "https://arxiv.org/abs/1605.02954v1"
     source_category: "arxiv"
-    arxiv: "1605.02954v1"
+    arxiv: "1605.02954"
+    arxiv_version: "v1"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)."
 

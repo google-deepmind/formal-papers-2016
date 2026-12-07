@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Chiarini, L. Cioletti, "Bounds on the
    Quenched Pressure and Main Eigenvalue of the Ruelle Operator for Brownian Type Potentials",
-   arXiv:1603.00857 (v1), https://arxiv.org/abs/1603.00857v1. Original paper copyright (c) 2016 the
+   arXiv:1603.00857 (v3), https://arxiv.org/abs/1603.00857v3. Original paper copyright (c) 2016 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ This module formalizes the base-$m$ symbolic coding $t_m : \Omega_m \to [0, 1]$ 
 binary specialization $t = t_2$, the lexicographic strict total order $\prec_{\mathrm{Lex}}$ on
 $\Omega_m$, the ambiguity set $\mathscr{D}_m \subseteq [0, 1]$, the exact fiber dichotomy on
 $t_m^{-1}(s)$, the canonical lower and upper lifts, and one-sided / continuity cylinder
-neighborhood lemmas (`arXiv:1603.00857v1`).
+neighborhood lemmas (`arXiv:1603.00857v3`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ neighborhood lemmas (`arXiv:1603.00857v1`).
 
 ## Source correspondence
 
-Corresponds to `ruellebrownian.tex` (`arXiv:1603.00857v1`), Sections 2, 3, 4, and 7.
+Corresponds to `ruellebrownian.tex` (`arXiv:1603.00857v3`), Sections 2, 3, 4, and 7.
 
 ## Formalization notes
 

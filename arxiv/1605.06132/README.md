@@ -1,5 +1,7 @@
 # Generalized Darboux Transformation and Higher-Order Rogue Wave Solutions to the Manakov System
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Serge P. Mukam, Victor K. Kuetche, and Thomas B. Bouetou, *"Generalized Darboux transformation and higher-order rogue wave solutions to the Manakov system"* (`arXiv:1605.06132v1`, `PRE.tex`).
 
 ## Source & Attribution

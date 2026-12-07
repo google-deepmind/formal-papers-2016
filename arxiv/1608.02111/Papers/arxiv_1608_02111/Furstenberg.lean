@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John T. Griesmer, "Bohr neighborhoods in
-   three-fold difference sets", arXiv:1608.02111 (v1), https://arxiv.org/abs/1608.02111. Original
+   three-fold difference sets", arXiv:1608.02111 (v2), https://arxiv.org/abs/1608.02111. Original
    paper copyright (c) 2016 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ Measure-preserving additive actions, factor maps and conditional expectation fac
 compact Hausdorff abelian group rotations and their ergodicity characterization, and the ergonomic
 Furstenberg correspondence principle on arbitrary countable abelian groups $\Gamma$ in Lean with
 standard axioms for Griesmer's *Bohr neighborhoods in three-fold difference sets*
-(`arXiv:1608.02111v1`, §§5.1–5.3).
+(`arXiv:1608.02111v2`, §§5.1–5.3).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ standard axioms for Griesmer's *Bohr neighborhoods in three-fold difference sets
 
 ## Source correspondence
 
-Corresponds to `ThreefoldDifferences.tex` (`arXiv:1608.02111v1`):
+Corresponds to `ThreefoldDifferences.tex` (`arXiv:1608.02111v2`):
 - Equation (5.1): `measure_preimage_neg_vadd`, `measure_inter_preimage_neg_vadd`.
 - Equation (5.3): `integral_mul_comp_vadd`.
 - Equation (5.4): `IsFactorMap`, `exists_condExp_factor`.

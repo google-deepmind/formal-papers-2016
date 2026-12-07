@@ -39,7 +39,7 @@ Figure `fig:completemachine` directly:
    realizable by a well-typed `ERC₀` integer program (also exposed via `liftPartialMulti`).
 -/
 
-@[expose] public section
+public section
 
 open Computability Weihrauch
 open scoped Topology
@@ -732,6 +732,7 @@ theorem exists_uniform_slice_bound {ts : List InputTy} (args : TupleVal ts)
 /-! ### 5. Computable Word-List Operations for Figure `fig:completemachine` -/
 
 /-- Total decoder for `List ℕ` from its `Encodable` code, defaulting to `[]`. -/
+@[expose]
 def decodeNatList (n : ℕ) : List ℕ :=
   (Encodable.decode (α := List ℕ) n).getD []
 

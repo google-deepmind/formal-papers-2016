@@ -1,6 +1,8 @@
 # $\tau$-Norm-Perfect and $\tau$-Perfect Eisenstein Integers for $\tau = \omega + 2$ and $2$
 
-Lean 4 formalization of Carlos Rojas Mena, *"$\tau$-Norm-Perfect and $\tau$-Perfect Eisenstein Integers for $\tau=\omega+2$ and $2$"* (`arXiv:1608.00157v1`, `Perfect.ltx`, submitted 2016-07-30).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Carlos Rojas Mena, *"$\tau$-Norm-Perfect and $\tau$-Perfect Eisenstein Integers for $\tau=\omega+2$ and $2$"* (`arXiv:1608.00157v2`, `Perfect.ltx`, submitted 2016-07-30).
 
 All compiled definitions, lemmas, propositions, theorems, and corollaries in `Perfect.ltx` are formalized inside `namespace Papers.arxiv_1608_00157` on canonical `EisensteinInt` and `PaperLib` carriers under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems or conjecture axioms. Two minor source statement discrepancies (Remark 2.15 and the $\tau = \omega + 3$ misprint in the Section 2 inline examples) are accompanied by formal counterexamples and sharp repairs documented under `## Formalization Notes` below.
 
@@ -9,7 +11,7 @@ All compiled definitions, lemmas, propositions, theorems, and corollaries in `Pe
 - **Title**: *$\tau$-Norm-Perfect and $\tau$-Perfect Eisenstein Integers for $\tau=\omega+2$ and $2$*
 - **Author(s)**: Carlos Rojas Mena
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/1608.00157 (`arXiv:1608.00157v1`); arXiv math.NT
+- **Source**: https://arxiv.org/abs/1608.00157 (`arXiv:1608.00157v2`); arXiv math.NT
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -47,7 +49,7 @@ All compiled definitions, lemmas, propositions, theorems, and corollaries in `Pe
 
 ## Formalization Notes
 
-### 1. Remark 2.15 — Rational integers under Spira's $\sigma$ (`arXiv:1608.00157v1`)
+### 1. Remark 2.15 — Rational integers under Spira's $\sigma$ (`arXiv:1608.00157v2`)
 
 - **Source statement**: Remark 2.15 states: *"If $n \in \mathbb{Z}$, then $\sigma(n)$ is the rational integers sum-of-divisors."*
 - **Mathematical note**: This holds for positive $n \in \mathbb{N}$ if and only if every rational prime factor of $n$ is inert in $\mathbb{Z}[\omega]$ (i.e., $p \equiv 2 \pmod 3$). It fails whenever $n$ is divisible by $3$ or by a rational prime $p \equiv 1 \pmod 3$, since those primes split into non-rational first-sextant primes in $\mathbb{Z}[\omega]$. At $n = 3 = -\omega^2(1 - \omega)^2$ with primary associate $(1 - \omega)^* = \omega + 2$, Spira's sum of primary divisors gives $\sigma(3) = 1 + (\omega + 2) + (\omega + 2)^2 = 6 + 4\omega$, whereas the rational sum of divisors is $1 + 3 = 4$.
@@ -55,7 +57,7 @@ All compiled definitions, lemmas, propositions, theorems, and corollaries in `Pe
   - Counterexample: `Papers.arxiv_1608_00157.remark_230_counterexample_three` (`Papers/arxiv_1608_00157/Sigma.lean`).
   - Sharp characterization: `Papers.arxiv_1608_00157.sigma_nat_eq_sum_divisors_iff` and `Papers.arxiv_1608_00157.sigma_nat_eq_sum_divisors_of_prime_mod_three_eq_two` (`Papers/arxiv_1608_00157/Sigma.lean`), proving that for $n > 0$, $\sigma(n) = \sum_{d \mid n} d$ if and only if every prime factor $p \mid n$ satisfies $p \equiv 2 \pmod 3$.
 
-### 2. Section 2 inline examples — Misprinted parameter $\tau = \omega + 3$ (`arXiv:1608.00157v1`)
+### 2. Section 2 inline examples — Misprinted parameter $\tau = \omega + 3$ (`arXiv:1608.00157v2`)
 
 - **Source statement**: The unnumbered example paragraph at the end of Section 2 writes *"for $\tau = \omega + 3$"* and lists $\tau^{p-1} M_p$ for $p \in \{193, 709, 2029, 9049, 10453, 255361\}$ and $\varepsilon \tau^{p-1} \overline{M_p}$ for $p \in \{11, 239, 659, 1103, 534827\}$.
 - **Mathematical note**: $\tau = \omega + 3$ is a typographical slip for $\tau = \omega + 2$ (the parameter studied throughout Section 3). When $\tau = \omega + 3$ (of norm $7$) and $p = 11$, $M_{11} = \sigma((\omega+3)^{10}) = -25718 - 89\omega$ is composite ($\overline{M_{11}} = (9 + 2\omega)(-2675 + 777\omega)$ with $N(9 + 2\omega) = 67$), and $\eta = (\omega + 3)^{10}\overline{M_{11}}$ is not $(\omega + 3)$-norm-perfect since $3 \mid 84 \mid N(\sigma(\eta))$ whereas $N((\omega + 3)\eta) = 7^{11} \cdot 659134543$ is not divisible by $3$.
@@ -64,7 +66,7 @@ All compiled definitions, lemmas, propositions, theorems, and corollaries in `Pe
   - General parametric results for $\tau = \omega + 2$: `Papers.arxiv_1608_00157.euclid_analogue_tauNormPerfect` and `Papers.arxiv_1608_00157.isTauPerfect_tauOmega_of_prime_mod_one` (`Papers/arxiv_1608_00157/MersenneTable.lean`) establish the claims for every exponent $p \equiv \pm 1 \pmod{12}$ with $M_p$ prime.
   - Certified $\tau = \omega + 2$ witnesses in the Lean kernel: `Papers.arxiv_1608_00157.prime_tauMersenne_tauOmega_eleven`, `Papers.arxiv_1608_00157.isTauNormPerfect_tauOmega_eleven`, `Papers.arxiv_1608_00157.prime_tauMersenne_tauOmega_193`, `Papers.arxiv_1608_00157.isTauPerfect_tauOmega_193`, and `Papers.arxiv_1608_00157.isTauNormPerfect_tauOmega_193` (`Papers/arxiv_1608_00157/MersenneTable.lean`).
 
-### 3. Proof-internal typographical notes (`arXiv:1608.00157v1`)
+### 3. Proof-internal typographical notes (`arXiv:1608.00157v2`)
 
 All theorem, lemma, and corollary statements in Sections 3 and 4 hold verbatim (under the standing convention $\eta \neq 0$, and $\tau \nmid \mu$ in Corollary 3.6, `corollary_elimination`). In the formal proofs, the following minor typographical slips in `Perfect.ltx` are bypassed cleanly:
 

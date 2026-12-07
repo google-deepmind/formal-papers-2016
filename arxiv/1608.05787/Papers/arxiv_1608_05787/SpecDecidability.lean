@@ -28,7 +28,7 @@ compiles `SpecFormula ExtSig.empty` (`L_0`) primitive-recursively into `RealPow2
 transfers van den Dries's decidability theorem to `computablePred_specFormula0_sentence_truth`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 
@@ -37,6 +37,7 @@ namespace Papers.arxiv_1608_05787
 section CompileToRealPow2
 
 /-- Encodes Kleene values into `{0, 1, 2} ⊆ ℝ` (`ff ↦ 0, uu ↦ 1, tt ↦ 2`). -/
+@[expose]
 def kleeneToReal : Kleene → ℝ
   | .ff => 0
   | .uu => 1
@@ -61,6 +62,7 @@ theorem kleeneToReal_klor (a b : Kleene) :
 /-- Four-bucket agreement between a three-sorted `SpecEnv` and a single-sorted real valuation `v`:
 `4k ↦ realVar k`, `4k+1 ↦ 2^(intVar k)`, `4k+2 ↦ kleeneToReal (kleeneVar k)` (slots `4k+3` are
 auxiliary scratch registers). -/
+@[expose]
 def AgreesMod4 (ρ : SpecEnv) (v : ℕ → ℝ) : Prop :=
   ∀ k : ℕ,
     v (4 * k) = ρ.realVar k ∧

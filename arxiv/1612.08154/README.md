@@ -1,5 +1,7 @@
 # Families of DFAs as Acceptors of $\omega$-Regular Languages (`arXiv:1612.08154`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A complete, unconditional Lean 4 formalization of:
 
 > **Dana Angluin, Udi Boker, and Dana Fisman**,
@@ -16,7 +18,7 @@ with zero `sorry`, zero custom axioms, and zero megatheorem axioms.
 - **Title**: *Families of DFAs as Acceptors of $\omega$-Regular Languages*
 - **Author(s)**: Dana Angluin, Udi Boker, Dana Fisman
 - **Copyright**: Copyright © 2016 Dana Angluin, Udi Boker, Dana Fisman (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1612.08154 (`arXiv:1612.08154`); DOI: https://doi.org/10.23638/LMCS-14(1:15)2018
+- **Source**: https://arxiv.org/abs/1612.08154 (`arXiv:1612.08154v3`); DOI: https://doi.org/10.23638/LMCS-14(1:15)2018
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

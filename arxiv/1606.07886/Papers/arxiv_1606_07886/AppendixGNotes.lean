@@ -19,7 +19,7 @@ public import CslibFrontier.Logics.Propositional.CNF
 
 This module formalizes the Appendix G sequential clause-chain encoding (`encodeSATAppendixG`) of
 Kanovich et al. (`arXiv:1606.07886`, Appendix G, `main.tex:1349-1370`) together with its literal
-critical-pattern variant (`encodeSATAppendixG_literal`) and proves under standard Lean axioms that
+critical-pattern variant (`encodeSATAppendixGLiteral`) and proves under standard Lean axioms that
 the literal critical pattern `⟨{Start@T₁, I_j@T₂}, {T₂ ≥ T₁ + n}⟩` (`main.tex:1367`, omitting
 `Time@T` and using offset `n` instead of `n + 1`) exhibits both a false negative on a tautological
 2-clause formula and a false positive on an unsatisfiable 2-clause formula.
@@ -28,7 +28,7 @@ the literal critical pattern `⟨{Start@T₁, I_j@T₂}, {T₂ ≥ T₁ + n}⟩`
 
 * `Papers.arxiv_1606_07886.encodeSATAppendixG`: repaired Appendix G sequential clause-chain
   encoding using `⟨{Time@T, Start@T₁, I_j@T₂}, {T ≥ T₁ + (n + 1)}⟩`.
-* `Papers.arxiv_1606_07886.encodeSATAppendixG_literal`: literal `main.tex:1367` variant using
+* `Papers.arxiv_1606_07886.encodeSATAppendixGLiteral`: literal `main.tex:1367` variant using
   `⟨{Start@T₁, I_j@T₂}, {T₂ ≥ T₁ + n}⟩`.
 
 ## Main results
@@ -80,7 +80,7 @@ time bound `n + 1`, and repaired critical patterns
 /-- Literal Appendix G encoding (`main.tex:1367`), using the un-repaired critical patterns
 `⟨{Start@T₁, I_j@T₂}, {T₂ ≥ T₁ + n}⟩` (`useTime := false`, `offset := φ.length`) for
 `j < φ.length`. -/
-@[expose] def encodeSATAppendixG_literal (φ : CNF ℕ) : GroundPTSInstance :=
+@[expose] def encodeSATAppendixGLiteral (φ : CNF ℕ) : GroundPTSInstance :=
   let base := encodeSATAppendixG φ
   { base with
     crit := (List.range φ.length).map fun j =>
@@ -187,28 +187,28 @@ theorem appendixG_literal_crit_counterexample :
     let φ_taut : CNF ℕ := [[(0, true), (0, false)], [(0, true), (0, false)]]
     let φ_unsat : CNF ℕ := [[(0, true)], [(0, false)]]
     (φ_taut.Satisfiable ∧
-      (encodeSATAppendixG_literal φ_taut).isValid = true ∧
+      (encodeSATAppendixGLiteral φ_taut).isValid = true ∧
       ∀ k ≥ 2, ¬ TimeBoundedRealizable k
-        (encodeSATAppendixG_literal φ_taut).toTimedMSR
-        (encodeSATAppendixG_literal φ_taut).toCriticalSpec
-        (encodeSATAppendixG_literal φ_taut).toInitConfig) ∧
+        (encodeSATAppendixGLiteral φ_taut).toTimedMSR
+        (encodeSATAppendixGLiteral φ_taut).toCriticalSpec
+        (encodeSATAppendixGLiteral φ_taut).toInitConfig) ∧
     (¬ φ_unsat.Satisfiable ∧
-      (encodeSATAppendixG_literal φ_unsat).isValid = true ∧
+      (encodeSATAppendixGLiteral φ_unsat).isValid = true ∧
       Realizable
-        (encodeSATAppendixG_literal φ_unsat).toTimedMSR
-        (encodeSATAppendixG_literal φ_unsat).toCriticalSpec
-        (encodeSATAppendixG_literal φ_unsat).toInitConfig ∧
+        (encodeSATAppendixGLiteral φ_unsat).toTimedMSR
+        (encodeSATAppendixGLiteral φ_unsat).toCriticalSpec
+        (encodeSATAppendixGLiteral φ_unsat).toInitConfig ∧
       ∀ k : ℕ, TimeBoundedRealizable k
-        (encodeSATAppendixG_literal φ_unsat).toTimedMSR
-        (encodeSATAppendixG_literal φ_unsat).toCriticalSpec
-        (encodeSATAppendixG_literal φ_unsat).toInitConfig) := by
+        (encodeSATAppendixGLiteral φ_unsat).toTimedMSR
+        (encodeSATAppendixGLiteral φ_unsat).toCriticalSpec
+        (encodeSATAppendixGLiteral φ_unsat).toInitConfig) := by
   dsimp only
   let φ_taut : CNF ℕ := [[(0, true), (0, false)], [(0, true), (0, false)]]
   let φ_unsat : CNF ℕ := [[(0, true)], [(0, false)]]
-  have hisValid_lit : ∀ φ : CNF ℕ, (encodeSATAppendixG_literal φ).isValid = true := by
+  have hisValid_lit : ∀ φ : CNF ℕ, (encodeSATAppendixGLiteral φ).isValid = true := by
     intro φ
     rw [GroundPTSInstance.isValid_iff]
-    simp only [encodeSATAppendixG_literal, encodeSATAppendixG]
+    simp only [encodeSATAppendixGLiteral, encodeSATAppendixG]
     refine ⟨?_, ?_, ?_⟩
     · intro pt hpt
       simp only [List.mem_cons, List.mem_map, List.mem_range] at hpt
@@ -273,12 +273,12 @@ theorem appendixG_literal_crit_counterexample :
       · intro gc hgc; simp only [List.mem_singleton] at hgc; subst hgc
         dsimp only
         exact ⟨Or.inr ⟨by omega, by omega⟩, by simp, by simp, by omega⟩
-  have hval_taut : (encodeSATAppendixG_literal φ_taut).isValid = true := hisValid_lit φ_taut
-  have hval_unsat : (encodeSATAppendixG_literal φ_unsat).isValid = true := hisValid_lit φ_unsat
+  have hval_taut : (encodeSATAppendixGLiteral φ_taut).isValid = true := hisValid_lit φ_taut
+  have hval_unsat : (encodeSATAppendixGLiteral φ_unsat).isValid = true := hisValid_lit φ_unsat
   refine ⟨⟨⟨fun _ => true, by decide⟩, hval_taut, ?_⟩, ⟨?_, hval_unsat, ?_⟩⟩
   · -- False negative on `φ_taut`: every lazy trace with `k ≥ 2` ticks hits `I_1@2`!
     intro k hk ⟨L, P, hPlazy, hcomp, hticks⟩
-    let inst := encodeSATAppendixG_literal φ_taut
+    let inst := encodeSATAppendixGLiteral φ_taut
     let mkF (p t : ℕ) (hp : p ≤ inst.numPreds) :
         TimestampedFact (GroundFact (GroundSig inst.numPreds)) :=
       ⟨groundFactMk inst.numPreds ⟨p, Nat.lt_succ_of_le hp⟩, t⟩
@@ -290,7 +290,7 @@ theorem appendixG_literal_crit_counterexample :
       rw [hb]; rfl
     have hgtL : 2 ≤ (P.cfg (Fin.last L)).globalTime := by
       have h := P.last_globalTime_eq
-      have hinit : (encodeSATAppendixG_literal φ_taut).toInitConfig.globalTime = 0 := rfl
+      have hinit : (encodeSATAppendixGLiteral φ_taut).toInitConfig.globalTime = 0 := rfl
       omega
     have hgt0 : (P.cfg 0).globalTime = 0 := by rw [P.start_eq]; rfl
     have hrule_val : ∀ r ∈ inst.rules, r.isValid inst.numPreds inst.Dmax = true :=
@@ -326,7 +326,7 @@ theorem appendixG_literal_crit_counterexample :
             (P.cfg i1.castSucc).globalTime + 1 := by rw [htick]; rfl
         rw [hi1_cast] at heq ⊢
         exact ⟨by omega, hno⟩
-    -- Static rule summary for `encodeSATAppendixG_literal φ_taut`.
+    -- Static rule summary for `encodeSATAppendixGLiteral φ_taut`.
     have hrules_all : ∀ r ∈ inst.rules,
         (∀ cd ∈ r.created, 1 ≤ cd.2) ∧ 1 ∉ r.consumed ∧ 3 ∉ r.consumed ∧ 4 ∉ r.consumed ∧
         (r.consumed = [14] → (r.preserved = [4] ∨ r.preserved = [3]) ∧ r.created = [(15, 1)] ∧
@@ -336,7 +336,7 @@ theorem appendixG_literal_crit_counterexample :
         (r.consumed ≠ [2] → 2 ∉ r.consumed) := by
       intro r hr
       have hvt : φ_taut.vars = [0, 0, 0, 0] := rfl
-      simp only [inst, encodeSATAppendixG_literal, encodeSATAppendixG, hvt, φ_taut,
+      simp only [inst, encodeSATAppendixGLiteral, encodeSATAppendixG, hvt, φ_taut,
         List.length_cons, List.length_nil, List.mem_append, List.mem_flatMap, List.mem_range,
         List.mem_map, List.zipIdx_cons, List.zipIdx_nil, List.mem_cons, List.not_mem_nil,
         or_false] at hr
@@ -484,7 +484,7 @@ theorem appendixG_literal_crit_counterexample :
               rcases hpr_cases with hp4 | hp3
               · have hmem4 : mkF 4 (τ 2) (by decide) ∈ (P.cfg ⟨m, by omega⟩).body := by
                   rw [hbody1]
-                  have h4le : 4 ≤ (encodeSATAppendixG_literal
+                  have h4le : 4 ≤ (encodeSATAppendixGLiteral
                       [[(0, true), (0, false)], [(0, true), (0, false)]]).numPreds := by decide
                   have hpr_eq : InstantaneousRule.instPre σ τ
                       (r.toInstRule _ _ hr_val).preserved = [mkF 4 (τ 2) (by decide)] := by
@@ -495,7 +495,7 @@ theorem appendixG_literal_crit_counterexample :
                 exact hval_ge1 m (by omega) _ hmem4 (Or.inr rfl)
               · have hmem3 : mkF 3 (τ 2) (by decide) ∈ (P.cfg ⟨m, by omega⟩).body := by
                   rw [hbody1]
-                  have h3le : 3 ≤ (encodeSATAppendixG_literal
+                  have h3le : 3 ≤ (encodeSATAppendixGLiteral
                       [[(0, true), (0, false)], [(0, true), (0, false)]]).numPreds := by decide
                   have hpr_eq : InstantaneousRule.instPre σ τ
                       (r.toInstRule _ _ hr_val).preserved = [mkF 3 (τ 2) (by decide)] := by
@@ -507,7 +507,7 @@ theorem appendixG_literal_crit_counterexample :
             have hmem15 : mkF 15 ((P.cfg ⟨m, by omega⟩).globalTime + 1) (by decide) ∈
                 (P.cfg ⟨m + 1, Nat.lt_succ_of_le hm⟩).body := by
               rw [hbody2]
-              have h15le : 15 ≤ (encodeSATAppendixG_literal
+              have h15le : 15 ≤ (encodeSATAppendixGLiteral
                   [[(0, true), (0, false)], [(0, true), (0, false)]]).numPreds := by decide
               have hcr_eq : InstantaneousRule.instCreated σ (P.cfg ⟨m, by omega⟩).globalTime
                   (r.toInstRule _ _ hr_val).created =
@@ -520,7 +520,7 @@ theorem appendixG_literal_crit_counterexample :
                 guard := [{ lhs := 2, rhs := 1, op := .geAdd, offset := 2 }] }
             have hpat_mem : pat ∈ inst.crit := by
               have hvt : φ_taut.vars = [0, 0, 0, 0] := rfl
-              simp only [pat, inst, encodeSATAppendixG_literal, encodeSATAppendixG, hvt, φ_taut,
+              simp only [pat, inst, encodeSATAppendixGLiteral, encodeSATAppendixG, hvt, φ_taut,
                 List.length_cons, List.length_nil, List.mem_map, List.mem_range]
               exact ⟨1, by omega, by simp⟩
             have hpat_val := hcrit_val pat hpat_mem
@@ -594,7 +594,7 @@ theorem appendixG_literal_crit_counterexample :
               rcases (hrules_all r hr_mem).2.2.2.2.2.2.1 hc2 with hcr3 | hcr4
               · left
                 rw [hbody2]
-                have h3le : 3 ≤ (encodeSATAppendixG_literal
+                have h3le : 3 ≤ (encodeSATAppendixGLiteral
                     [[(0, true), (0, false)], [(0, true), (0, false)]]).numPreds := by decide
                 have hcr_eq : InstantaneousRule.instCreated σ (P.cfg ⟨m, by omega⟩).globalTime
                     (r.toInstRule _ _ hr_val).created = [mkF 3 1 (by decide)] := by
@@ -602,7 +602,7 @@ theorem appendixG_literal_crit_counterexample :
                 rw [hcr_eq]; simp
               · right
                 rw [hbody2]
-                have h4le : 4 ≤ (encodeSATAppendixG_literal
+                have h4le : 4 ≤ (encodeSATAppendixGLiteral
                     [[(0, true), (0, false)], [(0, true), (0, false)]]).numPreds := by decide
                 have hcr_eq : InstantaneousRule.instCreated σ (P.cfg ⟨m, by omega⟩).globalTime
                     (r.toInstRule _ _ hr_val).created = [mkF 4 1 (by decide)] := by
@@ -622,7 +622,7 @@ theorem appendixG_literal_crit_counterexample :
                 guard := [TimeConstraint.ge 0 1] }
             have hr2_mem : r2 ∈ inst.rules := by
               have hvt : φ_taut.vars = [0, 0, 0, 0] := rfl
-              simp only [r2, inst, encodeSATAppendixG_literal, encodeSATAppendixG, hvt, φ_taut,
+              simp only [r2, inst, encodeSATAppendixGLiteral, encodeSATAppendixG, hvt, φ_taut,
                 List.length_cons, List.length_nil, List.mem_append, List.mem_flatMap,
                 List.mem_range, List.mem_cons, List.not_mem_nil, or_false]
               left; exact ⟨0, by omega, Or.inl rfl⟩
@@ -677,7 +677,7 @@ theorem appendixG_literal_crit_counterexample :
             guard := [TimeConstraint.ge 0 1, TimeConstraint.ge 0 2] }
         have hrc_mem : rc ∈ inst.rules := by
           have hvt : φ_taut.vars = [0, 0, 0, 0] := rfl
-          simp only [rc, inst, encodeSATAppendixG_literal, encodeSATAppendixG, hvt, φ_taut,
+          simp only [rc, inst, encodeSATAppendixGLiteral, encodeSATAppendixG, hvt, φ_taut,
             List.length_cons, List.length_nil, List.mem_append, List.mem_flatMap, List.mem_map,
             List.zipIdx_cons, List.zipIdx_nil, List.mem_cons, List.not_mem_nil, or_false]
           right
@@ -690,7 +690,7 @@ theorem appendixG_literal_crit_counterexample :
             guard := [TimeConstraint.ge 0 1, TimeConstraint.ge 0 2] }
         have hrc_mem : rc ∈ inst.rules := by
           have hvt : φ_taut.vars = [0, 0, 0, 0] := rfl
-          simp only [rc, inst, encodeSATAppendixG_literal, encodeSATAppendixG, hvt, φ_taut,
+          simp only [rc, inst, encodeSATAppendixGLiteral, encodeSATAppendixG, hvt, φ_taut,
             List.length_cons, List.length_nil, List.mem_append, List.mem_flatMap, List.mem_map,
             List.zipIdx_cons, List.zipIdx_nil, List.mem_cons, List.not_mem_nil, or_false]
           right
@@ -702,7 +702,7 @@ theorem appendixG_literal_crit_counterexample :
     rintro ⟨σ, hσ⟩
     cases h : σ 0 <;> simp [CNF.eval, Clause.eval, Literal.eval, h] at hσ
   · -- False positive on `φ_unsat`: both `Realizable` and `∀ k, TimeBoundedRealizable k`!
-    let inst := encodeSATAppendixG_literal φ_unsat
+    let inst := encodeSATAppendixGLiteral φ_unsat
     let mkF (p t : ℕ) (hp : p ≤ inst.numPreds) :
         TimestampedFact (GroundFact (GroundSig inst.numPreds)) :=
       ⟨groundFactMk inst.numPreds ⟨p, Nat.lt_succ_of_le hp⟩, t⟩
@@ -720,13 +720,13 @@ theorem appendixG_literal_crit_counterexample :
       { consumed := [5], preserved := [], created := [(6, 1)], guard := [TimeConstraint.ge 0 1] }
     have hr0_mem : r0 ∈ inst.rules := by
       have hvu : φ_unsat.vars = [0, 0] := rfl
-      simp only [r0, inst, encodeSATAppendixG_literal, encodeSATAppendixG, hvu, φ_unsat,
+      simp only [r0, inst, encodeSATAppendixGLiteral, encodeSATAppendixG, hvu, φ_unsat,
         List.length_cons, List.length_nil, List.mem_append, List.mem_flatMap, List.mem_range,
         List.mem_cons, List.not_mem_nil, or_false]
       left; exact ⟨0, by omega, Or.inl rfl⟩
     have hr1_mem : r1 ∈ inst.rules := by
       have hvu : φ_unsat.vars = [0, 0] := rfl
-      simp only [r1, inst, encodeSATAppendixG_literal, encodeSATAppendixG, hvu, φ_unsat,
+      simp only [r1, inst, encodeSATAppendixGLiteral, encodeSATAppendixG, hvu, φ_unsat,
         List.length_cons, List.length_nil, List.mem_append, List.mem_flatMap, List.mem_range,
         List.mem_cons, List.not_mem_nil, or_false]
       left; exact ⟨1, by omega, Or.inl rfl⟩
@@ -754,7 +754,7 @@ theorem appendixG_literal_crit_counterexample :
       have hr_cases : r.consumed = [2] ∨ r.consumed = [5] ∨
           (r.consumed = [8] ∧ r.preserved = [4]) ∨ r.consumed = [9] := by
         have hvu : φ_unsat.vars = [0, 0] := rfl
-        simp only [inst, encodeSATAppendixG_literal, encodeSATAppendixG, hvu, φ_unsat,
+        simp only [inst, encodeSATAppendixGLiteral, encodeSATAppendixG, hvu, φ_unsat,
           List.length_cons, List.length_nil, List.mem_append, List.mem_flatMap, List.mem_range,
           List.mem_map, List.zipIdx_cons, List.zipIdx_nil, List.mem_cons, List.not_mem_nil,
           or_false] at hr_mem
@@ -844,7 +844,7 @@ theorem appendixG_literal_crit_counterexample :
           pat = ⟨false, [1, 8], [{ lhs := 2, rhs := 1, op := .geAdd, offset := 2 }]⟩ ∨
           pat = ⟨false, [1, 9], [{ lhs := 2, rhs := 1, op := .geAdd, offset := 2 }]⟩ := by
         have hvu : φ_unsat.vars = [0, 0] := rfl
-        simp only [inst, encodeSATAppendixG_literal, encodeSATAppendixG, hvu, φ_unsat,
+        simp only [inst, encodeSATAppendixGLiteral, encodeSATAppendixG, hvu, φ_unsat,
           List.length_cons, List.length_nil, List.mem_map, List.mem_range] at hpat_mem
         rcases hpat_mem with ⟨j, hj, rfl⟩
         have hj' : j = 0 ∨ j = 1 := by omega

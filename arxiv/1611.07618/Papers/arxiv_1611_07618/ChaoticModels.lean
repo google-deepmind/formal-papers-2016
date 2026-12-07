@@ -32,18 +32,21 @@ and Bo Wang, *On the study of stochastic fractional-order differential equation 
   forcing $f \equiv c, \sigma \equiv 0$.
 * **Stochastic fractional-order Newton–Leipnik and Lorenz systems**: vector fields
   `newtonLeipnikDrift`, `newtonLeipnikNoise`, `lorenzDrift`, and `lorenzNoise` on
-  `EuclideanSpace ℝ (Fin 3)`, matrix-vector factorizations via $3 \times 3$ matrices, and
-  benchmark parameters.
+  `EuclideanSpace ℝ (Fin 3)`, diagonal 3-component diffusion operators `diagOpFin3`,
+  `newtonLeipnikNoiseOp`, and `lorenzNoiseOp`, matrix-vector factorizations via $3 \times 3$
+  matrices, and benchmark parameters.
 * **Global unboundedness, non-Lipschitzness, and $\mu^2$-scaling counterexamples**: formal
   verification (`errata_section_4_unbounded_quadratic_counterexample`) that the un-clamped
   Newton–Leipnik and Lorenz vector fields are neither globally bounded nor globally Lipschitz on
-  $\mathbb{R}^3$, and that at $\mu = 2$ the quadratic noise variance scales as
-  $\mu^2 = 4 > 2 = \mu$.
+  $\mathbb{R}^3$, and that the quadratic noise variance scales as $\mu^2$ (refuting both $\mu$ at
+  $\mu = 2$ and $3\mu$ at $\mu = 4$ in Eqs. (4.7) and (4.10)).
 * **Ball-clamped `(A1)` and `(A2)` admissibility**: radial ball retraction
   `ProbabilityTheory.clampBall` is globally $1$-Lipschitz on any real inner product space
   (`norm_clampBall_sub_le`), yielding explicit global Carathéodory, mean-square growth, and
-  mean-square Lipschitz admissibility (`newtonLeipnik_ballClamped_admissible`,
-  `lorenz_ballClamped_admissible`) for every ball radius $R > 0$.
+  mean-square Lipschitz admissibility for both the 3-component cylindrical diffusion operators
+  (`newtonLeipnik_ballClamped_admissible`, `lorenz_ballClamped_admissible`) and the scalar-noise
+  reduction (`newtonLeipnik_ballClamped_scalar_admissible`,
+  `lorenz_ballClamped_scalar_admissible`) for every ball radius $R > 0$.
 
 ## Main declarations
 
@@ -51,14 +54,17 @@ and Bo Wang, *On the study of stochastic fractional-order differential equation 
   `adamsPredictorStep`, `adamsCorrectorStep`, `sum_adamsPredictorWeight`,
   `one_add_sum_adamsCorrectorWeight`, `adamsPredictorStep_const_zero_noise`,
   `adamsCorrectorStep_const_zero_noise`
-* `Papers.arxiv_1611_07618.newtonLeipnikDrift`, `newtonLeipnikNoise`, `newtonLeipnikA`,
-  `newtonLeipnikB`, `newtonLeipnikC`, `newtonLeipnikD`, `newtonLeipnikDrift_eq_matrix_mulVec`,
-  `newtonLeipnikNoise_eq_matrix_mulVec`
-* `Papers.arxiv_1611_07618.lorenzDrift`, `lorenzNoise`, `lorenzA`, `lorenzB`,
-  `lorenzDrift_eq_matrix_mulVec`, `lorenzNoise_eq_matrix_mulVec`
+* `Papers.arxiv_1611_07618.diagOpFin3`, `newtonLeipnikDrift`, `newtonLeipnikNoise`,
+  `newtonLeipnikNoiseOp`, `newtonLeipnikA`, `newtonLeipnikB`, `newtonLeipnikC`, `newtonLeipnikD`,
+  `newtonLeipnikDrift_eq_matrix_mulVec`, `newtonLeipnikNoise_eq_matrix_mulVec`,
+  `newtonLeipnikNoiseOp_eq_matrix_mulVec`
+* `Papers.arxiv_1611_07618.lorenzDrift`, `lorenzNoise`, `lorenzNoiseOp`, `lorenzA`, `lorenzB`,
+  `lorenzDrift_eq_matrix_mulVec`, `lorenzNoise_eq_matrix_mulVec`,
+  `lorenzNoiseOp_eq_matrix_mulVec`
 * `Papers.arxiv_1611_07618.errata_section_4_unbounded_quadratic_counterexample`,
   `norm_clampBall_sub_le`, `newtonLeipnik_ballClamped_admissible`,
-  `lorenz_ballClamped_admissible`
+  `newtonLeipnik_ballClamped_scalar_admissible`, `lorenz_ballClamped_admissible`,
+  `lorenz_ballClamped_scalar_admissible`
 
 ## Source correspondence
 
@@ -67,14 +73,16 @@ and Bo Wang, *On the study of stochastic fractional-order differential equation 
   `sum_adamsPredictorWeight`, `one_add_sum_adamsCorrectorWeight`,
   `adamsPredictorStep_const_zero_noise`, `adamsCorrectorStep_const_zero_noise`.
 * Section 4.1, Eqs. (4.5)–(4.7) (`SFOCS.tex`, lines 366–432): `newtonLeipnikDrift`,
-  `newtonLeipnikNoise`, `newtonLeipnikA`, `newtonLeipnikB`, `newtonLeipnikC`, `newtonLeipnikD`,
-  `newtonLeipnikDrift_eq_matrix_mulVec`, `newtonLeipnikNoise_eq_matrix_mulVec`,
+  `newtonLeipnikNoise`, `newtonLeipnikNoiseOp`, `newtonLeipnikA`, `newtonLeipnikB`,
+  `newtonLeipnikC`, `newtonLeipnikD`, `newtonLeipnikDrift_eq_matrix_mulVec`,
+  `newtonLeipnikNoise_eq_matrix_mulVec`, `newtonLeipnikNoiseOp_eq_matrix_mulVec`,
   `newtonLeipnikBetaBenchmark`, `newtonLeipnikRhoBenchmark`, `newtonLeipnikInitBenchmark`,
-  `newtonLeipnik_ballClamped_admissible`.
+  `newtonLeipnik_ballClamped_admissible`, `newtonLeipnik_ballClamped_scalar_admissible`.
 * Section 4.2, Eqs. (4.8)–(4.10) (`SFOCS.tex`, lines 453–520): `lorenzDrift`, `lorenzNoise`,
-  `lorenzA`, `lorenzB`, `lorenzDrift_eq_matrix_mulVec`, `lorenzNoise_eq_matrix_mulVec`,
-  `lorenzABenchmark`, `lorenzBBenchmark`, `lorenzCBenchmark`, `lorenzInitBenchmark`,
-  `lorenz_ballClamped_admissible`.
+  `lorenzNoiseOp`, `lorenzA`, `lorenzB`, `lorenzDrift_eq_matrix_mulVec`,
+  `lorenzNoise_eq_matrix_mulVec`, `lorenzNoiseOp_eq_matrix_mulVec`, `lorenzABenchmark`,
+  `lorenzBBenchmark`, `lorenzCBenchmark`, `lorenzInitBenchmark`,
+  `lorenz_ballClamped_admissible`, `lorenz_ballClamped_scalar_admissible`.
 
 ## Formalization notes
 
@@ -86,14 +94,15 @@ and Bo Wang, *On the study of stochastic fractional-order differential equation 
   `ProbabilityTheory.clampBall` restores global `(A1)` and `(A2)` bounds for every radius $R > 0$
   (`newtonLeipnik_ballClamped_admissible`, `lorenz_ballClamped_admissible`). Second, in Eqs. (4.7)
   and (4.10), the scalar noise intensity $\mu$ is factored out of $\|\sigma(x) - \sigma(y)\|^2$
-  without squaring, yielding $3\mu$ instead of a multiple of $\mu^2$ (for $\mu = 2$,
-  $\mu^2 = 4 > 2 = \mu$). Third, in Eq. (4.6) (`SFOCS.tex`, line 399), entry $(3, 1)$ of $B$ is
-  printed as $5$ rather than $-5$ to match $-5 x y$ in Eq. (4.5) (line 374). Fourth, in Eq. (4.3)
-  (`SFOCS.tex`, line 353), the interior weight for $1 \le j \le n$ prints $-(n - j)^{\alpha + 1}$
-  instead of $+(n - j)^{\alpha + 1}$ (`one_add_sum_adamsCorrectorWeight`).
+  without squaring, yielding $3\mu$ instead of a multiple of $\mu^2$ (refuted at $\mu = 2$ via
+  $\mu = 2 < 4 = \mu^2$ and at $\mu = 4$ via $3\mu = 12 < 16 = \mu^2$). Third, in Eq. (4.6)
+  (`SFOCS.tex`, line 399), entry $(3, 1)$ of $B$ is printed as $5$ rather than $-5$ to match
+  $-5 x y$ in Eq. (4.5) (line 374). Fourth, in Eq. (4.3) (`SFOCS.tex`, line 353), the interior
+  weight for $1 \le j \le n$ prints $-(n - j)^{\alpha + 1}$ instead of $+(n - j)^{\alpha + 1}$
+  (`one_add_sum_adamsCorrectorWeight`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped BigOperators ENNReal NNReal Topology InnerProductSpace
@@ -109,7 +118,7 @@ def equidistantGrid (h : ℝ) (j : ℕ) : ℝ :=
   (j : ℝ) * h
 
 /-- Definitional unfolding of `equidistantGrid`. -/
-theorem equidistantGrid_def (h : ℝ) (j : ℕ) : equidistantGrid h j = (j : ℝ) * h := rfl
+theorem equidistantGrid_def (h : ℝ) (j : ℕ) : equidistantGrid h j = (j : ℝ) * h := by rfl
 
 /-- At index $0$, the equidistant grid node is $t_0 = 0$. -/
 @[simp, grind =]
@@ -153,7 +162,7 @@ noncomputable def adamsPredictorWeight (α h : ℝ) (j n : ℕ) : ℝ :=
 /-- Definitional unfolding of `adamsPredictorWeight`. -/
 theorem adamsPredictorWeight_def (α h : ℝ) (j n : ℕ) :
     adamsPredictorWeight α h j n =
-      (h ^ α / α) * (((n + 1 - j : ℕ) : ℝ) ^ α - ((n - j : ℕ) : ℝ) ^ α) := rfl
+      (h ^ α / α) * (((n + 1 - j : ℕ) : ℝ) ^ α - ((n - j : ℕ) : ℝ) ^ α) := by rfl
 
 /-- Evaluation of `adamsCorrectorWeight` at $j = 0$. -/
 theorem adamsCorrectorWeight_zero (α : ℝ) (n : ℕ) :
@@ -286,6 +295,35 @@ theorem adamsCorrectorStep_const_zero_noise {E : Type*} [NormedAddCommGroup E] [
 
 end AdamsPredictorCorrector
 
+private lemma norm_sq_fin3 (x : EuclideanSpace ℝ (Fin 3)) :
+    ‖x‖ ^ 2 = x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 := by
+  rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
+  simp [Real.norm_eq_abs, sq_abs, add_assoc]
+
+private lemma abs_coord_le_norm_fin3 (x : EuclideanSpace ℝ (Fin 3)) (i : Fin 3) :
+    |x i| ≤ ‖x‖ := by
+  have hsq : (x i) ^ 2 ≤ ‖x‖ ^ 2 := by
+    rw [norm_sq_fin3]
+    fin_cases i
+    · change x 0 ^ 2 ≤ x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2
+      nlinarith [sq_nonneg (x 0), sq_nonneg (x 1), sq_nonneg (x 2)]
+    · change x 1 ^ 2 ≤ x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2
+      nlinarith [sq_nonneg (x 0), sq_nonneg (x 1), sq_nonneg (x 2)]
+    · change x 2 ^ 2 ≤ x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2
+      nlinarith [sq_nonneg (x 0), sq_nonneg (x 1), sq_nonneg (x 2)]
+  nlinarith [sq_abs (x i), abs_nonneg (x i), norm_nonneg x]
+
+private lemma continuous_toLp_fin3 {f₀ f₁ f₂ : EuclideanSpace ℝ (Fin 3) → ℝ}
+    (h₀ : Continuous f₀) (h₁ : Continuous f₁) (h₂ : Continuous f₂) :
+    Continuous fun x : EuclideanSpace ℝ (Fin 3) ↦ WithLp.toLp 2 ![f₀ x, f₁ x, f₂ x] := by
+  have heq : (fun x : EuclideanSpace ℝ (Fin 3) ↦ WithLp.toLp 2 ![f₀ x, f₁ x, f₂ x]) =
+      fun x ↦ f₀ x • EuclideanSpace.single 0 1 + f₁ x • EuclideanSpace.single 1 1 +
+        f₂ x • EuclideanSpace.single 2 1 := by
+    ext x i; fin_cases i <;> simp [EuclideanSpace.single]
+  rw [heq]
+  exact ((h₀.smul continuous_const).add (h₁.smul continuous_const)).add
+    (h₂.smul continuous_const)
+
 /-! ### Stochastic fractional-order Newton–Leipnik and Lorenz systems -/
 
 section ChaoticVectorFields
@@ -410,36 +448,129 @@ def lorenzCBenchmark : ℝ := 28
 noncomputable def lorenzInitBenchmark : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![1 / 10, 1 / 10, 1 / 10]
 
+/-- Diagonal linear operator on $\mathbb{R}^3$ sending
+$\mathbf{u} \mapsto (v_0 u_0, v_1 u_1, v_2 u_2)$, representing the $3$-component diagonal
+diffusion matrices in Eqs. (4.6) and (4.9). -/
+noncomputable def diagOpFin3 (v : EuclideanSpace ℝ (Fin 3)) :
+    EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) where
+  toFun u := WithLp.toLp 2 ![v 0 * u 0, v 1 * u 1, v 2 * u 2]
+  map_add' x y := by ext i; fin_cases i <;> simp <;> ring
+  map_smul' c x := by ext i; fin_cases i <;> simp <;> ring
+  cont := by
+    have hc (i : Fin 3) : Continuous fun u : EuclideanSpace ℝ (Fin 3) ↦ u i :=
+      (EuclideanSpace.proj i).continuous
+    exact continuous_toLp_fin3
+      (continuous_const.mul (hc 0)) (continuous_const.mul (hc 1)) (continuous_const.mul (hc 2))
+
+/-- Coordinate evaluation of `diagOpFin3`. -/
+@[simp, grind =]
+theorem diagOpFin3_apply (v u : EuclideanSpace ℝ (Fin 3)) (i : Fin 3) :
+    diagOpFin3 v u i = v i * u i := by
+  fin_cases i <;> rfl
+
+/-- Linearity of `diagOpFin3` in the diagonal weight vector with respect to subtraction. -/
+theorem diagOpFin3_sub (v w : EuclideanSpace ℝ (Fin 3)) :
+    diagOpFin3 v - diagOpFin3 w = diagOpFin3 (v - w) := by
+  ext u i; simp [sub_mul]
+
+/-- Matrix representation $\mathrm{diag}(v) u = (\sum_{i=0}^2 v_i D_i) u$. -/
+theorem diagOpFin3_eq_matrix_mulVec (v u : EuclideanSpace ℝ (Fin 3)) :
+    diagOpFin3 v u = WithLp.toLp 2 ((∑ i : Fin 3, (v i) • newtonLeipnikD i).mulVec u.ofLp) := by
+  ext i
+  fin_cases i <;>
+    simp [diagOpFin3, newtonLeipnikD, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+
+private lemma opNorm_diagOpFin3_le (v : EuclideanSpace ℝ (Fin 3)) : ‖diagOpFin3 v‖ ≤ ‖v‖ := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg v) fun u ↦ ?_
+  have hsq : ‖diagOpFin3 v u‖ ^ 2 ≤ (‖v‖ * ‖u‖) ^ 2 := by
+    rw [norm_sq_fin3]
+    simp only [diagOpFin3_apply, mul_pow]
+    rw [norm_sq_fin3, norm_sq_fin3]
+    nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2),
+      sq_nonneg (u 0), sq_nonneg (u 1), sq_nonneg (u 2)]
+  nlinarith [norm_nonneg (diagOpFin3 v u), mul_nonneg (norm_nonneg v) (norm_nonneg u)]
+
+/-- Continuity of `diagOpFin3` as a map into bounded linear operators on $\mathbb{R}^3$. -/
+theorem continuous_diagOpFin3 : Continuous diagOpFin3 :=
+  Metric.continuous_iff.mpr fun v ε hε ↦ ⟨ε, hε, fun w hw ↦ by
+    rw [dist_eq_norm, diagOpFin3_sub]
+    exact (opNorm_diagOpFin3_le (w - v)).trans_lt (by simpa [dist_eq_norm] using hw)⟩
+
+/-- Exact Hilbert–Schmidt norm squared of `diagOpFin3 v`:
+$\|\mathrm{diag}(v)\|_{\mathrm{HS}}^2 = \|v\|^2$. -/
+theorem hilbertSchmidtNorm_sq_diagOpFin3 (v : EuclideanSpace ℝ (Fin 3)) :
+    (diagOpFin3 v).hilbertSchmidtNorm ^ 2 = ‖v‖ ^ 2 := by
+  let b := (EuclideanSpace.basisFun (Fin 3) ℝ).toHilbertBasis
+  have hhs : (diagOpFin3 v).IsHilbertSchmidt :=
+    ContinuousLinearMap.isHilbertSchmidt_of_finiteDimensional (diagOpFin3 v)
+  rw [← hhs.tsum_norm_sq_apply b, tsum_fintype, Fin.sum_univ_three]
+  have hcol (i : Fin 3) : ‖diagOpFin3 v (b i)‖ ^ 2 = v i ^ 2 := by
+    have hb : b i = EuclideanSpace.single i (1 : ℝ) := by
+      simp [b, EuclideanSpace.basisFun_apply]
+    rw [hb, norm_sq_fin3]
+    fin_cases i <;> simp [diagOpFin3, EuclideanSpace.single]
+  rw [hcol 0, hcol 1, hcol 2, norm_sq_fin3]
+
+/-- Three-component cylindrical diffusion operator
+$\sigma(\mathbf{x}) = \sum_{i=0}^2 (\mu x_i) D_i$ of the stochastic fractional-order
+Newton–Leipnik system (Eq. (4.6)). -/
+noncomputable def newtonLeipnikNoiseOp (μ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
+    EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
+  diagOpFin3 (newtonLeipnikNoise μ x)
+
+/-- Three-component cylindrical diffusion operator
+$\sigma(\mathbf{x}) = \sum_{i=0}^2 (\mu x_i^2) D_i$ of the stochastic fractional-order Lorenz
+system (Eq. (4.9)). -/
+noncomputable def lorenzNoiseOp (μ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
+    EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
+  diagOpFin3 (lorenzNoise μ x)
+
+/-- Matrix-vector factorization
+$\sigma(\mathbf{x})\mathbf{u} = (\sum_{i=0}^2 \mu x_i D_i)\mathbf{u}$
+for the cylindrical Newton–Leipnik diffusion operator (Eq. (4.6)). -/
+theorem newtonLeipnikNoiseOp_eq_matrix_mulVec (μ : ℝ) (x u : EuclideanSpace ℝ (Fin 3)) :
+    newtonLeipnikNoiseOp μ x u =
+      WithLp.toLp 2 ((∑ i : Fin 3, (μ * x i) • newtonLeipnikD i).mulVec u.ofLp) := by
+  ext i
+  fin_cases i <;>
+    simp [newtonLeipnikNoiseOp, newtonLeipnikNoise, diagOpFin3, newtonLeipnikD,
+      Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+
+/-- Matrix-vector factorization
+$\sigma(\mathbf{x})\mathbf{u} = (\sum_{i=0}^2 \mu x_i^2 D_i)\mathbf{u}$
+for the cylindrical Lorenz diffusion operator (Eq. (4.9)). -/
+theorem lorenzNoiseOp_eq_matrix_mulVec (μ : ℝ) (x u : EuclideanSpace ℝ (Fin 3)) :
+    lorenzNoiseOp μ x u =
+      WithLp.toLp 2 ((∑ i : Fin 3, (μ * x i ^ 2) • newtonLeipnikD i).mulVec u.ofLp) := by
+  ext i
+  fin_cases i <;>
+    simp [lorenzNoiseOp, lorenzNoise, diagOpFin3, newtonLeipnikD,
+      Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+
+/-- Hilbert–Schmidt norm squared of `newtonLeipnikNoiseOp μ x`. -/
+theorem hilbertSchmidtNorm_sq_newtonLeipnikNoiseOp (μ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
+    (newtonLeipnikNoiseOp μ x).hilbertSchmidtNorm ^ 2 = ‖newtonLeipnikNoise μ x‖ ^ 2 :=
+  hilbertSchmidtNorm_sq_diagOpFin3 _
+
+/-- Hilbert–Schmidt norm squared of `lorenzNoiseOp μ x`. -/
+theorem hilbertSchmidtNorm_sq_lorenzNoiseOp (μ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
+    (lorenzNoiseOp μ x).hilbertSchmidtNorm ^ 2 = ‖lorenzNoise μ x‖ ^ 2 :=
+  hilbertSchmidtNorm_sq_diagOpFin3 _
+
 end ChaoticVectorFields
 
 /-! ### Global unboundedness, non-Lipschitzness, and $\mu^2$-scaling counterexamples -/
 
 section UnboundedQuadraticCounterexample
 
-private lemma norm_sq_fin3 (x : EuclideanSpace ℝ (Fin 3)) :
-    ‖x‖ ^ 2 = x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 := by
-  rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
-  simp [Real.norm_eq_abs, sq_abs, add_assoc]
-
-private lemma abs_coord_le_norm_fin3 (x : EuclideanSpace ℝ (Fin 3)) (i : Fin 3) :
-    |x i| ≤ ‖x‖ := by
-  have hsq : (x i) ^ 2 ≤ ‖x‖ ^ 2 := by
-    rw [norm_sq_fin3]
-    fin_cases i
-    · change x 0 ^ 2 ≤ x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2
-      nlinarith [sq_nonneg (x 0), sq_nonneg (x 1), sq_nonneg (x 2)]
-    · change x 1 ^ 2 ≤ x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2
-      nlinarith [sq_nonneg (x 0), sq_nonneg (x 1), sq_nonneg (x 2)]
-    · change x 2 ^ 2 ≤ x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2
-      nlinarith [sq_nonneg (x 0), sq_nonneg (x 1), sq_nonneg (x 2)]
-  nlinarith [sq_abs (x i), abs_nonneg (x i), norm_nonneg x]
-
 /-- **Counterexample to global `(A1)`/`(A2)` bounds and linear-in-$\mu$ scaling**:
 1. On $\mathbb{R}^3$, `newtonLeipnikDrift` (at benchmark parameters $\beta = 0.4, \rho = 0.175$)
    and `lorenzDrift`, `lorenzNoise` (at $a = 10, b = 8/3, c = 28, \mu = 1$) violate both global
    boundedness and global Lipschitz continuity along $x_R = (R, R, 0)$.
-2. At $\mu = 2$, the quadratic noise variance scales as $\mu^2 = 4 > 2 = \mu$, refuting the
-   linear-in-$\mu$ constants $K_1, K_2$. -/
+2. Quadratic noise variance scales as $\mu^2$, refuting both the linear-in-$\mu$ scaling
+   ($\mu = 2 < 4 = \mu^2$) and the $3\mu$ constants $K_1, K_2$ in Eqs. (4.7) and (4.10)
+   ($3\mu = 12 < 16 = \mu^2$ at $\mu = 4$), for both vector norms and Hilbert–Schmidt operator
+   norms. -/
 theorem errata_section_4_unbounded_quadratic_counterexample :
     (∀ M : ℝ, ∃ x : EuclideanSpace ℝ (Fin 3),
       M < ‖newtonLeipnikDrift newtonLeipnikBetaBenchmark newtonLeipnikRhoBenchmark x‖) ∧
@@ -458,7 +589,14 @@ theorem errata_section_4_unbounded_quadratic_counterexample :
     (let e₀ : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![1, 0, 0];
       (2 : ℝ) * ‖e₀ - 0‖ ^ 2 < ‖newtonLeipnikNoise 2 e₀ - newtonLeipnikNoise 2 0‖ ^ 2 ∧
       (2 : ℝ) * (‖e₀‖ ^ 2 + |((0 : EuclideanSpace ℝ (Fin 3)) 0)| ^ 2) * ‖e₀ - 0‖ ^ 2 <
-        ‖lorenzNoise 2 e₀ - lorenzNoise 2 0‖ ^ 2) := by
+        ‖lorenzNoise 2 e₀ - lorenzNoise 2 0‖ ^ 2 ∧
+      (3 * 4 : ℝ) * ‖e₀ - 0‖ ^ 2 < ‖newtonLeipnikNoise 4 e₀ - newtonLeipnikNoise 4 0‖ ^ 2 ∧
+      (3 * 4 : ℝ) * ‖e₀ - 0‖ ^ 2 <
+        (newtonLeipnikNoiseOp 4 e₀ - newtonLeipnikNoiseOp 4 0).hilbertSchmidtNorm ^ 2 ∧
+      (3 * 4 : ℝ) * (‖e₀‖ ^ 2 + |((0 : EuclideanSpace ℝ (Fin 3)) 0)| ^ 2) * ‖e₀ - 0‖ ^ 2 <
+        ‖lorenzNoise 4 e₀ - lorenzNoise 4 0‖ ^ 2 ∧
+      (3 * 4 : ℝ) * (‖e₀‖ ^ 2 + |((0 : EuclideanSpace ℝ (Fin 3)) 0)| ^ 2) * ‖e₀ - 0‖ ^ 2 <
+        (lorenzNoiseOp 4 e₀ - lorenzNoiseOp 4 0).hilbertSchmidtNorm ^ 2) := by
   let pt : ℝ → EuclideanSpace ℝ (Fin 3) := fun R ↦ WithLp.toLp 2 ![R, R, 0]
   let pt' : ℝ → EuclideanSpace ℝ (Fin 3) := fun R ↦ WithLp.toLp 2 ![R + 1, R, 0]
   have hdiff_norm : ∀ R : ℝ, ‖pt' R - pt R‖ = 1 := fun R ↦ by
@@ -526,13 +664,30 @@ theorem errata_section_4_unbounded_quadratic_counterexample :
   · let e₀ : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![1, 0, 0]
     change (2 : ℝ) * ‖e₀ - 0‖ ^ 2 < ‖newtonLeipnikNoise 2 e₀ - newtonLeipnikNoise 2 0‖ ^ 2 ∧
       (2 : ℝ) * (‖e₀‖ ^ 2 + |((0 : EuclideanSpace ℝ (Fin 3)) 0)| ^ 2) * ‖e₀ - 0‖ ^ 2 <
-        ‖lorenzNoise 2 e₀ - lorenzNoise 2 0‖ ^ 2
+        ‖lorenzNoise 2 e₀ - lorenzNoise 2 0‖ ^ 2 ∧
+      (3 * 4 : ℝ) * ‖e₀ - 0‖ ^ 2 < ‖newtonLeipnikNoise 4 e₀ - newtonLeipnikNoise 4 0‖ ^ 2 ∧
+      (3 * 4 : ℝ) * ‖e₀ - 0‖ ^ 2 <
+        (newtonLeipnikNoiseOp 4 e₀ - newtonLeipnikNoiseOp 4 0).hilbertSchmidtNorm ^ 2 ∧
+      (3 * 4 : ℝ) * (‖e₀‖ ^ 2 + |((0 : EuclideanSpace ℝ (Fin 3)) 0)| ^ 2) * ‖e₀ - 0‖ ^ 2 <
+        ‖lorenzNoise 4 e₀ - lorenzNoise 4 0‖ ^ 2 ∧
+      (3 * 4 : ℝ) * (‖e₀‖ ^ 2 + |((0 : EuclideanSpace ℝ (Fin 3)) 0)| ^ 2) * ‖e₀ - 0‖ ^ 2 <
+        (lorenzNoiseOp 4 e₀ - lorenzNoiseOp 4 0).hilbertSchmidtNorm ^ 2
     have he₀_norm : ‖e₀‖ ^ 2 = 1 := by rw [norm_sq_fin3]; simp [e₀]
-    have hnl_norm : ‖newtonLeipnikNoise 2 e₀ - newtonLeipnikNoise 2 0‖ ^ 2 = 4 := by
+    have hnl2 : ‖newtonLeipnikNoise 2 e₀ - newtonLeipnikNoise 2 0‖ ^ 2 = 4 := by
       rw [norm_sq_fin3]; simp [newtonLeipnikNoise, e₀]; norm_num
-    have hlor_norm : ‖lorenzNoise 2 e₀ - lorenzNoise 2 0‖ ^ 2 = 4 := by
+    have hlor2 : ‖lorenzNoise 2 e₀ - lorenzNoise 2 0‖ ^ 2 = 4 := by
       rw [norm_sq_fin3]; simp [lorenzNoise, e₀]; norm_num
-    simp only [sub_zero, he₀_norm, hnl_norm, hlor_norm, PiLp.zero_apply]
+    have hnl4 : ‖newtonLeipnikNoise 4 e₀ - newtonLeipnikNoise 4 0‖ ^ 2 = 16 := by
+      rw [norm_sq_fin3]; simp [newtonLeipnikNoise, e₀]; norm_num
+    have hlor4 : ‖lorenzNoise 4 e₀ - lorenzNoise 4 0‖ ^ 2 = 16 := by
+      rw [norm_sq_fin3]; simp [lorenzNoise, e₀]; norm_num
+    have hnl4_hs :
+        (newtonLeipnikNoiseOp 4 e₀ - newtonLeipnikNoiseOp 4 0).hilbertSchmidtNorm ^ 2 = 16 := by
+      rw [newtonLeipnikNoiseOp, newtonLeipnikNoiseOp, diagOpFin3_sub,
+        hilbertSchmidtNorm_sq_diagOpFin3, hnl4]
+    have hlor4_hs : (lorenzNoiseOp 4 e₀ - lorenzNoiseOp 4 0).hilbertSchmidtNorm ^ 2 = 16 := by
+      rw [lorenzNoiseOp, lorenzNoiseOp, diagOpFin3_sub, hilbertSchmidtNorm_sq_diagOpFin3, hlor4]
+    simp only [sub_zero, he₀_norm, hnl2, hlor2, hnl4, hlor4, hnl4_hs, hlor4_hs, PiLp.zero_apply]
     norm_num
 
 end UnboundedQuadraticCounterexample
@@ -620,17 +775,6 @@ theorem norm_clampBall_sub_le {H : Type*} [NormedAddCommGroup H] [InnerProductSp
   nlinarith [norm_nonneg (ProbabilityTheory.clampBall r x - ProbabilityTheory.clampBall r y),
     norm_nonneg (x - y)]
 
-private lemma continuous_toLp_fin3 {f₀ f₁ f₂ : EuclideanSpace ℝ (Fin 3) → ℝ}
-    (h₀ : Continuous f₀) (h₁ : Continuous f₁) (h₂ : Continuous f₂) :
-    Continuous fun x : EuclideanSpace ℝ (Fin 3) ↦ WithLp.toLp 2 ![f₀ x, f₁ x, f₂ x] := by
-  have heq : (fun x : EuclideanSpace ℝ (Fin 3) ↦ WithLp.toLp 2 ![f₀ x, f₁ x, f₂ x]) =
-      fun x ↦ f₀ x • EuclideanSpace.single 0 1 + f₁ x • EuclideanSpace.single 1 1 +
-        f₂ x • EuclideanSpace.single 2 1 := by
-    ext x i; fin_cases i <;> simp [EuclideanSpace.single]
-  rw [heq]
-  exact ((h₀.smul continuous_const).add (h₁.smul continuous_const)).add
-    (h₂.smul continuous_const)
-
 private lemma sq_le_of_abs_le {x B : ℝ} (h : |x| ≤ B) : x ^ 2 ≤ B ^ 2 := by
   nlinarith [sq_abs x, abs_nonneg x]
 
@@ -691,6 +835,7 @@ private lemma scalarMomentGrowthBoundOn_of_uniform_sq {Ω H : Type*} {mΩ : Meas
     (hσ : ∀ t ∈ Icc 0 T, Continuous (σ t))
     (hpt : ∀ t ∈ Icc 0 T, ∀ x : H, ‖f t x‖ ^ 2 + ‖σ t x‖ ^ 2 ≤ L) :
     IsScalarMomentGrowthBoundOn P T f σ (fun _ _ ↦ L) := by
+  rw [isScalarMomentGrowthBoundOn_iff]
   intro t ht X hX
   have hf_int : Integrable (fun ω ↦ ‖f t (X ω)‖ ^ 2) P :=
     (integrable_const L).mono'
@@ -714,21 +859,23 @@ private lemma scalar_admissible_of_clampBall {Ω : Type*} {mΩ : MeasurableSpace
     (hgrowth : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ ≤ R → ‖F u‖ ^ 2 + ‖S u‖ ^ 2 ≤ L)
     (hdiff : ∀ u v : EuclideanSpace ℝ (Fin 3), ‖u‖ ≤ R → ‖v‖ ≤ R →
       ‖F u - F v‖ ^ 2 + ‖S u - S v‖ ^ 2 ≤ M * ‖u - v‖ ^ 2) :
-    let fR : ℝ → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) :=
-      fun _ x ↦ F (ProbabilityTheory.clampBall R x)
-    let σR : ℝ → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) :=
-      fun _ x ↦ S (ProbabilityTheory.clampBall R x)
-    IsScalarCaratheodoryPairOn T fR σR ∧
-      IsScalarMomentGrowthBoundOn P T fR σR (fun _ _ ↦ L) ∧
-      IsScalarMomentDiffBoundOn P T fR σR (fun _ u ↦ M * u) := by
-  dsimp only
+    IsScalarCaratheodoryPairOn T
+        (fun _ x ↦ F (ProbabilityTheory.clampBall R x))
+        (fun _ x ↦ S (ProbabilityTheory.clampBall R x)) ∧
+      IsScalarMomentGrowthBoundOn P T
+        (fun _ x ↦ F (ProbabilityTheory.clampBall R x))
+        (fun _ x ↦ S (ProbabilityTheory.clampBall R x)) (fun _ _ ↦ L) ∧
+      IsScalarMomentDiffBoundOn P T
+        (fun _ x ↦ F (ProbabilityTheory.clampBall R x))
+        (fun _ x ↦ S (ProbabilityTheory.clampBall R x)) (fun _ u ↦ M * u) := by
   have hf_cont : Continuous fun x ↦ F (ProbabilityTheory.clampBall R x) :=
     hF.comp (ProbabilityTheory.continuous_clampBall hR.le)
   have hσ_cont : Continuous fun x ↦ S (ProbabilityTheory.clampBall R x) :=
     hS.comp (ProbabilityTheory.continuous_clampBall hR.le)
-  refine ⟨⟨fun _ ↦ stronglyMeasurable_const.indicator measurableSet_Icc,
-      fun _ ↦ stronglyMeasurable_const.indicator measurableSet_Icc,
-      fun _ _ ↦ hf_cont, fun _ _ ↦ hσ_cont⟩,
+  refine ⟨isScalarCaratheodoryPairOn_iff.mpr
+      ⟨fun _ ↦ stronglyMeasurable_const.indicator measurableSet_Icc,
+        fun _ ↦ stronglyMeasurable_const.indicator measurableSet_Icc,
+        fun _ _ ↦ hf_cont, fun _ _ ↦ hσ_cont⟩,
     scalarMomentGrowthBoundOn_of_uniform_sq (fun _ _ ↦ hf_cont) (fun _ _ ↦ hσ_cont)
       fun _ _ x ↦ hgrowth _ (ProbabilityTheory.norm_clampBall_le hR.le x),
     (isScalarMomentDiffBoundOn_linear_iff_lipschitz (fun _ _ ↦ hf_cont) (fun _ _ ↦ hσ_cont)).mpr
@@ -739,6 +886,47 @@ private lemma scalar_admissible_of_clampBall {Ω : Type*} {mΩ : MeasurableSpace
     nlinarith [norm_nonneg (u - v), norm_nonneg (x - y)]
   exact (hdiff u v (ProbabilityTheory.norm_clampBall_le hR.le x)
     (ProbabilityTheory.norm_clampBall_le hR.le y)).trans (mul_le_mul_of_nonneg_left huv_sq hM)
+
+private lemma cylindrical_admissible_of_clampBall {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    (P : Measure Ω) [IsProbabilityMeasure P] (T R L M : ℝ) (hR : 0 < R) (hM : 0 ≤ M)
+    {F S : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
+    (hF : Continuous F) (hS : Continuous S)
+    (hgrowth : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ ≤ R → ‖F u‖ ^ 2 + ‖S u‖ ^ 2 ≤ L)
+    (hdiff : ∀ u v : EuclideanSpace ℝ (Fin 3), ‖u‖ ≤ R → ‖v‖ ≤ R →
+      ‖F u - F v‖ ^ 2 + ‖S u - S v‖ ^ 2 ≤ M * ‖u - v‖ ^ 2) :
+    IsCaratheodoryPairOn T
+        (fun _ x ↦ F (ProbabilityTheory.clampBall R x))
+        (fun _ x ↦ diagOpFin3 (S (ProbabilityTheory.clampBall R x))) ∧
+      IsMomentGrowthBoundOn P T
+        (fun _ x ↦ F (ProbabilityTheory.clampBall R x))
+        (fun _ x ↦ diagOpFin3 (S (ProbabilityTheory.clampBall R x))) (fun _ _ ↦ L) ∧
+      IsMomentDiffBoundOn P T
+        (fun _ x ↦ F (ProbabilityTheory.clampBall R x))
+        (fun _ x ↦ diagOpFin3 (S (ProbabilityTheory.clampBall R x))) (fun _ u ↦ M * u) := by
+  have hf_cont : Continuous fun x ↦ F (ProbabilityTheory.clampBall R x) :=
+    hF.comp (ProbabilityTheory.continuous_clampBall hR.le)
+  have hS_cont : Continuous fun x ↦ S (ProbabilityTheory.clampBall R x) :=
+    hS.comp (ProbabilityTheory.continuous_clampBall hR.le)
+  have hσ_cont : Continuous fun x ↦ diagOpFin3 (S (ProbabilityTheory.clampBall R x)) :=
+    continuous_diagOpFin3.comp hS_cont
+  have hsc := scalar_admissible_of_clampBall P T R L M hR hM hF hS hgrowth hdiff
+  refine ⟨isCaratheodoryPairOn_iff.mpr
+      ⟨fun _ ↦ stronglyMeasurable_const.indicator measurableSet_Icc,
+        fun _ ↦ stronglyMeasurable_const.indicator measurableSet_Icc,
+        fun _ _ ↦ hf_cont, fun _ _ ↦ hσ_cont,
+        fun _ _ _ ↦ ContinuousLinearMap.isHilbertSchmidt_of_finiteDimensional _⟩,
+    ?_, ?_⟩
+  · rw [isMomentGrowthBoundOn_iff]
+    intro t ht X hX
+    simpa only [hilbertSchmidtNorm_sq_diagOpFin3] using
+      (isScalarMomentGrowthBoundOn_iff.mp hsc.2.1) t ht X hX
+  · have hsc2 := (isScalarMomentDiffBoundOn_linear_iff_lipschitz
+        (fun _ _ ↦ hf_cont) (fun _ _ ↦ hS_cont)).mp hsc.2.2
+    refine (isMomentDiffBoundOn_linear_iff_lipschitz
+      (fun _ _ ↦ hf_cont) (fun _ _ ↦ hσ_cont)).mpr fun t ht x y ↦ ?_
+    rw [diagOpFin3_sub (S (ProbabilityTheory.clampBall R x)) (S (ProbabilityTheory.clampBall R y)),
+      hilbertSchmidtNorm_sq_diagOpFin3]
+    exact hsc2 t ht x y
 
 /-- Explicit uniform squared growth bound constant $L_R$ for the radius-$R$ ball-clamped
 Newton–Leipnik system. -/
@@ -751,7 +939,7 @@ theorem newtonLeipnikGrowthConst_def (β ρ μ R : ℝ) :
     newtonLeipnikGrowthConst β ρ μ R =
       ((|β| + 1 + 10 * R) * R) ^ 2 + ((1 + 2 / 5 + 5 * R) * R) ^ 2 +
         ((|ρ| + 5 * R) * R) ^ 2 + μ ^ 2 * R ^ 2 :=
-  rfl
+  by rfl
 
 /-- Explicit mean-square Lipschitz constant $M_R$ (with quadratic $\mu^2$ noise scaling) for the
 radius-$R$ ball-clamped Newton–Leipnik system. -/
@@ -762,34 +950,28 @@ noncomputable def newtonLeipnikDiffConst (β ρ μ R : ℝ) : ℝ :=
 theorem newtonLeipnikDiffConst_def (β ρ μ R : ℝ) :
     newtonLeipnikDiffConst β ρ μ R =
       (|β| + 1 + 20 * R) ^ 2 + (1 + 2 / 5 + 10 * R) ^ 2 + (|ρ| + 10 * R) ^ 2 + μ ^ 2 :=
-  rfl
+  by rfl
 
-/-- **Ball-clamped `(A1)` and `(A2)` admissibility for the stochastic fractional-order
-Newton–Leipnik system**: for every radius $R > 0$, horizon $T \in \mathbb{R}$, parameters
-$\beta, \rho, \mu \in \mathbb{R}$, and probability measure $P$, the ball-clamped system satisfies
-`IsScalarCaratheodoryPairOn`, `IsScalarMomentGrowthBoundOn`, and `IsScalarMomentDiffBoundOn` on
-`EuclideanSpace ℝ (Fin 3)`. -/
-theorem newtonLeipnik_ballClamped_admissible {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    (P : Measure Ω) [IsProbabilityMeasure P] (T β ρ μ R : ℝ) (hR : 0 < R) :
-    let fR : ℝ → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) :=
-      fun _ x ↦ newtonLeipnikDrift β ρ (ProbabilityTheory.clampBall R x)
-    let σR : ℝ → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) :=
-      fun _ x ↦ newtonLeipnikNoise μ (ProbabilityTheory.clampBall R x)
-    IsScalarCaratheodoryPairOn T fR σR ∧
-      IsScalarMomentGrowthBoundOn P T fR σR (fun _ _ ↦ newtonLeipnikGrowthConst β ρ μ R) ∧
-      IsScalarMomentDiffBoundOn P T fR σR (fun _ u ↦ newtonLeipnikDiffConst β ρ μ R * u) := by
+private lemma newtonLeipnik_ball_bounds (β ρ μ R : ℝ) :
+    Continuous (newtonLeipnikDrift β ρ) ∧
+    Continuous (newtonLeipnikNoise μ) ∧
+    (∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ ≤ R →
+      ‖newtonLeipnikDrift β ρ u‖ ^ 2 + ‖newtonLeipnikNoise μ u‖ ^ 2 ≤
+        newtonLeipnikGrowthConst β ρ μ R) ∧
+    (∀ u v : EuclideanSpace ℝ (Fin 3), ‖u‖ ≤ R → ‖v‖ ≤ R →
+      ‖newtonLeipnikDrift β ρ u - newtonLeipnikDrift β ρ v‖ ^ 2 +
+        ‖newtonLeipnikNoise μ u - newtonLeipnikNoise μ v‖ ^ 2 ≤
+        newtonLeipnikDiffConst β ρ μ R * ‖u - v‖ ^ 2) := by
   have hc (i : Fin 3) : Continuous fun x : EuclideanSpace ℝ (Fin 3) ↦ x i :=
     (EuclideanSpace.proj i).continuous
-  refine scalar_admissible_of_clampBall P T R _ _ hR
-    (by unfold newtonLeipnikDiffConst; positivity)
-    (continuous_toLp_fin3
+  refine ⟨continuous_toLp_fin3
       (((continuous_const.mul (hc 0)).add (hc 1)).add ((continuous_const.mul (hc 1)).mul (hc 2)))
       (((hc 0).neg.sub (continuous_const.mul (hc 1))).add
         ((continuous_const.mul (hc 0)).mul (hc 2)))
-      ((continuous_const.mul (hc 2)).sub ((continuous_const.mul (hc 0)).mul (hc 1))))
-    (continuous_toLp_fin3
-      (continuous_const.mul (hc 0)) (continuous_const.mul (hc 1)) (continuous_const.mul (hc 2)))
-    (fun u hu ↦ ?_) (fun u v hu hv ↦ ?_)
+      ((continuous_const.mul (hc 2)).sub ((continuous_const.mul (hc 0)).mul (hc 1))),
+    continuous_toLp_fin3
+      (continuous_const.mul (hc 0)) (continuous_const.mul (hc 1)) (continuous_const.mul (hc 2)),
+    fun u hu ↦ ?_, fun u v hu hv ↦ ?_⟩
   · have hu_c : ∀ i : Fin 3, |u i| ≤ R := fun i ↦ (abs_coord_le_norm_fin3 u i).trans hu
     have hc0 : |newtonLeipnikDrift β ρ u 0| ≤ (|β| + 1 + 10 * R) * R := by
       simpa [newtonLeipnikDrift] using
@@ -848,6 +1030,48 @@ theorem newtonLeipnik_ballClamped_admissible {Ω : Type*} {mΩ : MeasurableSpace
     rw [norm_sq_fin3, hσ_diff, newtonLeipnikDiffConst]
     linarith [sq_le_of_abs_le hd0, sq_le_of_abs_le hd1, sq_le_of_abs_le hd2]
 
+/-- **Ball-clamped `(A1)` and `(A2)` admissibility for the $3$-component cylindrical stochastic
+fractional-order Newton–Leipnik system (Eqs. (4.5)–(4.6))**: for every radius $R > 0$, horizon
+$T \in \mathbb{R}$, parameters $\beta, \rho, \mu \in \mathbb{R}$, and probability measure $P$, the
+ball-clamped system with diagonal diffusion operator `newtonLeipnikNoiseOp` satisfies
+`IsCaratheodoryPairOn`, `IsMomentGrowthBoundOn`, and `IsMomentDiffBoundOn` on
+`EuclideanSpace ℝ (Fin 3)`. -/
+theorem newtonLeipnik_ballClamped_admissible {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    (P : Measure Ω) [IsProbabilityMeasure P] (T β ρ μ R : ℝ) (hR : 0 < R) :
+    IsCaratheodoryPairOn T
+        (fun _ x ↦ newtonLeipnikDrift β ρ (ProbabilityTheory.clampBall R x))
+        (fun _ x ↦ newtonLeipnikNoiseOp μ (ProbabilityTheory.clampBall R x)) ∧
+      IsMomentGrowthBoundOn P T
+        (fun _ x ↦ newtonLeipnikDrift β ρ (ProbabilityTheory.clampBall R x))
+        (fun _ x ↦ newtonLeipnikNoiseOp μ (ProbabilityTheory.clampBall R x))
+        (fun _ _ ↦ newtonLeipnikGrowthConst β ρ μ R) ∧
+      IsMomentDiffBoundOn P T
+        (fun _ x ↦ newtonLeipnikDrift β ρ (ProbabilityTheory.clampBall R x))
+        (fun _ x ↦ newtonLeipnikNoiseOp μ (ProbabilityTheory.clampBall R x))
+        (fun _ u ↦ newtonLeipnikDiffConst β ρ μ R * u) :=
+  let ⟨hF, hS, hgr, hdf⟩ := newtonLeipnik_ball_bounds β ρ μ R
+  cylindrical_admissible_of_clampBall P T R _ _ hR
+    (by unfold newtonLeipnikDiffConst; positivity) hF hS hgr hdf
+
+/-- **Ball-clamped `(A1)` and `(A2)` admissibility (scalar-noise reduction) for the stochastic
+fractional-order Newton–Leipnik system**. -/
+theorem newtonLeipnik_ballClamped_scalar_admissible {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    (P : Measure Ω) [IsProbabilityMeasure P] (T β ρ μ R : ℝ) (hR : 0 < R) :
+    IsScalarCaratheodoryPairOn T
+        (fun _ x ↦ newtonLeipnikDrift β ρ (ProbabilityTheory.clampBall R x))
+        (fun _ x ↦ newtonLeipnikNoise μ (ProbabilityTheory.clampBall R x)) ∧
+      IsScalarMomentGrowthBoundOn P T
+        (fun _ x ↦ newtonLeipnikDrift β ρ (ProbabilityTheory.clampBall R x))
+        (fun _ x ↦ newtonLeipnikNoise μ (ProbabilityTheory.clampBall R x))
+        (fun _ _ ↦ newtonLeipnikGrowthConst β ρ μ R) ∧
+      IsScalarMomentDiffBoundOn P T
+        (fun _ x ↦ newtonLeipnikDrift β ρ (ProbabilityTheory.clampBall R x))
+        (fun _ x ↦ newtonLeipnikNoise μ (ProbabilityTheory.clampBall R x))
+        (fun _ u ↦ newtonLeipnikDiffConst β ρ μ R * u) :=
+  let ⟨hF, hS, hgr, hdf⟩ := newtonLeipnik_ball_bounds β ρ μ R
+  scalar_admissible_of_clampBall P T R _ _ hR
+    (by unfold newtonLeipnikDiffConst; positivity) hF hS hgr hdf
+
 /-- Explicit uniform squared growth bound constant $L_R$ for the radius-$R$ ball-clamped
 Lorenz system. -/
 def lorenzGrowthConst (a b c μ R : ℝ) : ℝ :=
@@ -857,7 +1081,7 @@ def lorenzGrowthConst (a b c μ R : ℝ) : ℝ :=
 theorem lorenzGrowthConst_def (a b c μ R : ℝ) :
     lorenzGrowthConst a b c μ R =
       (2 * |a| * R) ^ 2 + ((|c| + 1 + R) * R) ^ 2 + ((R + |b|) * R) ^ 2 + 3 * μ ^ 2 * R ^ 4 :=
-  rfl
+  by rfl
 
 /-- Explicit mean-square Lipschitz constant $M_R$ (with quadratic $\mu^2$ noise scaling) for the
 radius-$R$ ball-clamped Lorenz system. -/
@@ -868,35 +1092,27 @@ def lorenzDiffConst (a b c μ R : ℝ) : ℝ :=
 theorem lorenzDiffConst_def (a b c μ R : ℝ) :
     lorenzDiffConst a b c μ R =
       (2 * |a|) ^ 2 + (|c| + 1 + 2 * R) ^ 2 + (2 * R + |b|) ^ 2 + 12 * μ ^ 2 * R ^ 2 :=
-  rfl
+  by rfl
 
-/-- **Ball-clamped `(A1)` and `(A2)` admissibility for the stochastic fractional-order Lorenz
-system**: for every radius $R > 0$, horizon $T \in \mathbb{R}$, parameters
-$a, b, c, \mu \in \mathbb{R}$, and probability measure $P$, the ball-clamped system satisfies
-`IsScalarCaratheodoryPairOn`, `IsScalarMomentGrowthBoundOn`, and `IsScalarMomentDiffBoundOn` on
-`EuclideanSpace ℝ (Fin 3)`. -/
-theorem lorenz_ballClamped_admissible {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    (P : Measure Ω) [IsProbabilityMeasure P] (T a b c μ R : ℝ) (hR : 0 < R) :
-    let fR : ℝ → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) :=
-      fun _ x ↦ lorenzDrift a b c (ProbabilityTheory.clampBall R x)
-    let σR : ℝ → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) :=
-      fun _ x ↦ lorenzNoise μ (ProbabilityTheory.clampBall R x)
-    IsScalarCaratheodoryPairOn T fR σR ∧
-      IsScalarMomentGrowthBoundOn P T fR σR (fun _ _ ↦ lorenzGrowthConst a b c μ R) ∧
-      IsScalarMomentDiffBoundOn P T fR σR (fun _ u ↦ lorenzDiffConst a b c μ R * u) := by
+private lemma lorenz_ball_bounds (a b c μ R : ℝ) :
+    Continuous (lorenzDrift a b c) ∧
+    Continuous (lorenzNoise μ) ∧
+    (∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ ≤ R →
+      ‖lorenzDrift a b c u‖ ^ 2 + ‖lorenzNoise μ u‖ ^ 2 ≤ lorenzGrowthConst a b c μ R) ∧
+    (∀ u v : EuclideanSpace ℝ (Fin 3), ‖u‖ ≤ R → ‖v‖ ≤ R →
+      ‖lorenzDrift a b c u - lorenzDrift a b c v‖ ^ 2 +
+        ‖lorenzNoise μ u - lorenzNoise μ v‖ ^ 2 ≤ lorenzDiffConst a b c μ R * ‖u - v‖ ^ 2) := by
   have hc (i : Fin 3) : Continuous fun x : EuclideanSpace ℝ (Fin 3) ↦ x i :=
     (EuclideanSpace.proj i).continuous
-  refine scalar_admissible_of_clampBall P T R _ _ hR
-    (by unfold lorenzDiffConst; positivity)
-    (continuous_toLp_fin3
+  refine ⟨continuous_toLp_fin3
       (continuous_const.mul ((hc 1).sub (hc 0)))
       (((continuous_const.mul (hc 0)).sub (hc 1)).sub ((hc 0).mul (hc 2)))
-      (((hc 0).mul (hc 1)).sub (continuous_const.mul (hc 2))))
-    (continuous_toLp_fin3
+      (((hc 0).mul (hc 1)).sub (continuous_const.mul (hc 2))),
+    continuous_toLp_fin3
       (continuous_const.mul ((hc 0).pow 2))
       (continuous_const.mul ((hc 1).pow 2))
-      (continuous_const.mul ((hc 2).pow 2)))
-    (fun u hu ↦ ?_) (fun u v hu hv ↦ ?_)
+      (continuous_const.mul ((hc 2).pow 2)),
+    fun u hu ↦ ?_, fun u v hu hv ↦ ?_⟩
   · have hu_c : ∀ i : Fin 3, |u i| ≤ R := fun i ↦ (abs_coord_le_norm_fin3 u i).trans hu
     have hc0 : |lorenzDrift a b c u 0| ≤ 2 * |a| * R := by
       have heq : lorenzDrift a b c u 0 = a * u 1 + (-a) * u 0 + 0 * u 0 * u 1 := by
@@ -963,8 +1179,9 @@ theorem lorenz_ballClamped_admissible {Ω : Type*} {mΩ : MeasurableSpace Ω}
           fin_cases i <;> simp [lorenzNoise] <;> ring
         rw [heq, abs_mul, abs_mul]
         have hsum : |u i + v i| ≤ 2 * R := by linarith [abs_add_le (u i) (v i), hu_c i, hv_c i]
+        have hR_nn : 0 ≤ 2 * R := by linarith [abs_nonneg (u i), hu_c i]
         have hmul := mul_le_mul_of_nonneg_left
-          (mul_le_mul hsum (huv_c i) (abs_nonneg _) (by positivity)) (abs_nonneg μ)
+          (mul_le_mul hsum (huv_c i) (abs_nonneg _) hR_nn) (abs_nonneg μ)
         linarith
       calc ((lorenzNoise μ u - lorenzNoise μ v) i) ^ 2
           ≤ (2 * |μ| * R * ‖u - v‖) ^ 2 := sq_le_of_abs_le habs
@@ -974,6 +1191,48 @@ theorem lorenz_ballClamped_admissible {Ω : Type*} {mΩ : MeasurableSpace Ω}
       rw [norm_sq_fin3]; linarith [hσ_coord 0, hσ_coord 1, hσ_coord 2]
     rw [norm_sq_fin3, lorenzDiffConst]
     linarith [sq_le_of_abs_le hd0, sq_le_of_abs_le hd1, sq_le_of_abs_le hd2]
+
+/-- **Ball-clamped `(A1)` and `(A2)` admissibility for the $3$-component cylindrical stochastic
+fractional-order Lorenz system (Eqs. (4.8)–(4.9))**: for every radius $R > 0$, horizon
+$T \in \mathbb{R}$, parameters $a, b, c, \mu \in \mathbb{R}$, and probability measure $P$, the
+ball-clamped system with diagonal diffusion operator `lorenzNoiseOp` satisfies
+`IsCaratheodoryPairOn`, `IsMomentGrowthBoundOn`, and `IsMomentDiffBoundOn` on
+`EuclideanSpace ℝ (Fin 3)`. -/
+theorem lorenz_ballClamped_admissible {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    (P : Measure Ω) [IsProbabilityMeasure P] (T a b c μ R : ℝ) (hR : 0 < R) :
+    IsCaratheodoryPairOn T
+        (fun _ x ↦ lorenzDrift a b c (ProbabilityTheory.clampBall R x))
+        (fun _ x ↦ lorenzNoiseOp μ (ProbabilityTheory.clampBall R x)) ∧
+      IsMomentGrowthBoundOn P T
+        (fun _ x ↦ lorenzDrift a b c (ProbabilityTheory.clampBall R x))
+        (fun _ x ↦ lorenzNoiseOp μ (ProbabilityTheory.clampBall R x))
+        (fun _ _ ↦ lorenzGrowthConst a b c μ R) ∧
+      IsMomentDiffBoundOn P T
+        (fun _ x ↦ lorenzDrift a b c (ProbabilityTheory.clampBall R x))
+        (fun _ x ↦ lorenzNoiseOp μ (ProbabilityTheory.clampBall R x))
+        (fun _ u ↦ lorenzDiffConst a b c μ R * u) :=
+  let ⟨hF, hS, hgr, hdf⟩ := lorenz_ball_bounds a b c μ R
+  cylindrical_admissible_of_clampBall P T R _ _ hR
+    (by unfold lorenzDiffConst; positivity) hF hS hgr hdf
+
+/-- **Ball-clamped `(A1)` and `(A2)` admissibility (scalar-noise reduction) for the stochastic
+fractional-order Lorenz system**. -/
+theorem lorenz_ballClamped_scalar_admissible {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    (P : Measure Ω) [IsProbabilityMeasure P] (T a b c μ R : ℝ) (hR : 0 < R) :
+    IsScalarCaratheodoryPairOn T
+        (fun _ x ↦ lorenzDrift a b c (ProbabilityTheory.clampBall R x))
+        (fun _ x ↦ lorenzNoise μ (ProbabilityTheory.clampBall R x)) ∧
+      IsScalarMomentGrowthBoundOn P T
+        (fun _ x ↦ lorenzDrift a b c (ProbabilityTheory.clampBall R x))
+        (fun _ x ↦ lorenzNoise μ (ProbabilityTheory.clampBall R x))
+        (fun _ _ ↦ lorenzGrowthConst a b c μ R) ∧
+      IsScalarMomentDiffBoundOn P T
+        (fun _ x ↦ lorenzDrift a b c (ProbabilityTheory.clampBall R x))
+        (fun _ x ↦ lorenzNoise μ (ProbabilityTheory.clampBall R x))
+        (fun _ u ↦ lorenzDiffConst a b c μ R * u) :=
+  let ⟨hF, hS, hgr, hdf⟩ := lorenz_ball_bounds a b c μ R
+  scalar_admissible_of_clampBall P T R _ _ hR
+    (by unfold lorenzDiffConst; positivity) hF hS hgr hdf
 
 end BallClampedAdmissibility
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Weng Kin Ho, Jean Goubault-Larrecq, Achim Jung, and Xiaoyong Xi, "The Ho-Zhao problem",
-arXiv:1607.03286v2, https://arxiv.org/abs/1607.03286v2 (DOI: 10.23638/LMCS-14(1:7)2018).
+arXiv:1607.03286v3, https://arxiv.org/abs/1607.03286v3 (DOI: 10.23638/LMCS-14(1:7)2018).
 Original paper copyright (c) 2018 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import Mathlib.CategoryTheory.Adjunction.Basic
 # Order Sobrification, Categorical Dual Adjunction, and $\Gamma$-Faithfulness
 
 Formalization of Sections 1, 2.1, 2.2, and 2.3 of Ho, Goubault-Larrecq, Jung, and Xi, *The Ho-Zhao
-problem* (`arXiv:1607.03286v2`, LMCS 14(1:7) 2018): lattice equivalence of topological spaces,
+problem* (`arXiv:1607.03286v3`, LMCS 14(1:7) 2018): lattice equivalence of topological spaces,
 $\Gamma$-faithfulness of classes of posets, refutation of the Alghoussein--Ibrahim candidate pair
 $(\Upsilon, \Psi)$, Scott-irreducible sets and strongly complete dcpos, the dual adjunction
 $\Gamma \dashv \mathrm{irr}$ between $\mathbf{DCPO}$ and $\mathbf{coFrm}^{\mathrm{op}}$, the

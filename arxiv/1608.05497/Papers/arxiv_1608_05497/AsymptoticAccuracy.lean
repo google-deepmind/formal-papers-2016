@@ -62,7 +62,7 @@ extrapolation).
   proved directly from `PeanoTaylor.IteratedDifferentiableAt 3 G y₀`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05497
 
@@ -426,6 +426,15 @@ private lemma tendsto_sum_finset {ι α : Type*} [AddCommMonoid α] [Topological
     exact (hf j (Finset.mem_insert_self j s)).add
       (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
 
+private lemma tendsto_abs_pow_zero {p : ℕ} (hp : 1 ≤ p) :
+    Tendsto (fun ε : ℝ ↦ |ε| ^ p) (𝓝 0) (𝓝 0) := by
+  have h0 : (|0| : ℝ) ^ p = 0 := by
+    rcases Nat.exists_eq_succ_of_ne_zero (by omega : p ≠ 0) with ⟨k, rfl⟩
+    simp
+  have ht : Tendsto (fun ε : ℝ ↦ |ε| ^ p) (𝓝 0) (𝓝 ((|0| : ℝ) ^ p)) :=
+    (continuous_abs.continuousAt.tendsto (x := (0 : ℝ))).pow p
+  rwa [h0] at ht
+
 variable {ι : Type*} [Fintype ι] {n m : ℕ}
 
 private lemma weightedMean_isBigO_of_pointwise {p : ℕ} (w : ι → ℝ)
@@ -540,14 +549,7 @@ theorem measPointError_isBigO {p : ℕ} (hp : 1 ≤ p)
     (fun ε ↦ h (U ε) - h (U' ε)) =O[𝓝 0] fun ε ↦ |ε| ^ p := by
   obtain ⟨K, s, hs_mem, hK⟩ := hh.exists_lipschitzOnWith
   have hU_tend : Tendsto U (𝓝 0) (𝓝 y₀) := by
-    have hpow_tend : Tendsto (fun ε : ℝ ↦ |ε| ^ p) (𝓝 0) (𝓝 0) := by
-      have h0 : (|0| : ℝ) ^ p = 0 := by
-        rcases Nat.exists_eq_succ_of_ne_zero (by omega : p ≠ 0) with ⟨k, rfl⟩
-        simp
-      have ht : Tendsto (fun ε : ℝ ↦ |ε| ^ p) (𝓝 0) (𝓝 ((|0| : ℝ) ^ p)) :=
-        (continuous_abs.continuousAt.tendsto (x := (0 : ℝ))).pow p
-      rwa [h0] at ht
-    simpa using hU'_tend.add (hEU.trans_tendsto hpow_tend)
+    simpa using hU'_tend.add (hEU.trans_tendsto (tendsto_abs_pow_zero hp))
   rw [isBigO_iff] at hEU ⊢
   obtain ⟨C, hC⟩ := hEU
   refine ⟨(K : ℝ) * C, ?_⟩
@@ -571,13 +573,7 @@ theorem kalmanGainError_isBigO {p : ℕ} (hp : 1 ≤ p)
     (hS_e : S_e =O[𝓝 0] fun ε ↦ |ε| ^ p) :
     (fun ε ↦ kalmanGainError (P_tilde ε) (P_e ε) (S_tilde ε) (S_e ε)) =O[𝓝 0]
       fun ε ↦ |ε| ^ p := by
-  have hpow_tend : Tendsto (fun ε : ℝ ↦ |ε| ^ p) (𝓝 0) (𝓝 0) := by
-    have h0 : (|0| : ℝ) ^ p = 0 := by
-      rcases Nat.exists_eq_succ_of_ne_zero (by omega : p ≠ 0) with ⟨k, rfl⟩
-      simp
-    have ht : Tendsto (fun ε : ℝ ↦ |ε| ^ p) (𝓝 0) (𝓝 ((|0| : ℝ) ^ p)) :=
-      (continuous_abs.continuousAt.tendsto (x := (0 : ℝ))).pow p
-    rwa [h0] at ht
+  have hpow_tend : Tendsto (fun ε : ℝ ↦ |ε| ^ p) (𝓝 0) (𝓝 0) := tendsto_abs_pow_zero hp
   have hS_sum_tend : Tendsto (fun ε ↦ S_tilde ε + S_e ε) (𝓝 0) (𝓝 S₀) := by
     simpa using hS_tilde_tend.add (hS_e.trans_tendsto hpow_tend)
   have hS_tilde_inv_bdd : (fun ε ↦ (S_tilde ε)⁻¹) =O[𝓝 0] fun _ : ℝ ↦ (1 : ℝ) :=
@@ -758,26 +754,36 @@ theorem spukf_mean_and_predCov_error_isBigO {n : ℕ} (κ : ℝ)
     let w := ukfWeight n κ
     let Y := fun (ε : ℝ) (i : SigmaPointIdx n) ↦ G (y₀ + ε • δ i)
     let YTil := fun (ε : ℝ) ↦ spukfSigmaPoints G y₀ (fun i ↦ ε • δ i)
-    ((fun ε ↦ meanError w (Y ε) (YTil ε)) =O[𝓝 0] fun ε ↦ |ε| ^ 2) ∧
-    ((fun ε ↦ crossCovErrorTerm w (Y ε) (YTil ε) (Y ε) (YTil ε)) =O[𝓝 0] fun ε ↦ |ε| ^ 2) := by
+    ((fun ε ↦ weightedMean w (Y ε) - weightedMean w (YTil ε)) =O[𝓝 0] fun ε ↦ |ε| ^ 2) ∧
+    ((fun ε ↦ weightedCov w (Y ε) - weightedCov w (YTil ε)) =O[𝓝 0] fun ε ↦ |ε| ^ 2) := by
   dsimp only
   have hE := spukf_pointwise_error_isBigO hG δ hδ0
-  refine ⟨meanError_isBigO (ukfWeight n κ) hE, ?_⟩
-  have hYTil_bdd : ∀ i,
-      (fun ε : ℝ ↦ spukfSigmaPoints G y₀ (fun j ↦ ε • δ j) i - G y₀) =O[𝓝 0]
-        fun _ : ℝ ↦ (1 : ℝ) := by
-    intro i
-    cases i with
-    | none =>
-      have hfunc : (fun ε : ℝ ↦ spukfSigmaPoints G y₀ (fun j ↦ ε • δ j) none - G y₀) =
-          fun _ : ℝ ↦ (0 : Fin n → ℝ) := by
-        ext ε j; simp
-      rw [hfunc]
-      exact isBigO_zero _ _
-    | some p =>
-      have htend := tendsto_clm_apply_zero (fderiv ℝ G y₀) (tendsto_smul_const_zero (δ (some p)))
-      simpa [spukfSigmaPoints_some, spukfApproxPoint_def] using htend.isBigO_one ℝ
-  exact crossCovError_isBigO (ukfWeight n κ) hYTil_bdd hYTil_bdd hE hE
+  refine ⟨?_, ?_⟩
+  · simpa only [← meanError_def] using meanError_isBigO (ukfWeight n κ) hE
+  · have hYTil_bdd : ∀ i,
+        (fun ε : ℝ ↦ spukfSigmaPoints G y₀ (fun j ↦ ε • δ j) i - G y₀) =O[𝓝 0]
+          fun _ : ℝ ↦ (1 : ℝ) := by
+      intro i
+      cases i with
+      | none =>
+        have hfunc : (fun ε : ℝ ↦ spukfSigmaPoints G y₀ (fun j ↦ ε • δ j) none - G y₀) =
+            fun _ : ℝ ↦ (0 : Fin n → ℝ) := by
+          ext ε j; simp
+        rw [hfunc]
+        exact isBigO_zero _ _
+      | some p =>
+        have htend := tendsto_clm_apply_zero (fderiv ℝ G y₀) (tendsto_smul_const_zero (δ (some p)))
+        simpa [spukfSigmaPoints_some, spukfApproxPoint_def] using htend.isBigO_one ℝ
+    have hcov := crossCovError_isBigO (ukfWeight n κ) hYTil_bdd hYTil_bdd hE hE
+    have hrew : (fun ε : ℝ ↦ weightedCov (ukfWeight n κ) (fun i ↦ G (y₀ + ε • δ i)) -
+        weightedCov (ukfWeight n κ) (spukfSigmaPoints G y₀ fun i ↦ ε • δ i)) =
+        fun ε : ℝ ↦ crossCovErrorTerm (ukfWeight n κ) (fun j ↦ G (y₀ + ε • δ j))
+          (spukfSigmaPoints G y₀ fun j ↦ ε • δ j) (fun j ↦ G (y₀ + ε • δ j))
+          (spukfSigmaPoints G y₀ fun j ↦ ε • δ j) := by
+      ext ε r c
+      rw [weightedCov_eq_add, add_sub_cancel_left]
+    rw [hrew]
+    exact hcov
 
 /-- **Third-Order Mean & Covariance Accuracy of ESPUKF** (`richardson.tex`,
 Section III-B): for a $C^3$ propagator $G$ and scaled sigma-point deviations
@@ -792,52 +798,63 @@ theorem espukf_mean_and_predCov_error_isBigO {n : ℕ} (κ : ℝ)
     let w := ukfWeight n κ
     let Y := fun (ε : ℝ) (i : SigmaPointIdx n) ↦ G (y₀ + ε • δ i)
     let YEsp := fun (ε : ℝ) ↦ espukfSigmaPoints G y₀ (fun i ↦ ε • δ i)
-    ((fun ε ↦ meanError w (Y ε) (YEsp ε)) =O[𝓝 0] fun ε ↦ |ε| ^ 3) ∧
-    ((fun ε ↦ crossCovErrorTerm w (Y ε) (YEsp ε) (Y ε) (YEsp ε)) =O[𝓝 0] fun ε ↦ |ε| ^ 3) := by
+    ((fun ε ↦ weightedMean w (Y ε) - weightedMean w (YEsp ε)) =O[𝓝 0] fun ε ↦ |ε| ^ 3) ∧
+    ((fun ε ↦ weightedCov w (Y ε) - weightedCov w (YEsp ε)) =O[𝓝 0] fun ε ↦ |ε| ^ 3) := by
   dsimp only
   have hE := espukf_pointwise_error_isBigO hG δ hδ0
-  refine ⟨meanError_isBigO (ukfWeight n κ) hE, ?_⟩
-  have hDG_cont : ContinuousAt (fderiv ℝ G) y₀ :=
-    continuousAt_fderiv_of_iteratedDifferentiableAt_two (hG.of_le (by omega : 2 ≤ 3))
-  have hYEsp_bdd : ∀ i,
-      (fun ε : ℝ ↦ espukfSigmaPoints G y₀ (fun j ↦ ε • δ j) i - G y₀) =O[𝓝 0]
-        fun _ : ℝ ↦ (1 : ℝ) := by
-    intro i
-    cases i with
-    | none =>
-      have hfunc : (fun ε : ℝ ↦ espukfSigmaPoints G y₀ (fun j ↦ ε • δ j) none - G y₀) =
-          fun _ : ℝ ↦ (0 : Fin n → ℝ) := by
-        ext ε j; simp
-      rw [hfunc]
-      exact isBigO_zero _ _
-    | some p =>
-      have htend : Tendsto (fun ε : ℝ ↦ richardsonExtrap G y₀ (ε • δ (some p)) - G y₀)
-          (𝓝 0) (𝓝 0) := by
-        have h1 := tendsto_clm_apply_zero (fderiv ℝ G y₀) (tendsto_smul_const_zero (δ (some p)))
-        have h2 := tendsto_clm_apply_zero (fderiv ℝ G y₀) (tendsto_half_smul_zero (δ (some p)))
-        have h3 : Tendsto (fun ε : ℝ ↦ fderiv ℝ G (y₀ + (2 : ℝ)⁻¹ • (ε • δ (some p)))
-            ((2 : ℝ)⁻¹ • (ε • δ (some p)))) (𝓝 0) (𝓝 0) := by
-          have harg : Tendsto (fun ε : ℝ ↦ y₀ + (2 : ℝ)⁻¹ • (ε • δ (some p))) (𝓝 0) (𝓝 y₀) := by
-            simpa using tendsto_const_nhds.add (tendsto_half_smul_zero (δ (some p)))
-          have hpair : Tendsto (fun ε : ℝ ↦ (fderiv ℝ G (y₀ + (2 : ℝ)⁻¹ • (ε • δ (some p))),
-              (2 : ℝ)⁻¹ • (ε • δ (some p)))) (𝓝 0) (𝓝 (fderiv ℝ G y₀, 0)) :=
-            (hDG_cont.tendsto.comp harg).prodMk_nhds (tendsto_half_smul_zero (δ (some p)))
-          have heval : Continuous (fun q : ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) × (Fin n → ℝ) ↦
-              q.1 q.2) := isBoundedBilinearMap_apply.continuous
-          have h03 : (fderiv ℝ G y₀, (0 : Fin n → ℝ)).1 (fderiv ℝ G y₀, (0 : Fin n → ℝ)).2 = 0 := by
-            simp
-          simpa [Function.comp_def, h03] using heval.continuousAt.tendsto.comp hpair
-        have hrew : ∀ ε : ℝ, richardsonExtrap G y₀ (ε • δ (some p)) - G y₀ =
-            (2 : ℝ) • (fderiv ℝ G y₀ ((2 : ℝ)⁻¹ • (ε • δ (some p))) +
-              fderiv ℝ G (y₀ + (2 : ℝ)⁻¹ • (ε • δ (some p))) ((2 : ℝ)⁻¹ • (ε • δ (some p)))) -
-              fderiv ℝ G y₀ (ε • δ (some p)) := by
-          intro ε
-          rw [richardsonExtrap_def, richardsonN2_def, richardsonN1_def]
-          module
-        simp_rw [hrew]
-        simpa using ((h2.add h3).const_smul (2 : ℝ)).sub h1
-      simpa [espukfSigmaPoints_some] using htend.isBigO_one ℝ
-  exact crossCovError_isBigO (ukfWeight n κ) hYEsp_bdd hYEsp_bdd hE hE
+  refine ⟨?_, ?_⟩
+  · simpa only [← meanError_def] using meanError_isBigO (ukfWeight n κ) hE
+  · have hDG_cont : ContinuousAt (fderiv ℝ G) y₀ :=
+      continuousAt_fderiv_of_iteratedDifferentiableAt_two (hG.of_le (by omega : 2 ≤ 3))
+    have hYEsp_bdd : ∀ i,
+        (fun ε : ℝ ↦ espukfSigmaPoints G y₀ (fun j ↦ ε • δ j) i - G y₀) =O[𝓝 0]
+          fun _ : ℝ ↦ (1 : ℝ) := by
+      intro i
+      cases i with
+      | none =>
+        have hfunc : (fun ε : ℝ ↦ espukfSigmaPoints G y₀ (fun j ↦ ε • δ j) none - G y₀) =
+            fun _ : ℝ ↦ (0 : Fin n → ℝ) := by
+          ext ε j; simp
+        rw [hfunc]
+        exact isBigO_zero _ _
+      | some p =>
+        have htend : Tendsto (fun ε : ℝ ↦ richardsonExtrap G y₀ (ε • δ (some p)) - G y₀)
+            (𝓝 0) (𝓝 0) := by
+          have h1 := tendsto_clm_apply_zero (fderiv ℝ G y₀) (tendsto_smul_const_zero (δ (some p)))
+          have h2 := tendsto_clm_apply_zero (fderiv ℝ G y₀) (tendsto_half_smul_zero (δ (some p)))
+          have h3 : Tendsto (fun ε : ℝ ↦ fderiv ℝ G (y₀ + (2 : ℝ)⁻¹ • (ε • δ (some p)))
+              ((2 : ℝ)⁻¹ • (ε • δ (some p)))) (𝓝 0) (𝓝 0) := by
+            have harg : Tendsto (fun ε : ℝ ↦ y₀ + (2 : ℝ)⁻¹ • (ε • δ (some p))) (𝓝 0) (𝓝 y₀) := by
+              simpa using tendsto_const_nhds.add (tendsto_half_smul_zero (δ (some p)))
+            have hpair : Tendsto (fun ε : ℝ ↦ (fderiv ℝ G (y₀ + (2 : ℝ)⁻¹ • (ε • δ (some p))),
+                (2 : ℝ)⁻¹ • (ε • δ (some p)))) (𝓝 0) (𝓝 (fderiv ℝ G y₀, 0)) :=
+              (hDG_cont.tendsto.comp harg).prodMk_nhds (tendsto_half_smul_zero (δ (some p)))
+            have heval : Continuous (fun q : ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) × (Fin n → ℝ) ↦
+                q.1 q.2) := isBoundedBilinearMap_apply.continuous
+            have h03 :
+                (fderiv ℝ G y₀, (0 : Fin n → ℝ)).1 (fderiv ℝ G y₀, (0 : Fin n → ℝ)).2 = 0 := by
+              simp
+            simpa [Function.comp_def, h03] using heval.continuousAt.tendsto.comp hpair
+          have hrew : ∀ ε : ℝ, richardsonExtrap G y₀ (ε • δ (some p)) - G y₀ =
+              (2 : ℝ) • (fderiv ℝ G y₀ ((2 : ℝ)⁻¹ • (ε • δ (some p))) +
+                fderiv ℝ G (y₀ + (2 : ℝ)⁻¹ • (ε • δ (some p))) ((2 : ℝ)⁻¹ • (ε • δ (some p)))) -
+                fderiv ℝ G y₀ (ε • δ (some p)) := by
+            intro ε
+            rw [richardsonExtrap_def, richardsonN2_def, richardsonN1_def]
+            module
+          simp_rw [hrew]
+          simpa using ((h2.add h3).const_smul (2 : ℝ)).sub h1
+        simpa [espukfSigmaPoints_some] using htend.isBigO_one ℝ
+    have hcov := crossCovError_isBigO (ukfWeight n κ) hYEsp_bdd hYEsp_bdd hE hE
+    have hrew : (fun ε : ℝ ↦ weightedCov (ukfWeight n κ) (fun i ↦ G (y₀ + ε • δ i)) -
+        weightedCov (ukfWeight n κ) (espukfSigmaPoints G y₀ fun i ↦ ε • δ i)) =
+        fun ε : ℝ ↦ crossCovErrorTerm (ukfWeight n κ) (fun j ↦ G (y₀ + ε • δ j))
+          (espukfSigmaPoints G y₀ fun j ↦ ε • δ j) (fun j ↦ G (y₀ + ε • δ j))
+          (espukfSigmaPoints G y₀ fun j ↦ ε • δ j) := by
+      ext ε r c
+      rw [weightedCov_eq_add, add_sub_cancel_left]
+    rw [hrew]
+    exact hcov
 
 /-- General $O(|\varepsilon|^p)$ posterior state and covariance error theorem for any sigma-point
 approximation $\widetilde{\bm{Y}}_i(\varepsilon) \to G(\bm{y}_0)$ whose pointwise truncation
@@ -857,109 +874,168 @@ theorem approxFilter_postError_isBigO {p : ℕ} (hp : 1 ≤ p) (κ : ℝ)
     let Y := fun (ε : ℝ) (i : SigmaPointIdx n) ↦ G (y₀ + ε • δ i)
     let Z := fun (ε : ℝ) (i : SigmaPointIdx n) ↦ h (Y ε i)
     let ZTil := fun (ε : ℝ) (i : SigmaPointIdx n) ↦ h (YTil ε i)
-    let P_YZ_tilde := fun ε ↦ weightedCrossCov w (YTil ε) (ZTil ε)
-    let P_e_YZ := fun ε ↦ crossCovErrorTerm w (Y ε) (YTil ε) (Z ε) (ZTil ε)
-    let S_tilde := fun ε ↦ utInnovCov w (ZTil ε) R
-    let S_e := fun ε ↦ crossCovErrorTerm w (Z ε) (ZTil ε) (Z ε) (ZTil ε)
-    let K_tilde := fun ε ↦ utKalmanGain (P_YZ_tilde ε) (S_tilde ε)
-    let K_e := fun ε ↦ kalmanGainError (P_YZ_tilde ε) (P_e_YZ ε) (S_tilde ε) (S_e ε)
-    let P_YY_e := fun ε ↦ crossCovErrorTerm w (Y ε) (YTil ε) (Y ε) (YTil ε)
-    ((fun ε ↦ K_e ε) =O[𝓝 0] fun ε ↦ |ε| ^ p) ∧
-    ((fun ε ↦ postMeanError (K_tilde ε) (K_e ε) (meanError w (Y ε) (YTil ε))
-      (meanError w (Z ε) (ZTil ε)) (zMeas - weightedMean w (ZTil ε))) =O[𝓝 0]
-      fun ε ↦ |ε| ^ p) ∧
-    ((fun ε ↦ postCovError (P_YY_e ε) (K_tilde ε) (K_e ε) (S_tilde ε) (S_e ε)) =O[𝓝 0]
-      fun ε ↦ |ε| ^ p) := by
+    let K := fun ε ↦ utKalmanGain (weightedCrossCov w (Y ε) (Z ε)) (utInnovCov w (Z ε) R)
+    let K_tilde := fun ε ↦
+      utKalmanGain (weightedCrossCov w (YTil ε) (ZTil ε)) (utInnovCov w (ZTil ε) R)
+    let yPost := fun ε ↦
+      utPostMean (weightedMean w (Y ε)) (K ε) zMeas (weightedMean w (Z ε))
+    let yPostTil := fun ε ↦
+      utPostMean (weightedMean w (YTil ε)) (K_tilde ε) zMeas (weightedMean w (ZTil ε))
+    let PPost := fun ε ↦ utPostCov (weightedCov w (Y ε)) (K ε) (utInnovCov w (Z ε) R)
+    let PPostTil := fun ε ↦
+      utPostCov (weightedCov w (YTil ε)) (K_tilde ε) (utInnovCov w (ZTil ε) R)
+    ((fun ε ↦ K ε - K_tilde ε) =O[𝓝 0] fun ε ↦ |ε| ^ p) ∧
+    ((fun ε ↦ yPost ε - yPostTil ε) =O[𝓝 0] fun ε ↦ |ε| ^ p) ∧
+    ((fun ε ↦ PPost ε - PPostTil ε) =O[𝓝 0] fun ε ↦ |ε| ^ p) := by
   dsimp only
   set w := ukfWeight n κ
+  set Y := fun (ε : ℝ) (i : SigmaPointIdx n) ↦ G (y₀ + ε • δ i)
+  set Z := fun (ε : ℝ) (i : SigmaPointIdx n) ↦ h (Y ε i)
+  set ZTil := fun (ε : ℝ) (i : SigmaPointIdx n) ↦ h (YTil ε i)
+  set P_YZ_tilde := fun ε ↦ weightedCrossCov w (YTil ε) (ZTil ε)
+  set P_e_YZ := fun ε ↦ crossCovErrorTerm w (Y ε) (YTil ε) (Z ε) (ZTil ε)
+  set S_tilde := fun ε ↦ utInnovCov w (ZTil ε) R
+  set S_e := fun ε ↦ crossCovErrorTerm w (Z ε) (ZTil ε) (Z ε) (ZTil ε)
+  set K := fun ε ↦ utKalmanGain (weightedCrossCov w (Y ε) (Z ε)) (utInnovCov w (Z ε) R)
+  set K_tilde := fun ε ↦ utKalmanGain (P_YZ_tilde ε) (S_tilde ε)
+  set K_e := fun ε ↦ kalmanGainError (P_YZ_tilde ε) (P_e_YZ ε) (S_tilde ε) (S_e ε)
+  set P_YY_e := fun ε ↦ crossCovErrorTerm w (Y ε) (YTil ε) (Y ε) (YTil ε)
   have hw_sum : ∑ i : SigmaPointIdx n, w i = 1 := sum_ukfWeight n κ hκ
   have hYTil_bdd : ∀ i, (fun ε ↦ YTil ε i - G y₀) =O[𝓝 0] fun _ : ℝ ↦ (1 : ℝ) := by
     intro i
     have hsub : Tendsto (fun ε ↦ YTil ε i - G y₀) (𝓝 0) (𝓝 0) := by
       simpa using (hYTil_tend i).sub (tendsto_const_nhds (x := G y₀))
     exact hsub.isBigO_one ℝ
-  have hZTil_tend : ∀ i, Tendsto (fun ε ↦ h (YTil ε i)) (𝓝 0) (𝓝 (h (G y₀))) := fun i ↦
+  have hZTil_tend : ∀ i, Tendsto (fun ε ↦ ZTil ε i) (𝓝 0) (𝓝 (h (G y₀))) := fun i ↦
     hh.continuousAt.tendsto.comp (hYTil_tend i)
-  have hZTil_bdd : ∀ i, (fun ε ↦ h (YTil ε i) - h (G y₀)) =O[𝓝 0] fun _ : ℝ ↦ (1 : ℝ) := by
+  have hZTil_bdd : ∀ i, (fun ε ↦ ZTil ε i - h (G y₀)) =O[𝓝 0] fun _ : ℝ ↦ (1 : ℝ) := by
     intro i
-    have hsub : Tendsto (fun ε ↦ h (YTil ε i) - h (G y₀)) (𝓝 0) (𝓝 0) := by
+    have hsub : Tendsto (fun ε ↦ ZTil ε i - h (G y₀)) (𝓝 0) (𝓝 0) := by
       simpa using (hZTil_tend i).sub (tendsto_const_nhds (x := h (G y₀)))
     exact hsub.isBigO_one ℝ
-  have hEZ : ∀ i, (fun ε ↦ sigmaPointError (fun j ↦ h (G (y₀ + ε • δ j)))
-      (fun j ↦ h (YTil ε j)) i) =O[𝓝 0] fun ε ↦ |ε| ^ p := fun i ↦
-    measPointError_isBigO hp hh (hYTil_tend i) (hE i)
-  have hP_YY_e : (fun ε ↦ crossCovErrorTerm w (fun j ↦ G (y₀ + ε • δ j)) (YTil ε)
-      (fun j ↦ G (y₀ + ε • δ j)) (YTil ε)) =O[𝓝 0] fun ε ↦ |ε| ^ p :=
+  have hEZ : ∀ i, (fun ε ↦ sigmaPointError (Z ε) (ZTil ε) i) =O[𝓝 0] fun ε ↦ |ε| ^ p :=
+    fun i ↦ measPointError_isBigO hp hh (hYTil_tend i) (hE i)
+  have hP_YY_e : P_YY_e =O[𝓝 0] fun ε ↦ |ε| ^ p :=
     crossCovError_isBigO w hYTil_bdd hYTil_bdd hE hE
-  have hP_e_YZ : (fun ε ↦ crossCovErrorTerm w (fun j ↦ G (y₀ + ε • δ j)) (YTil ε)
-      (fun j ↦ h (G (y₀ + ε • δ j))) (fun j ↦ h (YTil ε j))) =O[𝓝 0] fun ε ↦ |ε| ^ p :=
+  have hP_e_YZ : P_e_YZ =O[𝓝 0] fun ε ↦ |ε| ^ p :=
     crossCovError_isBigO w hYTil_bdd hZTil_bdd hE hEZ
-  have hS_e : (fun ε ↦ crossCovErrorTerm w (fun j ↦ h (G (y₀ + ε • δ j))) (fun j ↦ h (YTil ε j))
-      (fun j ↦ h (G (y₀ + ε • δ j))) (fun j ↦ h (YTil ε j))) =O[𝓝 0] fun ε ↦ |ε| ^ p :=
+  have hS_e : S_e =O[𝓝 0] fun ε ↦ |ε| ^ p :=
     crossCovError_isBigO w hZTil_bdd hZTil_bdd hEZ hEZ
-  have hZ_mean_tend : Tendsto (fun ε ↦ weightedMean w (fun j ↦ h (YTil ε j))) (𝓝 0)
-      (𝓝 (h (G y₀))) := by
+  have hZ_mean_tend : Tendsto (fun ε ↦ weightedMean w (ZTil ε)) (𝓝 0) (𝓝 (h (G y₀))) := by
     have hsum := tendsto_sum_finset Finset.univ fun i _ ↦ (hZTil_tend i).const_smul (w i)
     simpa only [weightedMean_def, ← Finset.sum_smul, hw_sum, one_smul] using hsum
-  have hS_tilde_tend : Tendsto (fun ε ↦ utInnovCov w (fun j ↦ h (YTil ε j)) R) (𝓝 0) (𝓝 R) := by
-    have hcov_tend : Tendsto (fun ε ↦ weightedCov w (fun j ↦ h (YTil ε j))) (𝓝 0) (𝓝 0) := by
+  have hS_tilde_tend : Tendsto S_tilde (𝓝 0) (𝓝 R) := by
+    have hcov_tend : Tendsto (fun ε ↦ weightedCov w (ZTil ε)) (𝓝 0) (𝓝 0) := by
       have hsum : Tendsto (fun ε ↦ ∑ i : SigmaPointIdx n,
-          w i • vecMulVec (h (YTil ε i) - weightedMean w (fun j ↦ h (YTil ε j)))
-            (h (YTil ε i) - weightedMean w (fun j ↦ h (YTil ε j)))) (𝓝 0)
+          w i • vecMulVec (ZTil ε i - weightedMean w (ZTil ε))
+            (ZTil ε i - weightedMean w (ZTil ε))) (𝓝 0)
           (𝓝 (∑ i : SigmaPointIdx n, w i • vecMulVec (h (G y₀) - h (G y₀))
             (h (G y₀) - h (G y₀)))) := by
         refine tendsto_sum_finset Finset.univ fun i _ ↦ ?_
-        have hdiff : Tendsto (fun ε ↦ h (YTil ε i) - weightedMean w (fun j ↦ h (YTil ε j)))
+        have hdiff : Tendsto (fun ε ↦ ZTil ε i - weightedMean w (ZTil ε))
             (𝓝 0) (𝓝 (h (G y₀) - h (G y₀))) := (hZTil_tend i).sub hZ_mean_tend
         have hvec := (continuous_fst.matrix_vecMulVec continuous_snd).continuousAt.tendsto.comp
           (hdiff.prodMk_nhds hdiff)
-        exact (hvec.const_smul (w i))
+        exact hvec.const_smul (w i)
       have h0 : (∑ i : SigmaPointIdx n, w i • vecMulVec (h (G y₀) - h (G y₀))
           (h (G y₀) - h (G y₀))) = 0 := by simp
       simp_rw [weightedCov_def]
       rwa [h0] at hsum
-    simpa only [utInnovCov_def, zero_add] using hcov_tend.add tendsto_const_nhds
-  have hP_YZ_tilde_bdd : (fun ε ↦ weightedCrossCov w (YTil ε) (fun j ↦ h (YTil ε j))) =O[𝓝 0]
-      fun _ : ℝ ↦ (1 : ℝ) := by
+    simpa only [S_tilde, utInnovCov_def, zero_add] using hcov_tend.add tendsto_const_nhds
+  have hP_YZ_tilde_bdd : P_YZ_tilde =O[𝓝 0] fun _ : ℝ ↦ (1 : ℝ) := by
     have hY_mean_tend : Tendsto (fun ε ↦ weightedMean w (YTil ε)) (𝓝 0) (𝓝 (G y₀)) := by
       have hsum := tendsto_sum_finset Finset.univ fun i _ ↦ (hYTil_tend i).const_smul (w i)
       simpa only [weightedMean_def, ← Finset.sum_smul, hw_sum, one_smul] using hsum
-    have htend : Tendsto (fun ε ↦ weightedCrossCov w (YTil ε) (fun j ↦ h (YTil ε j)))
-        (𝓝 0) (𝓝 0) := by
+    have htend : Tendsto P_YZ_tilde (𝓝 0) (𝓝 0) := by
       have hsum : Tendsto (fun ε ↦ ∑ i : SigmaPointIdx n,
           w i • vecMulVec (YTil ε i - weightedMean w (YTil ε))
-            (h (YTil ε i) - weightedMean w (fun j ↦ h (YTil ε j)))) (𝓝 0)
+            (ZTil ε i - weightedMean w (ZTil ε))) (𝓝 0)
           (𝓝 (∑ i : SigmaPointIdx n, w i • vecMulVec (G y₀ - G y₀) (h (G y₀) - h (G y₀)))) := by
         refine tendsto_sum_finset Finset.univ fun i _ ↦ ?_
         have hdy := (hYTil_tend i).sub hY_mean_tend
         have hdz := (hZTil_tend i).sub hZ_mean_tend
         have hvec := (continuous_fst.matrix_vecMulVec continuous_snd).continuousAt.tendsto.comp
           (hdy.prodMk_nhds hdz)
-        exact (hvec.const_smul (w i))
+        exact hvec.const_smul (w i)
       have h0 : (∑ i : SigmaPointIdx n,
           w i • vecMulVec (G y₀ - G y₀) (h (G y₀) - h (G y₀))) = 0 := by simp
-      simp_rw [weightedCrossCov_def]
+      simp_rw [P_YZ_tilde, weightedCrossCov_def]
       rwa [h0] at hsum
     exact htend.isBigO_one ℝ
-  have hK_e := kalmanGainError_isBigO hp hR hP_YZ_tilde_bdd hP_e_YZ hS_tilde_tend hS_e
-  have hS_tilde_inv_bdd : (fun ε ↦ (utInnovCov w (fun j ↦ h (YTil ε j)) R)⁻¹) =O[𝓝 0]
-      fun _ : ℝ ↦ (1 : ℝ) :=
+  have hK_e : K_e =O[𝓝 0] fun ε ↦ |ε| ^ p :=
+    kalmanGainError_isBigO hp hR hP_YZ_tilde_bdd hP_e_YZ hS_tilde_tend hS_e
+  have hS_tilde_inv_bdd : (fun ε ↦ (S_tilde ε)⁻¹) =O[𝓝 0] fun _ : ℝ ↦ (1 : ℝ) :=
     ((continuousAt_matrix_inv hR).tendsto.comp hS_tilde_tend).isBigO_one ℝ
-  have hK_tilde_bdd : (fun ε ↦ utKalmanGain (weightedCrossCov w (YTil ε)
-      (fun j ↦ h (YTil ε j))) (utInnovCov w (fun j ↦ h (YTil ε j)) R)) =O[𝓝 0]
-      fun _ : ℝ ↦ (1 : ℝ) := by
-    simpa only [utKalmanGain_def, mul_one] using
+  have hK_tilde_bdd : K_tilde =O[𝓝 0] fun _ : ℝ ↦ (1 : ℝ) := by
+    simpa only [K_tilde, utKalmanGain_def, mul_one] using
       isBigO_matrix_mul_of_isBigO hP_YZ_tilde_bdd hS_tilde_inv_bdd
-  have hS_tilde_bdd : (fun ε ↦ utInnovCov w (fun j ↦ h (YTil ε j)) R) =O[𝓝 0]
-      fun _ : ℝ ↦ (1 : ℝ) :=
+  have hS_tilde_bdd : S_tilde =O[𝓝 0] fun _ : ℝ ↦ (1 : ℝ) :=
     hS_tilde_tend.isBigO_one ℝ
-  have hΔZTil_bdd : (fun ε ↦ zMeas - weightedMean w (fun j ↦ h (YTil ε j))) =O[𝓝 0]
-      fun _ : ℝ ↦ (1 : ℝ) :=
+  have hΔZTil_bdd : (fun ε ↦ zMeas - weightedMean w (ZTil ε)) =O[𝓝 0] fun _ : ℝ ↦ (1 : ℝ) :=
     (tendsto_const_nhds.sub hZ_mean_tend).isBigO_one ℝ
-  exact ⟨hK_e,
+  have hyPost_alg : (fun ε ↦ postMeanError (K_tilde ε) (K_e ε) (meanError w (Y ε) (YTil ε))
+      (meanError w (Z ε) (ZTil ε)) (zMeas - weightedMean w (ZTil ε))) =O[𝓝 0]
+      fun ε ↦ |ε| ^ p :=
     postMeanError_isBigO (meanError_isBigO w hE) hK_tilde_bdd hK_e
-      (meanError_isBigO w hEZ) hΔZTil_bdd,
-    postCovError_isBigO hP_YY_e hK_tilde_bdd hK_e hS_tilde_bdd hS_e⟩
+      (meanError_isBigO w hEZ) hΔZTil_bdd
+  have hPPost_alg :
+      (fun ε ↦ postCovError (P_YY_e ε) (K_tilde ε) (K_e ε) (S_tilde ε) (S_e ε)) =O[𝓝 0]
+      fun ε ↦ |ε| ^ p :=
+    postCovError_isBigO hP_YY_e hK_tilde_bdd hK_e hS_tilde_bdd hS_e
+  have hS_sum_tend : Tendsto (fun ε ↦ S_tilde ε + S_e ε) (𝓝 0) (𝓝 R) := by
+    simpa using hS_tilde_tend.add (hS_e.trans_tendsto (tendsto_abs_pow_zero hp))
+  have hR_det : R.det ≠ 0 := ((Matrix.isUnit_iff_isUnit_det R).mp hR).ne_zero
+  have hunit_tilde : ∀ᶠ ε in 𝓝 0, IsUnit (S_tilde ε) := by
+    have hdet : Tendsto (fun ε ↦ (S_tilde ε).det) (𝓝 0) (𝓝 R.det) :=
+      continuous_id.matrix_det.continuousAt.tendsto.comp hS_tilde_tend
+    exact (hdet.eventually_ne hR_det).mono fun _ hne ↦
+      (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hne)
+  have hunit_sum : ∀ᶠ ε in 𝓝 0, IsUnit (S_tilde ε + S_e ε) := by
+    have hdet : Tendsto (fun ε ↦ (S_tilde ε + S_e ε).det) (𝓝 0) (𝓝 R.det) :=
+      continuous_id.matrix_det.continuousAt.tendsto.comp hS_sum_tend
+    exact (hdet.eventually_ne hR_det).mono fun _ hne ↦
+      (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hne)
+  have hK_ev : ∀ᶠ ε in 𝓝 0, K ε = K_tilde ε + K_e ε := by
+    filter_upwards [hunit_tilde, hunit_sum] with ε hS1 hS2
+    have hP_split : weightedCrossCov w (Y ε) (Z ε) = P_YZ_tilde ε + P_e_YZ ε :=
+      weightedCrossCov_eq_add w (Y ε) (YTil ε) (Z ε) (ZTil ε)
+    have hS_split : utInnovCov w (Z ε) R = S_tilde ε + S_e ε :=
+      utInnovCov_eq_add w (Z ε) (ZTil ε) R
+    dsimp only [K]
+    rw [hP_split, hS_split]
+    exact utKalmanGain_eq_add (P_YZ_tilde ε) (P_e_YZ ε) hS1 hS2
+  have hK_eq : (fun ε ↦ K ε - K_tilde ε) =ᶠ[𝓝 0] K_e := by
+    refine hK_ev.mono fun ε hε ↦ ?_
+    dsimp only
+    rw [hε, add_sub_cancel_left]
+  have hyPost_eq : (fun ε ↦
+      utPostMean (weightedMean w (Y ε)) (K ε) zMeas (weightedMean w (Z ε)) -
+      utPostMean (weightedMean w (YTil ε)) (K_tilde ε) zMeas (weightedMean w (ZTil ε))) =ᶠ[𝓝 0]
+      fun ε ↦ postMeanError (K_tilde ε) (K_e ε) (meanError w (Y ε) (YTil ε))
+        (meanError w (Z ε) (ZTil ε)) (zMeas - weightedMean w (ZTil ε)) := by
+    refine hK_ev.mono fun ε hε ↦ ?_
+    have hY_split :
+        weightedMean w (Y ε) = weightedMean w (YTil ε) + meanError w (Y ε) (YTil ε) := by
+      rw [meanError_def, add_sub_cancel]
+    have hZ_split :
+        weightedMean w (Z ε) = weightedMean w (ZTil ε) + meanError w (Z ε) (ZTil ε) := by
+      rw [meanError_def, add_sub_cancel]
+    dsimp only
+    rw [hε, hY_split, hZ_split, utPostMean_eq_add, add_sub_cancel_left]
+  have hPPost_eq : (fun ε ↦
+      utPostCov (weightedCov w (Y ε)) (K ε) (utInnovCov w (Z ε) R) -
+      utPostCov (weightedCov w (YTil ε)) (K_tilde ε) (S_tilde ε)) =ᶠ[𝓝 0]
+      fun ε ↦ postCovError (P_YY_e ε) (K_tilde ε) (K_e ε) (S_tilde ε) (S_e ε) := by
+    refine hK_ev.mono fun ε hε ↦ ?_
+    have hP_split : weightedCov w (Y ε) = weightedCov w (YTil ε) + P_YY_e ε :=
+      weightedCov_eq_add w (Y ε) (YTil ε)
+    have hS_split : utInnovCov w (Z ε) R = S_tilde ε + S_e ε :=
+      utInnovCov_eq_add w (Z ε) (ZTil ε) R
+    dsimp only
+    rw [hε, hP_split, hS_split, utPostCov_eq_add, add_sub_cancel_left]
+  exact ⟨hK_e.congr' hK_eq.symm EventuallyEq.rfl,
+    hyPost_alg.congr' hyPost_eq.symm EventuallyEq.rfl,
+    hPPost_alg.congr' hPPost_eq.symm EventuallyEq.rfl⟩
 
 /-- **Second-Order Posterior State & Covariance Accuracy of SPUKF** (`Proposed_Strategy.tex`,
 Section III-A-2): under a $C^2$ process propagator $G$, a $C^1$ measurement model
@@ -977,19 +1053,19 @@ theorem spukf_postError_isBigO (κ : ℝ) (hκ : (n : ℝ) + κ ≠ 0)
     let YTil := fun (ε : ℝ) ↦ spukfSigmaPoints G y₀ (fun i ↦ ε • δ i)
     let Z := fun (ε : ℝ) (i : SigmaPointIdx n) ↦ h (Y ε i)
     let ZTil := fun (ε : ℝ) (i : SigmaPointIdx n) ↦ h (YTil ε i)
-    let P_YZ_tilde := fun ε ↦ weightedCrossCov w (YTil ε) (ZTil ε)
-    let P_e_YZ := fun ε ↦ crossCovErrorTerm w (Y ε) (YTil ε) (Z ε) (ZTil ε)
-    let S_tilde := fun ε ↦ utInnovCov w (ZTil ε) R
-    let S_e := fun ε ↦ crossCovErrorTerm w (Z ε) (ZTil ε) (Z ε) (ZTil ε)
-    let K_tilde := fun ε ↦ utKalmanGain (P_YZ_tilde ε) (S_tilde ε)
-    let K_e := fun ε ↦ kalmanGainError (P_YZ_tilde ε) (P_e_YZ ε) (S_tilde ε) (S_e ε)
-    let P_YY_e := fun ε ↦ crossCovErrorTerm w (Y ε) (YTil ε) (Y ε) (YTil ε)
-    ((fun ε ↦ K_e ε) =O[𝓝 0] fun ε ↦ |ε| ^ 2) ∧
-    ((fun ε ↦ postMeanError (K_tilde ε) (K_e ε) (meanError w (Y ε) (YTil ε))
-      (meanError w (Z ε) (ZTil ε)) (zMeas - weightedMean w (ZTil ε))) =O[𝓝 0]
-      fun ε ↦ |ε| ^ 2) ∧
-    ((fun ε ↦ postCovError (P_YY_e ε) (K_tilde ε) (K_e ε) (S_tilde ε) (S_e ε)) =O[𝓝 0]
-      fun ε ↦ |ε| ^ 2) := by
+    let K := fun ε ↦ utKalmanGain (weightedCrossCov w (Y ε) (Z ε)) (utInnovCov w (Z ε) R)
+    let K_tilde := fun ε ↦
+      utKalmanGain (weightedCrossCov w (YTil ε) (ZTil ε)) (utInnovCov w (ZTil ε) R)
+    let yPost := fun ε ↦
+      utPostMean (weightedMean w (Y ε)) (K ε) zMeas (weightedMean w (Z ε))
+    let yPostTil := fun ε ↦
+      utPostMean (weightedMean w (YTil ε)) (K_tilde ε) zMeas (weightedMean w (ZTil ε))
+    let PPost := fun ε ↦ utPostCov (weightedCov w (Y ε)) (K ε) (utInnovCov w (Z ε) R)
+    let PPostTil := fun ε ↦
+      utPostCov (weightedCov w (YTil ε)) (K_tilde ε) (utInnovCov w (ZTil ε) R)
+    ((fun ε ↦ K ε - K_tilde ε) =O[𝓝 0] fun ε ↦ |ε| ^ 2) ∧
+    ((fun ε ↦ yPost ε - yPostTil ε) =O[𝓝 0] fun ε ↦ |ε| ^ 2) ∧
+    ((fun ε ↦ PPost ε - PPostTil ε) =O[𝓝 0] fun ε ↦ |ε| ^ 2) := by
   refine approxFilter_postError_isBigO (by omega : 1 ≤ 2) κ hκ hh hR zMeas δ
     (fun ε ↦ spukfSigmaPoints G y₀ (fun i ↦ ε • δ i)) ?_
     (spukf_pointwise_error_isBigO hG δ hδ0)
@@ -1017,19 +1093,19 @@ theorem espukf_postError_isBigO (κ : ℝ) (hκ : (n : ℝ) + κ ≠ 0)
     let YEsp := fun (ε : ℝ) ↦ espukfSigmaPoints G y₀ (fun i ↦ ε • δ i)
     let Z := fun (ε : ℝ) (i : SigmaPointIdx n) ↦ h (Y ε i)
     let ZEsp := fun (ε : ℝ) (i : SigmaPointIdx n) ↦ h (YEsp ε i)
-    let P_YZ_esp := fun ε ↦ weightedCrossCov w (YEsp ε) (ZEsp ε)
-    let P_e_YZ := fun ε ↦ crossCovErrorTerm w (Y ε) (YEsp ε) (Z ε) (ZEsp ε)
-    let S_esp := fun ε ↦ utInnovCov w (ZEsp ε) R
-    let S_e := fun ε ↦ crossCovErrorTerm w (Z ε) (ZEsp ε) (Z ε) (ZEsp ε)
-    let K_esp := fun ε ↦ utKalmanGain (P_YZ_esp ε) (S_esp ε)
-    let K_e := fun ε ↦ kalmanGainError (P_YZ_esp ε) (P_e_YZ ε) (S_esp ε) (S_e ε)
-    let P_YY_e := fun ε ↦ crossCovErrorTerm w (Y ε) (YEsp ε) (Y ε) (YEsp ε)
-    ((fun ε ↦ K_e ε) =O[𝓝 0] fun ε ↦ |ε| ^ 3) ∧
-    ((fun ε ↦ postMeanError (K_esp ε) (K_e ε) (meanError w (Y ε) (YEsp ε))
-      (meanError w (Z ε) (ZEsp ε)) (zMeas - weightedMean w (ZEsp ε))) =O[𝓝 0]
-      fun ε ↦ |ε| ^ 3) ∧
-    ((fun ε ↦ postCovError (P_YY_e ε) (K_esp ε) (K_e ε) (S_esp ε) (S_e ε)) =O[𝓝 0]
-      fun ε ↦ |ε| ^ 3) := by
+    let K := fun ε ↦ utKalmanGain (weightedCrossCov w (Y ε) (Z ε)) (utInnovCov w (Z ε) R)
+    let K_esp := fun ε ↦
+      utKalmanGain (weightedCrossCov w (YEsp ε) (ZEsp ε)) (utInnovCov w (ZEsp ε) R)
+    let yPost := fun ε ↦
+      utPostMean (weightedMean w (Y ε)) (K ε) zMeas (weightedMean w (Z ε))
+    let yPostEsp := fun ε ↦
+      utPostMean (weightedMean w (YEsp ε)) (K_esp ε) zMeas (weightedMean w (ZEsp ε))
+    let PPost := fun ε ↦ utPostCov (weightedCov w (Y ε)) (K ε) (utInnovCov w (Z ε) R)
+    let PPostEsp := fun ε ↦
+      utPostCov (weightedCov w (YEsp ε)) (K_esp ε) (utInnovCov w (ZEsp ε) R)
+    ((fun ε ↦ K ε - K_esp ε) =O[𝓝 0] fun ε ↦ |ε| ^ 3) ∧
+    ((fun ε ↦ yPost ε - yPostEsp ε) =O[𝓝 0] fun ε ↦ |ε| ^ 3) ∧
+    ((fun ε ↦ PPost ε - PPostEsp ε) =O[𝓝 0] fun ε ↦ |ε| ^ 3) := by
   have hDG_cont : ContinuousAt (fderiv ℝ G) y₀ :=
     continuousAt_fderiv_of_iteratedDifferentiableAt_two (hG.of_le (by omega : 2 ≤ 3))
   refine approxFilter_postError_isBigO (by omega : 1 ≤ 3) κ hκ hh hR zMeas δ

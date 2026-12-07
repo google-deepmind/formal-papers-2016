@@ -21,11 +21,11 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 This module discharges all four complexity upper bounds of Kanovich et al. (`arXiv:1606.07886`,
 Section 5) unconditionally under standard Lean axioms (with zero oracle assumptions):
 
-* **Theorem 1 (`th:PSPACE-feasibility`, `PTSRealizability_mem_PSPACE`)**: realizability of ground
+* **Theorem 1 (`main.tex:708-711`, `PTSRealizability_mem_PSPACE`)**: realizability of ground
   progressive timed systems lies in `PSPACE`.
-* **Theorem 2 (`th:PSPACE-survivability`, `PTSSurvivability_mem_PSPACE`)**: survivability of ground
+* **Theorem 2 (`main.tex:722-725`, `PTSSurvivability_mem_PSPACE`)**: survivability of ground
   progressive timed systems lies in `PSPACE`.
-* **Theorem 3 (`thm:np-feasible`, `BoundedPTSRealizability_mem_NP` &
+* **Theorem 3 (`main.tex:748-751`, `BoundedPTSRealizability_mem_NP` &
   `UniformBoundedPTSRealizability_mem_NP`)**: `n`-time-bounded realizability lies in `NP` (both
   for every fixed `n : ℕ` and uniformly with `n` in unary).
 * **Theorem 4 (`BoundedPTSSurvivability_mem_Delta2P` &
@@ -195,7 +195,7 @@ private theorem ofRawDelta_eq_of_rawEq {inst : GroundPTSInstance}
 
 /-! ### Unconditional Theorems 1–4 (Section 5 of arXiv:1606.07886) -/
 
-/-- **Theorem 1 (`th:PSPACE-feasibility`, `main.tex:704-706`, unconditional)**:
+/-- **Theorem 1 (Section 5.1, `main.tex:708-711`, unconditional)**:
 realizability of ground progressive timed systems lies in `PSPACE` under standard Lean axioms. -/
 theorem PTSRealizability_mem_PSPACE :
     PTSRealizability ∈ PSPACE encGroundPTSInstance := by
@@ -368,7 +368,7 @@ theorem PTSRealizability_mem_PSPACE :
           ⟨hu_v, hv_v, length_encRawDelta_le_rawBound hu_raw, length_encRawDelta_le_rawBound hv_raw,
             hbu, hbv, huv⟩, h2⟩
 
-/-- **Theorem 2 (`th:PSPACE-survivability`, `main.tex:724-725`, unconditional)**:
+/-- **Theorem 2 (Section 5.1, `main.tex:722-725`, unconditional)**:
 survivability of ground progressive timed systems lies in `PSPACE` under standard Lean axioms. -/
 theorem PTSSurvivability_mem_PSPACE :
     PTSSurvivability ∈ PSPACE encGroundPTSInstance := by
@@ -791,7 +791,7 @@ private theorem boundedBadReachable_iff_rawTrace (inst : GroundPTSInstance) (n :
     · rintro ⟨L, P, -, hPlazy, hticks, hcrit⟩
       exact ⟨L, P, hPlazy, hticks, hcrit⟩
 
-/-- **Theorem 3 (`thm:np-feasible`, `main.tex:780-782`, uniform unary `n`, unconditional)**:
+/-- **Theorem 3 (Section 5.2, `main.tex:748-751`, uniform unary `n`, unconditional)**:
 uniform `n`-time-bounded realizability of ground progressive timed systems lies in `NP`. -/
 theorem UniformBoundedPTSRealizability_mem_NP :
     UniformBoundedPTSRealizability ∈ NP (encPair encGroundPTSInstance encUnary) := by
@@ -803,7 +803,7 @@ theorem UniformBoundedPTSRealizability_mem_NP :
   rw [mem_UniformBoundedPTSRealizability_iff, Set.mem_ofPred_eq]
   exact boundedRealizable_iff_rawTrace inst n
 
-/-- **Theorem 3 (`thm:np-feasible`, `main.tex:780-782`, fixed `n`, unconditional)**:
+/-- **Theorem 3 (Section 5.2, `main.tex:748-751`, fixed `n`, unconditional)**:
 for every fixed `n : ℕ`, `n`-time-bounded realizability of ground progressive timed systems lies
 in `NP`. -/
 theorem BoundedPTSRealizability_mem_NP (n : ℕ) :
@@ -815,7 +815,7 @@ theorem BoundedPTSRealizability_mem_NP (n : ℕ) :
   rw [mem_BoundedPTSRealizability_iff, Set.mem_ofPred_eq]
   exact boundedRealizable_iff_rawTrace inst n
 
-/-- **Theorem 4 (Section 5.2, `main.tex:828-830`, uniform unary `n`, unconditional)**:
+/-- **Theorem 4 (Section 5.2, `main.tex:768-771`, uniform unary `n`, unconditional)**:
 uniform `n`-time-bounded survivability of ground progressive timed systems lies in `Δ₂ᵖ`. -/
 theorem UniformBoundedPTSSurvivability_mem_Delta2P :
     UniformBoundedPTSSurvivability ∈ Delta2P (encPair encGroundPTSInstance encUnary) := by
@@ -848,7 +848,7 @@ theorem UniformBoundedPTSSurvivability_mem_Delta2P :
     exact progressive_timeBoundedSurvivable_iff inst.toTimedMSR_isProgressive n
       inst.toCriticalSpec inst.toInitConfig
 
-/-- **Theorem 4 (Section 5.2, `main.tex:828-830`, fixed `n`, unconditional)**:
+/-- **Theorem 4 (Section 5.2, `main.tex:768-771`, fixed `n`, unconditional)**:
 for every fixed `n : ℕ`, `n`-time-bounded survivability of ground progressive timed systems lies
 in `Δ₂ᵖ`. -/
 theorem BoundedPTSSurvivability_mem_Delta2P (n : ℕ) :

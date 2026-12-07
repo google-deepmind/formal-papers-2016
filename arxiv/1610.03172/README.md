@@ -1,5 +1,7 @@
 # Formalization of arXiv:1610.03172v2 — *Pinned algebraic distances determined by Cartesian products in $\mathbb{F}_p^2$*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Giorgis Petridis, *Pinned algebraic distances determined by Cartesian products in $\mathbb{F}_p^2$*, *Proceedings of the American Mathematical Society* 145(11), 4639–4645, 2017 ([arXiv:1610.03172v2](https://arxiv.org/abs/1610.03172v2), `arXiv:1610.03172v2`)
 - **Source**: `Cart_Dist.tex`
 - **Lean namespace**: `Papers.arxiv_1610_03172` (top-level module `Papers.arxiv_1610_03172.CartesianDistances`)

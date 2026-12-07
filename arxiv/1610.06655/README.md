@@ -1,13 +1,15 @@
-# Immune Therapeutic Strategies Using Optimal Controls with $L^1$ and $L^2$ Type Objectives (`arXiv:1610.06655v1`)
+# Immune Therapeutic Strategies Using Optimal Controls with $L^1$ and $L^2$ Type Objectives (`arXiv:1610.06655v2`)
 
-Lean 4 formalization of the four-state acute inflammatory response ODE system and its $L^1$- and $L^2$-type optimal control problems from Ouassim Bara, Seddik Djouadi, Judy Day, and Suzanne Lenhart, *Immune Therapeutic Strategies Using Optimal Controls with $L^1$ and $L^2$ Type Objectives* (`arXiv:1610.06655v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the four-state acute inflammatory response ODE system and its $L^1$- and $L^2$-type optimal control problems from Ouassim Bara, Seddik Djouadi, Judy Day, and Suzanne Lenhart, *Immune Therapeutic Strategies Using Optimal Controls with $L^1$ and $L^2$ Type Objectives* (`arXiv:1610.06655v2`).
 
 ## Source & Attribution
 
 - **Title**: *Immune Therapeutic Strategies Using Optimal Controls with $L^1$ and $L^2$ Type Objectives*
 - **Author(s)**: Ouassim Bara, Seddik Djouadi, Judy Day, Suzanne Lenhart
 - **Copyright**: Copyright © 2016 Ouassim Bara, Seddik Djouadi, Judy Day, Suzanne Lenhart (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1610.06655 (`arXiv:1610.06655v1`); arXiv math.OC (2016)
+- **Source**: https://arxiv.org/abs/1610.06655 (`arXiv:1610.06655v2`); arXiv math.OC (2016)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the [Formalization Notes](#formalization-notes) below are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -24,7 +26,7 @@ All declarations live in `namespace Papers.arxiv_1610_06655`:
 - [`Papers/arxiv_1610_06655/L1OptimalControl.lean`](Papers/arxiv_1610_06655/L1OptimalControl.lean) — **Theorem 1** (`optimalControl_characterization`): existence of an absolutely continuous costate trajectory `λ` satisfying `λ(t_f) = (1, 1, 1, 1)`, the backward integral and classical costate ODE `λ̇ = -∇_x H`, and the almost-everywhere bang-bang control law (`(11)`–`(22)`), proved via `Dynamics.pontryagin_maximum_principle_fixedHorizon`.
 - [`Papers/arxiv_1610_06655/SingularArc.lean`](Papers/arxiv_1610_06655/SingularArc.lean) — First and second total switching derivatives `φ̇₂` and `φ̈₂` (`(23)`–`(26)`), partial derivative coefficients `θ_P, θ₁, θ_D, θ₂`, singular feedback control `u_a`, generalized Legendre–Clebsch equivalence (`(27)`), and trajectory-level singular-arc characterization.
 - [`Papers/arxiv_1610_06655/L2ConstrainedControl.lean`](Papers/arxiv_1610_06655/L2ConstrainedControl.lean) — $L^2$-type quadratic Bolza objective `(28)`–`(29)`, terminal transversality `λ(t_f) = 2 x(t_f)` (`(65)`), mixed control-state inequality constraints `u_p + N ≤ 0.5`, `u_a + C_a ≤ 0.62` via `BoxControl` (`(30)`–`(50)`), and order-1 pure state constraints `N ≤ 0.5`, `C_a ≤ 0.62` (Remark 4.3 and equations `(51)`–`(64)`).
-- [`Papers/arxiv_1610_06655/ErrataCounterexamples.lean`](Papers/arxiv_1610_06655/ErrataCounterexamples.lean) — Explicit counterexamples on `baselinePatientParams`, `paperL1Weights`, and `paperL2Weights` refuting the minor typographical and algebraic slips in Table 1, Theorem 1 (the unnumbered $\dot{\lambda}_2$ display between equations `(11)` and `(12)`, equation `(12)`, and equation `(13)`), Section 4.1.1 (equations `(23)`–`(26)`), and Section 4.2.2 (equation `(60)` and line 750) of `arXiv:1610.06655v1`; see [Formalization Notes](#formalization-notes).
+- [`Papers/arxiv_1610_06655/ErrataCounterexamples.lean`](Papers/arxiv_1610_06655/ErrataCounterexamples.lean) — Explicit counterexamples on `baselinePatientParams`, `paperL1Weights`, and `paperL2Weights` refuting the minor typographical and algebraic slips in Table 1, Theorem 1 (the unnumbered $\dot{\lambda}_2$ display between equations `(11)` and `(12)`, equation `(12)`, and equation `(13)`), Section 4.1.1 (equations `(23)`–`(26)`), and Section 4.2.2 (equation `(60)` and line 750) of `arXiv:1610.06655v2`; see [Formalization Notes](#formalization-notes).
 
 ## Scope
 
@@ -33,7 +35,7 @@ All declarations live in `namespace Papers.arxiv_1610_06655`:
 
 ## Formalization Notes
 
-The compiled source `baraOClenhart_041017_JD.tex` (`arXiv:1610.06655v1`, Ouassim Bara, Seddik Djouadi, Judy Day, and Suzanne Lenhart, *Immune Therapeutic Strategies Using Optimal Controls with $L^1$ and $L^2$ Type Objectives*) contains minor typographical and algebraic discrepancies when parameter substitutions and partial derivatives are written out in display equations. Each statement discrepancy is refuted on genuine domain parameters (`baselinePatientParams`, `paperL1Weights`, `paperL2Weights`) in [`ErrataCounterexamples.lean`](Papers/arxiv_1610_06655/ErrataCounterexamples.lean) and repaired in [`Model.lean`](Papers/arxiv_1610_06655/Model.lean), [`L1Objective.lean`](Papers/arxiv_1610_06655/L1Objective.lean), [`L1OptimalControl.lean`](Papers/arxiv_1610_06655/L1OptimalControl.lean), [`SingularArc.lean`](Papers/arxiv_1610_06655/SingularArc.lean), and [`L2ConstrainedControl.lean`](Papers/arxiv_1610_06655/L2ConstrainedControl.lean).
+The compiled source `baraOClenhart_041017_JD.tex` (`arXiv:1610.06655v2`, Ouassim Bara, Seddik Djouadi, Judy Day, and Suzanne Lenhart, *Immune Therapeutic Strategies Using Optimal Controls with $L^1$ and $L^2$ Type Objectives*) contains minor typographical and algebraic discrepancies when parameter substitutions and partial derivatives are written out in display equations. Each statement discrepancy is refuted on genuine domain parameters (`baselinePatientParams`, `paperL1Weights`, `paperL2Weights`) in [`ErrataCounterexamples.lean`](Papers/arxiv_1610_06655/ErrataCounterexamples.lean) and repaired in [`Model.lean`](Papers/arxiv_1610_06655/Model.lean), [`L1Objective.lean`](Papers/arxiv_1610_06655/L1Objective.lean), [`L1OptimalControl.lean`](Papers/arxiv_1610_06655/L1OptimalControl.lean), [`SingularArc.lean`](Papers/arxiv_1610_06655/SingularArc.lean), and [`L2ConstrainedControl.lean`](Papers/arxiv_1610_06655/L2ConstrainedControl.lean).
 
 ### 1. Table 1 (Section 3, lines 225 and 230): Parameter substitutions $r$ and $s$
 

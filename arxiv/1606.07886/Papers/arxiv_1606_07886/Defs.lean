@@ -37,12 +37,14 @@ Distributed Systems* (`arXiv:1606.07886`).
   ground timestamped facts `F@t` and configurations `{Time@t, F₁@t₁, ..., Fₙ@tₙ}` containing a
   unique `Time` fact.
 * `Papers.arxiv_1606_07886.TimeConstraint`: time comparison constraints `T > T' ± N`,
-  `T = T' ± N`, and `T ≥ T' ± N` (Equation 3).
+  `T = T' ± N`, and `T ≥ T' ± N` (Equation 4, `main.tex:221`).
 * `Papers.arxiv_1606_07886.InstantaneousRule`, `Papers.arxiv_1606_07886.TimedMSR`:
-  instantaneous rewrite rules (Equation 2) and timed MSR systems (Definition 1).
+  instantaneous rewrite rules (Equation 3, `main.tex:206`) and timed MSR systems
+  (Definition 1, `main.tex:249-252`).
 * `Papers.arxiv_1606_07886.TimedMSR.IsBalanced`,
   `Papers.arxiv_1606_07886.TimedMSR.IsProgressive`:
-  balanced timed MSRs (`def:balanced`) and progressive timed systems (`def:progressing`).
+  balanced timed MSRs (Definition 2, `main.tex:265-268`) and progressive timed systems
+  (Definition 3, `main.tex:274-284`).
 * `Papers.arxiv_1606_07886.CriticalSpec`, `Papers.arxiv_1606_07886.CriticalSpec.IsCritical`:
   critical configuration specifications and critical configurations (Section 4).
 * `Papers.arxiv_1606_07886.TimedMSR.Step`, `Papers.arxiv_1606_07886.TimedMSR.LazyStep`,
@@ -50,8 +52,8 @@ Distributed Systems* (`arXiv:1606.07886`).
   one-step rewriting, lazy time sampling, and finite/infinite traces.
 * `Papers.arxiv_1606_07886.Realizable`, `Papers.arxiv_1606_07886.TimeBoundedRealizable`,
   `Papers.arxiv_1606_07886.Survivable`, `Papers.arxiv_1606_07886.TimeBoundedSurvivable`:
-  realizability (`def:feasibility`) and survivability (`def:survivabilty`) and their
-  `n`-time-bounded variants.
+  realizability (Definition 6, `main.tex:578-590`) and survivability (Definition 7,
+  `main.tex:601-612`) and their `n`-time-bounded variants.
 -/
 
 public section
@@ -171,12 +173,15 @@ end
 
 theorem wellTypedList_iff_forall₂ (sig : TypedSignature) :
     ∀ (args : List (GroundTerm sig.FunSym)) (sorts : List sig.SortSym),
-      WellTypedList sig args sorts ↔ List.Forall₂ (WellTyped sig) args sorts
-  | [], [] => by simp [WellTypedList]
-  | [], _ :: _ => by simp [WellTypedList]
-  | _ :: _, [] => by simp [WellTypedList]
-  | t :: ts, s :: ss => by
-    simp [WellTypedList, wellTypedList_iff_forall₂ sig ts ss]
+      WellTypedList sig args sorts ↔ List.Forall₂ (WellTyped sig) args sorts := by
+  intro args
+  induction args with
+  | nil => intro (sorts : List sig.SortSym); cases sorts <;> simp [WellTypedList]
+  | cons t ts ih =>
+      intro (sorts : List sig.SortSym)
+      cases sorts with
+      | nil => simp [WellTypedList]
+      | cons s ss => simp [WellTypedList, ih ss]
 
 /-- A well-typed ground term has argument list length equal to its head symbol's arity. -/
 theorem WellTyped.length_args {sig : TypedSignature} {f : sig.FunSym}
@@ -292,8 +297,8 @@ instance [DecidableEq sig.PredSym] [DecidableEq sig.FunSym] : DecidableEq (Groun
 theorem size_eq_succ_sizeList (F : GroundFact sig) : F.size = 1 + GroundTerm.sizeList F.args := rfl
 
 theorem size_pos (F : GroundFact sig) : 0 < F.size := by
-  unfold size
-  omega
+  rw [F.size_eq_succ_sizeList, Nat.add_comm]
+  exact Nat.succ_pos (GroundTerm.sizeList F.args)
 
 @[simp]
 theorem size_time (sig : TypedSignature) : (time sig).size = 1 := rfl
@@ -303,7 +308,7 @@ theorem size_time (sig : TypedSignature) : (time sig).size = 1 := rfl
   GroundTerm.WellTypedList sig F.args (sig.predArgSorts F.pred)
 
 theorem wellTyped_iff (F : GroundFact sig) :
-    WellTyped sig F ↔ GroundTerm.WellTypedList sig F.args (sig.predArgSorts F.pred) := Iff.rfl
+    WellTyped sig F ↔ GroundTerm.WellTypedList sig F.args (sig.predArgSorts F.pred) := by rfl
 
 @[simp]
 theorem wellTyped_mk (p : sig.PredSym) (args : List (GroundTerm sig.FunSym)) :
@@ -345,8 +350,8 @@ theorem subst_mk (σ : ℕ → GroundTerm sig.FunSym) (p : sig.PredSym)
   Term.WellTypedList sig varSort F.args (sig.predArgSorts F.pred)
 
 theorem wellTyped_iff (varSort : ℕ → sig.SortSym) (F : PatternFact sig) :
-    WellTyped sig varSort F ↔ Term.WellTypedList sig varSort F.args (sig.predArgSorts F.pred) :=
-  Iff.rfl
+    WellTyped sig varSort F ↔
+      Term.WellTypedList sig varSort F.args (sig.predArgSorts F.pred) := by rfl
 
 @[simp]
 theorem wellTyped_mk (varSort : ℕ → sig.SortSym) (p : sig.PredSym)
@@ -404,7 +409,7 @@ theorem toMultiset_eq_singleton_add (S : Configuration sig) :
     S.toMultiset = {⟨GroundFact.time sig, S.globalTime⟩} + S.body := rfl
 
 theorem body_le_toMultiset (S : Configuration sig) : S.body ≤ S.toMultiset :=
-  Multiset.le_add_left _ _
+  Multiset.le_add_left S.body {⟨GroundFact.time sig, S.globalTime⟩}
 
 /-- Total number of facts in `S` (including the unique `Time` fact). -/
 @[expose] def card (S : Configuration sig) : ℕ :=
@@ -414,18 +419,23 @@ theorem card_eq_body_card_succ (S : Configuration sig) : S.card = S.body.card + 
 
 theorem card_eq_toMultiset_card (S : Configuration sig) :
     S.card = S.toMultiset.card := by
-  simp [card, toMultiset, Nat.add_comm]
+  rw [S.card_eq_body_card_succ, S.toMultiset_eq_singleton_add, Multiset.card_add,
+    Multiset.card_singleton, Nat.add_comm]
 
-theorem card_pos (S : Configuration sig) : 0 < S.card :=
-  Nat.succ_pos _
+theorem card_pos (S : Configuration sig) : 0 < S.card := by
+  rw [S.card_eq_body_card_succ]
+  exact Nat.succ_pos S.body.card
 
 theorem time_mem_toMultiset (S : Configuration sig) :
     ⟨GroundFact.time sig, S.globalTime⟩ ∈ S.toMultiset := by
-  simp [toMultiset]
+  rw [S.toMultiset_eq_singleton_add]
+  exact Multiset.mem_add.mpr (Or.inl (Multiset.mem_singleton_self _))
 
 theorem mem_toMultiset_iff (S : Configuration sig) (tf : TimestampedFact (GroundFact sig)) :
     tf ∈ S.toMultiset ↔ tf = ⟨GroundFact.time sig, S.globalTime⟩ ∨ tf ∈ S.body := by
-  simp [toMultiset]
+  rw [S.toMultiset_eq_singleton_add,
+    Multiset.mem_add (a := tf) (s := {⟨GroundFact.time sig, S.globalTime⟩}) (t := S.body),
+    Multiset.mem_singleton]
 
 theorem toMultiset_wellTyped (S : Configuration sig) {tf : TimestampedFact (GroundFact sig)}
     (h : tf ∈ S.toMultiset) : GroundFact.WellTyped sig tf.fact := by
@@ -442,7 +452,8 @@ theorem count_timePred_toMultiset (S : Configuration sig) [DecidableEq sig.PredS
     exact S.body_nonTime tf (Multiset.mem_filter.mp htf).1 (Multiset.mem_filter.mp htf).2
   simp [toMultiset, GroundFact.time, hnil]
 
-/-- Apply the Tick rule `Time@T ⟶ Time@(T + 1)` (Equation 1) to configuration `S`. -/
+/-- Apply the Tick rule `Time@T ⟶ Time@(T + 1)` (Equation 2, `main.tex:199`) to
+configuration `S`. -/
 @[expose, simps globalTime body]
 def tick (S : Configuration sig) : Configuration sig where
   globalTime := S.globalTime + 1
@@ -462,7 +473,7 @@ theorem futureCount_eq_card_filter (S : Configuration sig) :
     S.futureCount = (S.body.filter fun tf => S.globalTime < tf.time).card := rfl
 
 theorem futureCount_le_body_card (S : Configuration sig) : S.futureCount ≤ S.body.card :=
-  Multiset.card_le_card (Multiset.filter_le _ _)
+  Multiset.card_le_card (Multiset.filter_le _ S.body)
 
 theorem futureCount_lt_card (S : Configuration sig) : S.futureCount < S.card :=
   Nat.lt_succ_of_le S.futureCount_le_body_card
@@ -491,11 +502,11 @@ theorem FutureBounded.tick {Dmax : ℕ} {S : Configuration sig}
 
 end Configuration
 
-/-! ### Time Constraints (Equation 3) -/
+/-! ### Time Constraints (Equation 4) -/
 
 /-- Comparison operators in time constraints `T > T' ± N`, `T = T' ± N`, and `T ≥ T' ± N`
-(Equation 3, Section 2). Subtraction forms are written additively on the opposite side to avoid
-`ℕ` truncation (`T > T' - N` as `T + N > T'`, `T = T' - N` as `T + N = T'`). -/
+(Equation 4, `main.tex:221`, Section 2). Subtraction forms are written additively on the opposite
+side to avoid `ℕ` truncation (`T > T' - N` as `T + N > T'`, `T = T' - N` as `T + N = T'`). -/
 inductive ConstraintOp : Type where
   /-- `T₁ > T₂ + N`. -/
   | gtAdd
@@ -546,7 +557,7 @@ instance {TVar : Type} (τ : TVar → ℕ) (c : TimeConstraint TVar) : Decidable
 
 theorem evalBool_eq_true_iff {TVar : Type} (τ : TVar → ℕ) (c : TimeConstraint TVar) :
     c.evalBool τ = true ↔ c.eval τ :=
-  decide_eq_true_iff
+  @decide_eq_true_iff (c.eval τ) _
 
 /-- `T ≥ T' + N` is the disjunction of `T > T' + N` and `T = T' + N` (Section 2). -/
 theorem eval_geAdd_iff {TVar : Type} (τ : TVar → ℕ) (t₁ t₂ : TVar) (N : ℕ) :
@@ -615,7 +626,7 @@ end TimeConstraint
 
 /-! ### Instantaneous Rules and Timed MSR Systems (Definitions 1–3) -/
 
-/-- An instantaneous rewrite rule (Equation 2, Section 2):
+/-- An instantaneous rewrite rule (Equation 3, `main.tex:206`, Section 2):
 `Time@T, W, F₁@T₁', ..., Fₙ@Tₙ' | C ⟶ Time@T, W, Q₁@(T + D₁), ..., Qₘ@(T + Dₘ)`.
 First-order variables and time variables are indexed by `ℕ`. -/
 structure InstantaneousRule (sig : TypedSignature) : Type where
@@ -685,7 +696,8 @@ theorem getElem_instPre (σ : ℕ → GroundTerm sig.FunSym) (τ : ℕ → ℕ)
 
 theorem mem_instPre_iff (σ : ℕ → GroundTerm sig.FunSym) (τ : ℕ → ℕ)
     (l : List (PatternFact sig × ℕ)) (tf : TimestampedFact (GroundFact sig)) :
-    tf ∈ instPre σ τ l ↔ ∃ p ∈ l, ⟨p.1.subst σ, τ p.2⟩ = tf := List.mem_map
+    tf ∈ instPre σ τ l ↔ ∃ p ∈ l, ⟨p.1.subst σ, τ p.2⟩ = tf :=
+  List.mem_map (b := tf)
 
 /-- Instantiate the created facts `Qⱼ@(T + Dⱼ)` under `(σ, T)`. -/
 @[expose] def instCreated (σ : ℕ → GroundTerm sig.FunSym) (T : ℕ)
@@ -719,7 +731,8 @@ theorem getElem_instCreated (σ : ℕ → GroundTerm sig.FunSym) (T : ℕ)
 
 theorem mem_instCreated_iff (σ : ℕ → GroundTerm sig.FunSym) (T : ℕ)
     (l : List (PatternFact sig × ℕ)) (tf : TimestampedFact (GroundFact sig)) :
-    tf ∈ instCreated σ T l ↔ ∃ p ∈ l, ⟨p.1.subst σ, T + p.2⟩ = tf := List.mem_map
+    tf ∈ instCreated σ T l ↔ ∃ p ∈ l, ⟨p.1.subst σ, T + p.2⟩ = tf :=
+  List.mem_map (b := tf)
 
 /-- One-step application of instantaneous rule `r` rewriting `S` to `S'`: there exist a well-typed
 ground substitution `σ`, a time valuation `τ`, and a remaining multiset `rest` such that
@@ -793,8 +806,8 @@ theorem AppliesTo.futureBounded {Dmax : ℕ} {r : InstantaneousRule sig} {S S' :
 
 end InstantaneousRule
 
-/-- A Timed Multiset Rewriting (MSR) system `A` (Definition 1, Section 2): a set of instantaneous
-rules together with the built-in Tick rule `Time@T ⟶ Time@(T + 1)`. -/
+/-- A Timed Multiset Rewriting (MSR) system `A` (Definition 1, Section 2, `main.tex:249-252`): a set
+of instantaneous rules together with the built-in Tick rule `Time@T ⟶ Time@(T + 1)`. -/
 structure TimedMSR (sig : TypedSignature) : Type where
   /-- Set of instantaneous rewrite rules. -/
   rules : Set (InstantaneousRule sig)
@@ -803,13 +816,13 @@ namespace TimedMSR
 
 variable {sig : TypedSignature}
 
-/-- **Definition 2 (`def:balanced`, Section 2)**: a timed MSR `A` is *balanced* if every
+/-- **Definition 2 (Section 2, `main.tex:265-268`)**: a timed MSR `A` is *balanced* if every
 instantaneous rule `r ∈ A` creates the same number of facts as it consumes. -/
 @[expose] def IsBalanced (A : TimedMSR sig) : Prop :=
   ∀ r ∈ A.rules, r.consumed.length = r.created.length
 
-/-- **Definition 3 (`def:progressing`, Section 2)**: a timed MSR `A` is *progressive* (a PTS) if
-`A` is balanced and for every instantaneous rule `r ∈ A`:
+/-- **Definition 3 (Section 2, `main.tex:274-284`)**: `A` is a *progressive timed system* (PTS)
+if `A.IsBalanced` holds and for every instantaneous rule `r ∈ A`:
 1. `r` creates at least one fact with timestamp strictly greater than global time (`Dⱼ ≥ 1`);
 2. `r`'s guard contains `T ≥ Tᵢ'` for every consumed fact `Fᵢ@Tᵢ'`. -/
 @[expose] def IsProgressive (A : TimedMSR sig) : Prop :=
@@ -826,15 +839,15 @@ instantaneous rule `r ∈ A` creates the same number of facts as it consumes. -/
   ∃ r ∈ A.rules, r.EnabledAt S
 
 theorem someInstEnabled_iff (A : TimedMSR sig) (S : Configuration sig) :
-    A.SomeInstEnabled S ↔ ∃ r ∈ A.rules, r.EnabledAt S := Iff.rfl
+    A.SomeInstEnabled S ↔ ∃ r ∈ A.rules, r.EnabledAt S := by rfl
 
 /-- One-step transition relation `S ⟶ S'` of a timed MSR `A` (instantaneous rule or Tick). -/
 @[expose] def Step (A : TimedMSR sig) (S S' : Configuration sig) : Prop :=
   S' = S.tick ∨ ∃ r ∈ A.rules, r.AppliesTo S S'
 
-/-- One-step transition relation under **lazy time sampling** (Definition 5, Section 4):
-instantaneous rules have priority over Tick, so Tick may be applied at `S` only when no
-instantaneous rule of `A` is enabled at `S`. -/
+/-- One-step transition relation under **lazy time sampling** (Definition 5, Section 4,
+`main.tex:545-549`): instantaneous rules have priority over Tick, so Tick may be applied at `S` only
+when no instantaneous rule of `A` is enabled at `S`. -/
 @[expose] def LazyStep (A : TimedMSR sig) (S S' : Configuration sig) : Prop :=
   (∃ r ∈ A.rules, r.AppliesTo S S') ∨ (¬ A.SomeInstEnabled S ∧ S' = S.tick)
 
@@ -908,7 +921,8 @@ structure CriticalPattern (sig : TypedSignature) : Type where
   guard_vars_bound : ∀ c ∈ guard,
     (∃ p ∈ facts, p.2 = c.lhs) ∧ (∃ p ∈ facts, p.2 = c.rhs)
 
-/-- A critical configuration specification `CS` (Section 4): a set of critical patterns. -/
+/-- A critical configuration specification `CS` (Section 4, `main.tex:465-477`): a set of
+critical patterns. -/
 structure CriticalSpec (sig : TypedSignature) : Type where
   /-- Set of critical patterns. -/
   patterns : Set (CriticalPattern sig)
@@ -917,8 +931,9 @@ namespace CriticalSpec
 
 variable {sig : TypedSignature}
 
-/-- A configuration `S` is *critical* with respect to `CS` if some pattern `⟨P, C⟩ ∈ CS` has a
-grounding substitution `(σ, τ)` with `P(σ, τ) ⊆ S.toMultiset` satisfying all constraints in `C`. -/
+/-- A configuration `S` is *critical* with respect to `CS` (`main.tex:472-477`) if some pattern
+`⟨P, C⟩ ∈ CS` has a grounding substitution `(σ, τ)` with `P(σ, τ) ⊆ S.toMultiset` satisfying all
+constraints in `C`. -/
 @[expose] def IsCritical (CS : CriticalSpec sig) (S : Configuration sig) : Prop :=
   ∃ cp ∈ CS.patterns, ∃ (σ : ℕ → GroundTerm sig.FunSym) (τ : ℕ → ℕ),
     (∀ i, GroundTerm.WellTyped sig (σ i) (cp.varSort i)) ∧
@@ -930,7 +945,7 @@ theorem isCritical_iff (CS : CriticalSpec sig) (S : Configuration sig) :
       ∃ cp ∈ CS.patterns, ∃ (σ : ℕ → GroundTerm sig.FunSym) (τ : ℕ → ℕ),
         (∀ i, GroundTerm.WellTyped sig (σ i) (cp.varSort i)) ∧
         (∀ c ∈ cp.guard, c.eval τ) ∧
-        Multiset.ofList (InstantaneousRule.instPre σ τ cp.facts) ≤ S.toMultiset := Iff.rfl
+        Multiset.ofList (InstantaneousRule.instPre σ τ cp.facts) ≤ S.toMultiset := by rfl
 
 /-- All numeric offsets in critical constraints of `CS` are bounded by `Dmax`. -/
 @[expose] def OffsetsBounded (Dmax : ℕ) (CS : CriticalSpec sig) : Prop :=
@@ -964,13 +979,13 @@ namespace FiniteTrace
 
 variable {sig : TypedSignature} {A : TimedMSR sig} {S₀ : Configuration sig} {L : ℕ}
 
-/-- **Definition 4 (Section 4)**: a finite trace is *compliant* for `CS` if none of its
-configurations is critical. -/
+/-- **Definition 4 (Section 4, `main.tex:513-515`)**: a finite trace is *compliant* for `CS` if
+none of its configurations is critical. -/
 @[expose] def IsCompliant (CS : CriticalSpec sig) (P : FiniteTrace A S₀ L) : Prop :=
   ∀ i : Fin (L + 1), ¬ CS.IsCritical (P.cfg i)
 
-/-- **Definition 5 (Section 4)**: a finite trace uses *lazy time sampling* if every step satisfies
-`LazyStep`. -/
+/-- **Definition 5 (Section 4, `main.tex:545-549`)**: a finite trace uses *lazy time sampling* if
+every step satisfies `LazyStep`. -/
 @[expose] def IsLazy (P : FiniteTrace A S₀ L) : Prop :=
   ∀ i : Fin L, A.LazyStep (P.cfg i.castSucc) (P.cfg i.succ)
 
@@ -1104,13 +1119,13 @@ namespace InfTrace
 
 variable {sig : TypedSignature} {A : TimedMSR sig} {S₀ : Configuration sig}
 
-/-- **Definition 4 (Section 4)**: an infinite trace is *compliant* for `CS` if none of its
-configurations is critical. -/
+/-- **Definition 4 (Section 4, `main.tex:513-515`)**: an infinite trace is *compliant* for `CS` if
+none of its configurations is critical. -/
 @[expose] def IsCompliant (CS : CriticalSpec sig) (P : InfTrace A S₀) : Prop :=
   ∀ i : ℕ, ¬ CS.IsCritical (P.cfg i)
 
-/-- **Definition 5 (Section 4)**: an infinite trace uses *lazy time sampling* if every step
-satisfies `LazyStep`. -/
+/-- **Definition 5 (Section 4, `main.tex:545-549`)**: an infinite trace uses *lazy time sampling*
+if every step satisfies `LazyStep`. -/
 @[expose] def IsLazy (P : InfTrace A S₀) : Prop :=
   ∀ i : ℕ, A.LazyStep (P.cfg i) (P.cfg (i + 1))
 
@@ -1120,7 +1135,7 @@ satisfies `LazyStep`. -/
 
 theorem timeTendsToInfty_iff (P : InfTrace A S₀) :
     P.TimeTendsToInfty ↔
-      Filter.Tendsto (fun i => (P.cfg i).globalTime) Filter.atTop Filter.atTop := Iff.rfl
+      Filter.Tendsto (fun i => (P.cfg i).globalTime) Filter.atTop Filter.atTop := by rfl
 
 /-- Global time is monotonically non-decreasing along any infinite trace. -/
 theorem globalTime_mono (P : InfTrace A S₀) :
@@ -1152,17 +1167,17 @@ end InfTrace
 
 /-! ### Verification Problems: Realizability and Survivability (Definitions 6–7) -/
 
-/-- **Definition 6 (`def:feasibility`, unbounded)**: `A` is *realizable* with respect to lazy
-time sampling, critical specification `CS`, and initial configuration `S₀` if there exists a
-compliant lazy infinite trace starting from `S₀` in which global time tends to infinity. -/
+/-- **Definition 6 (Section 4, `main.tex:578-590`, unbounded)**: `A` is *realizable* with respect
+to lazy time sampling, critical specification `CS`, and initial configuration `S₀` if there exists
+a compliant lazy infinite trace starting from `S₀` in which global time tends to infinity. -/
 @[expose] def Realizable {sig : TypedSignature} (A : TimedMSR sig) (CS : CriticalSpec sig)
     (S₀ : Configuration sig) : Prop :=
   ∃ P : InfTrace A S₀, P.IsLazy ∧ P.IsCompliant CS ∧ P.TimeTendsToInfty
 
-/-- **Definition 6 (`def:feasibility`, `n`-time-bounded)**: `A` is *`n`-time-bounded realizable*
-with respect to lazy time sampling, `CS`, and `S₀` if there exists a finite compliant lazy trace
-starting from `S₀` in which global time advances by exactly `n` time units (equivalently, with
-exactly `n` instances of the Tick rule). -/
+/-- **Definition 6 (Section 4, `main.tex:578-590`, `n`-time-bounded)**: `A` is *`n`-time-bounded
+realizable* with respect to lazy time sampling, `CS`, and `S₀` if there exists a finite compliant
+lazy trace starting from `S₀` in which global time advances by exactly `n` time units
+(equivalently, with exactly `n` instances of the Tick rule). -/
 @[expose] def TimeBoundedRealizable {sig : TypedSignature} (n : ℕ) (A : TimedMSR sig)
     (CS : CriticalSpec sig) (S₀ : Configuration sig) : Prop :=
   ∃ (L : ℕ) (P : FiniteTrace A S₀ L),
@@ -1171,21 +1186,20 @@ exactly `n` instances of the Tick rule). -/
 theorem timeBoundedRealizable_iff {sig : TypedSignature} (n : ℕ) (A : TimedMSR sig)
     (CS : CriticalSpec sig) (S₀ : Configuration sig) :
     TimeBoundedRealizable n A CS S₀ ↔
-      ∃ (L : ℕ) (P : FiniteTrace A S₀ L), P.IsLazy ∧ P.IsCompliant CS ∧ P.tickCount = n :=
-  Iff.rfl
+      ∃ (L : ℕ) (P : FiniteTrace A S₀ L), P.IsLazy ∧ P.IsCompliant CS ∧ P.tickCount = n := by rfl
 
-/-- **Definition 7 (`def:survivabilty`, unbounded)**: `A` satisfies *survivability* with respect
-to lazy time sampling, `CS`, and `S₀` if `A` is realizable and every infinite lazy trace starting
-from `S₀` is compliant and has global time tending to infinity. -/
+/-- **Definition 7 (Section 4, `main.tex:601-612`, unbounded)**: `A` satisfies *survivability*
+with respect to lazy time sampling, `CS`, and `S₀` if `A` is realizable and every infinite lazy
+trace starting from `S₀` is compliant and has global time tending to infinity. -/
 @[expose] def Survivable {sig : TypedSignature} (A : TimedMSR sig) (CS : CriticalSpec sig)
     (S₀ : Configuration sig) : Prop :=
   Realizable A CS S₀ ∧
     ∀ P : InfTrace A S₀, P.IsLazy → P.IsCompliant CS ∧ P.TimeTendsToInfty
 
-/-- **Definition 7 (`def:survivabilty`, `n`-time-bounded)**: `A` satisfies *`n`-time-bounded
-survivability* with respect to lazy time sampling, `CS`, and `S₀` if `A` is `n`-time-bounded
-realizable and every finite lazy trace starting from `S₀` with exactly `n` Tick transitions is
-compliant. -/
+/-- **Definition 7 (Section 4, `main.tex:601-612`, `n`-time-bounded)**: `A` satisfies
+*`n`-time-bounded survivability* with respect to lazy time sampling, `CS`, and `S₀` if `A` is
+`n`-time-bounded realizable and every finite lazy trace starting from `S₀` with exactly `n` Tick
+transitions is compliant. -/
 @[expose] def TimeBoundedSurvivable {sig : TypedSignature} (n : ℕ) (A : TimedMSR sig)
     (CS : CriticalSpec sig) (S₀ : Configuration sig) : Prop :=
   TimeBoundedRealizable n A CS S₀ ∧

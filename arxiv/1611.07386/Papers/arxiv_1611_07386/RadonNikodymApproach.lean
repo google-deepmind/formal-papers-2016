@@ -75,9 +75,11 @@ All declarations live in `namespace Papers.arxiv_1611_07386`:
   `timeSeries_eigenvalue_eq_weighted_avg`, `timeSeries_diff_eigenvalue_eq_weighted_avg`,
   `timeSeriesMoment_one_eq_sub`, `timeSeries_lebesgue_quadrature`,
   `timeSeries_sum_lebesgueWeight_eq_length`, `timeSeries_xEst_bounds`.
-* `cont_rnApprox_eq_weighted_avg`, `runge_rnApprox_bounds`, `pixel2D_rnApprox_nonneg`.
+* `cont_rnApprox_eq_weighted_avg`, `runge_rnApprox_bounds`, `pixel2D_rnApprox_nonneg`,
+  `pixel2D_rnApprox_nonneg_real`.
 * `genSkewness`, `genSkewness_def`, `abs_genSkewness_le_one`, `pencilCharQuad_two`,
-  `pencilTwo_vieta_sum`, `pencilTwo_vieta_prod`, `genSkewness_eq_of_selfBasis_moments`.
+  `pencilTwo_vieta_sum`, `pencilTwo_vieta_prod`, `genSkewness_eq_of_selfBasis_moments`,
+  `pencilEigenvalues_selfBasis_moments`.
 * `timeSeries_diff_eigenvalues_in_slope_range`, `timeSeries_exp_eigenvalues_in_rate_range`,
   `timeSeries_log_eigenvalues_in_rate_range`, `twoStageLiIon_witness`.
 
@@ -87,11 +89,12 @@ All declarations live in `namespace Papers.arxiv_1611_07386`:
 * Sec. II, Eqs. (6)--(9): `timeSeries_ls_l2_minimizer`, `timeSeries_rnApprox_eq_weighted_avg`,
   `cont_rnApprox_eq_weighted_avg`.
 * Sec. II.A, Eqs. (10)--(13) (Runge 1D & Lenna 2D sign/range preservation):
-  `runge_rnApprox_bounds`, `pixel2D_rnApprox_nonneg`.
+  `runge_rnApprox_bounds`, `pixel2D_rnApprox_nonneg`, `pixel2D_rnApprox_nonneg_real`.
 * Sec. III, Eqs. (14)--(19): `timeSeries_eigenfun_reproducing`,
   `timeSeries_eigenvalue_eq_weighted_avg`.
 * Sec. III, Eqs. (20)--(21): `genSkewness`, `abs_genSkewness_le_one`, `pencilCharQuad_two`,
-  `pencilTwo_vieta_sum`, `pencilTwo_vieta_prod`, `genSkewness_eq_of_selfBasis_moments`.
+  `pencilTwo_vieta_sum`, `pencilTwo_vieta_prod`, `genSkewness_eq_of_selfBasis_moments`,
+  `pencilEigenvalues_selfBasis_moments`.
 * Sec. III.A, Eqs. (22)--(31): `timeSeries_xEst_bounds` (together with
   `Matrix.min_pencilEigenvalue_le_genRayleighQuotient`,
   `Matrix.hasDerivAt_genRayleighQuotient_pencilEigenvector`,
@@ -609,6 +612,23 @@ theorem pixel2D_rnApprox_nonneg {dx dy nx ny : ℕ} {f : Fin dx → Fin dy → �
       (tensorBasis2D Qx Qy) p :=
   Matrix.rnApprox_nonneg_of_posSemidef (posSemidef_pixelObsMatrix2D hf Qx Qy) hG _ p
 
+/-- **2D grayscale image sign preservation on `ℝ × ℝ`**: for any nonnegative grayscale image `f ≥
+0` on the pixel grid `Fin dx × Fin dy` and any basis functions `Qx : Fin nx → ℝ → ℝ`, `Qy : Fin ny
+→ ℝ → ℝ` whose pixel Gram matrix is positive definite, the 2D Radon–Nikodym approximant `A_RN(p)`
+is nonnegative at every continuous query point `p : ℝ × ℝ`. -/
+theorem pixel2D_rnApprox_nonneg_real {dx dy nx ny : ℕ} {f : Fin dx → Fin dy → ℝ}
+    (hf : ∀ tx ty, 0 ≤ f tx ty) (Qx : Fin nx → ℝ → ℝ) (Qy : Fin ny → ℝ → ℝ)
+    (hG : (pixelGramMatrix2D (fun k (tx : Fin dx) ↦ Qx k (tx : ℝ))
+        (fun k (ty : Fin dy) ↦ Qy k (ty : ℝ))).PosDef)
+    (p : ℝ × ℝ) :
+    0 ≤ Matrix.rnApprox
+        (pixelObsMatrix2D f (fun k (tx : Fin dx) ↦ Qx k (tx : ℝ))
+          (fun k (ty : Fin dy) ↦ Qy k (ty : ℝ)))
+        (pixelGramMatrix2D (fun k (tx : Fin dx) ↦ Qx k (tx : ℝ))
+          (fun k (ty : Fin dy) ↦ Qy k (ty : ℝ)))
+        (fun k q ↦ Qx k.1 q.1 * Qy k.2 q.2) p :=
+  Matrix.rnApprox_nonneg_of_posSemidef (posSemidef_pixelObsMatrix2D hf _ _) hG _ p
+
 end ContinuousAndPixel
 
 /-! ### 3. Section 4: Relaxation Dynamics Eigenvalue Localization -/
@@ -701,11 +721,12 @@ theorem timeSeries_exp_eigenvalues_in_rate_range {x f : Fin (M + 1) → ℝ} {rM
       linarith
     rwa [hvR, mul_one, hvL] at hsum
 
-/-- **Logarithmic relaxation rate localization (`(ln f)'` pencil)**: if all discrete
+/-- **Logarithmic relaxation rate localization (`(ln f)'` pencil)**: if `f > 0` and all discrete
 log-differences lie in `[rMin, rMax]` (`rMin * (x_{l+1} - x_l) ≤ ln(f_{l+1}) - ln(f_l) ≤ rMax *
 (x_{l+1} - x_l)`), `ω ≥ 0`, and `G` is positive definite, then every generalized eigenvalue of
 `(⟨(d ln(f)/dx) Q_j Q_k⟩, G)` lies in `[rMin, rMax]`. -/
 theorem timeSeries_log_eigenvalues_in_rate_range {x f : Fin (M + 1) → ℝ} {rMin rMax : ℝ}
+    (_hf : ∀ k, 0 < f k)
     (hlo : ∀ l : Fin M, rMin * (x l.succ - x l.castSucc) ≤
       Real.log (f l.succ) - Real.log (f l.castSucc))
     (hhi : ∀ l : Fin M, Real.log (f l.succ) - Real.log (f l.castSucc) ≤
@@ -858,7 +879,8 @@ distribution with total mass `m₀ > 0`, mean `ḡ`, variance `σ^2 > 0`, and th
 basis change of `{1, g}`) has characteristic roots `λ^{±} = ḡ + (μ₃ ± √(μ₃^2 + 4 σ^6)) / (2
 σ^2)` and generalized skewness `Γ̃ = μ₃ / √(μ₃^2 + 4 σ^6)` (which vanishes iff `μ₃ = 0`, shares
 the sign of `μ₃`, and is asymptotically `γ₁ / 2` for small classical skewness `γ₁ = μ₃ / σ^3`). -/
-theorem genSkewness_eq_of_selfBasis_moments {m₀ gAvg σsq μ₃ : ℝ} (hσ : 0 < σsq) :
+theorem genSkewness_eq_of_selfBasis_moments {m₀ gAvg σsq μ₃ : ℝ} (_hm₀ : 0 < m₀)
+    (hσ : 0 < σsq) :
     let disc := Real.sqrt (μ₃ ^ 2 + 4 * σsq ^ 3)
     let lamMin := gAvg + (μ₃ - disc) / (2 * σsq)
     let lamMax := gAvg + (μ₃ + disc) / (2 * σsq)
@@ -903,6 +925,77 @@ theorem genSkewness_eq_of_selfBasis_moments {m₀ gAvg σsq μ₃ : ℝ} (hσ : 
       field_simp [hσ.ne']
       ring
     rw [hnum, hden, div_div_div_cancel_right₀ hσ.ne', neg_div_neg_eq]
+
+/-- **Spectral identification for the `n = 2` self-basis skewness pencil**: for `m₀ > 0` and `σ^2
+> 0`, the shifted-moment matrix `MR` is positive definite, `ML` is symmetric, the unordered pair of
+generalized eigenvalues `{λ_0, λ_1} = {Matrix.pencilEigenvalues hL hR 0, 1}` equals
+`{lamMin, lamMax}`, and `genSkewness gAvg (min λ_0 λ_1) (max λ_0 λ_1) = μ₃ / √(μ₃^2 + 4 σ^6)`. -/
+theorem pencilEigenvalues_selfBasis_moments {m₀ gAvg σsq μ₃ : ℝ} (hm₀ : 0 < m₀) (hσ : 0 < σsq) :
+    let disc := Real.sqrt (μ₃ ^ 2 + 4 * σsq ^ 3)
+    let lamMin := gAvg + (μ₃ - disc) / (2 * σsq)
+    let lamMax := gAvg + (μ₃ + disc) / (2 * σsq)
+    let MR : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![m₀, 0], ![0, m₀ * σsq]]
+    let ML : Matrix (Fin 2) (Fin 2) ℝ :=
+      Matrix.of ![![m₀ * gAvg, m₀ * σsq], ![m₀ * σsq, m₀ * (gAvg * σsq + μ₃)]]
+    ∃ (hL : ML.IsHermitian) (hR : MR.PosDef),
+      let ev0 := Matrix.pencilEigenvalues hL hR 0
+      let ev1 := Matrix.pencilEigenvalues hL hR 1
+      min ev0 ev1 = lamMin ∧
+      max ev0 ev1 = lamMax ∧
+      genSkewness gAvg (min ev0 ev1) (max ev0 ev1) = μ₃ / disc := by
+  intro disc lamMin lamMax MR ML
+  have hL : ML.IsHermitian := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [ML]
+  have hMR_diag : MR = Matrix.diagonal ![m₀, m₀ * σsq] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [MR]
+  have hR : MR.PosDef := by
+    rw [hMR_diag]
+    exact Matrix.PosDef.diagonal (Fin.forall_fin_two.mpr ⟨hm₀, mul_pos hm₀ hσ⟩)
+  refine ⟨hL, hR, ?_⟩
+  intro ev0 ev1
+  have hdisc_sq : disc ^ 2 = μ₃ ^ 2 + 4 * σsq ^ 3 := Real.sq_sqrt (by positivity)
+  have hMR_det : MR.det = m₀ ^ 2 * σsq := by
+    rw [Matrix.det_fin_two]
+    simp only [MR, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+    ring
+  have hML_det : ML.det = m₀ ^ 2 * (gAvg * (gAvg * σsq + μ₃) - σsq ^ 2) := by
+    rw [Matrix.det_fin_two]
+    simp only [ML, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+    ring
+  have hsum_ev : ev0 + ev1 = lamMin + lamMax := by
+    have hv := pencilTwo_vieta_sum hL hR
+    change ev0 + ev1 = _ at hv
+    rw [hv, hMR_det]
+    simp only [ML, MR, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, lamMin, lamMax]
+    field_simp [hm₀.ne', hσ.ne']
+    ring
+  have hprod_ev : ev0 * ev1 = lamMin * lamMax := by
+    have hv := pencilTwo_vieta_prod hL hR
+    change ev0 * ev1 = _ at hv
+    rw [hv, hML_det, hMR_det]
+    dsimp only [lamMin, lamMax]
+    have hlam : (gAvg + (μ₃ - disc) / (2 * σsq)) * (gAvg + (μ₃ + disc) / (2 * σsq)) =
+        (gAvg * (gAvg * σsq + μ₃) - σsq ^ 2) / σsq := by
+      field_simp [hσ.ne']
+      linear_combination -hdisc_sq
+    rw [hlam]
+    field_simp [hm₀.ne', hσ.ne']
+  have hquad : (ev0 - lamMin) * (ev0 - lamMax) = 0 := by
+    linear_combination ev0 * hsum_ev - hprod_ev
+  have hlt : lamMin < lamMax := (genSkewness_eq_of_selfBasis_moments hm₀ hσ).2.2.1
+  have hskew : genSkewness gAvg lamMin lamMax = μ₃ / disc :=
+    (genSkewness_eq_of_selfBasis_moments hm₀ hσ).2.2.2
+  rcases mul_eq_zero.mp hquad with h0 | h0
+  · have hev0 : ev0 = lamMin := sub_eq_zero.mp h0
+    have hev1 : ev1 = lamMax := by linarith
+    rw [hev0, hev1, min_eq_left hlt.le, max_eq_right hlt.le]
+    exact ⟨rfl, rfl, hskew⟩
+  · have hev0 : ev0 = lamMax := sub_eq_zero.mp h0
+    have hev1 : ev1 = lamMin := by linarith
+    rw [hev0, hev1, min_eq_right hlt.le, max_eq_left hlt.le]
+    exact ⟨rfl, rfl, hskew⟩
 
 end GeneralizedSkewness
 

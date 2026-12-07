@@ -1,5 +1,7 @@
 # Relativistic Kinematics of Two-Parametric Riemann Surface in Genus Two
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of **A. V. Nazarenko and Yu. A. Kulinich**, *"Relativistic Kinematics of Two-Parametric Riemann Surface in Genus Two"*, *Hadronic J.* 39 (2), 2016 (`arXiv:1608.05340v1`), from `RieSurfKin.tex`.
 
 ## Source & Attribution

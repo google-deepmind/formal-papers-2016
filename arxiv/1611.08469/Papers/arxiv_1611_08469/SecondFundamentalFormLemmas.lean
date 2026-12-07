@@ -18,7 +18,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Met
 /-!
 # Second Fundamental Form Identities and Triviality Criterion
 
-Section 5 (Lemmas 5.3–5.4, Corollary 5.6, and Theorem 5.7) of Taştan (`arXiv:1611.08469v1`):
+Section 5 (Lemmas 5.3–5.4, Corollary 5.6, and Theorem 5.7) of Taştan (`arXiv:1611.08469v2`):
 exact formulas for the second fundamental form `h` of a biwarped product generalized `J`-induced
 submanifold `M_T ×_f M_⊥ ×_σ M_θ` in the normal subbundles `J(𝒟^⊥)` (Eqs. (5.19)–(5.21))
 and `F(𝒟^θ)` (Eqs. (5.22)–(5.24)), `𝒟^T`-geodesicity when `𝒟̄^T = {0}`, and the local
@@ -37,7 +37,7 @@ triviality characterization via mixed geodesicity (Theorem 5.7).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:1611.08469v1`, Section 5):
+From `main.tex` (`arXiv:1611.08469v2`, Section 5):
 
 - Lemma 5.3 (Eqs. (5.19)–(5.21)): `secondFundamentalForm_J_perp`.
 - Lemma 5.4 (Eqs. (5.22)–(5.24)): `secondFundamentalForm_F_theta`.

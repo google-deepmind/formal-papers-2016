@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Chiarini, L. Cioletti, "Bounds on the
    Quenched Pressure and Main Eigenvalue of the Ruelle Operator for Brownian Type Potentials",
-   arXiv:1603.00857 (v1), https://arxiv.org/abs/1603.00857v1. Original paper copyright (c) 2016 the
+   arXiv:1603.00857 (v3), https://arxiv.org/abs/1603.00857v3. Original paper copyright (c) 2016 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 Ruelle transfer operators $\mathscr{L}_f$ on $C(\Omega_m)$ and $C^\gamma(\Omega_m, \mathbb{K})$,
 random potential predicates, Theorem A (the Ruelle–Perron–Frobenius theorem with spectral gap and
 uniform convergence), Gelfand spectral radius identity, and benchmark witnesses for
-Chiarini–Cioletti (`arXiv:1603.00857v1`). Publicly re-exports
+Chiarini–Cioletti (`arXiv:1603.00857v3`). Publicly re-exports
 `Papers.arxiv_1603_00857.ShiftMetricAndHolder`.
 
 ## Main declarations
@@ -36,7 +36,7 @@ Chiarini–Cioletti (`arXiv:1603.00857v1`). Publicly re-exports
   `gelfandRadius_ruelleOpC_eq_of_eig`, plus zero-potential and non-constant Hölder witnesses.
 
 ## Source correspondence
-- `ruellebrownian.tex` (`arXiv:1603.00857v1`), Section 1 (ll. 140–218): `ruelleOp`,
+- `ruellebrownian.tex` (`arXiv:1603.00857v3`), Section 1 (ll. 140–218): `ruelleOp`,
   `ruellePerronFrobenius_holder` (Theorem A, ll. 175–204), and `IsRandomPotential` /
   `IsContinuousRandomPotential` (Definition 1, ll. 210–218).
 - General-$m$ extension in Section 7 (ll. 1001–1008).

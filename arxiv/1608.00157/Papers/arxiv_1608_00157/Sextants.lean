@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos Rojas Mena, "$\tau$-Norm-Perfect and
-   $\tau$-Perfect Eisenstein Integers for $\tau=\omega+2$ and $2$", arXiv:1608.00157 (v1),
-   https://arxiv.org/abs/1608.00157v1. Public domain dedication under CC0 1.0
+   $\tau$-Perfect Eisenstein Integers for $\tau=\omega+2$ and $2$", arXiv:1608.00157 (v2),
+   https://arxiv.org/abs/1608.00157v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See README.md.
@@ -16,7 +16,7 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 /-!
 # Background on Eisenstein Integers and Sextants
 
-Section 1 and early Section 2 preliminaries from `Perfect.ltx` (`arXiv:1608.00157v1`):
+Section 1 and early Section 2 preliminaries from `Perfect.ltx` (`arXiv:1608.00157v2`):
 
 1. Classical Euclid–Euler theorem (`euclid_euler_even_perfect`) via
    `Nat.even_and_perfect_iff_exists_isMersennePrimeExponent`.
@@ -36,7 +36,7 @@ Section 1 and early Section 2 preliminaries from `Perfect.ltx` (`arXiv:1608.0015
 
 ## Source correspondence
 
-- `Perfect.ltx` (`arXiv:1608.00157v1`):
+- `Perfect.ltx` (`arXiv:1608.00157v2`):
   - Section 1 (Theorem 1.1, Euclid–Euler Theorem): `euclid_euler_even_perfect`.
   - Section 2 (Definitions 2.1–2.11; Remarks 2.3, 2.8, 2.12; Propositions 2.4, 2.5, 2.9, 2.10;
     Corollary 2.6): norm multiplicativity, unit classification, rational prime splitting,

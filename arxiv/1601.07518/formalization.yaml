@@ -22,8 +22,9 @@ sources:
     url: "https://arxiv.org/abs/1601.07518"
     source_category: "arxiv"
     arxiv: "1601.07518"
+    arxiv_version: "v5"
     submitted_date: "2016-01-27"
-    updated_date: "2016-12-20"
+    updated_date: "2017-01-13"
     doi: "10.19086/da.1244"
     venue: "Discrete Analysis, 2017:2, 34 pp"
 

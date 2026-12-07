@@ -22,7 +22,7 @@ import Mathlib.Analysis.Matrix.Order
 Formalizes Section 3.1 of Chao–Reichardt–Sutherland–Vidick
 (`arXiv:1610.00771`): the CHSH winning probability for reflection strategies, Tsirelson's
 `cos²(π/8)` bound, optimal strategy verification, the polar-decomposition local basis construction
-depending solely on `(R₀, R₁)`, and Lemma 3.1 (`\label{t:eprlemma}`, citing RUV12 Lemma 4.2),
+depending solely on `(R₀, R₁)`, and **Lemma 3.1** (`main.tex:518–530`, citing RUV12 Lemma 4.2),
 proved unconditionally under standard Lean axioms.
 
 ## Main definitions
@@ -1011,7 +1011,7 @@ private theorem chsh_anticomm_const_bound {γ : ℝ} (hγ : 0 ≤ γ) :
   have hsq : 0 ≤ Real.sqrt γ := Real.sqrt_nonneg γ
   nlinarith
 
-/-! ### Lemma 3.1 (`t:eprlemma`) and Hadamard-basis stabilizer bound -/
+/-! ### Lemma 3.1 (`main.tex:518–530`) and Hadamard-basis stabilizer bound -/
 
 /-- Anticommutation bound for both players in a near-optimal CHSH strategy:
 `‖({R₁₀, R₁₁} ⊗ 1) ψ‖ ≤ 24 √γ` and `‖(1 ⊗ {R₂₀, R₂₁}) ψ‖ ≤ 24 √γ`. -/
@@ -1105,7 +1105,7 @@ private theorem inv_sqrt_two_norm_le : ‖(((Real.sqrt 2 : ℝ)⁻¹ : ℝ) : �
     rw [Real.le_sqrt (by norm_num) zero_le_two]; norm_num
   exact inv_le_of_inv_le₀ (by norm_num) (by simpa using hs2)
 
-/-- **Lemma 3.1** (`\label{t:eprlemma}`, citing RUV12 Lemma 4.2):
+/-- **Lemma 3.1** (`main.tex:518–530`, citing RUV12 Lemma 4.2):
 For any CHSH strategy winning with probability `≥ cos²(π/8) - γ` (`γ ≥ 0`) whose `R₁₀, R₂₀`
 reflections have balanced `±1` eigenspaces (hence in particular whenever all four observables do):
 1. Under the canonical local isomorphisms `U₁ := polarBasisUnitary R₁₀ R₁₁ ...` (depending ONLY on
@@ -1408,7 +1408,7 @@ theorem epr_lemma {ι₁ ι₂ : Type*}
   exact hclose
 
 /-- Hadamard-basis stabilizer bound for a near-optimal CHSH strategy (used in Theorem 3.2,
-Eq. `(\ref{e:hadamardstabilizedEPR})`):
+Eq. (5)):
 for `b ∈ {false, true}` (`±1` sign),
 `‖((1/√2)(R₁₀ + (-1)^b X̄₁) ⊗ R₂_b) |ψ⟩ - |ψ⟩‖ ≤ 23 √γ`. -/
 theorem chsh_hadamard_stabilizer {ι₁ ι₂ : Type*}

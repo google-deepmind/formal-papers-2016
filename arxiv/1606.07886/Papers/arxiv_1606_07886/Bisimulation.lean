@@ -18,12 +18,11 @@ import Mathlib.Data.List.Perm.Basic
 /-!
 # Bisimulation Between Concrete Configurations and Delta-Configurations
 
-This module completes the proof of Theorem (`thm:delta configurations`, Appendix A,
-`main.tex:1058-1109`) of Kanovich et al. (`arXiv:1606.07886`): `δ`-configuration equivalence
-`≡_{Dmax}` preserves instantaneous actions and lazy time sampling on future-bounded configurations,
-forms a strong bisimulation (`Cslib.LTS.IsHomBisimulation`), and induces a sound and complete
-abstraction between concrete compliant lazy traces and compliant lazy traces over
-`δ`-configurations.
+This module completes the proof of Theorem 5 (Appendix A, `main.tex:1058-1063`) of Kanovich et al.
+(`arXiv:1606.07886`): `δ`-configuration equivalence `≡_{Dmax}` preserves instantaneous actions and
+lazy time sampling on future-bounded configurations, forms a strong bisimulation
+(`Cslib.LTS.IsHomBisimulation`), and induces a sound and complete abstraction between concrete
+compliant lazy traces and compliant lazy traces over `δ`-configurations.
 
 ## Main definitions
 
@@ -42,7 +41,7 @@ abstraction between concrete compliant lazy traces and compliant lazy traces ove
   `Papers.arxiv_1606_07886.deltaEquiv_lazyStep`: preservation of instantaneous rule applications
   and lazy-time-sampling steps under `≡_{Dmax}`.
 * `Papers.arxiv_1606_07886.deltaEquiv_isHomBisimulation`: strong bisimulation result in
-  `Cslib.LTS.IsHomBisimulation` (`thm:delta configurations`).
+  `Cslib.LTS.IsHomBisimulation` (Theorem 5, Appendix A, `main.tex:1058-1063`).
 * `Papers.arxiv_1606_07886.compliant_finiteTrace_iff_deltaTrace`,
   `Papers.arxiv_1606_07886.compliant_infTrace_iff_deltaTrace`,
   `Papers.arxiv_1606_07886.critical_reachable_iff_delta`: soundness and completeness of the
@@ -560,7 +559,7 @@ instantaneous rule (`false`). -/
   Tr S isTick S' :=
     A.LazyStep S.val S'.val ∧ (isTick = true ↔ S.val.globalTime < S'.val.globalTime)
 
-/-- **Theorem (`thm:delta configurations`, Appendix A, `main.tex:1058-1063`, bisimulation)**:
+/-- **Theorem 5 (Appendix A, `main.tex:1058-1063`, bisimulation)**:
 on future-bounded configurations (which include all configurations reachable from `S₀`),
 `δ`-configuration equivalence `≡_{Dmax}` is a strong bisimulation (`Cslib.LTS.IsHomBisimulation`)
 for the lazy-time-sampling LTS of `A`. -/
@@ -700,7 +699,7 @@ private theorem lift_finiteDeltaTrace {sig : TypedSignature} [LinearOrder (Groun
         exact Fin.ext heq.symm
   exact hlift L le_rfl
 
-/-- **Theorem (`thm:delta configurations`, soundness & completeness for finite traces)**:
+/-- **Theorem 5 (Appendix A, `main.tex:1058-1063`, soundness & completeness for finite traces)**:
 a compliant lazy concrete trace of length `L` starting from a future-bounded configuration `S₀`
 exists if and only if a compliant lazy `δ`-trace of length `L` starting from `toDeltaConfig Dmax S₀`
 exists. -/
@@ -725,7 +724,8 @@ theorem compliant_finiteTrace_iff_deltaTrace {sig : TypedSignature} [LinearOrder
     rw [← deltaCritical_toDeltaConfig_iff hCS (P.futureBounded hA hfb₀ i), hPeq i]
     exact hQcomp i
 
-/-- **Theorem (`thm:delta configurations`, soundness & completeness for infinite traces)**:
+/-- **Theorem 5 (Appendix A, `main.tex:1058-1063`, soundness & completeness for infinite
+traces)**:
 an infinite compliant lazy concrete trace starting from a future-bounded configuration `S₀` exists
 if and only if an infinite compliant lazy `δ`-trace starting from `toDeltaConfig Dmax S₀` exists. -/
 theorem compliant_infTrace_iff_deltaTrace {sig : TypedSignature} [LinearOrder (GroundFact sig)]

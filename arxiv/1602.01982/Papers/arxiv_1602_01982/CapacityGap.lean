@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antony V. Mampilly, Srikrishna Bhashyam,
-   "On the Capacity of the Half-Duplex MIMO Gaussian Diamond Channel", arXiv:1602.01982 (v1),
+   "On the Capacity of the Half-Duplex MIMO Gaussian Diamond Channel", arXiv:1602.01982 (v2),
    https://arxiv.org/abs/1602.01982. Original paper copyright (c) 2016 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 /-!
 # Capacity Gap of the MDF-MAC Protocol
 
-Formalization of Sections III.C, III.D, and III.E of Mampilly and Bhashyam (`arXiv:1602.01982v1`):
+Formalization of Sections III.C, III.D, and III.E of Mampilly and Bhashyam (`arXiv:1602.01982v2`):
 Lemmas 1 and 2, the main constant-gap capacity theorem
 (`cutSetCapacity - mdfMacRate ≤ n log₂(√8 n)`), a non-degenerate `n = 2` non-commuting MIMO
 witness, and counterexamples for typographical discrepancies in the source preprint.

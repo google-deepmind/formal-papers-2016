@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-1608.02111"
-  description: "Lean 4 formalization of \"Bohr neighborhoods in three-fold difference sets\" (arXiv:1608.02111v1)."
+  description: "Lean 4 formalization of \"Bohr neighborhoods in three-fold difference sets\" (arXiv:1608.02111v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/1608.02111"
     source_category: "arxiv"
     arxiv: "1608.02111"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     venue: "arXiv math.DS (2016)"
 
 related_formalizations:

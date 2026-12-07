@@ -24,7 +24,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
 # Submanifolds of Kähler Manifolds and Pointwise Slant Distributions
 
 Foundational submanifold geometry in Kähler manifolds `(M̄, J, g)` from Sections 2.2–2.3 of
-Taştan (`arXiv:1611.08469v1`): the Weingarten shape operator, totally geodesic/minimal/totally
+Taştan (`arXiv:1611.08469v2`): the Weingarten shape operator, totally geodesic/minimal/totally
 umbilical/spherical submanifolds and distributions, tangential and normal components `T` and `F`
 of `J` along an isometric immersion, pointwise slant and slant submanifolds and distributions, and
 differentiability and along-curve covariant identities for `T` and `F`.
@@ -52,7 +52,7 @@ differentiability and along-curve covariant identities for `T` and `F`.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:1611.08469v1`, Sections 2.2–2.3):
+From `main.tex` (`arXiv:1611.08469v2`, Sections 2.2–2.3):
 
 - Gauss/Weingarten formulas and submanifold predicates (Eqs. (2.4)–(2.6)):
   `normalSpace`, `shapeOperator`, `shapeOperator_inner`, `weingarten_inner_mfderiv`,

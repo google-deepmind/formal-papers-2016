@@ -27,7 +27,7 @@ Defines `transTerm` (`transTermAux`, `transArgsAux`) translating every well-type
 proves **Lemma 6.4** (`transTerm_eval_iff`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 
@@ -196,6 +196,7 @@ end
 
 /-- **Definition 6.5 (`d:trans`)**: canonical formula `transTerm ht out` defining the graph of
 `⟦Γ ⊢ t : τ⟧` in `L(F, G)` (`lmcs_final.tex` lines 2622–2631). -/
+@[expose]
 def transTerm {sig : ExtSig} {Γ : Ctx} {t : Term sig} {τ : Ty}
     (ht : HasType Γ t τ) (out : SpecValTerm τ) : SpecFormula sig :=
   transTermAux (max (ctxSpecBound Γ) out.varBound) t ht out

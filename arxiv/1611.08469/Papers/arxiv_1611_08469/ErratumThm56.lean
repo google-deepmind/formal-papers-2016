@@ -16,7 +16,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Coordinate.Frame
 
 /-!
-# Explicit Counterexample for Theorem 5.7 When `𝒟^θ = {0}` (`arXiv:1611.08469v1`)
+# Explicit Counterexample for Theorem 5.7 When `𝒟^θ = {0}` (`arXiv:1611.08469v2`)
 
 In `main.tex` (`lines 295–296`), a generalized `J`-induced
 submanifold of order 1 is defined to be *proper* if `𝒟^T ≠ {0}`, `𝒟^⊥ ≠ {0}`, and
@@ -45,7 +45,7 @@ mixed-geodesic conditions) while `𝒟^θ = {0}` and `σ(u, v) = √(1 + u² + v
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:1611.08469v1`, Sections 3 & 5):
+From `main.tex` (`arXiv:1611.08469v2`, Sections 3 & 5):
 
 - Printed `proper` definition (`lines 295–296`) vs. Theorem 5.7 (`lines 812–815, 857`):
   `erratum_thm56_counterexample` (compare `isTrivialBiwarpedProduct_iff_mixedGeodesic` in

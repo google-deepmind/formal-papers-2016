@@ -1,5 +1,7 @@
 # Formalization of `arXiv:1612.00926v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Takuya Ikuta and Akihiro Munemasa, *Complex Hadamard matrices attached to even orthogonal schemes of class 4* (`arXiv:1612.00926v1`, 2016-12-03). All theorems, lemmas, definitions, constructions, and proofs in the compiled source are formalized `sorry`-free under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero extra axioms.
 
 ## Formalization Notes

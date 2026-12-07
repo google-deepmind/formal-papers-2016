@@ -56,7 +56,7 @@ up to a single block (by choice either existential or universal) ranging exclusi
   `Papers.arxiv_1608_05787.specFormula0_model_complete`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 

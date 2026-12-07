@@ -34,8 +34,8 @@ axioms:
    `IsL2ProgressiveOn.exists_bounded_integral_norm_sq`, and
    `HasContinuousSupMoment.isL2ProgressiveOn`.
 3. **Fractional Volterra kernels and operators**: `volterraKernelConst`, `volterraKernel`,
-   `tendsto_kernel_diff_sq_integral`, `norm_riemannLiouvilleIntegral_sq_le`, `driftVolterra`, and
-   `volterraDiffusionIntegrand`.
+   `tendsto_kernel_diff_sq_integral`, `norm_riemannLiouvilleIntegral_sq_le`, `driftVolterra`,
+   `volterraDiffusionIntegrand`, and `volterraDiffusionOpIntegrand`.
 
 ## Main declarations
 
@@ -46,15 +46,17 @@ axioms:
 * `Papers.arxiv_1611_07618.volterraKernelConst`, `Papers.arxiv_1611_07618.volterraKernel`,
   `Papers.arxiv_1611_07618.norm_riemannLiouvilleIntegral_sq_le`,
   `Papers.arxiv_1611_07618.tendsto_kernel_diff_sq_integral`
-* `Papers.arxiv_1611_07618.driftVolterra`,
-  `Papers.arxiv_1611_07618.volterraDiffusionIntegrand`
+* `Papers.arxiv_1611_07618.driftVolterra`, `Papers.arxiv_1611_07618.volterraDiffusionIntegrand`,
+  `Papers.arxiv_1611_07618.volterraDiffusionOpIntegrand`,
+  `Papers.arxiv_1611_07618.comp_caratheodory_isStronglyProgressiveOn_target`
 
 ## Source correspondence
 
 * Section 3, Eqs. (3.6)–(3.7) and (3.10)–(3.12) (`SFOCS.tex`, lines 224–237, 253–271):
-  `volterraKernelConst`, `driftVolterra`, `volterraDiffusionIntegrand`.
+  `volterraKernelConst`, `driftVolterra`, `volterraDiffusionIntegrand`,
+  `volterraDiffusionOpIntegrand`.
 -/
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal Topology InnerProductSpace
@@ -380,7 +382,7 @@ theorem isL2ProgressiveOn_def (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω) (T
     (y : ℝ≥0 → Ω → H) :
     IsL2ProgressiveOn ℱ P T y = (IsStronglyProgressiveOn ℱ T y ∧ (∀ t ≤ T, MemLp (y t) 2 P) ∧
       ∀ ε > 0, ∃ δ > 0, ∀ s ≤ T, ∀ t ≤ T, |(s : ℝ) - (t : ℝ)| < δ →
-        ∫ ω, ‖y s ω - y t ω‖ ^ 2 ∂P < ε) := rfl
+        ∫ ω, ‖y s ω - y t ω‖ ^ 2 ∂P < ε) := by rfl
 
 /-- Characterization of `IsL2ProgressiveOn`. -/
 @[simp, grind =]
@@ -760,7 +762,7 @@ noncomputable def volterraKernelConst (α T : ℝ) : ℝ :=
 
 /-- Definitional expansion of `volterraKernelConst`. -/
 theorem volterraKernelConst_def (α T : ℝ) :
-    volterraKernelConst α T = T ^ (2 * α - 1) / (Real.Gamma α ^ 2 * (2 * α - 1)) := rfl
+    volterraKernelConst α T = T ^ (2 * α - 1) / (Real.Gamma α ^ 2 * (2 * α - 1)) := by rfl
 
 /-- Nonnegativity of `volterraKernelConst α T` for $\alpha > 1 / 2$ and $T \ge 0$. -/
 theorem volterraKernelConst_nonneg {α T : ℝ} (hα : 1 / 2 < α) (hT : 0 ≤ T) :
@@ -904,7 +906,7 @@ noncomputable def volterraKernel (α t s : ℝ) : ℝ :=
 /-- Definitional expansion of `volterraKernel`. -/
 theorem volterraKernel_def (α t s : ℝ) :
     volterraKernel α t s = if s < t then (t - s) ^ (α - 1) else 0 :=
-  rfl
+  by rfl
 
 /-- Borel measurability of `volterraKernel α t`. -/
 theorem measurable_volterraKernel (α t : ℝ) : Measurable (volterraKernel α t) := by
@@ -1127,7 +1129,7 @@ noncomputable def driftVolterra (α : ℝ) (f : ℝ → H → H) (y : ℝ≥0 �
 /-- Definitional expansion of `driftVolterra`. -/
 theorem driftVolterra_def (α : ℝ) (f : ℝ → H → H) (y : ℝ≥0 → Ω → H) (t : ℝ≥0) (ω : Ω) :
     driftVolterra α f y t ω =
-      riemannLiouvilleIntegral α 0 (fun s ↦ f s (y s.toNNReal ω)) (t : ℝ) := rfl
+      riemannLiouvilleIntegral α 0 (fun s ↦ f s (y s.toNNReal ω)) (t : ℝ) := by rfl
 
 /-- At $t = 0$, `driftVolterra α f y 0 ω = 0`. -/
 @[simp, grind =]
@@ -1146,12 +1148,42 @@ theorem volterraDiffusionIntegrand_def (α : ℝ) (σ : ℝ → H → H) (y : �
     (t s : ℝ≥0) (ω : Ω) :
     volterraDiffusionIntegrand α σ y t s ω =
       if s < t then (((t : ℝ) - (s : ℝ)) ^ (α - 1) / Real.Gamma α) • σ (s : ℝ) (y s ω) else 0 :=
-  rfl
+  by rfl
+
+/-- Kernel-weighted operator diffusion integrand
+$s \mapsto 1_{(0, t)}(s) \frac{(t - s)^{\alpha - 1}}{\Gamma(\alpha)} \sigma(s, y(s))$
+for cylindrical Hilbert–Schmidt stochastic Volterra integrals. -/
+noncomputable def volterraDiffusionOpIntegrand {U : Type*}
+    [NormedAddCommGroup U] [NormedSpace ℝ U]
+    (α : ℝ) (σ : ℝ → H → (U →L[ℝ] H)) (y : ℝ≥0 → Ω → H)
+    (t s : ℝ≥0) (ω : Ω) : U →L[ℝ] H :=
+  if s < t then (((t : ℝ) - (s : ℝ)) ^ (α - 1) / Real.Gamma α) • σ (s : ℝ) (y s ω) else 0
+
+/-- Definitional expansion of `volterraDiffusionOpIntegrand`. -/
+theorem volterraDiffusionOpIntegrand_def {U : Type*}
+    [NormedAddCommGroup U] [NormedSpace ℝ U]
+    (α : ℝ) (σ : ℝ → H → (U →L[ℝ] H)) (y : ℝ≥0 → Ω → H)
+    (t s : ℝ≥0) (ω : Ω) :
+    volterraDiffusionOpIntegrand α σ y t s ω =
+      if s < t then (((t : ℝ) - (s : ℝ)) ^ (α - 1) / Real.Gamma α) • σ (s : ℝ) (y s ω) else 0 :=
+  by rfl
+
+/-- Embedding `volterraDiffusionIntegrand` via `scalarNoiseOp` equals
+`volterraDiffusionOpIntegrand` applied to `fun r x ↦ scalarNoiseOp (σ r x)`. -/
+theorem scalarNoiseOp_volterraDiffusionIntegrand (α : ℝ) (σ : ℝ → H → H) (y : ℝ≥0 → Ω → H)
+    (t s : ℝ≥0) (ω : Ω) :
+    scalarNoiseOp (volterraDiffusionIntegrand α σ y t s ω) =
+      volterraDiffusionOpIntegrand α (fun r x ↦ scalarNoiseOp (σ r x)) y t s ω := by
+  by_cases hst : s < t
+  · simp [volterraDiffusionIntegrand_def, volterraDiffusionOpIntegrand_def, hst, scalarNoiseOp_smul]
+  · simp [volterraDiffusionIntegrand_def, volterraDiffusionOpIntegrand_def, hst]
 
 omit [NormedSpace ℝ H] in
-/-- Strong progressivity of Carathéodory composition $s \mapsto g(s, y_s)$. -/
-theorem comp_caratheodory_isStronglyProgressiveOn
-    {ℱ : Filtration ℝ≥0 mΩ} {T : ℝ≥0} {g : ℝ → H → H} {y : ℝ≥0 → Ω → H}
+/-- Strong progressivity of Carathéodory composition $s \mapsto g(s, y_s)$ into an arbitrary
+pseudo-metrizable target space `E`. -/
+theorem comp_caratheodory_isStronglyProgressiveOn_target {E : Type*}
+    [TopologicalSpace E] [TopologicalSpace.PseudoMetrizableSpace E] [Zero E]
+    {ℱ : Filtration ℝ≥0 mΩ} {T : ℝ≥0} {g : ℝ → H → E} {y : ℝ≥0 → Ω → H}
     (hg_meas : ∀ x : H, StronglyMeasurable (indicator (Icc 0 (T : ℝ)) (g · x)))
     (hg_cont : ∀ t ∈ Icc (0 : ℝ) T, Continuous (g t))
     (hy_prog : IsStronglyProgressiveOn ℱ T y) :
@@ -1171,6 +1203,16 @@ theorem comp_caratheodory_isStronglyProgressiveOn
       ⟨p.1.1.coe_nonneg, NNReal.coe_le_coe.mpr (p.1.2.trans ht)⟩
     rw [indicator_of_mem hmem]
   rw [heq]; exact (hg_meas x).comp_measurable hcoe
+
+omit [NormedSpace ℝ H] in
+/-- Strong progressivity of Carathéodory composition $s \mapsto g(s, y_s)$. -/
+theorem comp_caratheodory_isStronglyProgressiveOn
+    {ℱ : Filtration ℝ≥0 mΩ} {T : ℝ≥0} {g : ℝ → H → H} {y : ℝ≥0 → Ω → H}
+    (hg_meas : ∀ x : H, StronglyMeasurable (indicator (Icc 0 (T : ℝ)) (g · x)))
+    (hg_cont : ∀ t ∈ Icc (0 : ℝ) T, Continuous (g t))
+    (hy_prog : IsStronglyProgressiveOn ℱ T y) :
+    IsStronglyProgressiveOn ℱ T (fun s ω ↦ g (s : ℝ) (y s ω)) :=
+  comp_caratheodory_isStronglyProgressiveOn_target hg_meas hg_cont hy_prog
 
 
 end VolterraDefs

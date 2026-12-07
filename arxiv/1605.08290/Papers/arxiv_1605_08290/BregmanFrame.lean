@@ -11,12 +11,12 @@ module
    original authors is implied. See README.md. -/
 
 public import PaperLib.Analysis.FormalizedPaper.BregmanDivergence
-public import PaperLib.Optimization.FirstOrder.BregmanProximal
 public import PaperLib.Optimization.Nonconvex.ProximalAlternating.Basic
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Matrix.PosDef
 
+import PaperLib.Optimization.FirstOrder.BregmanProximal
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import TauCeti.Analysis.Convex.Strong
 
@@ -74,7 +74,7 @@ None for the definitions and propositions in Sections 1–2; minor notation typo
 and missing parentheses/subscript in lines 90, 94) are rendered cleanly in the formal statements.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1605_08290
 
@@ -92,9 +92,9 @@ section CompositeModel
 
 variable {E₁ E₂ : Type*}
 
-/-- Two-block composite objective $\Phi(y, z) = f(y) + H(y, z) + g(z)$ on `WithLp 2 (E₁ × E₂)`.
--/
-noncomputable def twoBlockCompositeObj (f : E₁ → EReal) (H : E₁ × E₂ → ℝ) (g : E₂ → EReal)
+/-- Eq. (1) (`Bregman_frames_for_alternating_minimization_algorithm.tex:37-40`):
+Two-block composite objective $\Phi(y, z) = f(y) + H(y, z) + g(z)$ on `WithLp 2 (E₁ × E₂)`. -/
+@[expose] noncomputable def twoBlockCompositeObj (f : E₁ → EReal) (H : E₁ × E₂ → ℝ) (g : E₂ → EReal)
     (p : WithLp 2 (E₁ × E₂)) : EReal :=
   f p.fst + (H (p.fst, p.snd) : EReal) + g p.snd
 
@@ -146,8 +146,9 @@ theorem bregmanDivergence_eq_sub_inner_gradient [CompleteSpace E] {φ : E → �
     bregmanDivergence φ x y = φ x - φ y - ⟪gradient φ y, x - y⟫_ℝ := by
   rw [hφ.hasGradientAt.hasFDerivAt.bregmanDivergence_eq, InnerProductSpace.toDual_apply_apply]
 
-/-- If `φ` is convex on `s` and Fréchet differentiable at `y ∈ s`, then
-`0 ≤ bregmanDivergence φ x y` for all `x ∈ s`. -/
+/-- Proposition 1 (`Bregman_frames_for_alternating_minimization_algorithm.tex:79-87`, part 1):
+If `φ` is convex on `s` and Fréchet differentiable at `y ∈ s`, then `0 ≤ bregmanDivergence φ x y`
+for all `x ∈ s`. -/
 theorem bregmanDivergence_nonneg_of_convexOn {s : Set E} {φ : E → ℝ} {x y : E}
     (hφ : ConvexOn ℝ s φ) (hx : x ∈ s) (hy : y ∈ s) (hdiff : DifferentiableAt ℝ φ y) :
     0 ≤ bregmanDivergence φ x y := by
@@ -155,8 +156,9 @@ theorem bregmanDivergence_nonneg_of_convexOn {s : Set E} {φ : E → ℝ} {x y :
   have hge := bregmanDivergence_ge_half_mul_norm_sq hsc hx hy hdiff
   linarith
 
-/-- For any fixed anchor `y`, if `φ` is convex on `s`, then `x ↦ bregmanDivergence φ x y` is
-convex on `s`. -/
+/-- Proposition 1 (`Bregman_frames_for_alternating_minimization_algorithm.tex:79-87`, part 2):
+For any fixed anchor `y`, if `φ` is convex on `s`, then `x ↦ bregmanDivergence φ x y` is convex
+on `s`. -/
 theorem convexOn_bregmanDivergence {s : Set E} {φ : E → ℝ} (hφ : ConvexOn ℝ s φ) (y : E) :
     ConvexOn ℝ s (fun x ↦ bregmanDivergence φ x y) := by
   have hconst : ConvexOn ℝ s (fun _ : E ↦ -φ y + (fderiv ℝ φ y) y) :=
@@ -171,7 +173,8 @@ theorem convexOn_bregmanDivergence {s : Set E} {φ : E → ℝ} (hφ : ConvexOn 
   rw [heq]
   exact (hφ.add hconst).add hlin
 
-/-- If `φ` is `δ`-strongly convex on `s` and Fréchet differentiable at `y ∈ s`, then
+/-- Proposition 1 (`Bregman_frames_for_alternating_minimization_algorithm.tex:79-87`, part 3):
+If `φ` is `δ`-strongly convex on `s` and Fréchet differentiable at `y ∈ s`, then
 `(δ / 2) * ‖x - y‖ ^ 2 ≤ bregmanDivergence φ x y` for all `x ∈ s`. -/
 theorem bregmanDivergence_ge_half_mul_norm_sq_of_strongConvexOn {s : Set E} {φ : E → ℝ}
     {δ : ℝ} {x y : E} (hφ : StrongConvexOn s δ φ) (hx : x ∈ s) (hy : y ∈ s)
@@ -301,7 +304,7 @@ section BasicAlgorithms
 variable {E₁ E₂ : Type*}
 
 /-- Classical Alternating Minimization (`AM`) sequence. -/
-def IsAMSeq (H : E₁ × E₂ → ℝ) (f : E₁ → EReal) (g : E₂ → EReal)
+@[expose] def IsAMSeq (H : E₁ × E₂ → ℝ) (f : E₁ → EReal) (g : E₂ → EReal)
     (y : ℕ → E₁) (z : ℕ → E₂) : Prop :=
   ∀ k : ℕ,
     IsMinOn (fun u ↦ (H (u, z k) : EReal) + f u) Set.univ (y (k + 1)) ∧
@@ -329,7 +332,7 @@ section NormedSchemes
 variable [NormedAddCommGroup E₁] [NormedAddCommGroup E₂]
 
 /-- Augmented Alternating Minimization (`AAM`) sequence. -/
-def IsAAMSeq (H : E₁ × E₂ → ℝ) (f : E₁ → EReal) (g : E₂ → EReal) (α β : ℕ → ℝ)
+@[expose] def IsAAMSeq (H : E₁ × E₂ → ℝ) (f : E₁ → EReal) (g : E₂ → EReal) (α β : ℕ → ℝ)
     (y : ℕ → E₁) (z : ℕ → E₂) : Prop :=
   ∀ k : ℕ,
     IsMinOn (fun u ↦ (H (u, z k) : EReal) + f u + ((α k / 2 * ‖u - y k‖ ^ 2 : ℝ) : EReal))
@@ -364,9 +367,10 @@ section HybridScheme
 
 variable [NormedAddCommGroup E₂] [InnerProductSpace ℝ E₂]
 
-/-- Hybrid `AM-PLAM` sequence: exact minimization in the first block and linearized proximal
-minimization in the second block. -/
-def IsAMPLAMSeq (H : E₁ × E₂ → ℝ) (g₂ : E₁ × E₂ → E₂) (f : E₁ → EReal) (g : E₂ → EReal)
+/-- Hybrid `AM-PLAM` sequence (Section 1,
+`Bregman_frames_for_alternating_minimization_algorithm.tex:63-66`): exact minimization in the first
+block and linearized proximal minimization in the second block. -/
+@[expose] def IsAMPLAMSeq (H : E₁ × E₂ → ℝ) (g₂ : E₁ × E₂ → E₂) (f : E₁ → EReal) (g : E₂ → EReal)
     (β : ℕ → ℝ) (y : ℕ → E₁) (z : ℕ → E₂) : Prop :=
   ∀ k : ℕ,
     IsMinOn (fun u ↦ (H (u, z k) : EReal) + f u) Set.univ (y (k + 1)) ∧
@@ -404,9 +408,10 @@ section Algorithms
 variable {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [InnerProductSpace ℝ E₁]
   [NormedAddCommGroup E₂] [InnerProductSpace ℝ E₂]
 
-/-- Two-block Bregman alternating minimization sequence `{y k, z k}` with Bregman kernels `φ k`
-and `ψ k`. -/
-def IsBregmanAMSeq (H : E₁ × E₂ → ℝ) (f : E₁ → EReal) (g : E₂ → EReal)
+/-- Algorithm 1 (`Bregman_frames_for_alternating_minimization_algorithm.tex:98-113`):
+Two-block Bregman alternating minimization sequence `{y k, z k}` with Bregman kernels
+`φ k` and `ψ k`. -/
+@[expose] def IsBregmanAMSeq (H : E₁ × E₂ → ℝ) (f : E₁ → EReal) (g : E₂ → EReal)
     (φ : ℕ → E₁ → ℝ) (ψ : ℕ → E₂ → ℝ) (y : ℕ → E₁) (z : ℕ → E₂) : Prop :=
   ∀ k : ℕ,
     IsMinOn (fun u ↦ (H (u, z k) : EReal) + f u + (bregmanDivergence (φ k) u (y k) : EReal))
@@ -438,7 +443,7 @@ theorem isBregmanAMSeq_iff {H : E₁ × E₂ → ℝ} {f : E₁ → EReal} {g : 
           Set.univ (z (k + 1)) := Iff.rfl
 
 /-- Proximal Linearized Alternating Minimization (`PLAM`) sequence. -/
-def IsPLAMSeq (g₁ : E₁ × E₂ → E₁) (g₂ : E₁ × E₂ → E₂) (f : E₁ → EReal) (g : E₂ → EReal)
+@[expose] def IsPLAMSeq (g₁ : E₁ × E₂ → E₁) (g₂ : E₁ × E₂ → E₂) (f : E₁ → EReal) (g : E₂ → EReal)
     (α β : ℕ → ℝ) (y : ℕ → E₁) (z : ℕ → E₂) : Prop :=
   ∀ k : ℕ,
     IsMinOn (fun u ↦ ((⟪g₁ (y k, z k), u - y k⟫_ℝ + α k / 2 * ‖u - y k‖ ^ 2 : ℝ) : EReal) + f u)
@@ -629,7 +634,8 @@ theorem isBregmanAMSeq_plam_iff_isPLAMSeq {H : E₁ × E₂ → ℝ} {g₁ : E�
         _ = _ := by rw [EReal.coe_add]; ac_rfl
     rw [hobj, isMinOn_add_const_iff]
 
-/-- Setting $\phi^k \equiv 0$ and $\psi^k(z) = \frac{\beta_k}{2}\|z\|^2 - H(y^{k+1}, z)$ in
+/-- Hybrid `AM-PLAM` reduction (`Bregman_frames_for_alternating_minimization_algorithm.tex:63-66`):
+setting $\phi^k \equiv 0$ and $\psi^k(z) = \frac{\beta_k}{2}\|z\|^2 - H(y^{k+1}, z)$ in
 `IsBregmanAMSeq` recovers `IsAMPLAMSeq`. -/
 theorem isBregmanAMSeq_amplam_iff_isAMPLAMSeq {H : E₁ × E₂ → ℝ} {g₂ : E₁ × E₂ → E₂}
     (f : E₁ → EReal) (g : E₂ → EReal) (β : ℕ → ℝ) (y : ℕ → E₁) (z : ℕ → E₂)

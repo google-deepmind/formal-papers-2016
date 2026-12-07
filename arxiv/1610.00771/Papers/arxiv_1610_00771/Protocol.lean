@@ -66,10 +66,10 @@ noncomputable def honestStrategy (n : ℕ) :
   norm_state := by
     rw [← psiThetaTensorPower_pi_div_four]
     exact norm_psiThetaTensorPower (Real.pi / 4) n
-  Z_A i := qubitOp n i pauliZ
-  X_A i := qubitOp n i pauliX
-  Z_B i := qubitOp n i pauliZ
-  X_B i := qubitOp n i pauliX
+  zA i := qubitOp n i pauliZ
+  xA i := qubitOp n i pauliX
+  zB i := qubitOp n i pauliZ
+  xB i := qubitOp n i pauliX
   isReflection_Z_A i := qubitOp_isReflection i pauliZ_isReflection
   isReflection_X_A i := qubitOp_isReflection i pauliX_isReflection
   isReflection_Z_B i := qubitOp_isReflection i pauliZ_isReflection
@@ -142,8 +142,8 @@ theorem acceptProb_honestStrategy {n : ℕ} (hn : 2 ≤ n) :
   have h1 : subProtocol1Prob (honestStrategy n) = 1 := by
     rw [subProtocol1Prob_eq]
     have hterm (i : Fin n) :
-        agreeProb (honestStrategy n).state ((honestStrategy n).Z_A i) ((honestStrategy n).Z_B i) +
-        agreeProb (honestStrategy n).state ((honestStrategy n).X_A i) ((honestStrategy n).X_B i) =
+        agreeProb (honestStrategy n).state ((honestStrategy n).zA i) ((honestStrategy n).zB i) +
+        agreeProb (honestStrategy n).state ((honestStrategy n).xA i) ((honestStrategy n).xB i) =
         2 := by
       have hZ :
           agreeProb (honestStrategy n).state (qubitOp n i pauliZ) (qubitOp n i pauliZ) = 1 := by
@@ -199,8 +199,8 @@ theorem acceptProb_honestStrategy {n : ℕ} (hn : 2 ≤ n) :
   have h2 : subProtocol2Prob (honestStrategy n) = Real.cos (Real.pi / 8) ^ 2 := by
     rw [subProtocol2Prob_eq]
     have hterm (p : {x // x ∈ (Finset.univ : Finset (Fin n)).offDiag}) (c : Bool) :
-        chshWinProb (honestStrategy n).state ((honestStrategy n).Z_A p.1.1)
-          ((honestStrategy n).X_A p.1.1)
+        chshWinProb (honestStrategy n).state ((honestStrategy n).zA p.1.1)
+          ((honestStrategy n).xA p.1.1)
           ((honestStrategy n).margObsB p.1.1 p.1.2 (Finset.mem_offDiag.mp p.2).2.2 false c)
           ((honestStrategy n).margObsB p.1.1 p.1.2 (Finset.mem_offDiag.mp p.2).2.2 true c) =
         Real.cos (Real.pi / 8) ^ 2 := by
@@ -226,7 +226,7 @@ theorem acceptProb_honestStrategy {n : ℕ} (hn : 2 ≤ n) :
     rw [hswap, h2]
   rw [acceptProb_eq, omegaOpt_eq, h1, h2, h3]; ring
 
-/-! ### Doubling extension and Theorem 3.2 (`t:nEPRsoundness`) -/
+/-! ### Doubling extension and Theorem 3.2 (`main.tex:601–611`) -/
 
 /-- Embed `|ψ⟩ ∈ H_A ⊗ H_B` into `(ℂ² ⊗ H_A) ⊗ (ℂ² ⊗ H_B)` supported on `|00⟩` (`false, false`). -/
 noncomputable def doubleEmbedState {ιA ιB : Type*}
@@ -296,20 +296,20 @@ private theorem subProtocol1_elem_bound {n : ℕ} (hn : 2 ≤ n) {ιA ιB : Type
     [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB]
     (S : ProtocolStrategy n ιA ιB) {δ : ℝ} (hδ : 0 ≤ δ)
     (hacc : omegaOpt - δ ≤ acceptProb S) (i : Fin n) :
-    ‖applyOp (S.Z_A i ⊗ₖ S.Z_B i) S.state - S.state‖ ≤ 5 * (n : ℝ) * Real.sqrt δ ∧
-    ‖applyOp (S.X_A i ⊗ₖ S.X_B i) S.state - S.state‖ ≤ 5 * (n : ℝ) * Real.sqrt δ := by
+    ‖applyOp (S.zA i ⊗ₖ S.zB i) S.state - S.state‖ ≤ 5 * (n : ℝ) * Real.sqrt δ ∧
+    ‖applyOp (S.xA i ⊗ₖ S.xB i) S.state - S.state‖ ≤ 5 * (n : ℝ) * Real.sqrt δ := by
   have h2 := subProtocol2Prob_le_cos_sq hn S
   have h3 := subProtocol2Prob_le_cos_sq hn S.swap
   have h1_ge : 1 - 3 * δ ≤ subProtocol1Prob S := by
     rw [acceptProb_eq, omegaOpt_eq, subProtocol3Prob_eq] at hacc; linarith
   have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.lt_of_lt_of_le (by decide) hn
   have hsum_le :
-      ∑ k : Fin n, ((1 - agreeProb S.state (S.Z_A k) (S.Z_B k)) +
-        (1 - agreeProb S.state (S.X_A k) (S.X_B k))) ≤ 6 * (n : ℝ) * δ := by
-    have hrew : ∑ k : Fin n, ((1 - agreeProb S.state (S.Z_A k) (S.Z_B k)) +
-        (1 - agreeProb S.state (S.X_A k) (S.X_B k))) =
-        2 * (n : ℝ) - ∑ k : Fin n, (agreeProb S.state (S.Z_A k) (S.Z_B k) +
-          agreeProb S.state (S.X_A k) (S.X_B k)) := by
+      ∑ k : Fin n, ((1 - agreeProb S.state (S.zA k) (S.zB k)) +
+        (1 - agreeProb S.state (S.xA k) (S.xB k))) ≤ 6 * (n : ℝ) * δ := by
+    have hrew : ∑ k : Fin n, ((1 - agreeProb S.state (S.zA k) (S.zB k)) +
+        (1 - agreeProb S.state (S.xA k) (S.xB k))) =
+        2 * (n : ℝ) - ∑ k : Fin n, (agreeProb S.state (S.zA k) (S.zB k) +
+          agreeProb S.state (S.xA k) (S.xB k)) := by
       have h2n : (2 * (n : ℝ)) = ∑ _k : Fin n, (2 : ℝ) := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
       rw [h2n, ← Finset.sum_sub_distrib]
@@ -319,12 +319,12 @@ private theorem subProtocol1_elem_bound {n : ℕ} (hn : 2 ≤ n) {ιA ιB : Type
       le_inv_mul_iff₀ (by positivity : (0 : ℝ) < 2 * (n : ℝ))] at h1_ge
     nlinarith
   have hnonneg (k : Fin n) :
-      0 ≤ (1 - agreeProb S.state (S.Z_A k) (S.Z_B k)) +
-        (1 - agreeProb S.state (S.X_A k) (S.X_B k)) := by
+      0 ≤ (1 - agreeProb S.state (S.zA k) (S.zB k)) +
+        (1 - agreeProb S.state (S.xA k) (S.xB k)) := by
     linarith [agreeProb_le_one S.norm_state (S.isReflection_Z_A k) (S.isReflection_Z_B k),
       agreeProb_le_one S.norm_state (S.isReflection_X_A k) (S.isReflection_X_B k)]
-  have hi_le : (1 - agreeProb S.state (S.Z_A i) (S.Z_B i)) +
-      (1 - agreeProb S.state (S.X_A i) (S.X_B i)) ≤ 6 * (n : ℝ) * δ :=
+  have hi_le : (1 - agreeProb S.state (S.zA i) (S.zB i)) +
+      (1 - agreeProb S.state (S.xA i) (S.xB i)) ≤ 6 * (n : ℝ) * δ :=
     le_trans (Finset.single_le_sum (fun k _ => hnonneg k) (Finset.mem_univ i)) hsum_le
   have hnorm_bound {A : Matrix ιA ιA ℂ} {B : Matrix ιB ιB ℂ}
       (hA : IsReflection A) (hB : IsReflection B)
@@ -348,7 +348,7 @@ private theorem subProtocol2_elem_bound {n : ℕ} (hn : 2 ≤ n) {ιA ιB : Type
     (hacc : omegaOpt - δ ≤ acceptProb S)
     (i j : Fin n) (hij : i ≠ j) (c : Bool) :
     Real.cos (Real.pi / 8) ^ 2 - 6 * (n : ℝ) * ((n : ℝ) - 1) * δ ≤
-      chshWinProb S.state (S.Z_A i) (S.X_A i)
+      chshWinProb S.state (S.zA i) (S.xA i)
         (S.margObsB i j hij false c) (S.margObsB i j hij true c) := by
   have h1 := subProtocol1Prob_le_one (le_trans (by decide) hn) S
   have h3 := subProtocol2Prob_le_cos_sq hn S.swap
@@ -358,7 +358,7 @@ private theorem subProtocol2_elem_bound {n : ℕ} (hn : 2 ≤ n) {ιA ιB : Type
   have hden : 0 < 2 * (n : ℝ) * ((n : ℝ) - 1) := by nlinarith
   let f : {x // x ∈ (Finset.univ : Finset (Fin n)).offDiag} → Bool → ℝ := fun p b =>
     Real.cos (Real.pi / 8) ^ 2 -
-      chshWinProb S.state (S.Z_A p.1.1) (S.X_A p.1.1)
+      chshWinProb S.state (S.zA p.1.1) (S.xA p.1.1)
         (S.margObsB p.1.1 p.1.2 (Finset.mem_offDiag.mp p.2).2.2 false b)
         (S.margObsB p.1.1 p.1.2 (Finset.mem_offDiag.mp p.2).2.2 true b)
   have hf_nn (p : {x // x ∈ (Finset.univ : Finset (Fin n)).offDiag}) (b : Bool) : 0 ≤ f p b := by
@@ -375,7 +375,7 @@ private theorem subProtocol2_elem_bound {n : ℕ} (hn : 2 ≤ n) {ιA ιB : Type
           2 * (n : ℝ) * ((n : ℝ) - 1) * Real.cos (Real.pi / 8) ^ 2 -
             ∑ p ∈ (Finset.univ : Finset (Fin n)).offDiag.attach,
               ∑ b : Bool,
-                chshWinProb S.state (S.Z_A p.1.1) (S.X_A p.1.1)
+                chshWinProb S.state (S.zA p.1.1) (S.xA p.1.1)
                   (S.margObsB p.1.1 p.1.2 (Finset.mem_offDiag.mp p.2).2.2 false b)
                   (S.margObsB p.1.1 p.1.2 (Finset.mem_offDiag.mp p.2).2.2 true b) := by
       simp only [f, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_bool,
@@ -412,13 +412,13 @@ private theorem n_epr_soundness_alice {n : ℕ} (hn : 2 ≤ n) {ιA ιB : Type*}
     (S : ProtocolStrategy n ιA ιB) {δ : ℝ} (hδ : 0 ≤ δ)
     (hacc : omegaOpt - δ ≤ acceptProb S) :
     let ψ_ext := doubleEmbedState S.state
-    let Z'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.Z_A i
-    let X'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.X_A i
+    let Z'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.zA i
+    let X'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.xA i
     let Xbar_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i =>
       polarBasisXBar (Z'_A i) (X'_A i)
         (pauliZ_isReflection.kronecker (S.isReflection_Z_A i))
         (pauliZ_isReflection.kronecker (S.isReflection_X_A i))
-        (hasBalancedEigenspaces_pauliZ_kronecker (S.Z_A i))
+        (hasBalancedEigenspaces_pauliZ_kronecker (S.zA i))
     (∀ i, ‖applyOp ((X'_A i - Xbar_A i) ⊗ₖ (1 : Matrix (Bool × ιB) (Bool × ιB) ℂ)) ψ_ext‖ ≤
       60 * (n : ℝ) * Real.sqrt δ) ∧
     (∀ i j, i ≠ j →
@@ -433,14 +433,14 @@ private theorem n_epr_soundness_alice {n : ℕ} (hn : 2 ≤ n) {ιA ιB : Type*}
   dsimp only
   set ψ_ext := doubleEmbedState S.state
   have hψ_ext : ‖ψ_ext‖ = 1 := by rw [norm_doubleEmbedState, S.norm_state]
-  set Z'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.Z_A i
-  set X'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.X_A i
+  set Z'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.zA i
+  set X'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.xA i
   have hZ'_A (i : Fin n) : IsReflection (Z'_A i) :=
     pauliZ_isReflection.kronecker (S.isReflection_Z_A i)
   have hX'_A (i : Fin n) : IsReflection (X'_A i) :=
     pauliZ_isReflection.kronecker (S.isReflection_X_A i)
   have hbal_A (i : Fin n) : HasBalancedEigenspaces (Z'_A i) :=
-    hasBalancedEigenspaces_pauliZ_kronecker (S.Z_A i)
+    hasBalancedEigenspaces_pauliZ_kronecker (S.zA i)
   set Xbar_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i =>
     polarBasisXBar (Z'_A i) (X'_A i) (hZ'_A i) (hX'_A i) (hbal_A i)
   have hXbar_A (i : Fin n) : IsReflection (Xbar_A i) :=
@@ -657,7 +657,7 @@ private theorem n_epr_soundness_alice {n : ℕ} (hn : 2 ≤ n) {ιA ιB : Type*}
         mul_neg, neg_neg]; rw [show (4 : ℂ) = 1 + 1 + 1 + 1 by norm_num];
         simp only [add_smul, one_smul]; abel)
 
-/-- **Theorem 3.2**:
+/-- **Theorem 3.2** (`main.tex:601–608`):
 For `n ≥ 2` and any strategy accepted with probability at least `ω_opt - δ` (`δ ≥ 0`), under the
 direct-sum doubling extension `H'_D = ℂ² ⊗ H_D` with `|ψ_ext⟩ = |00⟩ ⊗ |ψ⟩`, `Z'_i = σ^z ⊗ Z_i`,
 and `X'_i = σ^z ⊗ X_i`, there exist reflections `(X̄_i)_D` on `H'_D` satisfying:
@@ -670,10 +670,10 @@ theorem n_epr_soundness {n : ℕ} (hn : 2 ≤ n) {ιA ιB : Type*}
     (S : ProtocolStrategy n ιA ιB) {δ : ℝ} (hδ : 0 ≤ δ)
     (hacc : omegaOpt - δ ≤ acceptProb S) :
     let ψ_ext := doubleEmbedState S.state
-    let Z'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.Z_A i
-    let X'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.X_A i
-    let Z'_B : Fin n → Matrix (Bool × ιB) (Bool × ιB) ℂ := fun i => pauliZ ⊗ₖ S.Z_B i
-    let X'_B : Fin n → Matrix (Bool × ιB) (Bool × ιB) ℂ := fun i => pauliZ ⊗ₖ S.X_B i
+    let Z'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.zA i
+    let X'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.xA i
+    let Z'_B : Fin n → Matrix (Bool × ιB) (Bool × ιB) ℂ := fun i => pauliZ ⊗ₖ S.zB i
+    let X'_B : Fin n → Matrix (Bool × ιB) (Bool × ιB) ℂ := fun i => pauliZ ⊗ₖ S.xB i
     ∃ (Xbar_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ)
       (Xbar_B : Fin n → Matrix (Bool × ιB) (Bool × ιB) ℂ),
       (∀ i, IsReflection (Xbar_A i) ∧ IsReflection (Xbar_B i) ∧
@@ -707,20 +707,20 @@ theorem n_epr_soundness {n : ℕ} (hn : 2 ≤ n) {ιA ιB : Type*}
         ‖applyOp (Xbar_A i ⊗ₖ Xbar_B i) ψ_ext - ψ_ext‖ ≤ 125 * (n : ℝ) * Real.sqrt δ) := by
   dsimp only
   set ψ_ext := doubleEmbedState S.state
-  set Z'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.Z_A i
-  set X'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.X_A i
-  set Z'_B : Fin n → Matrix (Bool × ιB) (Bool × ιB) ℂ := fun i => pauliZ ⊗ₖ S.Z_B i
-  set X'_B : Fin n → Matrix (Bool × ιB) (Bool × ιB) ℂ := fun i => pauliZ ⊗ₖ S.X_B i
+  set Z'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.zA i
+  set X'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.xA i
+  set Z'_B : Fin n → Matrix (Bool × ιB) (Bool × ιB) ℂ := fun i => pauliZ ⊗ₖ S.zB i
+  set X'_B : Fin n → Matrix (Bool × ιB) (Bool × ιB) ℂ := fun i => pauliZ ⊗ₖ S.xB i
   set Xbar_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i =>
     polarBasisXBar (Z'_A i) (X'_A i)
       (pauliZ_isReflection.kronecker (S.isReflection_Z_A i))
       (pauliZ_isReflection.kronecker (S.isReflection_X_A i))
-      (hasBalancedEigenspaces_pauliZ_kronecker (S.Z_A i))
+      (hasBalancedEigenspaces_pauliZ_kronecker (S.zA i))
   set Xbar_B : Fin n → Matrix (Bool × ιB) (Bool × ιB) ℂ := fun i =>
     polarBasisXBar (Z'_B i) (X'_B i)
       (pauliZ_isReflection.kronecker (S.isReflection_Z_B i))
       (pauliZ_isReflection.kronecker (S.isReflection_X_B i))
-      (hasBalancedEigenspaces_pauliZ_kronecker (S.Z_B i))
+      (hasBalancedEigenspaces_pauliZ_kronecker (S.zB i))
   obtain ⟨hcloseA, hcommA⟩ := n_epr_soundness_alice hn S hδ hacc
   have hacc_swap : omegaOpt - δ ≤ acceptProb S.swap := by
     have hswap2 : S.swap.swap = S := S.swap_swap
@@ -753,10 +753,10 @@ theorem n_epr_soundness {n : ℕ} (hn : 2 ≤ n) {ιA ιB : Type*}
       polarBasisXBar Z₁ X₁ hZ₁ hX₁ hb₁ = polarBasisXBar Z₂ X₂ hZ₂ hX₂ hb₂ := by
     subst hZeq; subst hXeq; rfl
   have hXbar_sw (i : Fin n) :
-      polarBasisXBar (pauliZ ⊗ₖ S.swap.Z_A i) (pauliZ ⊗ₖ S.swap.X_A i)
+      polarBasisXBar (pauliZ ⊗ₖ S.swap.zA i) (pauliZ ⊗ₖ S.swap.xA i)
         (pauliZ_isReflection.kronecker (S.swap.isReflection_Z_A i))
         (pauliZ_isReflection.kronecker (S.swap.isReflection_X_A i))
-        (hasBalancedEigenspaces_pauliZ_kronecker (S.swap.Z_A i)) = Xbar_B i :=
+        (hasBalancedEigenspaces_pauliZ_kronecker (S.swap.zA i)) = Xbar_B i :=
     hXbar_eq (by rw [S.swap_Z_A]) (by rw [S.swap_X_A]) _ _ _ _ _ _
   dsimp only at hcloseB_sw hcommB_sw
   simp only [hXbar_sw, ProtocolStrategy.swap_Z_A, ProtocolStrategy.swap_X_A] at hcloseB_sw hcommB_sw
@@ -800,7 +800,7 @@ theorem n_epr_soundness {n : ℕ} (hn : 2 ≤ n) {ιA ιB : Type*}
     obtain ⟨hZ1, hX1⟩ := subProtocol1_elem_bound hn S hδ hacc i
     have hZ_ext : ‖applyOp (Z'_A i ⊗ₖ Z'_B i) ψ_ext - ψ_ext‖ ≤ 5 * (n : ℝ) * Real.sqrt δ := by
       have hrew : applyOp (Z'_A i ⊗ₖ Z'_B i) ψ_ext - ψ_ext =
-          doubleEmbedState (applyOp (S.Z_A i ⊗ₖ S.Z_B i) S.state - S.state) := by
+          doubleEmbedState (applyOp (S.zA i ⊗ₖ S.zB i) S.state - S.state) := by
         ext ⟨⟨a, x⟩, ⟨b, y⟩⟩
         dsimp only [Z'_A, Z'_B, ψ_ext]
         rw [PiLp.sub_apply, applyOp_pauliZ_kronecker_doubleEmbedState]
@@ -808,7 +808,7 @@ theorem n_epr_soundness {n : ℕ} (hn : 2 ≤ n) {ιA ιB : Type*}
       rw [hrew, norm_doubleEmbedState]; exact hZ1
     have hX'_ext : ‖applyOp (X'_A i ⊗ₖ X'_B i) ψ_ext - ψ_ext‖ ≤ 5 * (n : ℝ) * Real.sqrt δ := by
       have hrew : applyOp (X'_A i ⊗ₖ X'_B i) ψ_ext - ψ_ext =
-          doubleEmbedState (applyOp (S.X_A i ⊗ₖ S.X_B i) S.state - S.state) := by
+          doubleEmbedState (applyOp (S.xA i ⊗ₖ S.xB i) S.state - S.state) := by
         ext ⟨⟨a, x⟩, ⟨b, y⟩⟩
         dsimp only [X'_A, X'_B, ψ_ext]
         rw [PiLp.sub_apply, applyOp_pauliZ_kronecker_doubleEmbedState]
@@ -861,10 +861,10 @@ theorem protocol_robustness {n : ℕ} (hn : 2 ≤ n) {ιA ιB : Type*}
     (S : ProtocolStrategy n ιA ιB) {δ : ℝ} (hδ : 0 ≤ δ)
     (hacc : omegaOpt - δ ≤ acceptProb S) :
     let ψ_ext := doubleEmbedState S.state
-    let Z'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.Z_A i
-    let X'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.X_A i
-    let Z'_B : Fin n → Matrix (Bool × ιB) (Bool × ιB) ℂ := fun i => pauliZ ⊗ₖ S.Z_B i
-    let X'_B : Fin n → Matrix (Bool × ιB) (Bool × ιB) ℂ := fun i => pauliZ ⊗ₖ S.X_B i
+    let Z'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.zA i
+    let X'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.xA i
+    let Z'_B : Fin n → Matrix (Bool × ιB) (Bool × ιB) ℂ := fun i => pauliZ ⊗ₖ S.zB i
+    let X'_B : Fin n → Matrix (Bool × ιB) (Bool × ιB) ℂ := fun i => pauliZ ⊗ₖ S.xB i
     ∃ (L_A : Finset ((Bool × ιA) × (Fin n → Bool × Bool)))
       (L_B : Finset ((Bool × ιB) × (Fin n → Bool × Bool)))
       (U_A : Matrix ((Fin n → Bool) × L_A) ((Bool × ιA) × (Fin n → Bool × Bool)) ℂ)
@@ -892,10 +892,10 @@ theorem protocol_robustness {n : ℕ} (hn : 2 ≤ n) {ιA ιB : Type*}
   dsimp only
   set ψ_ext := doubleEmbedState S.state
   have hψ_ext : ‖ψ_ext‖ = 1 := by rw [norm_doubleEmbedState, S.norm_state]
-  set Z'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.Z_A i
-  set X'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.X_A i
-  set Z'_B : Fin n → Matrix (Bool × ιB) (Bool × ιB) ℂ := fun i => pauliZ ⊗ₖ S.Z_B i
-  set X'_B : Fin n → Matrix (Bool × ιB) (Bool × ιB) ℂ := fun i => pauliZ ⊗ₖ S.X_B i
+  set Z'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.zA i
+  set X'_A : Fin n → Matrix (Bool × ιA) (Bool × ιA) ℂ := fun i => pauliZ ⊗ₖ S.xA i
+  set Z'_B : Fin n → Matrix (Bool × ιB) (Bool × ιB) ℂ := fun i => pauliZ ⊗ₖ S.zB i
+  set X'_B : Fin n → Matrix (Bool × ιB) (Bool × ιB) ℂ := fun i => pauliZ ⊗ₖ S.xB i
   obtain ⟨Xbar_A, Xbar_B, hrefl, hclose, hcomm, hstab⟩ := n_epr_soundness hn S hδ hacc
   set ε : ℝ := 464 * (n : ℝ) * Real.sqrt δ
   have hε : 0 ≤ ε := by positivity

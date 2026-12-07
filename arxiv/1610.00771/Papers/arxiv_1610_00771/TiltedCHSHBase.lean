@@ -17,12 +17,12 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 /-!
 # Appendix A.2 (Part 1): Tilted CHSH Operator, Bounds, Counterexamples & `X̂_D`
 
-Formalizes Appendix A.2 (`\label{s:sbasic}`, `main.tex:811–849`) of
+Formalizes Appendix A.2 (`main.tex:811–849`) of
 Chao–Reichardt–Sutherland–Vidick (`arXiv:1610.00771`): the tilted CHSH operator
 `B_α = α A_0 ⊗ 1 + A_0 ⊗ (B_0 + B_1) + A_1 ⊗ (B_0 - B_1)` (`0 < α < 2`), its exact Tsirelson bound
 `b_α = √(8 + 2 α²)` and achievability on `|ψ_θ⟩` at the repaired angle
 `tan(2θ) = √((4 - α²) / (2 α²))`, **Repaired Theorem A.5**, the repaired
-`X̂_D` approximate swap and anti-commutation bounds Eq. (A.8)–(A.9) (L834–848), and three compiling
+`X̂_D` approximate swap and anti-commutation bounds Eqs. (17)–(18) (L834–848), and three compiling
 public counterexamples to literal typos in `main.tex` (L816 `tan θ` vs `tan(2θ)`, L825 swapped
 `X_A = A_0, Z_A = A_1`, and L836 minus sign / repeated `(1 - Z_D)` in `X̂_D`).
 
@@ -43,10 +43,10 @@ public counterexamples to literal typos in `main.tex` (L816 `tan θ` vs `tan(2θ
 * `Papers.arxiv_1610_00771.psi_test_literal_tan_theta_counterexample`: public counterexample
   showing literal L816 (`tan θ = √((4 - α²)/(2 α²))`) cannot achieve `b_α` on `|ψ_θ⟩`.
 * `Papers.arxiv_1610_00771.psi_test_literal_swapped_XZ_counterexample`: public counterexample
-  showing literal L825 (`X_A = A_0, Z_A = A_1`) violates Eq. `(eq:s-z-close)` at `ε = 0`.
+  showing literal L825 (`X_A = A_0, Z_A = A_1`) violates Eq. (15) at `ε = 0`.
 * `Papers.arxiv_1610_00771.xHat_literal_counterexample`: public counterexample showing literal
   L836 (`X̂_D` with minus sign and repeated `1 - Z_D`) vanishes identically at `θ = π/4`.
-* `Papers.arxiv_1610_00771.xHat_approx_swap_and_anticomm`: repaired Eq. (A.8)–(A.9) (L839–847).
+* `Papers.arxiv_1610_00771.xHat_approx_swap_and_anticomm`: repaired Eqs. (17)–(18) (L839–847).
 -/
 
 public section
@@ -766,7 +766,7 @@ theorem xHat_literal_counterexample :
   rw [h0, kronecker_zero, sub_zero,
     norm_applyOp_reflection (pauliX_isReflection.kronecker IsReflection.one), norm_psiTheta]
 
-/-! ### Repaired Appendix A.2 `X̂_D` swap and approximate anti-commutation (Eq. A.8–A.9) -/
+/-! ### Repaired Appendix A.2 `X̂_D` swap and approximate anti-commutation (Eqs. (17)–(18)) -/
 
 /-- Operator norm bound for repaired `xHat θ X Z` (L839: `O(tan θ + tan⁻¹ θ)`). -/
 theorem norm_applyOp_xHat_le {ιA ιB : Type*} [Fintype ιA] [DecidableEq ιA]
@@ -807,12 +807,12 @@ theorem norm_applyOp_xHat_le {ιA ιB : Type*} [Fintype ιA] [DecidableEq ιA]
     positivity))
   linarith
 
-/-- **Repaired Appendix A.2 Eq. (A.8)–(A.9)** (`main.tex:834–847`):
-From Eq. `(eq:s-z-close)` and Eq. `(eq:s-x-close-1)` with bound `δ`, the repaired operators
+/-- **Repaired Appendix A.2 Eqs. (17)–(18)** (`main.tex:834–847`):
+From Eq. (15) and Eq. (16) with bound `δ`, the repaired operators
 `X̂_A = xHat θ X_A Z_A` and `X̂_B = xHat θ X_B Z_B` satisfy:
-1. Eq. (A.8): `‖(X_A ⊗ 1 - 1 ⊗ X̂_B) |ψ⟩‖ ≤ ((sin θ)⁻¹ + (cos θ)⁻¹) δ` and
+1. Eq. (17): `‖(X_A ⊗ 1 - 1 ⊗ X̂_B) |ψ⟩‖ ≤ ((sin θ)⁻¹ + (cos θ)⁻¹) δ` and
    `‖(1 ⊗ X_B - X̂_A ⊗ 1) |ψ⟩‖ ≤ ((sin θ)⁻¹ + (cos θ)⁻¹) δ`;
-2. Eq. (A.9): `‖({X_A, Z_A} ⊗ 1) |ψ⟩‖ ≤ 2 ((sin θ)⁻¹ + (cos θ)⁻¹) δ` and
+2. Eq. (18): `‖({X_A, Z_A} ⊗ 1) |ψ⟩‖ ≤ 2 ((sin θ)⁻¹ + (cos θ)⁻¹) δ` and
    `‖(1 ⊗ {X_B, Z_B}) |ψ⟩‖ ≤ 2 ((sin θ)⁻¹ + (cos θ)⁻¹) δ`. -/
 theorem xHat_approx_swap_and_anticomm {ιA ιB : Type*} [Fintype ιA] [DecidableEq ιA]
     [Fintype ιB] [DecidableEq ιB] {θ : ℝ} (hsin : 0 < Real.sin θ) (hcos : 0 < Real.cos θ)
@@ -834,7 +834,7 @@ theorem xHat_approx_swap_and_anticomm {ιA ιB : Type*} [Fintype ιA] [Decidable
       2 * ((Real.sin θ)⁻¹ + (Real.cos θ)⁻¹) * δ := by
   have hsin_le1 : Real.sin θ ≤ 1 := Real.sin_le_one θ
   have hcos_le1 : Real.cos θ ≤ 1 := Real.cos_le_one θ
-  -- Conjugated Eq. (eq:s-x-close-1) by X_A ⊗ X_B:
+  -- Conjugated Eq. (16) by X_A ⊗ X_B:
   -- ‖(sin θ (1 ⊗ X_B(1 + Z_B)) - cos θ (X_A(1 - Z_A) ⊗ 1)) ψ‖ ≤ δ
   have hX_conj : ‖applyOp ((Real.sin θ : ℂ) • ((1 : Matrix ιA ιA ℂ) ⊗ₖ (X_B * (1 + Z_B))) -
       (Real.cos θ : ℂ) • ((X_A * (1 - Z_A)) ⊗ₖ (1 : Matrix ιB ιB ℂ))) ψ‖ ≤ δ := by
@@ -863,7 +863,7 @@ theorem xHat_approx_swap_and_anticomm {ιA ιB : Type*} [Fintype ιA] [Decidable
           norm_sub_le _ _
       _ ≤ 2 * δ := by
           rw [norm_applyOp_reflection (hZA.kronecker IsReflection.one)]; linarith
-  -- Part 1: Eq. (A.8) for Alice X_A vs Bob X̂_B
+  -- Part 1: Eq. (17) for Alice X_A vs Bob X̂_B
   have hA8_A : ‖applyOp (X_A ⊗ₖ (1 : Matrix ιB ιB ℂ) - (1 : Matrix ιA ιA ℂ) ⊗ₖ xHat θ X_B Z_B) ψ‖ ≤
       ((Real.sin θ)⁻¹ + (Real.cos θ)⁻¹) * δ := by
     have hsplit : X_A ⊗ₖ (1 : Matrix ιB ιB ℂ) - (1 : Matrix ιA ιA ℂ) ⊗ₖ xHat θ X_B Z_B =
@@ -921,7 +921,7 @@ theorem xHat_approx_swap_and_anticomm {ιA ιB : Type*} [Fintype ιA] [Decidable
     nlinarith [hX, hZ, hX_conj, show 0 < (2 * Real.sin θ)⁻¹ by positivity,
       show 0 < Real.cos θ / (2 * Real.sin θ) by positivity,
       show 0 < (2 * Real.cos θ)⁻¹ by positivity]
-  -- Part 2: Eq. (A.8) for Bob X_B vs Alice X̂_A
+  -- Part 2: Eq. (17) for Bob X_B vs Alice X̂_A
   have hA8_B : ‖applyOp ((1 : Matrix ιA ιA ℂ) ⊗ₖ X_B - xHat θ X_A Z_A ⊗ₖ (1 : Matrix ιB ιB ℂ)) ψ‖ ≤
       ((Real.sin θ)⁻¹ + (Real.cos θ)⁻¹) * δ := by
     have hsplit : (1 : Matrix ιA ιA ℂ) ⊗ₖ X_B - xHat θ X_A Z_A ⊗ₖ (1 : Matrix ιB ιB ℂ) =
@@ -979,7 +979,7 @@ theorem xHat_approx_swap_and_anticomm {ιA ιB : Type*} [Fintype ιA] [Decidable
     nlinarith [hX, hZ, hX_conj, show 0 < (2 * Real.sin θ)⁻¹ by positivity,
       show 0 < Real.sin θ / (2 * Real.cos θ) by positivity,
       show 0 < (2 * Real.cos θ)⁻¹ by positivity]
-  -- Part 3 & 4: Eq. (A.9) via 2 {X, Z} = (1 + Z) X (1 + Z) - (1 - Z) X (1 - Z)!
+  -- Part 3 & 4: Eq. (18) via 2 {X, Z} = (1 + Z) X (1 + Z) - (1 - Z) X (1 - Z)!
   have h1pA_op (v : EuclideanSpace ℂ (ιA × ιB)) :
       ‖applyOp ((1 + Z_A) ⊗ₖ (1 : Matrix ιB ιB ℂ)) v‖ ≤ 2 * ‖v‖ := by
     rw [add_kronecker, one_kronecker_one, applyOp_add, applyOp_one]

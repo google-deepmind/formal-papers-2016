@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Urban Larsson, Israel Rocha,
-"Eternal Picaria", arXiv:1607.04236 (v1), https://arxiv.org/abs/1607.04236.
+"Eternal Picaria", arXiv:1607.04236 (v2), https://arxiv.org/abs/1607.04236.
 Original paper copyright (c) 2016 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ stone of each color on the board) by forcing reductions to Loop or Dual-Loop pos
 that player `X` cannot force a win from `initialPosition`, that Picaria is a game-theoretic draw,
 and that optimal positional strategies exist for both players generating an eventually periodic
 infinite drawn play, formalized for Urban Larsson and Israel Rocha, *Eternal Picaria*
-(`arXiv:1607.04236v1`).
+(`arXiv:1607.04236v2`).
 
 ## Main declarations
 - **Safe Loop / Dual-Loop target predicate**: `IsSafeLoopTarget`, `fastIsSafeLoopTarget`,
@@ -36,14 +36,14 @@ infinite drawn play, formalized for Urban Larsson and Israel Rocha, *Eternal Pic
   `exists_positional_drawnPlay_and_periodic_initialPosition`.
 
 ## Source correspondence
-- `arXiv:1607.04236v1`, Section 2.3 (Lemma 6): `posCornerXCenterO`,
+- `arXiv:1607.04236v2`, Section 2.3 (Lemma 6): `posCornerXCenterO`,
   `canPreventWin_O_posCornerXCenterO`, `not_canForceWin_X_posCornerXCenterO`.
-- `arXiv:1607.04236v1`, Section 2.3 (Lemma 7): `posSideXCenterO`,
+- `arXiv:1607.04236v2`, Section 2.3 (Lemma 7): `posSideXCenterO`,
   `canPreventWin_O_posSideXCenterO`, `not_canForceWin_X_posSideXCenterO`.
-- `arXiv:1607.04236v1`, Section 2.3 (Lemma 8):
+- `arXiv:1607.04236v2`, Section 2.3 (Lemma 8):
   `canPreventWin_O_posCenterXCornerO`, `not_canForceWin_X_posCenterXCornerO`,
   `isDraw_posCenterXCornerO`.
-- `arXiv:1607.04236v1`, Section 2.4 (Theorem 9 and Corollary 10), together with Section 1 and
+- `arXiv:1607.04236v2`, Section 2.4 (Theorem 9 and Corollary 10), together with Section 1 and
   Section 2 (positional optimal strategies and periodic drawn play):
   `canPreventWin_O_initialPosition`, `not_canForceWin_X_initialPosition`,
   `isDraw_initialPosition`, `CanPreventWin.exists_positionalStrategy`,

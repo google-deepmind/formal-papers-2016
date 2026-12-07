@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Chiarini, L. Cioletti, "Bounds on the
    Quenched Pressure and Main Eigenvalue of the Ruelle Operator for Brownian Type Potentials",
-   arXiv:1603.00857 (v1), https://arxiv.org/abs/1603.00857v1. Original paper copyright (c) 2016 the
+   arXiv:1603.00857 (v3), https://arxiv.org/abs/1603.00857v3. Original paper copyright (c) 2016 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ public import Mathlib.Topology.MetricSpace.PiNat
 # Shift Metric and $\gamma$-Hölder Spaces on Full Shifts
 
 Section 1 shift space, shift metric, dense sequence, and $\gamma$-Hölder Banach space
-$C^\gamma(\Omega_m, \mathbb{K})$ for Chiarini–Cioletti (`arXiv:1603.00857v1`) on the $m$-ary
+$C^\gamma(\Omega_m, \mathbb{K})$ for Chiarini–Cioletti (`arXiv:1603.00857v3`) on the $m$-ary
 one-sided full shift $\Omega_m = \{0, \dots, m - 1\}^{\mathbb{N}}$ (`m ≥ 1`, specializing to the
 binary shift $\Omega_2 = \{0, 1\}^{\mathbb{N}}$), together with the symbolic and metric Hölder
 bridges.
@@ -35,7 +35,7 @@ bridges.
   `HolderContinuous.rePart`, `HolderContinuous.imPart`, `isHolderOnShift_of_locallyConstant`.
 
 ## Source correspondence
-- `ruellebrownian.tex` (`arXiv:1603.00857v1`), Section 1 (ll. 115–174) and Section 7
+- `ruellebrownian.tex` (`arXiv:1603.00857v3`), Section 1 (ll. 115–174) and Section 7
   (ll. 1001–1008).
 -/
 

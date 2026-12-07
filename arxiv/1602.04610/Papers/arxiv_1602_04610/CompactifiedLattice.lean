@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sêcloka Lazare Guedezounme, Antonin Danvidé
    Kanfon, Dine Ousmane Samary, "Spherically symmetric potential in noncommutative spacetime
-   with a compactified extra dimensions", arXiv:1602.04610, https://arxiv.org/abs/1602.04610v1,
+   with a compactified extra dimensions", arXiv:1602.04610, https://arxiv.org/abs/1602.04610v5,
    DOI: https://doi.org/10.1140/epjc/s10052-016-4359-3. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -65,22 +65,22 @@ Guedezounme, Kanfon, and Samary (`arXiv:1602.04610`), building on
 ## Source correspondence
 
 * `DLK-Reponse.tex` (`arXiv:1602.04610`):
-  - Lines 186-188: `secondDeriv_circleMode`, `integral_conj_circleMode_mul`.
-  - Lines 286-293: `hasDerivAt_compactifiedImageTerm_ncShift`,
+  - Section 1, Eq. (2) (lines 185-188): `secondDeriv_circleMode`, `integral_conj_circleMode_mul`.
+  - Section 3, Eqs. (17)–(18) (lines 286-293): `hasDerivAt_compactifiedImageTerm_ncShift`,
     `compactifiedImageTerm4_ncShift`.
-  - `\label{newphan}` (line 296): `summable_compactifiedCoulombKernel`,
+  - Section 3, Eq. (19) (lines 295-297): `summable_compactifiedCoulombKernel`,
     `compactifiedCoulombKernel_eq_closedForm`.
-  - Lines 300-306: `hasDerivAt_compactifiedKernelClosedForm_r`,
+  - Section 3, Eqs. (20)–(22) (lines 299-306): `hasDerivAt_compactifiedKernelClosedForm_r`,
     `tsum_compactifiedCoulombKernel_sq_eq`.
-  - Lines 309-326 (`\label{V_{comp}}`): `compactifiedKernelClosedForm_eq_fourier`,
+  - Section 3, Eqs. (23)–(26) (lines 308-327): `compactifiedKernelClosedForm_eq_fourier`,
     `compactifiedCoulombFirstOrder_eq_fourier`, `coulombFourierA_zero`, `coulombFourierB_zero`,
     `integral_compactifiedCoulomb_zeroMode`.
-  - Lines 376-378, lines 397-405, lines 410-430:
+  - Section 3, Eqs. (33)–(42) (lines 375-430):
     `coulombNormalizedLatticeSum_eq`, `yukawaLatticeSum_lt_coulomb`,
     `yukawaLatticeSum_zero_eq_closedForm`, `yukawaZeroScreening_eq_fourier`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -91,7 +91,8 @@ namespace Papers.arxiv_1602_04610
 
 /-! ### Section 1: Compactified Circle Fourier Modes and Orthonormality -/
 
-/-- First derivative of the compactified circle mode `w ↦ circleMode R n w`. -/
+/-- First derivative of the compactified circle mode `w ↦ circleMode R n w`
+(Eq. (2), `DLK-Reponse.tex:185-188`). -/
 theorem hasDerivAt_circleMode (R : ℝ) (n : ℤ) (w : ℝ) :
     HasDerivAt (circleMode R n)
       ((Complex.I * (n : ℂ) / (R : ℂ)) * circleMode R n w) w := by
@@ -111,7 +112,8 @@ theorem hasDerivAt_circleMode (R : ℝ) (n : ℤ) (w : ℝ) :
   simp only [c, α]
   ring
 
-/-- Second derivative of the compactified circle mode `w ↦ circleMode R n w` for `R ≠ 0`. -/
+/-- Second derivative of the compactified circle mode `w ↦ circleMode R n w` for `R ≠ 0`
+(Eq. (2), `DLK-Reponse.tex:185-188`). -/
 theorem hasDerivAt_deriv_circleMode {R : ℝ} (hR : R ≠ 0) (n : ℤ) (w : ℝ) :
     HasDerivAt (deriv (circleMode R n))
       ((kkEigenvalue R n : ℂ) * circleMode R n w) w := by
@@ -129,12 +131,13 @@ theorem hasDerivAt_deriv_circleMode {R : ℝ} (hR : R ≠ 0) (n : ℤ) (w : ℝ)
   ring
 
 /-- Eigenvalue equation `\partial_w^2 e_n(w) = -(n^2 / R^2) e_n(w)` for the compactified
-circle Fourier mode `circleMode R n` when `R ≠ 0`. -/
+circle Fourier mode `circleMode R n` when `R ≠ 0` (Eq. (2), `DLK-Reponse.tex:185-188`). -/
 theorem secondDeriv_circleMode {R : ℝ} (hR : R ≠ 0) (n : ℤ) (w : ℝ) :
     deriv (deriv (circleMode R n)) w = (kkEigenvalue R n : ℂ) * circleMode R n w :=
   (hasDerivAt_deriv_circleMode hR n w).deriv
 
-/-- Pointwise product of the complex-conjugated mode `e_n(w)` with `e_m(w)` for `0 < R`. -/
+/-- Pointwise product of the complex-conjugated mode `e_n(w)` with `e_m(w)` for `0 < R`
+(Eq. (2), `DLK-Reponse.tex:185-188`). -/
 theorem star_circleMode_mul_circleMode {R : ℝ} (hR : 0 < R) (n m : ℤ) (w : ℝ) :
     starRingEnd ℂ (circleMode R n w) * circleMode R m w =
       ((1 / (2 * Real.pi * R) : ℝ) : ℂ) *
@@ -167,7 +170,7 @@ theorem star_circleMode_mul_circleMode {R : ℝ} (hR : 0 < R) (n m : ℤ) (w : �
         ring
 
 /-- `L^2([-\pi R, \pi R])` orthonormality of the compactified circle modes `circleMode R n`
-for `0 < R`. -/
+for `0 < R` (Eq. (2), `DLK-Reponse.tex:185-188`). -/
 theorem integral_conj_circleMode_mul {R : ℝ} (hR : 0 < R) (n m : ℤ) :
     ∫ w in (-Real.pi * R)..(Real.pi * R),
       starRingEnd ℂ (circleMode R n w) * circleMode R m w = if n = m then 1 else 0 := by
@@ -229,7 +232,8 @@ theorem integral_conj_circleMode_mul {R : ℝ} (hR : 0 < R) (n m : ℤ) :
 /-- First-order `\theta`-derivative at `\theta = 0` of each `(D + 1)`-dimensional periodic
 Coulomb image term
 `\theta \mapsto -q_e^2 ((r - \theta E / \hbar)^2 + (w - 2 \pi n R)^2)^{-(D - 2)/2}`
-away from the image singularity `r^2 + (w - 2 \pi n R)^2 > 0`. -/
+away from the image singularity `r^2 + (w - 2 \pi n R)^2 > 0`
+(Eq. (17), `DLK-Reponse.tex:286-288`). -/
 theorem hasDerivAt_compactifiedImageTerm_ncShift (D : ℕ) (q_e E hbar R r w : ℝ) (n : ℤ)
     (hden : 0 < r ^ 2 + (w - 2 * Real.pi * (n : ℝ) * R) ^ 2) :
     HasDerivAt
@@ -261,7 +265,8 @@ theorem hasDerivAt_compactifiedImageTerm_ncShift (D : ℕ) (q_e E hbar R r w : �
   dsimp [p, c]; ring
 
 /-- Specialization of the `(D + 1)`-dimensional compactified Coulomb image-term expansion to
-`D = 4`: value and `\theta`-derivative at `\theta = 0` for `r^2 + (w - 2 \pi n R)^2 > 0`. -/
+`D = 4`: value and `\theta`-derivative at `\theta = 0` for `r^2 + (w - 2 \pi n R)^2 > 0`
+(Eq. (18), `DLK-Reponse.tex:290-293`). -/
 theorem compactifiedImageTerm4_ncShift (q_e E hbar R r w : ℝ) (n : ℤ)
     (hden : 0 < r ^ 2 + (w - 2 * Real.pi * (n : ℝ) * R) ^ 2) :
     -q_e ^ 2 / ((r - 0 * E / hbar) ^ 2 +
@@ -286,14 +291,16 @@ private lemma compactifiedKernelClosedForm_eq_periodic (R r w : ℝ) :
   rw [compactifiedKernelClosedForm_def, Real.periodicCylinderClosedForm_def]
 
 /-- Unconditional `ℤ`-summability of the periodic `D = 4` Coulomb lattice sum
-`\sum_{n \in \mathbb{Z}} (r^2 + (w - 2 \pi n R)^2)^{-1}` for `0 < r` and `0 < R`. -/
+`\sum_{n \in \mathbb{Z}} (r^2 + (w - 2 \pi n R)^2)^{-1}` for `0 < r` and `0 < R`
+(Eq. (19), `DLK-Reponse.tex:295-297`). -/
 theorem summable_compactifiedCoulombKernel {R r : ℝ} (hr : 0 < r) (hR : 0 < R) (w : ℝ) :
     Summable (fun n : ℤ ↦ 1 / (r ^ 2 + (w - 2 * Real.pi * (n : ℝ) * R) ^ 2)) :=
   Real.summable_periodicCylinderKernel hr hR w
 
 /-- Exact closed-form evaluation of the periodic `D = 4` Coulomb lattice sum:
 `\sum_{n \in \mathbb{Z}} (r^2 + (w - 2 \pi n R)^2)^{-1} =
-(2 R r)^{-1} \sinh(r / R) / (\cosh(r / R) - \cos(w / R))` for `0 < r` and `0 < R`. -/
+(2 R r)^{-1} \sinh(r / R) / (\cosh(r / R) - \cos(w / R))` for `0 < r` and `0 < R`
+(Eq. (19), `DLK-Reponse.tex:295-297`). -/
 theorem compactifiedCoulombKernel_eq_closedForm {R r : ℝ} (hr : 0 < r) (hR : 0 < R) (w : ℝ) :
     compactifiedCoulombKernel R r w = compactifiedKernelClosedForm R r w := by
   rw [compactifiedCoulombKernel_eq_periodic, compactifiedKernelClosedForm_eq_periodic]
@@ -302,7 +309,8 @@ theorem compactifiedCoulombKernel_eq_closedForm {R r : ℝ} (hr : 0 < r) (hR : 0
 /-! ### Section 3: Radial Derivative of the Compactified Coulomb Kernel -/
 
 /-- Radial derivative of the closed-form kernel `ρ ↦ compactifiedKernelClosedForm R ρ w` at `r`
-for `0 < r` and `0 < R`: `\partial_r A(r, w) = G(r) + F(r)`. -/
+for `0 < r` and `0 < R`: `\partial_r A(r, w) = G(r) + F(r)`
+(Eqs. (20)–(22), `DLK-Reponse.tex:299-306`). -/
 theorem hasDerivAt_compactifiedKernelClosedForm_r {R r : ℝ} (hr : 0 < r) (hR : 0 < R) (w : ℝ) :
     HasDerivAt (fun ρ ↦ compactifiedKernelClosedForm R ρ w)
       (compactifiedGradG R r w + compactifiedGradF R r w) r := by
@@ -313,7 +321,8 @@ theorem hasDerivAt_compactifiedKernelClosedForm_r {R r : ℝ} (hr : 0 < r) (hR :
   exact Real.hasDerivAt_periodicCylinderClosedForm_r hr hR w
 
 /-- Exact differentiated lattice sum identity for `0 < r` and `0 < R`:
-`\sum_{n \in \mathbb{Z}} 2 r (r^2 + (w - 2 \pi n R)^2)^{-2} = -(G(r) + F(r))`. -/
+`\sum_{n \in \mathbb{Z}} 2 r (r^2 + (w - 2 \pi n R)^2)^{-2} = -(G(r) + F(r))`
+(Eqs. (20)–(22), `DLK-Reponse.tex:299-306`). -/
 theorem tsum_compactifiedCoulombKernel_sq_eq {R r : ℝ} (hr : 0 < r) (hR : 0 < R) (w : ℝ) :
     ∑' n : ℤ, 2 * r / (r ^ 2 + (w - 2 * Real.pi * (n : ℝ) * R) ^ 2) ^ 2 =
       -(compactifiedGradG R r w + compactifiedGradF R r w) := by
@@ -323,7 +332,8 @@ theorem tsum_compactifiedCoulombKernel_sq_eq {R r : ℝ} (hr : 0 < r) (hR : 0 < 
 /-! ### Section 4: Exact Fourier Series Expansions -/
 
 /-- Exact Fourier series expansion of the commutative compactified `D = 4` Coulomb potential
-`-q_e^2 A(r, w) = \sum_{n \in \mathbb{Z}} a_n(r) e^{i n w / R}` for `0 < r` and `0 < R`. -/
+`-q_e^2 A(r, w) = \sum_{n \in \mathbb{Z}} a_n(r) e^{i n w / R}` for `0 < r` and `0 < R`
+(Eqs. (23)–(25), `DLK-Reponse.tex:308-321`). -/
 theorem compactifiedKernelClosedForm_eq_fourier (q_e : ℝ) {R r : ℝ} (hr : 0 < r) (hR : 0 < R)
     (w : ℝ) :
     ((-q_e ^ 2 : ℝ) : ℂ) * (compactifiedKernelClosedForm R r w : ℂ) =
@@ -375,7 +385,7 @@ private lemma summable_one_add_abs_mul_exp_neg_abs {α β : ℝ} (hβ : 0 < β) 
 
 /-- Exact Fourier series expansion of the first-order noncommutative compactified `D = 4`
 Coulomb potential `-q_e^2 (-\partial_r A(r, w)) = \sum_{n \in \mathbb{Z}} b_n(r) e^{i n w / R}`
-for `0 < r` and `0 < R`. -/
+for `0 < r` and `0 < R` (Eqs. (23)–(25), `DLK-Reponse.tex:308-321`). -/
 theorem compactifiedCoulombFirstOrder_eq_fourier (q_e : ℝ) {R r : ℝ} (hr : 0 < r) (hR : 0 < R)
     (w : ℝ) :
     ((-q_e ^ 2 : ℝ) : ℂ) * (-(compactifiedGradG R r w + compactifiedGradF R r w) : ℂ) =
@@ -416,7 +426,8 @@ theorem compactifiedCoulombFirstOrder_eq_fourier (q_e : ℝ) {R r : ℝ} (hr : 0
     have hA_deriv : HasDerivAt (fun t : ℝ ↦ coulombFourierA q_e R t n)
         (-coulombFourierB q_e R ρ n) ρ := by
       have hfn : (fun t : ℝ ↦ -(q_e ^ 2 / (2 * t * R)) * Real.exp (-((|n| : ℝ) * t / R))) =
-          fun t ↦ coulombFourierA q_e R t n := rfl
+          fun t ↦ coulombFourierA q_e R t n :=
+        funext fun t ↦ (coulombFourierA_def q_e R t n).symm
       rw [← hfn]
       refine (h1.mul h2).congr_deriv ?_
       simp only [coulombFourierB_def]
@@ -559,20 +570,21 @@ private lemma circle_average_fourier_series {R : ℝ} (hR : 0 < R) {c : ℤ → 
   exact Complex.ofReal_injective heqC
 
 /-- Explicit evaluation of the `n = 0` commutative Fourier coefficient
-`a_0(r) = -q_e^2 / (2 r R)`. -/
+`a_0(r) = -q_e^2 / (2 r R)` (Eq. (24), `DLK-Reponse.tex:313-314`). -/
 theorem coulombFourierA_zero (q_e R r : ℝ) :
     coulombFourierA q_e R r 0 = -(q_e ^ 2 / (2 * r * R)) := by
   simp [coulombFourierA_def]
 
 /-- Explicit evaluation of the `n = 0` first-order noncommutative Fourier coefficient
-`b_0(r) = -q_e^2 / (2 R r^2)`. -/
+`b_0(r) = -q_e^2 / (2 R r^2)` (Eqs. (24)–(25), `DLK-Reponse.tex:315-321`). -/
 theorem coulombFourierB_zero (q_e R r : ℝ) :
     coulombFourierB q_e R r 0 = -(q_e ^ 2 / (2 * R * r ^ 2)) := by
   simp [coulombFourierB_def]
 
 /-- Circle-average extraction of the `n = 0` Fourier coefficients `a_0(r)` and `b_0(r)` of the
 commutative and first-order noncommutative compactified `D = 4` Coulomb potentials on
-`[-\pi R, \pi R]` for `0 < r` and `0 < R`. -/
+`[-\pi R, \pi R]` for `0 < r` and `0 < R`
+(Eqs. (23)–(26), `DLK-Reponse.tex:308-327`). -/
 theorem integral_compactifiedCoulomb_zeroMode (q_e : ℝ) {R r : ℝ} (hr : 0 < r) (hR : 0 < R) :
     (1 / (2 * Real.pi * R)) *
         (∫ w in (-Real.pi * R)..(Real.pi * R),
@@ -608,7 +620,8 @@ theorem integral_compactifiedCoulomb_zeroMode (q_e : ℝ) {R r : ℝ} (hr : 0 < 
 
 /-- Normalized Coulomb lattice sum identity for `0 < b` and `a : ℝ`:
 `\sum_{n \in \mathbb{Z}} ((a - n)^2 + b^2)^{-1} =
-(\pi / b) \sinh(2 \pi b) / (\cosh(2 \pi b) - \cos(2 \pi a))`. -/
+(\pi / b) \sinh(2 \pi b) / (\cosh(2 \pi b) - \cos(2 \pi a))`
+(Eq. (37), `DLK-Reponse.tex:396-399`). -/
 theorem coulombNormalizedLatticeSum_eq {b : ℝ} (hb : 0 < b) (a : ℝ) :
     ∑' n : ℤ, 1 / ((a - (n : ℝ)) ^ 2 + b ^ 2) =
       (Real.pi / b) *
@@ -643,7 +656,8 @@ theorem coulombNormalizedLatticeSum_eq {b : ℝ} (hb : 0 < b) (a : ℝ) :
 
 /-- Strict upper bound on the periodic Yukawa lattice sum for positive screening parameter
 `0 < c` and `0 < b`: every `n \in \mathbb{Z}` term is strictly smaller than the corresponding
-unscreened (`c = 0`) Coulomb term. -/
+unscreened (`c = 0`) Coulomb term (Eqs. (33)–(38),
+`DLK-Reponse.tex:375-405`). -/
 theorem yukawaLatticeSum_lt_coulomb {c b : ℝ} (hc : 0 < c) (hb : 0 < b) (a : ℝ) :
     ∑' n : ℤ, Real.exp (-c * Real.sqrt ((a - (n : ℝ)) ^ 2 + b ^ 2)) /
         ((a - (n : ℝ)) ^ 2 + b ^ 2) <
@@ -681,18 +695,20 @@ theorem yukawaLatticeSum_lt_coulomb {c b : ℝ} (hc : 0 < c) (hb : 0 < b) (a : �
       coulombNormalizedLatticeSum_eq hb a
 
 /-- Zero-screening (`\eta = 0`) reduction of the periodic Yukawa lattice sum to the closed-form
-compactified Coulomb kernel for `0 < r` and `0 < R`. -/
+compactified Coulomb kernel for `0 < r` and `0 < R`
+(Eq. (38), `DLK-Reponse.tex:401-405`). -/
 theorem yukawaLatticeSum_zero_eq_closedForm {R r : ℝ} (hr : 0 < r) (hR : 0 < R) (w : ℝ) :
     ∑' n : ℤ,
       Real.exp (-0 * Real.sqrt (r ^ 2 + (w - 2 * Real.pi * (n : ℝ) * R) ^ 2)) /
         (r ^ 2 + (w - 2 * Real.pi * (n : ℝ) * R) ^ 2) =
       compactifiedKernelClosedForm R r w := by
   simp only [neg_zero, zero_mul, Real.exp_zero]
-  exact compactifiedCoulombKernel_eq_closedForm hr hR w
+  have h := compactifiedCoulombKernel_eq_closedForm hr hR w
+  rwa [compactifiedCoulombKernel_def] at h
 
 /-- Closed-form and exact Fourier series identities for the zero-screening (`\eta = 0`)
 compactified `D = 4` noncommutative Yukawa potential for arbitrary coupling `V₀ : ℝ`, `0 < r`,
-and `0 < R`. -/
+and `0 < R` (Eqs. (33), (39)–(42), `DLK-Reponse.tex:375-379,409-430`). -/
 theorem yukawaZeroScreening_eq_fourier (V₀ : ℝ) {R r : ℝ} (hr : 0 < r) (hR : 0 < R) (w : ℝ) :
     ((-V₀ : ℝ) : ℂ) * (compactifiedKernelClosedForm R r w : ℂ) =
       ∑' n : ℤ,

@@ -78,11 +78,11 @@ $\Phi(y, z) = f(y) + H(y, z) + g(z)$ (Proposition 4).
   (2014) definitions. See `README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1605_08290
 
-open Filter Optimization Set
+open Filter Set
 open scoped InnerProductSpace Topology
 
 /-! ### Fréchet Subdifferential, Closedness, and Fermat Rule (Definition 1 & Proposition 2) -/
@@ -91,7 +91,8 @@ section SubdiffPrelims
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- Inner-product characterization of `VariationalAnalysis.frechetSubdiff`:
+/-- Definition 1 (`Bregman_frames_for_alternating_minimization_algorithm.tex:141-150`, Fréchet
+subdifferential): Inner-product characterization of `VariationalAnalysis.frechetSubdiff`:
 `innerSL ℝ u ∈ frechetSubdiff J x` if and only if `J x` is finite and for all `ε > 0`,
 `(J x).toReal + ⟪u, y - x⟫_ℝ - ε * ‖y - x‖ ≤ J y` eventually near `x`. -/
 theorem mem_frechetSubdiff_iff_inner {J : E → EReal} {x u : E} :
@@ -100,7 +101,8 @@ theorem mem_frechetSubdiff_iff_inner {J : E → EReal} {x u : E} :
         (((J x).toReal + ⟪u, y - x⟫_ℝ - ε * ‖y - x‖ : ℝ) : EReal) ≤ J y := by
   simp only [VariationalAnalysis.mem_frechetSubdiff_iff, innerSL_apply_apply]
 
-/-- Graph closedness of the limiting subdifferential along sequences satisfying `x k → x_star`,
+/-- Proposition 2 (`Bregman_frames_for_alternating_minimization_algorithm.tex:154-159`):
+Graph closedness of the limiting subdifferential along sequences satisfying `x k → x_star`,
 `v k → v_star`, and `(J (x k)).toReal → (J x_star).toReal` with `J x_star` finite. -/
 theorem limitingSubdiff_closed_of_tendsto_val {J : E → EReal} {x : ℕ → E} {v : ℕ → E}
     {x_star v_star : E} (hbot : J x_star ≠ ⊥) (htop : J x_star ≠ ⊤)
@@ -112,14 +114,16 @@ theorem limitingSubdiff_closed_of_tendsto_val {J : E → EReal} {x : ℕ → E} 
   VariationalAnalysis.mem_limitingSubdiff_of_tendsto hbot htop hmem hx hval
     ((innerSL ℝ (E := E)).continuous.tendsto v_star |>.comp hv)
 
-/-- Fermat necessary condition: every finite global minimizer `x_star` of `J : E → EReal`
+/-- Eq. (10) (`Bregman_frames_for_alternating_minimization_algorithm.tex:161-163`):
+Fermat necessary optimality inclusion: every finite global minimizer `x_star` of `J : E → EReal`
 satisfies `0 ∈ limitingSubdiff J x_star`. -/
 theorem zero_mem_limitingSubdiff_of_isMinOn_univ {J : E → EReal} {x_star : E}
     (hbot : J x_star ≠ ⊥) (htop : J x_star ≠ ⊤) (hmin : IsMinOn J Set.univ x_star) :
     (0 : E →L[ℝ] ℝ) ∈ VariationalAnalysis.limitingSubdiff J x_star :=
   VariationalAnalysis.zero_mem_limitingSubdiff_of_isMinOn hbot htop Filter.univ_mem hmin
 
-/-- Convex Fermat equivalence: when `J : E → EReal` has convex epigraph and finite `J x_star`,
+/-- Eq. (10) (`Bregman_frames_for_alternating_minimization_algorithm.tex:161-163`, convex case):
+Convex Fermat equivalence: when `J : E → EReal` has convex epigraph and finite `J x_star`,
 `0 ∈ limitingSubdiff J x_star` if and only if `x_star` is a global minimizer of `J`. -/
 theorem isMinOn_univ_iff_zero_mem_limitingSubdiff_of_convex {J : E → EReal} {x_star : E}
     (hconv : Convex ℝ {p : E × ℝ | J p.1 ≤ (p.2 : EReal)})
@@ -144,7 +148,8 @@ theorem mem_limitingSubdiff_iff_forall_inner_le_of_convex {J : E → EReal} {x v
   simp only [hbot, htop, ne_eq, not_false_eq_true, VariationalAnalysis.evalPairing_apply,
     innerSL_apply_apply, true_and]
 
-/-- Infimal-distance equivalence for the Kurdyka–Łojasiewicz inequality:
+/-- Definition 2 (`Bregman_frames_for_alternating_minimization_algorithm.tex:183-197`):
+Infimal-distance equivalence for the Kurdyka–Łojasiewicz inequality:
 `SatisfiesSubdiffKLOn J U c_star η ψ` holds if and only if `ψ` is desingularizing on `(0, η)` and
 `1 ≤ deriv ψ ((J x).toReal - c_star) * Metric.infDist 0 (limitingSubdiff J x)` whenever `x ∈ U`,
 `J x` is finite with `(J x).toReal ∈ Set.Ioo c_star (c_star + η)`, and `limitingSubdiff J x` is
@@ -181,7 +186,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- Subdifferential strong convexity with modulus `ν`: for all `x, y : E` with `J y ≠ ⊥` and any
 limiting subgradient `innerSL ℝ v ∈ limitingSubdiff J x`,
 `J x + ⟪v, y - x⟫_ℝ + (ν / 2) * ‖y - x‖ ^ 2 ≤ J y`. -/
-def IsSubdiffStronglyConvex (J : E → EReal) (ν : ℝ) : Prop :=
+@[expose] def IsSubdiffStronglyConvex (J : E → EReal) (ν : ℝ) : Prop :=
   ∀ x y v : E, J y ≠ ⊥ → innerSL ℝ v ∈ VariationalAnalysis.limitingSubdiff J x →
     J x + ((⟪v, y - x⟫_ℝ + ν / 2 * ‖y - x‖ ^ 2 : ℝ) : EReal) ≤ J y
 
@@ -198,9 +203,9 @@ theorem isSubdiffStronglyConvex_iff {J : E → EReal} {ν : ℝ} :
       ∀ x y v : E, J y ≠ ⊥ → innerSL ℝ v ∈ VariationalAnalysis.limitingSubdiff J x →
         J x + ((⟪v, y - x⟫_ℝ + ν / 2 * ‖y - x‖ ^ 2 : ℝ) : EReal) ≤ J y := Iff.rfl
 
-/-- Quadratic growth at a finite global minimizer `x_star` of a `ν`-strongly convex functional
-`J` in the subdifferential sense: `J x_star + (ν / 2) * ‖x_star - x‖ ^ 2 ≤ J x` whenever
-`J x ≠ ⊥`. -/
+/-- Proposition 3 (`Bregman_frames_for_alternating_minimization_algorithm.tex:168-173`):
+Quadratic growth at a finite global minimizer `x_star` of a `ν`-strongly convex functional `J` in
+the subdifferential sense: `J x_star + (ν / 2) * ‖x_star - x‖ ^ 2 ≤ J x` whenever `J x ≠ ⊥`. -/
 theorem subdiff_stronglyConvex_min_bound {J : E → EReal} {ν : ℝ}
     (hJ : IsSubdiffStronglyConvex J ν) {x_star : E} (hbot_star : J x_star ≠ ⊥)
     (htop_star : J x_star ≠ ⊤) (hmin : IsMinOn J Set.univ x_star) (x : E) (hbot_x : J x ≠ ⊥) :
@@ -211,7 +216,8 @@ theorem subdiff_stronglyConvex_min_bound {J : E → EReal} {ν : ℝ}
   have hbound := hJ x_star x 0 hbot_x h0
   simpa only [inner_zero_left, zero_add, norm_sub_rev x x_star] using hbound
 
-/-- Real-valued specialization of `subdiff_stronglyConvex_min_bound` on `dom(J)`. -/
+/-- Proposition 3 (`Bregman_frames_for_alternating_minimization_algorithm.tex:168-173`,
+real-valued form): Real-valued specialization of `subdiff_stronglyConvex_min_bound` on `dom(J)`. -/
 theorem subdiff_stronglyConvex_min_bound_toReal {J : E → EReal} {ν : ℝ}
     (hJ : IsSubdiffStronglyConvex J ν) {x_star : E} (hbot_star : J x_star ≠ ⊥)
     (htop_star : J x_star ≠ ⊤) (hmin : IsMinOn J Set.univ x_star) {x : E} (hbot_x : J x ≠ ⊥)
@@ -384,9 +390,10 @@ section CriticalPointCalculus
 variable {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [InnerProductSpace ℝ E₁]
   [NormedAddCommGroup E₂] [InnerProductSpace ℝ E₂]
 
-/-- Exact limiting-subdifferential characterization of `twoBlockCompositeObj f H g` at `(y, z)`
-when `H` is `C¹` at `(y, z)` with partial gradients `g₁ (y, z)` and `g₂ (y, z)` and `f, g` are
-proper lower semicontinuous. -/
+/-- Proposition 4 (`Bregman_frames_for_alternating_minimization_algorithm.tex:175-181`,
+full subdifferential form): Exact limiting-subdifferential characterization of
+`twoBlockCompositeObj f H g` at `(y, z)` when `H` is `C¹` at `(y, z)` with partial gradients
+`g₁ (y, z)` and `g₂ (y, z)` and `f, g` are proper lower semicontinuous. -/
 theorem mem_limitingSubdiff_twoBlock_iff {f : E₁ → EReal} {H : E₁ × E₂ → ℝ} {g : E₂ → EReal}
     {g₁ : E₁ × E₂ → E₁} {g₂ : E₁ × E₂ → E₂} {y : E₁} {z : E₂} {v₁ : E₁} {v₂ : E₂}
     (hf_bot : ∀ a, f a ≠ ⊥) (hg_bot : ∀ b, g b ≠ ⊥)
@@ -427,9 +434,10 @@ theorem mem_limitingSubdiff_twoBlock_iff {f : E₁ → EReal} {H : E₁ × E₂ 
     simp
   rw [hfst, hsnd]
 
-/-- Limiting critical-point characterization for $\Phi(y, z) = f(y) + H(y, z) + g(z)$ when `H` is
-`C¹` at `(y_star, z_star)` and `f, g` are proper lower semicontinuous: `0 ∈ ∂Φ(y_star, z_star)` if
-and only if `-g₁ (y_star, z_star) ∈ ∂f(y_star)` and `-g₂ (y_star, z_star) ∈ ∂g(z_star)`. -/
+/-- Proposition 4 (`Bregman_frames_for_alternating_minimization_algorithm.tex:175-181`):
+Limiting critical-point characterization for $\Phi(y, z) = f(y) + H(y, z) + g(z)$ when `H` is `C¹`
+at `(y_star, z_star)` and `f, g` are proper lower semicontinuous: `0 ∈ ∂Φ(y_star, z_star)` if and
+only if `-g₁ (y_star, z_star) ∈ ∂f(y_star)` and `-g₂ (y_star, z_star) ∈ ∂g(z_star)`. -/
 theorem zero_mem_limitingSubdiff_twoBlock_iff {f : E₁ → EReal} {H : E₁ × E₂ → ℝ} {g : E₂ → EReal}
     {g₁ : E₁ × E₂ → E₁} {g₂ : E₁ × E₂ → E₂} {y_star : E₁} {z_star : E₂}
     (hf_bot : ∀ a, f a ≠ ⊥) (hg_bot : ∀ b, g b ≠ ⊥)

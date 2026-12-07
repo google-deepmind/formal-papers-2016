@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Urban Larsson, Israel Rocha,
-"Eternal Picaria", arXiv:1607.04236 (v1), https://arxiv.org/abs/1607.04236.
+"Eternal Picaria", arXiv:1607.04236 (v2), https://arxiv.org/abs/1607.04236.
 Original paper copyright (c) 2016 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Group
 Burnside-lemma enumeration of second-phase (`3` `X`-stones, `3` `O`-stones) Picaria boards and
 positions modulo the square symmetry group `DihedralGroup 4` and exclusion of simultaneous
 three-in-a-row board orbits, formalized for Urban Larsson and Israel Rocha, *Eternal Picaria*
-(`arXiv:1607.04236v1`). Reachability from `initialPosition` and the sharp `408` / `366` orbit
+(`arXiv:1607.04236v2`). Reachability from `initialPosition` and the sharp `408` / `366` orbit
 counts are formalized in `Papers/arxiv_1607_04236/Reachability.lean`.
 
 ## Main declarations
@@ -56,18 +56,18 @@ counts are formalized in `Papers/arxiv_1607_04236/Reachability.lean`.
   `Papers.arxiv_1607_04236.burnside_slidingBoardTurnSubtype`.
 
 ## Source correspondence
-- `arXiv:1607.04236v1`, Section 1 (line 157) and Section 3 (lines 2026–2112): Burnside enumeration
+- `arXiv:1607.04236v2`, Section 1 (line 157) and Section 3 (lines 2026–2112): Burnside enumeration
   of `228` unrestricted second-phase board orbits (`card_slidingBoardOrbits`) and `456`
   unrestricted `(board, turn)` orbits (`card_slidingPositionOrbits`).
-- `arXiv:1607.04236v1`, Section 3 (lines 2115–2148): exclusion of the `3` simultaneous
+- `arXiv:1607.04236v2`, Section 3 (lines 2115–2148): exclusion of the `3` simultaneous
   three-in-a-row board orbits (`doubleWinBoard₁`, `doubleWinBoard₂`, `doubleWinBoard₃`,
   `card_doubleWinSlidingBoardOrbits`), leaving `225` board orbits
   (`card_noDoubleWinSlidingBoardOrbits`) and `450` `(board, turn)` orbits
   (`card_noDoubleWinSlidingPositionOrbits`).
 
 ## Formalization notes
-- Section 1 (line 157 of `arXiv:1607.04236v1`) states that there are `456` second-phase positions
-  modulo symmetries, whereas Section 3 (line 2147 of `arXiv:1607.04236v1`) gives `450` after
+- Section 1 (line 157 of `arXiv:1607.04236v2`) states that there are `456` second-phase positions
+  modulo symmetries, whereas Section 3 (line 2147 of `arXiv:1607.04236v2`) gives `450` after
   excluding the `3` simultaneous three-in-a-row board orbits (`228 - 3 = 225` board orbits across
   both players' turns). See `Papers/arxiv_1607_04236/Reachability.lean` for the further refinement
   excluding the `42` unreachable `board.HasWin turn` orbits (`408` reachable second-phase

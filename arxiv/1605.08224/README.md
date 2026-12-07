@@ -1,5 +1,7 @@
 # Chebyshev Polynomial Coefficient Bounds for a Subclass of Bi-Univalent Functions (`arXiv:1605.08224v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of **Şahsene Altınkaya and Sibel Yalçın**,
 *Chebyshev polynomial coefficient bounds for a subclass of bi-univalent functions*
 (`arXiv:1605.08224v2`), verified under standard Lean axioms

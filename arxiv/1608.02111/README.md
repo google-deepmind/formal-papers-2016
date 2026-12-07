@@ -1,14 +1,16 @@
-# Bohr neighborhoods in three-fold difference sets (`arXiv:1608.02111v1`)
+# Bohr neighborhoods in three-fold difference sets (`arXiv:1608.02111v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of John T. Griesmer, *"Bohr neighborhoods in three-fold difference sets"*
-(`arXiv:1608.02111v1`, submitted 2016-08-06), all inside `namespace Papers.arxiv_1608_02111`.
+(`arXiv:1608.02111v2`, submitted 2016-08-06), all inside `namespace Papers.arxiv_1608_02111`.
 
 ## Source & Attribution
 
 - **Title**: *Bohr neighborhoods in three-fold difference sets*
 - **Author(s)**: John T. Griesmer
 - **Copyright**: Copyright © 2016 John T. Griesmer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1608.02111 (`arXiv:1608.02111v1`); arXiv math.DS (2016)
+- **Source**: https://arxiv.org/abs/1608.02111 (`arXiv:1608.02111v2`); arXiv math.DS (2016)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -24,7 +26,7 @@ Lean 4 formalization of John T. Griesmer, *"Bohr neighborhoods in three-fold dif
   **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms
   and no external axiomatized theorems.
 - **Compiled source coverage**: All definitions, equations, observations, lemmas, propositions, and
-  theorems in `ThreefoldDifferences.tex` (`arXiv:1608.02111v1`) are formalized. The remark
+  theorems in `ThreefoldDifferences.tex` (`arXiv:1608.02111v2`) are formalized. The remark
   immediately following Theorem 1.1 (noting without proof that $d^*(A \setminus A') < \varepsilon$
   cannot be sharpened to $d^*(A \setminus A') = 0$, omitted by the author as tedious) is not
   asserted as a theorem.
@@ -32,7 +34,7 @@ Lean 4 formalization of John T. Griesmer, *"Bohr neighborhoods in three-fold dif
   $\delta$ (independent of the countable abelian group $\Gamma$ and the subset $A$):
   $$k(\delta) = \lfloor 16 \delta^{-5} \rfloor, \qquad
     \eta(\delta) = \frac{\delta^4}{8 \pi \max(\lfloor 16 \delta^{-5} \rfloor, 1)}.$$
-- **Statement notes**: Five minor statement discrepancies in `arXiv:1608.02111v1` (four statement
+- **Statement notes**: Five minor statement discrepancies in `arXiv:1608.02111v2` (four statement
   repairs with compiling Lean counterexamples and one omitted positivity hypothesis) are documented
   in [Formalization Notes](#formalization-notes).
 
@@ -96,7 +98,7 @@ Lean 4 formalization of John T. Griesmer, *"Bohr neighborhoods in three-fold dif
 ## Formalization Notes
 
 Notes on statement discrepancies and clarified hypotheses identified in `ThreefoldDifferences.tex`
-(`arXiv:1608.02111v1`, 2016-08-06) during formalization inside `namespace Papers.arxiv_1608_02111`.
+(`arXiv:1608.02111v2`, 2016-08-06) during formalization inside `namespace Papers.arxiv_1608_02111`.
 
 ### 1. Cardinality convention for Bohr-$(k, \eta)$ sets (`|S| ≤ k` vs. `|S| = k`)
 

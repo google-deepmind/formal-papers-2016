@@ -137,7 +137,7 @@ theorem groundConfig_factSizeBounded_one {n : ℕ} (S : Configuration (GroundSig
   rw [groundFact_size_eq_one_of_wellTyped (S.toMultiset_wellTyped htf)]
 
 mutual
-  /-- Balanced-parenthesis preorder encoding of `GroundTerm Unit` into `List Bool`. -/
+  /-- Well-bracketed preorder encoding of `GroundTerm Unit` into `List Bool`. -/
   @[expose] def encodeUnitTerm : GroundTerm Unit → List Bool
     | .app () args => true :: encodeUnitTerms args ++ [false]
 
@@ -270,7 +270,7 @@ theorem evalConstraintBool_congr_slot2 (c : TimeConstraint ℕ) (t0 t1 t2 t2' : 
 theorem evalConstraintBool_congr_slot0 (c : TimeConstraint ℕ) (t0 t1 t2 t1' t2' : ℕ)
     (hl : c.lhs = 0) (hr : c.rhs = 0) :
     evalConstraintBool c t0 t1 t2 = evalConstraintBool c t0 t1' t2' := by
-  simp [evalConstraintBool, hl, hr]
+  cases c.op <;> simp [evalConstraintBool, hl, hr]
 
 /-- Concrete finite description of a progressive ground instantaneous rule with at most 2
 non-`Time` precondition facts (`consumed.length ∈ {1, 2}`, `consumed.length + preserved.length ≤ 2`,
@@ -681,8 +681,8 @@ theorem GroundPTSInstance.toInitConfig_futureBounded {inst : GroundPTSInstance}
 
 /-! ### Concrete Decision Problems -/
 
-/-- **PTS Realizability** (Definition 7 / Theorem 1 / Corollary 1): valid ground PTS instances
-admitting an infinite compliant lazy trace. -/
+/-- **PTS Realizability** (Definition 6, Theorem 1, Corollary 1, `main.tex:578-590, 708-711,`
+`727-729`): valid ground PTS instances admitting an infinite compliant lazy trace. -/
 @[expose] def PTSRealizability : Set GroundPTSInstance :=
   { inst | inst.isValid = true ∧
     Realizable inst.toTimedMSR inst.toCriticalSpec inst.toInitConfig }
@@ -692,8 +692,8 @@ theorem mem_PTSRealizability_iff {inst : GroundPTSInstance} :
       inst.isValid = true ∧ Realizable inst.toTimedMSR inst.toCriticalSpec inst.toInitConfig :=
   Iff.rfl
 
-/-- **PTS Survivability** (Definition 7 / Theorem 2 / Corollary 1): valid ground PTS instances
-whose lazy traces are all compliant. -/
+/-- **PTS Survivability** (Definition 7, Theorem 2, Corollary 1, `main.tex:601-612, 722-729`):
+valid ground PTS instances whose lazy traces are all compliant. -/
 @[expose] def PTSSurvivability : Set GroundPTSInstance :=
   { inst | inst.isValid = true ∧
     Survivable inst.toTimedMSR inst.toCriticalSpec inst.toInitConfig }
@@ -703,8 +703,9 @@ theorem mem_PTSSurvivability_iff {inst : GroundPTSInstance} :
       inst.isValid = true ∧ Survivable inst.toTimedMSR inst.toCriticalSpec inst.toInitConfig :=
   Iff.rfl
 
-/-- **Fixed-`n` Time-Bounded PTS Realizability** (Definition 8 / Theorem 3): valid ground PTS
-instances admitting a compliant lazy trace with `n` Tick transitions. -/
+/-- **Fixed-`n` Time-Bounded PTS Realizability** (Definition 6, Theorem 3,
+`main.tex:578-590, 748-751`): valid ground PTS instances admitting a compliant lazy trace with `n`
+Tick transitions. -/
 @[expose] def BoundedPTSRealizability (n : ℕ) : Set GroundPTSInstance :=
   { inst | inst.isValid = true ∧
     TimeBoundedRealizable n inst.toTimedMSR inst.toCriticalSpec inst.toInitConfig }
@@ -715,8 +716,9 @@ theorem mem_BoundedPTSRealizability_iff {n : ℕ} {inst : GroundPTSInstance} :
       TimeBoundedRealizable n inst.toTimedMSR inst.toCriticalSpec inst.toInitConfig :=
   Iff.rfl
 
-/-- **Fixed-`n` Time-Bounded PTS Survivability** (Definition 8 / Theorem 4): valid ground PTS
-instances whose `n`-tick lazy traces exist and are all compliant. -/
+/-- **Fixed-`n` Time-Bounded PTS Survivability** (Definition 7, Theorem 4,
+`main.tex:601-612, 768-771`): valid ground PTS instances whose `n`-tick lazy traces exist and are
+all compliant. -/
 @[expose] def BoundedPTSSurvivability (n : ℕ) : Set GroundPTSInstance :=
   { inst | inst.isValid = true ∧
     TimeBoundedSurvivable n inst.toTimedMSR inst.toCriticalSpec inst.toInitConfig }
@@ -727,7 +729,8 @@ theorem mem_BoundedPTSSurvivability_iff {n : ℕ} {inst : GroundPTSInstance} :
       TimeBoundedSurvivable n inst.toTimedMSR inst.toCriticalSpec inst.toInitConfig :=
   Iff.rfl
 
-/-- **Uniform Time-Bounded PTS Realizability** (with `n` given in unary alongside `inst`). -/
+/-- **Uniform Time-Bounded PTS Realizability** (Definition 6, Theorem 3,
+`main.tex:578-590, 748-751`, with `n` given in unary alongside `inst`). -/
 @[expose] def UniformBoundedPTSRealizability : Set (GroundPTSInstance × ℕ) :=
   { p | p.1.isValid = true ∧
     TimeBoundedRealizable p.2 p.1.toTimedMSR p.1.toCriticalSpec p.1.toInitConfig }
@@ -738,7 +741,8 @@ theorem mem_UniformBoundedPTSRealizability_iff {p : GroundPTSInstance × ℕ} :
       TimeBoundedRealizable p.2 p.1.toTimedMSR p.1.toCriticalSpec p.1.toInitConfig :=
   Iff.rfl
 
-/-- **Uniform Time-Bounded PTS Survivability** (with `n` given in unary alongside `inst`). -/
+/-- **Uniform Time-Bounded PTS Survivability** (Definition 7, Theorem 4,
+`main.tex:601-612, 768-771`, with `n` given in unary alongside `inst`). -/
 @[expose] def UniformBoundedPTSSurvivability : Set (GroundPTSInstance × ℕ) :=
   { p | p.1.isValid = true ∧
     TimeBoundedSurvivable p.2 p.1.toTimedMSR p.1.toCriticalSpec p.1.toInitConfig }
@@ -1085,25 +1089,25 @@ prefix sums of `diffStep inst.Dmax`. -/
   (List.range W.1.length).map fun k =>
     (W.1.getD k 0, (dList.take k).sum)
 
+theorem realizePairs_eq_map (inst : GroundPTSInstance) (W : RawDeltaConfig) :
+    realizePairs inst W =
+      (List.range W.1.length).map fun k =>
+        (W.1.getD k 0, ((W.2.map (diffStep inst.Dmax)).take k).sum) := rfl
+
 @[simp] theorem length_realizePairs (inst : GroundPTSInstance) (W : RawDeltaConfig) :
     (realizePairs inst W).length = W.1.length := by
-  simp [realizePairs]
+  rw [realizePairs_eq_map inst W]; simp
 
 theorem getElem_realizePairs (inst : GroundPTSInstance) (W : RawDeltaConfig)
     {k : ℕ} (hk : k < (realizePairs inst W).length) :
     (realizePairs inst W)[k] =
       (W.1.getD k 0, ((W.2.map (diffStep inst.Dmax)).take k).sum) := by
-  simp [realizePairs]
+  simp only [realizePairs_eq_map inst W]; simp
 
 theorem mem_realizePairs_iff (inst : GroundPTSInstance) (W : RawDeltaConfig) (pt : ℕ × ℕ) :
     pt ∈ realizePairs inst W ↔
       ∃ k < W.1.length, (W.1.getD k 0, ((W.2.map (diffStep inst.Dmax)).take k).sum) = pt := by
-  simp [realizePairs]
-
-theorem realizePairs_eq_map (inst : GroundPTSInstance) (W : RawDeltaConfig) :
-    realizePairs inst W =
-      (List.range W.1.length).map fun k =>
-        (W.1.getD k 0, ((W.2.map (diffStep inst.Dmax)).take k).sum) := rfl
+  rw [realizePairs_eq_map inst W]; simp
 
 /-- Boolean validity check for a `RawDeltaConfig` of `inst`: exact cardinality `m = |initFacts|+1`,
 predicate bounds `≤ numPreds`, unique `Time` (`0`), diff bounds `≤ Dmax`, zero-diff monotonicity

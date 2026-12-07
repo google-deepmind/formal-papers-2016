@@ -51,9 +51,10 @@ universe u
 
 section Lemma5AndMainTheorem
 
-/-- **Lemma 2.8** ( `Thesis.tex:454-563`): over an algebraically closed field `k` of
-characteristic `p > 0` (`q = p ^ e`, `0 < e`), if `1 ≤ s ≤ n` and `B_s = blockMatrixB k n s D b`
-has rank `n`, then `B_s` is Hermitian-congruent either to `W_s` or to some `B_{s-1}`. -/
+/-- **Lemma 2.8** (label: `lemma5`, `Thesis.tex:454-563`): over an algebraically closed
+field `k` of characteristic `p > 0` (`q = p ^ e`, `0 < e`), if `1 ≤ s ≤ n` and
+`B_s = blockMatrixB k n s D b` has rank `n`, then `B_s` is Hermitian-congruent either to `W_s` or
+to some `B_{s-1}`. -/
 theorem hermitianEquiv_normalFormMatrix_or_pred_blockMatrixB {k : Type*} [Field k] [IsAlgClosed k]
     (p : ℕ) [Fact p.Prime] [CharP k p] {e : ℕ} (he : 0 < e) {n s : ℕ} (hs1 : 1 ≤ s)
     (hs : s ≤ n) (D : Matrix (Fin s) (Fin s) k) (b : Fin s → k)
@@ -647,7 +648,7 @@ private lemma hermitianEquiv_normalFormMatrix_of_blockMatrixB {k : Type*} [Field
         hermitianEquiv_normalFormMatrix_of_blockMatrixB p he s (Nat.le_of_succ_le hs) D' b' hr'
       exact ⟨s', hs', hermitianEquiv_trans p e hB hB'⟩
 
-/-- **Theorem 1.2 (existence half, `Thesis.tex:62-72, 570-576`)**: over an
+/-- **Theorem 1.2** (label: `maintheorem`, existence half, `Thesis.tex:62-72, 570-576`): over an
 algebraically closed field `k` of characteristic `p > 0`, for `q = p ^ e` (`0 < e`), `1 ≤ n`, and
 any matrix `A : Matrix (Fin (n + 1)) (Fin (n + 1)) k` of rank `n`, there exists `s ≤ n` such that
 `HermitianEquiv (p ^ e) A (normalFormMatrix k n s)`. -/
@@ -704,8 +705,8 @@ theorem exists_hermitianEquiv_normalFormMatrix_of_rank_eq {k : Type*} [Field k] 
     hermitianEquiv_normalFormMatrix_of_blockMatrixB p he n (le_refl n) Dn bn hB_rank
   exact ⟨s, hs, hermitianEquiv_trans p e (hA'_eq ▸ hAA') hBW⟩
 
-/-- **Theorem 1.2 (existence and uniqueness under `HermitianEquiv`,
-`Thesis.tex:62-72`)**: for any rank-`n` matrix `A : Matrix (Fin (n + 1)) (Fin (n + 1)) k`
+/-- **Theorem 1.2** (label: `maintheorem`, existence and uniqueness under `HermitianEquiv`,
+`Thesis.tex:62-72`): for any rank-`n` matrix `A : Matrix (Fin (n + 1)) (Fin (n + 1)) k`
 (`1 ≤ n`), there exists a unique `s ≤ n` such that
 `HermitianEquiv (p ^ e) A (normalFormMatrix k n s)`. -/
 theorem existsUnique_hermitianEquiv_normalFormMatrix_of_rank_eq {k : Type*} [Field k]
@@ -717,8 +718,8 @@ theorem existsUnique_hermitianEquiv_normalFormMatrix_of_rank_eq {k : Type*} [Fie
   exact (hermitianEquiv_normalFormMatrix_iff p he hs' hs).mp
     (hermitianEquiv_trans p e (hermitianEquiv_symm p e hAs') hAs)
 
-/-- **Theorem 1.2 (existence and uniqueness of projective isomorphism,
-`Thesis.tex:62-72`)**: for any rank-`n` matrix `A` (`1 ≤ n`), there exists a unique `s ≤ n` such
+/-- **Theorem 1.2** (label: `maintheorem`, existence and uniqueness of projective isomorphism,
+`Thesis.tex:62-72`): for any rank-`n` matrix `A` (`1 ≤ n`), there exists a unique `s ≤ n` such
 that `X_A` and `X_s` are projectively isomorphic under `PGL_{n+1}(k)`. -/
 theorem existsUnique_pgl_image_hermitianLocus_of_rank_eq {k : Type*} [Field k] [IsAlgClosed k]
     (p : ℕ) [Fact p.Prime] [CharP k p] {e : ℕ} (he : 0 < e) {n : ℕ} (hn : 1 ≤ n)
@@ -740,9 +741,9 @@ theorem existsUnique_pgl_image_hermitianLocus_of_rank_eq {k : Type*} [Field k] [
   exact ((exists_pgl_image_hermitianLocus_normalFormMatrix_iff p he hn hs hs').mp
     ⟨g⁻¹ * g', hcomp⟩).symm
 
-/-- Scheme-isomorphism existence half of **Theorem 1.2 (`Thesis.tex:62-72`)**:
-for any rank-`n` matrix `A` (`1 ≤ n`), `X_A` is isomorphic as a `k`-scheme to `X_s` for some
-`s ≤ n` (and that `s` is unique up to `PGL` / `HermitianEquiv`). -/
+/-- Scheme-isomorphism existence half of **Theorem 1.2** (label: `maintheorem`,
+`Thesis.tex:62-72`): for any rank-`n` matrix `A` (`1 ≤ n`), `X_A` is isomorphic as a `k`-scheme to
+`X_s` for some `s ≤ n` (and that `s` is unique up to `PGL` / `HermitianEquiv`). -/
 theorem exists_schemeIso_normalFormMatrix_of_rank_eq {k : Type u} [Field k] [IsAlgClosed k]
     (p : ℕ) [Fact p.Prime] [CharP k p] {e : ℕ} (he : 0 < e) {n : ℕ} (hn : 1 ≤ n)
     {A : Matrix (Fin (n + 1)) (Fin (n + 1)) k} (hrank : A.rank = n) :

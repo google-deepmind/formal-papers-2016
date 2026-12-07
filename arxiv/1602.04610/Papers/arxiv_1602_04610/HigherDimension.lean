@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sêcloka Lazare Guedezounme, Antonin Danvidé
    Kanfon, Dine Ousmane Samary, "Spherically symmetric potential in noncommutative spacetime
-   with a compactified extra dimensions", arXiv:1602.04610, https://arxiv.org/abs/1602.04610v1,
+   with a compactified extra dimensions", arXiv:1602.04610, https://arxiv.org/abs/1602.04610v5,
    DOI: https://doi.org/10.1140/epjc/s10052-016-4359-3. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -50,10 +50,10 @@ under standard Lean axioms:
 ## Source correspondence
 
 * `DLK-Reponse.tex` (`arXiv:1602.04610`):
-  - Line 287 and `\label{show}` (lines 442-453): `compactifiedCoulomb6_v0_eq_deriv`,
-    `compactifiedCoulomb6_v0_eq_latticeSum`, `compactifiedCoulomb6_v1_eq_deriv`,
-    `compactifiedCoulomb6_v1_eq_latticeSum`.
-  - `\label{V_{comp}}` (lines 455-464): `compactifiedCoulomb6_fourier`,
+  - Section 3, Eq. (17) at `D = 6` (lines 286-288) and Section 4, Eq. (44) (lines 442-453):
+    `compactifiedCoulomb6_v0_eq_deriv`, `compactifiedCoulomb6_v0_eq_latticeSum`,
+    `compactifiedCoulomb6_v1_eq_deriv`, `compactifiedCoulomb6_v1_eq_latticeSum`.
+  - Section 4, Eqs. (45)–(46) (lines 455-464): `compactifiedCoulomb6_fourier`,
     `compactifiedCoulomb6_radial_ode_zero_mode`.
 
 ## Formalization Notes
@@ -71,7 +71,8 @@ open scoped Topology
 namespace Papers.arxiv_1602_04610
 
 /-- Closed-form identity expressing the commutative `D = 6` compactified Coulomb potential
-`V_0(r, w)` in terms of the radial derivative components `G(r) + F(r)` for `0 < r` and `0 < R`. -/
+`V_0(r, w)` in terms of the radial derivative components `G(r) + F(r)` for `0 < r` and `0 < R`
+(Section 4, Eq. (44), `DLK-Reponse.tex:442-444`). -/
 theorem compactifiedCoulomb6_v0_eq_deriv (q_e : ℝ) {R r : ℝ} (hr : 0 < r) (hR : 0 < R) (w : ℝ) :
     (compactifiedCoulomb6ClosedForm q_e R r w).1 =
       (-q_e ^ 2) * (-(1 / (2 * r)) * (compactifiedGradG R r w + compactifiedGradF R r w)) := by
@@ -83,7 +84,7 @@ theorem compactifiedCoulomb6_v0_eq_deriv (q_e : ℝ) {R r : ℝ} (hr : 0 < r) (h
 
 /-- Lattice-sum representation of the commutative `D = 6` compactified Coulomb potential
 `V_0(r, w) = -q_e^2 \sum_{n \in \mathbb{Z}} (r^2 + (w - 2 \pi n R)^2)^{-2}` for `0 < r` and
-`0 < R`. -/
+`0 < R` (Eq. (17) at `D = 6` and Eq. (44), `DLK-Reponse.tex:286-288,442-444`). -/
 theorem compactifiedCoulomb6_v0_eq_latticeSum (q_e : ℝ) {R r : ℝ} (hr : 0 < r) (hR : 0 < R)
     (w : ℝ) :
     (compactifiedCoulomb6ClosedForm q_e R r w).1 =
@@ -178,7 +179,8 @@ private lemma hasDerivAt_inv_mul_gradG_add_gradF {R r : ℝ} (hr : 0 < r) (hR : 
 
 /-- Closed-form identity verifying that the first-order noncommutative `\partial_0`-coefficient
 `V_1(r, w)` of the `D = 6` compactified Coulomb potential equals
-`(-q_e^2 / 2) \partial_r [(1 / r) (G(r) + F(r))]` for `0 < r` and `0 < R`. -/
+`(-q_e^2 / 2) \partial_r [(1 / r) (G(r) + F(r))]` for `0 < r` and `0 < R`
+(Eq. (44), `DLK-Reponse.tex:445-453`). -/
 theorem compactifiedCoulomb6_v1_eq_deriv (q_e : ℝ) {R r : ℝ} (hr : 0 < r) (hR : 0 < R) (w : ℝ) :
     (compactifiedCoulomb6ClosedForm q_e R r w).2 =
       (-q_e ^ 2 / 2) *
@@ -302,7 +304,8 @@ private lemma hasDerivAt_inv_mul_gradG_add_gradF_latticeSum {R r : ℝ} (hr : 0 
 
 /-- Lattice-sum representation of the first-order noncommutative `\partial_0`-coefficient
 `V_1(r, w) = -q_e^2 \sum_{n \in \mathbb{Z}} 4 r (r^2 + (w - 2 \pi n R)^2)^{-3}` of the `D = 6`
-compactified Coulomb potential for `0 < r` and `0 < R`. -/
+compactified Coulomb potential for `0 < r` and `0 < R`
+(Eq. (17) at `D = 6` and Eq. (44), `DLK-Reponse.tex:286-288,445-453`). -/
 theorem compactifiedCoulomb6_v1_eq_latticeSum (q_e : ℝ) {R r : ℝ} (hr : 0 < r) (hR : 0 < R)
     (w : ℝ) :
     (compactifiedCoulomb6ClosedForm q_e R r w).2 =
@@ -643,7 +646,8 @@ private lemma compactifiedCoulomb6_v1_eq_fourier (q_e : ℝ) {R r : ℝ} (hr : 0
 
 /-- Exact `ℤ`-Fourier series expansions of both the commutative component `V_0(r, w)` and the
 first-order noncommutative `\partial_0`-coefficient `V_1(r, w)` of the `D = 6` compactified
-Coulomb potential for `0 < r` and `0 < R`. -/
+Coulomb potential for `0 < r` and `0 < R`
+(Eq. (45), `DLK-Reponse.tex:455-459`). -/
 theorem compactifiedCoulomb6_fourier (q_e : ℝ) {R r : ℝ} (hr : 0 < r) (hR : 0 < R) (w : ℝ) :
     (((compactifiedCoulomb6ClosedForm q_e R r w).1 : ℂ) =
       ∑' n : ℤ,
@@ -659,7 +663,8 @@ theorem compactifiedCoulomb6_fourier (q_e : ℝ) {R r : ℝ} (hr : 0 < r) (hR : 
   ⟨compactifiedCoulomb6_v0_eq_fourier q_e hr hR w, compactifiedCoulomb6_v1_eq_fourier q_e hr hR w⟩
 
 /-- Keeping the `n = 0` Fourier mode of the `D = 6` compactified Coulomb potential yields the
-radial Schrödinger equation with `1 / r^3` and `1 / r^4` potential terms. -/
+radial Schrödinger equation with `1 / r^3` and `1 / r^4` potential terms
+(Eq. (46), `DLK-Reponse.tex:460-464`). -/
 theorem compactifiedCoulomb6_radial_ode_zero_mode {m hbar R r : ℝ} (hm : m ≠ 0) (hhbar : hbar ≠ 0)
     (hR : R ≠ 0) (hr : r ≠ 0) (q_e E θ : ℝ) (ℓ : ℕ) (n : ℤ) (ψ : ℝ → ℝ) :
     let v0Zero := -(q_e ^ 2 / (2 * R * r) ^ 2) * (R / r + (|(0 : ℤ)| : ℝ)) *

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos Rojas Mena, "$\tau$-Norm-Perfect and
-   $\tau$-Perfect Eisenstein Integers for $\tau=\omega+2$ and $2$", arXiv:1608.00157 (v1),
-   https://arxiv.org/abs/1608.00157v1. Public domain dedication under CC0 1.0
+   $\tau$-Perfect Eisenstein Integers for $\tau=\omega+2$ and $2$", arXiv:1608.00157 (v2),
+   https://arxiv.org/abs/1608.00157v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See README.md.
@@ -15,7 +15,7 @@ public import Papers.arxiv_1608_00157.MersenneTable
 /-!
 # Nonexistence of $2$-Norm-Perfect Eisenstein Integers Divisible by $2$
 
-Section 4 of `Perfect.ltx` (`arXiv:1608.00157v1`): proving that there are no $2$-norm-perfect
+Section 4 of `Perfect.ltx` (`arXiv:1608.00157v2`): proving that there are no $2$-norm-perfect
 (and hence no $2$-perfect) Eisenstein integers divisible by $2$.
 
 ## Main declarations
@@ -29,7 +29,7 @@ Section 4 of `Perfect.ltx` (`arXiv:1608.00157v1`): proving that there are no $2$
 
 ## Source correspondence
 
-- `Perfect.ltx` (`arXiv:1608.00157v1`), Section 4:
+- `Perfect.ltx` (`arXiv:1608.00157v2`), Section 4:
   - Lemma 4.1 (`sigma_two_pow_prime_of_twoNormPerfect`), with the $k = 2$ case established directly
     (since $\sigma(2) = 3 = -\omega^2(1 - \omega)^2$ is composite and has first-sextant prime
     factor $\tau = \omega + 2$ with $\mathrm{Re}(\tau) = 3/2 < 2$) via $3 \mid N(\mu)$ and
@@ -40,7 +40,7 @@ Section 4 of `Perfect.ltx` (`arXiv:1608.00157v1`): proving that there are no $2$
 
 ## Formalization notes
 
-- In Lemma 4.1 (`arXiv:1608.00157v1`), the source proof applies $\mathrm{Re}(\pi) \ge 2$ and
+- In Lemma 4.1 (`arXiv:1608.00157v2`), the source proof applies $\mathrm{Re}(\pi) \ge 2$ and
   $2(2^k - 1)^2 < 3(2^{k+1} - 1)$ without excluding $k = 2$ (where $\sigma(2) = 3$ is not prime
   and has $\mathrm{Re}(\omega + 2) = 3/2$). Lemma 4.1 holds at $k = 2$ vacuously because no
   multiple of $2$ is $2$-norm-perfect; we prove the exact-power case ($2 \nmid \mu$) first, deduce

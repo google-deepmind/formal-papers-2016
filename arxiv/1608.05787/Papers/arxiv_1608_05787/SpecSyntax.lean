@@ -40,7 +40,7 @@ Formalizes **Definitions 6.1, 6.3, 6.5** and **Lemma 6.4** (`lmcs_final.tex` lin
    `transTerm_eval_iff`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 
@@ -92,20 +92,24 @@ structure SpecEnv where
   kleeneVar : ℕ → Kleene
 
 /-- Canonical default environment (`0`, `0`, `ff`). -/
+@[expose]
 def zeroSpecEnv : SpecEnv where
   intVar _ := 0
   realVar _ := 0
   kleeneVar _ := .ff
 
 /-- Updates an integer variable in `SpecEnv`. -/
+@[expose]
 def SpecEnv.setInt (ρ : SpecEnv) (k : ℕ) (z : ℤ) : SpecEnv :=
   { ρ with intVar := Function.update ρ.intVar k z }
 
 /-- Updates a real variable in `SpecEnv`. -/
+@[expose]
 def SpecEnv.setReal (ρ : SpecEnv) (k : ℕ) (r : ℝ) : SpecEnv :=
   { ρ with realVar := Function.update ρ.realVar k r }
 
 /-- Updates a Kleene variable in `SpecEnv`. -/
+@[expose]
 def SpecEnv.setKleene (ρ : SpecEnv) (k : ℕ) (b : Kleene) : SpecEnv :=
   { ρ with kleeneVar := Function.update ρ.kleeneVar k b }
 
@@ -129,7 +133,7 @@ def SpecEnv.setKleene (ρ : SpecEnv) (k : ℕ) (b : Kleene) : SpecEnv :=
     (ρ.setKleene k b).kleeneVar = Function.update ρ.kleeneVar k b := rfl
 
 /-- Evaluates a `SpecKleeneTerm` in `SpecEnv`. -/
-@[simp] def SpecKleeneTerm.eval (ρ : SpecEnv) : SpecKleeneTerm → Kleene
+@[expose, simp] def SpecKleeneTerm.eval (ρ : SpecEnv) : SpecKleeneTerm → Kleene
   | .var k => ρ.kleeneVar k
   | .ff => .ff
   | .uu => .uu
@@ -140,7 +144,7 @@ def SpecEnv.setKleene (ρ : SpecEnv) (k : ℕ) (b : Kleene) : SpecEnv :=
 
 mutual
 /-- Evaluates a `SpecIntTerm` in `SpecEnv`, interpreting `floorLog2Abs r` as `Int.log 2 |r|`. -/
-@[simp] noncomputable def SpecIntTerm.eval (ρ : SpecEnv) : SpecIntTerm → ℤ
+@[expose, simp] noncomputable def SpecIntTerm.eval (ρ : SpecEnv) : SpecIntTerm → ℤ
   | .var k => ρ.intVar k
   | .zero => 0
   | .one => 1
@@ -150,7 +154,7 @@ mutual
   | .floorLog2Abs r => Int.log 2 |r.eval ρ|
 
 /-- Evaluates a `SpecRealTerm` in `SpecEnv`. -/
-@[simp] noncomputable def SpecRealTerm.eval (ρ : SpecEnv) : SpecRealTerm → ℝ
+@[expose, simp] noncomputable def SpecRealTerm.eval (ρ : SpecEnv) : SpecRealTerm → ℝ
   | .var k => ρ.realVar k
   | .zero => 0
   | .one => 1
@@ -162,12 +166,14 @@ mutual
 end
 
 /-- `SpecIntTerm` literal for a natural number `n`. -/
+@[expose]
 def SpecIntTerm.ofNat : ℕ → SpecIntTerm
   | 0 => .zero
   | 1 => .one
   | n + 2 => .add (SpecIntTerm.ofNat (n + 1)) .one
 
 /-- `SpecIntTerm` literal for an integer `z`. -/
+@[expose]
 def SpecIntTerm.ofInt : ℤ → SpecIntTerm
   | Int.ofNat n => SpecIntTerm.ofNat n
   | Int.negSucc n => .neg (SpecIntTerm.ofNat (n + 1))
@@ -190,6 +196,7 @@ def SpecIntTerm.ofInt : ℤ → SpecIntTerm
   | negSucc n => simp [SpecIntTerm.ofInt]; omega
 
 /-- `SpecRealTerm` literal for a natural number `n`. -/
+@[expose]
 def SpecRealTerm.ofNat : ℕ → SpecRealTerm
   | 0 => .zero
   | 1 => .one
@@ -207,6 +214,7 @@ def SpecRealTerm.ofNat : ℕ → SpecRealTerm
       push_cast; ring
 
 /-- `SpecKleeneTerm` literal for a Kleene constant. -/
+@[expose]
 def SpecKleeneTerm.ofKleene : Kleene → SpecKleeneTerm
   | .ff => .ff
   | .uu => .uu
@@ -224,6 +232,7 @@ abbrev SpecInputTerm : InputTy → Type
   | .realArr n => Fin n.val → SpecRealTerm
 
 /-- Evaluates a `SpecInputTerm τ` to `τ.Val`. -/
+@[expose]
 noncomputable def SpecInputTerm.eval (ρ : SpecEnv) : {τ : InputTy} → SpecInputTerm τ → τ.Val
   | .int, t => SpecIntTerm.eval ρ t
   | .real, t => SpecRealTerm.eval ρ t
@@ -235,6 +244,7 @@ abbrev SpecInputArgs : List InputTy → Type
   | τ :: rest => SpecInputTerm τ × SpecInputArgs rest
 
 /-- Evaluates a `SpecInputArgs tys` to `TupleVal tys`. -/
+@[expose]
 noncomputable def SpecInputArgs.eval (ρ : SpecEnv) :
     {tys : List InputTy} → SpecInputArgs tys → TupleVal tys
   | [], _ => PUnit.unit
@@ -259,7 +269,8 @@ inductive SpecFormula (sig : ExtSig) : Type
 
 /-- Tarski satisfaction of `SpecFormula sig` in `S(F, G)` under `I : ExtInterp sig`
 (`Definitions 6.1 & 6.3`). -/
-@[simp] noncomputable def SpecFormula.eval {sig : ExtSig} (I : ExtInterp sig) (ρ : SpecEnv) :
+@[expose, simp]
+noncomputable def SpecFormula.eval {sig : ExtSig} (I : ExtInterp sig) (ρ : SpecEnv) :
     SpecFormula sig → Prop
   | .kleeneEq t₁ t₂ => t₁.eval ρ = t₂.eval ρ
   | .intEq t₁ t₂ => t₁.eval ρ = t₂.eval ρ
@@ -278,31 +289,41 @@ inductive SpecFormula (sig : ExtSig) : Type
   | .existsReal k φ => ∃ r : ℝ, φ.eval I (ρ.setReal k r)
 
 /-- Derived truth constant `⊤` on `SpecFormula sig`. -/
+@[expose]
 def SpecFormula.truth {sig : ExtSig} : SpecFormula sig := .intEq .zero .zero
 /-- Derived falsum constant `⊥` on `SpecFormula sig`. -/
+@[expose]
 def SpecFormula.falsum {sig : ExtSig} : SpecFormula sig := .not .truth
 /-- Derived disjunction `φ ∨ ψ` on `SpecFormula sig`. -/
+@[expose]
 def SpecFormula.or {sig : ExtSig} (φ ψ : SpecFormula sig) : SpecFormula sig :=
   .not (.and (.not φ) (.not ψ))
 /-- Derived implication `φ → ψ` on `SpecFormula sig`. -/
+@[expose]
 def SpecFormula.imp {sig : ExtSig} (φ ψ : SpecFormula sig) : SpecFormula sig :=
   .or (.not φ) ψ
 /-- Derived biconditional `φ ↔ ψ` on `SpecFormula sig`. -/
+@[expose]
 def SpecFormula.iff {sig : ExtSig} (φ ψ : SpecFormula sig) : SpecFormula sig :=
   .and (.imp φ ψ) (.imp ψ φ)
 /-- Derived universal Kleene quantifier `∀ k : 𝕂, φ` on `SpecFormula sig`. -/
+@[expose]
 def SpecFormula.forallKleene {sig : ExtSig} (k : ℕ) (φ : SpecFormula sig) : SpecFormula sig :=
   .not (.existsKleene k (.not φ))
 /-- Derived universal integer quantifier `∀ k : ℤ, φ` on `SpecFormula sig`. -/
+@[expose]
 def SpecFormula.forallInt {sig : ExtSig} (k : ℕ) (φ : SpecFormula sig) : SpecFormula sig :=
   .not (.existsInt k (.not φ))
 /-- Derived universal real quantifier `∀ k : ℝ, φ` on `SpecFormula sig`. -/
+@[expose]
 def SpecFormula.forallReal {sig : ExtSig} (k : ℕ) (φ : SpecFormula sig) : SpecFormula sig :=
   .not (.existsReal k (.not φ))
 /-- Derived non-strict real inequality `t₁ ≤ t₂` on `SpecFormula sig`. -/
+@[expose]
 def SpecFormula.realLe {sig : ExtSig} (t₁ t₂ : SpecRealTerm) : SpecFormula sig :=
   .not (.realLt t₂ t₁)
 /-- Derived strict integer inequality `t₁ < t₂` on `SpecFormula sig`. -/
+@[expose]
 def SpecFormula.intLt {sig : ExtSig} (t₁ t₂ : SpecIntTerm) : SpecFormula sig :=
   .not (.intLe t₂ t₁)
 
@@ -365,6 +386,7 @@ theorem SpecFormula.eval_finOr {sig : ExtSig} (I : ExtInterp sig) (ρ : SpecEnv)
 /-! ### 2. Free Variables, Bounds, and Capture-Free Renaming -/
 
 /-- Free Kleene variables of a `SpecKleeneTerm`. -/
+@[expose]
 def SpecKleeneTerm.freeVars : SpecKleeneTerm → List ℕ
   | .var k => [k]
   | .ff | .uu | .tt => []
@@ -373,6 +395,7 @@ def SpecKleeneTerm.freeVars : SpecKleeneTerm → List ℕ
 
 mutual
 /-- Pair `(freeIntVars, freeRealVars)` of a `SpecIntTerm`. -/
+@[expose]
 def SpecIntTerm.freeVars : SpecIntTerm → List ℕ × List ℕ
   | .var k => ([k], [])
   | .zero | .one => ([], [])
@@ -381,6 +404,7 @@ def SpecIntTerm.freeVars : SpecIntTerm → List ℕ × List ℕ
   | .floorLog2Abs r => r.freeVars
 
 /-- Pair `(freeIntVars, freeRealVars)` of a `SpecRealTerm`. -/
+@[expose]
 def SpecRealTerm.freeVars : SpecRealTerm → List ℕ × List ℕ
   | .var k => ([], [k])
   | .zero | .one => ([], [])
@@ -391,6 +415,7 @@ def SpecRealTerm.freeVars : SpecRealTerm → List ℕ × List ℕ
 end
 
 /-- Pair `(freeIntVars, freeRealVars)` of a `SpecInputTerm`. -/
+@[expose]
 def SpecInputTerm.freeVars : {τ : InputTy} → SpecInputTerm τ → List ℕ × List ℕ
   | .int, t => SpecIntTerm.freeVars t
   | .real, t => SpecRealTerm.freeVars t
@@ -401,6 +426,7 @@ def SpecInputTerm.freeVars : {τ : InputTy} → SpecInputTerm τ → List ℕ ×
         ([], [])
 
 /-- Pair `(freeIntVars, freeRealVars)` of a `SpecInputArgs`. -/
+@[expose]
 def SpecInputArgs.freeVars : {tys : List InputTy} → SpecInputArgs tys → List ℕ × List ℕ
   | [], _ => ([], [])
   | _ :: _, (a, rest) =>
@@ -408,6 +434,7 @@ def SpecInputArgs.freeVars : {tys : List InputTy} → SpecInputArgs tys → List
        (SpecInputTerm.freeVars a).2 ++ (SpecInputArgs.freeVars rest).2)
 
 /-- Triple `(freeIntVars, freeRealVars, freeKleeneVars)` of a `SpecFormula sig`. -/
+@[expose]
 def SpecFormula.freeVars {sig : ExtSig} : SpecFormula sig → List ℕ × List ℕ × List ℕ
   | .kleeneEq t₁ t₂ => ([], [], t₁.freeVars ++ t₂.freeVars)
   | .intEq t₁ t₂ | .intLe t₁ t₂ =>
@@ -430,6 +457,7 @@ def SpecFormula.freeVars {sig : ExtSig} : SpecFormula sig → List ℕ × List �
   | .existsReal k φ => (φ.freeVars.1, removeVar k φ.freeVars.2.1, φ.freeVars.2.2)
 
 /-- Syntactic closedness check on `SpecFormula sig`. -/
+@[expose]
 def SpecFormula.IsClosed {sig : ExtSig} (φ : SpecFormula sig) : Bool :=
   φ.freeVars.1.isEmpty && φ.freeVars.2.1.isEmpty && φ.freeVars.2.2.isEmpty
 
@@ -626,6 +654,7 @@ theorem SpecFormula.eval_iff_forall_of_isClosed {sig : ExtSig} {I : ExtInterp si
 
 /-- Canonical real-variable index representing `x` (scalar `.real`: `i = 0`) or `x[i]`
 (`.realArr n`: `i < n`) in `SpecEnv.realVar`. -/
+@[expose]
 def arrSlot (x : Var) (i : ℕ) : ℕ := Nat.pair x i
 
 theorem arrSlot_inj {x₁ x₂ i₁ i₂ : ℕ} (h : arrSlot x₁ i₁ = arrSlot x₂ i₂) :
@@ -636,6 +665,7 @@ theorem arrSlot_inj {x₁ x₂ i₁ i₂ : ℕ} (h : arrSlot x₁ i₁ = arrSlot
 /-- `SpecEnv` agrees with typed program state `σ : State Γ` on every variable in `Γ`:
 integer `x` at `intVar x`, Kleene `x` at `kleeneVar x`, scalar real `x` at `realVar (arrSlot x 0)`,
 and array `x : .realArr n` at `realVar (arrSlot x i)` for `i < n`. -/
+@[expose]
 def EnvAgreesWithState {Γ : Ctx} (σ : State Γ) (ρ : SpecEnv) : Prop :=
   (∀ {x : Var} (hx : Γ.lookup x = some .int), ρ.intVar x = σ.getVar hx) ∧
   (∀ {x : Var} (hx : Γ.lookup x = some .kleene), ρ.kleeneVar x = σ.getVar hx) ∧
@@ -644,6 +674,7 @@ def EnvAgreesWithState {Γ : Ctx} (σ : State Γ) (ρ : SpecEnv) : Prop :=
     ρ.realVar (arrSlot x i.val) = σ.getVar hx i)
 
 /-- Canonical `SpecEnv` extracted from a typed state `σ : State Γ`. -/
+@[expose]
 noncomputable def State.toSpecEnv {Γ : Ctx} (σ : State Γ) : SpecEnv where
   intVar x := match h : Γ.lookup x with
     | some .int => σ.getVar h
@@ -743,6 +774,7 @@ theorem envAgreesWithState_setReal_fresh {Γ : Ctx} {σ : State Γ} {ρ : SpecEn
 
 /-- Free variables of `φ` are contained in the variable slots of context `Γ`
 (`lmcs_final.tex` lines 2704–2705). -/
+@[expose]
 def SpecFormula.VarsInCtx {sig : ExtSig} (Γ : Ctx) (φ : SpecFormula sig) : Prop :=
   (∀ k ∈ φ.freeVars.1, Γ.lookup k = some .int) ∧
   (∀ k ∈ φ.freeVars.2.1,

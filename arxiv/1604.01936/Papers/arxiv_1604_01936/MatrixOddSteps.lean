@@ -226,7 +226,7 @@ theorem coe_blockTransTHGL (k : Type*) [Field k] (n s r : ℕ) :
       blockTransTH k n s r := by
   exact coe_glOfDetEqOne _ _
 
-/-- **Lemma 2.4** ( `Thesis.tex:169-201`): for `1 ≤ s`, `2 ≤ r`, `s + r + 1 ≤ n`,
+/-- **Lemma 2.4** (label: `lemma2`, `Thesis.tex:169-201`): for `1 ≤ s`, `2 ≤ r`, `s + r + 1 ≤ n`,
 `H_{s,r} ~ H_{s,r+2}`. -/
 theorem hermitianEquiv_blockMatrixH_add_two {k : Type*} [Field k] (p : ℕ) [Fact p.Prime]
     [CharP k p] (e n s r : ℕ) (hs : 1 ≤ s) (hr : 2 ≤ r) (hsr : s + r + 1 ≤ n)
@@ -726,7 +726,7 @@ theorem hermitianEquiv_blockMatrixH'_add_two_aux {k : Type*} [Field k] (p : ℕ)
             rw [blockMatrixH'_row_gt (by omega),
               blockMatrixH'_row_gt (show s + (r + 2) + 1 < (i : ℕ) by omega)]
 
-/-- **Lemma 2.5** ( `Thesis.tex:203-240`): for `1 ≤ s`, `2 ≤ r`, `s + r + 3 ≤ n`,
+/-- **Lemma 2.5** (label: `lemma3`, `Thesis.tex:203-240`): for `1 ≤ s`, `2 ≤ r`, `s + r + 3 ≤ n`,
 `H'_{s,r} ~ H'_{s,r+2}`. -/
 theorem hermitianEquiv_blockMatrixH'_add_two {k : Type*} [Field k] (p : ℕ) [Fact p.Prime]
     [CharP k p] (e n s r : ℕ) (hs : 1 ≤ s) (hr : 2 ≤ r) (hsr : s + r + 3 ≤ n)

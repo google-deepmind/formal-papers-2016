@@ -1,5 +1,7 @@
 # Collinear Triples and Quadruples in Cartesian Products in $\mathbb{F}_p^2$
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Giorgis Petridis's note on bounding collinear triples and quadruples in
 Cartesian product sets $A \times A \subseteq \mathbb{F}_p^2$ (`arXiv:1610.05620v2`).
 
@@ -12,7 +14,7 @@ Giorgis Petridis, *"Collinear triples and quadruples in Cartesian products in $\
 primary interest in the note; importantly, the headline bounds of Theorem 1 for the ordered
 collinear triple and quadruple counts $T(A)$ and $Q(A)$ hold in full generality. Every item below
 is accompanied by compiling odd-prime counterexamples in
-`Papers/arxiv-1610.05620/Counterexamples.lean` and sharp amended theorems in
+`Papers/arxiv_1610_05620/Counterexamples.lean` and sharp amended theorems in
 `Papers/arxiv-1610.05620/{Defs,Ingredients,MainTheorem}.lean`.
 
 ---
@@ -44,7 +46,7 @@ is accompanied by compiling odd-prime counterexamples in
      `collinearQuadrupleCount` for $2 \le |A|$), whereas the raw line-moment sums
      $\sum_\ell i(\ell)^3$ and $\sum_\ell i(\ell)^4$ satisfy $\sum_\ell i(\ell)^k \ge (p + 1)|A|^2$
      and therefore require $|A| = \Omega(p^{1/3})$ and $|A|^3 \log |A| = \Omega(p)$, respectively.
-- **Lean counterexamples (`Papers/arxiv-1610.05620/Counterexamples.lean`)**:
+- **Lean counterexamples (`Papers/arxiv_1610_05620/Counterexamples.lean`)**:
   - `Papers.arxiv_1610_05620.lineCubeSum_ne_collinearTripleCount_of_nonempty` and
     `Papers.arxiv_1610_05620.lineFourthSum_ne_collinearQuadrupleCount_of_nonempty`
   - `Papers.arxiv_1610_05620.abs_collinearTripleCount_univ_sub_gt`
@@ -79,14 +81,14 @@ is accompanied by compiling odd-prime counterexamples in
   distinct point pairs. Whenever $2 \le |A| \ll p^{1/3}$ and $L$ is the pencil of $p + 1$ lines
   through a point of $A \times A$, one has $|A| |L| = |A| (p + 1) \le p^2$ and $|A|^3 \le |L|$, yet
   $\mathcal{I}(A \times A, L) \ge p + 1$ while $|L|^{3/4} |A|^{5/4} = (p + 1)^{3/4} |A|^{5/4}$.
-- **Lean counterexamples (`Papers/arxiv-1610.05620/Counterexamples.lean`)**:
+- **Lean counterexamples (`Papers/arxiv_1610_05620/Counterexamples.lean`)**:
   - `Papers.arxiv_1610_05620.exists_counterexample_sanity_check_two` (odd prime $p$, $2 \le |A|$,
     $|A|^3 \le |L|$, $|A| |L| \le p^2$, with $|L|^{1/2} |A|^2 < \mathcal{I}(A \times A, L)$).
   - `Papers.arxiv_1610_05620.exists_arbitrarily_large_counterexample_sdz_unguarded` and
     `Papers.arxiv_1610_05620.not_exists_const_pointLineIncidences_sq_le_unguarded` (refuting
     $\mathcal{I}(A \times A, L) \le C |L|^{3/4} |A|^{5/4}$ for every $C \in \mathbb{R}$ and
     arbitrarily large $|A| \ge N$ on odd primes $p$).
-- **Amended Lean statements (`Papers/arxiv-1610.05620/Ingredients.lean`)**:
+- **Amended Lean statements (`Papers/arxiv_1610_05620/Ingredients.lean`)**:
   - Unrestricted $L$ with additive $+ |L|$ term:
     `Papers.arxiv_1610_05620.exists_const_pointLineIncidences_sq_le_add_card`.
   - Bounded line-count regime $|L| \le |A|^3$ (and $|L| \le C_1 |A|^5$):
@@ -113,12 +115,12 @@ is accompanied by compiling odd-prime counterexamples in
   as $p \to \infty$. Adding $1 \le M$ forces $i(\ell) \ge 2$ on $L_M$, so the $2$-rich version of
   Theorem 2 applies cleanly and suffices for the dyadic decomposition in Section 4 (using threshold
   $M_0 = \max(1, 2 |A|^{3/2} / p^{1/2})$).
-- **Lean counterexamples (`Papers/arxiv-1610.05620/Counterexamples.lean`)**:
+- **Lean counterexamples (`Papers/arxiv_1610_05620/Counterexamples.lean`)**:
   - `Papers.arxiv_1610_05620.exists_arbitrarily_large_counterexample_richLineShell_unguarded`
   - `Papers.arxiv_1610_05620.not_exists_const_card_richLineShell_le_unguarded`
   - `Papers.arxiv_1610_05620.not_exists_const_sum_richLineShell_cube_le_unguarded`
   - `Papers.arxiv_1610_05620.not_exists_const_sum_richLineShell_fourth_le_unguarded`
-- **Amended Lean statement (`Papers/arxiv-1610.05620/Ingredients.lean`)**:
+- **Amended Lean statement (`Papers/arxiv_1610_05620/Ingredients.lean`)**:
   - `Papers.arxiv_1610_05620.exists_const_richLineShell_bounds` (under `1 ≤ M` and
     `2 * (A.card : ℝ) ^ (3 / 2 : ℝ) / (p : ℝ) ^ (1 / 2 : ℝ) ≤ M`).
 
@@ -183,7 +185,7 @@ are documented in `## Formalization Notes`.
 
 | Module | Source Coverage (`Col_Tri_v2.tex`) | Main Results |
 |:--- |:--- |:--- |
-| `Papers/arxiv-1610.05620/Defs.lean` | Section 1 (Eq. (1), lines 94–126) | `allLines`, `affineLineEquiv`, `lineIncidenceCount`, `collinearTriples` / `collinearTripleCount` ($T(A)$), `collinearQuadruples` / `collinearQuadrupleCount` ($Q(A)$), `lineCubeSum` / `lineFourthSum`, $+ p |A|^2$ diagonal-overcounting bridges (`lineCubeSum_eq_collinearTripleCount_add`, `lineFourthSum_eq_collinearQuadrupleCount_add`), horizontal/vertical/oblique slope decomposition (`card_obliqueSlopeSolutions_eq`), and product-of-differences Cauchy–Schwarz bound (`collinearTripleCount_eq_sum_prodDiffCount_sq`, `sum_div_card_prodDiffSupport_le_collinearTripleCount`). |
-| `Papers/arxiv-1610.05620/Ingredients.lean` | Section 2 (Theorem 2, Lemma 3, Eq. (2), Lemma 4, Lemma 5, lines 180–256) & Section 3 (Proposition 6, lines 259–284) | Bourgain–Katz–Tao second-moment and variance bounds (`sum_allLines_lineIncidenceCount_sq_zmod`, `sum_allLines_lineDiscrepancy_sq_le_zmod`), Section 3 Proposition 6 third-moment discrepancy bounds (`abs_lineCubeSum_sub_le`, `abs_collinearTripleCount_sub_le`), dyadic shells `richLineShell A M` and Lemma 4 (`card_richLineShell_le`), Stevens–de Zeeuw Cartesian-product bounds (`exists_const_pointLineIncidences_sq_le_add_card`, `exists_const_pointLineIncidences_sq_le_of_card_le_pow_three`, `exists_const_pointLineIncidences_sq_le_of_two_le`), and amended Lemma 5 (`exists_const_richLineShell_bounds`). |
-| `Papers/arxiv-1610.05620/MainTheorem.lean` | Theorem 1 (lines 158–171) & Section 4 (Eq. (3), Eq. (4), lines 291–344) | Three-regime decomposition (`lowRichLines`, `mediumRichLines`, `highRichLines`), `exists_const_collinearTripleCount_le`, $|A| = \Omega(p^{3/5})$ corollary `exists_const_collinearTripleCount_le_expected_of_rpow_three_fifths`, `exists_const_collinearQuadrupleCount_le`, `exists_const_collinearQuadrupleCount_le_max_one_log`, line-moment companions (`exists_const_lineCubeSum_le_of_rpow_one_third`, `exists_const_lineFourthSum_le_of_log_mul_cube_ge`), and non-degenerate witness `intendedDomain_joint_witness` on $p = 11$, $|A| = 6$. |
-| `Papers/arxiv-1610.05620/Counterexamples.lean` | Statement discrepancies (`## Formalization Notes`) | Odd-prime counterexamples verifying the $+ p |A|^2$ diagonal shift (`abs_collinearTripleCount_univ_sub_gt`, `not_exists_const_lineCubeSum_le_unguarded`, `not_exists_const_lineFourthSum_le_unguarded`), $1$-rich pencil counterexamples to unguarded Theorem 2 (`exists_counterexample_sanity_check_two`, `not_exists_const_pointLineIncidences_sq_le_unguarded`), and $M = 1 / 2$ tangent-line counterexamples to unguarded Lemma 5 (`exists_arbitrarily_large_counterexample_richLineShell_unguarded`). |
+| `Papers/arxiv_1610_05620/Defs.lean` | Section 1 (Eq. (1), lines 94–126) | `allLines`, `affineLineEquiv`, `lineIncidenceCount`, `collinearTriples` / `collinearTripleCount` ($T(A)$), `collinearQuadruples` / `collinearQuadrupleCount` ($Q(A)$), `lineCubeSum` / `lineFourthSum`, $+ p |A|^2$ diagonal-overcounting bridges (`lineCubeSum_eq_collinearTripleCount_add`, `lineFourthSum_eq_collinearQuadrupleCount_add`), horizontal/vertical/oblique slope decomposition (`card_obliqueSlopeSolutions_eq`), and product-of-differences Cauchy–Schwarz bound (`collinearTripleCount_eq_sum_prodDiffCount_sq`, `sum_div_card_prodDiffSupport_le_collinearTripleCount`). |
+| `Papers/arxiv_1610_05620/Ingredients.lean` | Section 2 (Theorem 2, Lemma 3, Eq. (2), Lemma 4, Lemma 5, lines 180–256) & Section 3 (Proposition 6, lines 259–284) | Bourgain–Katz–Tao second-moment and variance bounds (`sum_allLines_lineIncidenceCount_sq_zmod`, `sum_allLines_lineDiscrepancy_sq_le_zmod`), Section 3 Proposition 6 third-moment discrepancy bounds (`abs_lineCubeSum_sub_le`, `abs_collinearTripleCount_sub_le`), dyadic shells `richLineShell A M` and Lemma 4 (`card_richLineShell_le`), Stevens–de Zeeuw Cartesian-product bounds (`exists_const_pointLineIncidences_sq_le_add_card`, `exists_const_pointLineIncidences_sq_le_of_card_le_pow_three`, `exists_const_pointLineIncidences_sq_le_of_two_le`), and amended Lemma 5 (`exists_const_richLineShell_bounds`). |
+| `Papers/arxiv_1610_05620/MainTheorem.lean` | Theorem 1 (lines 158–171) & Section 4 (Eq. (3), Eq. (4), lines 291–344) | Three-regime decomposition (`lowRichLines`, `mediumRichLines`, `highRichLines`), `exists_const_collinearTripleCount_le`, $|A| = \Omega(p^{3/5})$ corollary `exists_const_collinearTripleCount_le_expected_of_rpow_three_fifths`, `exists_const_collinearQuadrupleCount_le`, `exists_const_collinearQuadrupleCount_le_max_one_log`, line-moment companions (`exists_const_lineCubeSum_le_of_rpow_one_third`, `exists_const_lineFourthSum_le_of_log_mul_cube_ge`), and non-degenerate witness `intendedDomain_joint_witness` on $p = 11$, $|A| = 6$. |
+| `Papers/arxiv_1610_05620/Counterexamples.lean` | Statement discrepancies (`## Formalization Notes`) | Odd-prime counterexamples verifying the $+ p |A|^2$ diagonal shift (`abs_collinearTripleCount_univ_sub_gt`, `not_exists_const_lineCubeSum_le_unguarded`, `not_exists_const_lineFourthSum_le_unguarded`), $1$-rich pencil counterexamples to unguarded Theorem 2 (`exists_counterexample_sanity_check_two`, `not_exists_const_pointLineIncidences_sq_le_unguarded`), and $M = 1 / 2$ tangent-line counterexamples to unguarded Lemma 5 (`exists_arbitrarily_large_counterexample_richLineShell_unguarded`). |

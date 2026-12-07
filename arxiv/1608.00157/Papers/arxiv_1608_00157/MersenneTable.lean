@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos Rojas Mena, "$\tau$-Norm-Perfect and
-   $\tau$-Perfect Eisenstein Integers for $\tau=\omega+2$ and $2$", arXiv:1608.00157 (v1),
-   https://arxiv.org/abs/1608.00157v1. Public domain dedication under CC0 1.0
+   $\tau$-Perfect Eisenstein Integers for $\tau=\omega+2$ and $2$", arXiv:1608.00157 (v2),
+   https://arxiv.org/abs/1608.00157v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See README.md.
@@ -17,7 +17,7 @@ public import PaperLib.NumberTheory.ExplicitPrimeBounds.Pocklington
 
 Section 3 periodicity, Table 1 evaluations, norm bounds, sextant identities, Lemma 3.1 (analogue
 of Euclid's lemma), and the $p = 11$ and $p = 193$ prime witnesses for $\tau = \omega + 2$ from
-`Perfect.ltx` (`arXiv:1608.00157v1`).
+`Perfect.ltx` (`arXiv:1608.00157v2`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ of Euclid's lemma), and the $p = 11$ and $p = 193$ prime witnesses for $\tau = \
 
 ## Source correspondence
 
-- `Perfect.ltx` (`arXiv:1608.00157v1`), Section 3 (Table 1, Lemma 3.1) plus the $p = 11$ and
+- `Perfect.ltx` (`arXiv:1608.00157v2`), Section 3 (Table 1, Lemma 3.1) plus the $p = 11$ and
   $p = 193$ positive witnesses from the Section 2 inline examples (with $\tau = \omega + 2$).
 
 ## Formalization notes

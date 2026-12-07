@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 /-!
 # Generalized $J$-Induced Submanifolds in Kähler Manifolds
 
-Section 3 (Definitions 3.1–3.2 and Lemma 3.3) of Taştan (`arXiv:1611.08469v1`): general-`k`
+Section 3 (Definitions 3.1–3.2 and Lemma 3.3) of Taştan (`arXiv:1611.08469v2`): general-`k`
 generalized `J`-induced submanifolds (`TM = 𝒟^T ⊕ 𝒟^⊥ ⊕ 𝒟^{θ₁} ⊕ ⋯ ⊕ 𝒟^{θ_k}`) and skew
 CR-submanifolds, specialization to order 1 (`TM = 𝒟^T ⊕ 𝒟^⊥ ⊕ 𝒟^θ`), the normal bundle
 decomposition `T^⊥ M = J(𝒟^⊥) ⊕ F(𝒟^θ) ⊕ 𝒟̄^T`, and the covariant derivative identities
@@ -43,7 +43,7 @@ Eqs. (3.3)–(3.4) on `𝒟^T` and `𝒟^θ`.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:1611.08469v1`, Section 3):
+From `main.tex` (`arXiv:1611.08469v2`, Section 3):
 
 - Definition 3.1 (`lines 261–272`): `GeneralizedJInduced`,
   `GeneralizedJInduced.IsSkewCRSubmanifold`.

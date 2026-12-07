@@ -32,7 +32,7 @@ Single Propagation Unscented Kalman Filter (ESPUKF).
 ## Main declarations
 
 * `Papers.arxiv_1608_05497.OperationCosts`, `Papers.arxiv_1608_05497.unitOperationCosts`:
-  elementary scalar, vector, and matrix operation costs bounded in multiples of `t_max`, with a
+  elementary scalar, vector, and matrix operation costs bounded in multiples of `tMax`, with a
   concrete unit-cost realization establishing non-vacuity and tightness for all `(n, h, j)`.
 * `Papers.arxiv_1608_05497.OperationCosts.tRK`,
   `Papers.arxiv_1608_05497.OperationCosts.tJacobian`,
@@ -84,13 +84,13 @@ public section
 
 /-- Elementary operation costs and structural upper bounds for propagating `2 * n + 1` state
 vectors across `h` fourth-order Runge–Kutta steps when evaluating the dynamics requires at most
-`j` basic scalar operations, bounded in multiples of the unit scalar operation time `t_max`.
+`j` basic scalar operations, bounded in multiples of the unit scalar operation time `tMax`.
 Fields: state dimension `n`, RK4 steps `h`, dynamics scalar operation count `j`, dynamics
-evaluation time `t_f`, `n × n` matrix multiplication `t_mm`, `n × n` by `n × 1` matrix-vector
-multiplication `t_m`, vector addition `t_a`, scalar-vector multiplication `t_ms`, vector-scalar
-division `t_md`, `n × n` eigen-decomposition `t_diag`, scalar addition `t_sa`, scalar
-multiplication `t_sm`, scalar division `t_sd`, scalar exponential `t_exp`, unit scalar operation
-bound `t_max`, nonnegativity fields (`ht_*_nonneg`), scalar bounds (`ht_sa`, `ht_sm`, `ht_sd`,
+evaluation time `tF`, `n × n` matrix multiplication `tMM`, `n × n` by `n × 1` matrix-vector
+multiplication `tM`, vector addition `tA`, scalar-vector multiplication `tMS`, vector-scalar
+division `tMD`, `n × n` eigen-decomposition `tDiag`, scalar addition `tSA`, scalar
+multiplication `tSM`, scalar division `tSD`, scalar exponential `tExp`, unit scalar operation
+bound `tMax`, nonnegativity fields (`ht_*_nonneg`), scalar bounds (`ht_sa`, `ht_sm`, `ht_sd`,
 `ht_exp`), matrix/dynamics bounds (`ht_mm`, `ht_m`, `ht_diag`, `ht_f`), and vector operation
 decompositions (`ht_a`, `ht_ms`, `ht_md`). -/
 @[ext]
@@ -102,57 +102,57 @@ structure OperationCosts where
   /-- Scalar arithmetic operation count $j$ of one evaluation of the dynamics $f$. -/
   j : ℕ
   /-- Computation time $t_f$ of a single evaluation of the continuous-time dynamics $f$. -/
-  t_f : ℝ
+  tF : ℝ
   /-- Computation time $t_{mm}$ of an $n \times n$ matrix-matrix product. -/
-  t_mm : ℝ
+  tMM : ℝ
   /-- Computation time $t_m$ of an $n \times n$ by $n \times 1$ matrix-vector product. -/
-  t_m : ℝ
+  tM : ℝ
   /-- Computation time $t_a$ of an $n$-dimensional vector addition. -/
-  t_a : ℝ
+  tA : ℝ
   /-- Computation time $t_{ms}$ of scalar-vector multiplication in $\mathbb{R}^n$. -/
-  t_ms : ℝ
+  tMS : ℝ
   /-- Computation time $t_{md}$ of vector-scalar division in $\mathbb{R}^n$. -/
-  t_md : ℝ
+  tMD : ℝ
   /-- Computation time $t_{\mathrm{diag}}$ of an $n \times n$ eigendecomposition. -/
-  t_diag : ℝ
+  tDiag : ℝ
   /-- Computation time $t_{sa}$ of a scalar addition. -/
-  t_sa : ℝ
+  tSA : ℝ
   /-- Computation time $t_{sm}$ of a scalar multiplication. -/
-  t_sm : ℝ
+  tSM : ℝ
   /-- Computation time $t_{sd}$ of a scalar division. -/
-  t_sd : ℝ
+  tSD : ℝ
   /-- Computation time $t_{\exp}$ of a scalar exponential evaluation. -/
-  t_exp : ℝ
+  tExp : ℝ
   /-- Uniform worst-case scalar operation cost upper bound $t_{\max}$. -/
-  t_max : ℝ
-  ht_max : 0 ≤ t_max
-  ht_sa_nonneg : 0 ≤ t_sa
-  ht_sm_nonneg : 0 ≤ t_sm
-  ht_sd_nonneg : 0 ≤ t_sd
-  ht_exp_nonneg : 0 ≤ t_exp
-  ht_f_nonneg : 0 ≤ t_f
-  ht_mm_nonneg : 0 ≤ t_mm
-  ht_m_nonneg : 0 ≤ t_m
-  ht_diag_nonneg : 0 ≤ t_diag
-  ht_sa : t_sa ≤ t_max
-  ht_sm : t_sm ≤ t_max
-  ht_sd : t_sd ≤ t_max
-  ht_exp : t_exp ≤ t_max
-  ht_mm : t_mm ≤ (n : ℝ) ^ 3 * t_max
-  ht_m : t_m ≤ (n : ℝ) ^ 2 * t_max
-  ht_diag : t_diag ≤ (n : ℝ) ^ 3 * t_max
-  ht_a : t_a = (n : ℝ) * t_sa
-  ht_ms : t_ms = (n : ℝ) * t_sm
-  ht_md : t_md = t_sd + (n : ℝ) * t_sm
-  ht_f : t_f ≤ (j : ℝ) * t_max
+  tMax : ℝ
+  ht_max : 0 ≤ tMax
+  ht_sa_nonneg : 0 ≤ tSA
+  ht_sm_nonneg : 0 ≤ tSM
+  ht_sd_nonneg : 0 ≤ tSD
+  ht_exp_nonneg : 0 ≤ tExp
+  ht_f_nonneg : 0 ≤ tF
+  ht_mm_nonneg : 0 ≤ tMM
+  ht_m_nonneg : 0 ≤ tM
+  ht_diag_nonneg : 0 ≤ tDiag
+  ht_sa : tSA ≤ tMax
+  ht_sm : tSM ≤ tMax
+  ht_sd : tSD ≤ tMax
+  ht_exp : tExp ≤ tMax
+  ht_mm : tMM ≤ (n : ℝ) ^ 3 * tMax
+  ht_m : tM ≤ (n : ℝ) ^ 2 * tMax
+  ht_diag : tDiag ≤ (n : ℝ) ^ 3 * tMax
+  ht_a : tA = (n : ℝ) * tSA
+  ht_ms : tMS = (n : ℝ) * tSM
+  ht_md : tMD = tSD + (n : ℝ) * tSM
+  ht_f : tF ≤ (j : ℝ) * tMax
 
-/-- Concrete worst-case unit-cost instantiation (`t_max = 1`) for arbitrary `(n, h, j)`, proving
+/-- Concrete worst-case unit-cost instantiation (`tMax = 1`) for arbitrary `(n, h, j)`, proving
 that `OperationCosts` is jointly inhabited and all structural upper bounds are attainable. -/
 @[expose] def unitOperationCosts (n h j : ℕ) : OperationCosts where
   n := n; h := h; j := j
-  t_f := (j : ℝ); t_mm := (n : ℝ) ^ 3; t_m := (n : ℝ) ^ 2
-  t_a := (n : ℝ); t_ms := (n : ℝ); t_md := 1 + (n : ℝ); t_diag := (n : ℝ) ^ 3
-  t_sa := 1; t_sm := 1; t_sd := 1; t_exp := 1; t_max := 1
+  tF := (j : ℝ); tMM := (n : ℝ) ^ 3; tM := (n : ℝ) ^ 2
+  tA := (n : ℝ); tMS := (n : ℝ); tMD := 1 + (n : ℝ); tDiag := (n : ℝ) ^ 3
+  tSA := 1; tSM := 1; tSD := 1; tExp := 1; tMax := 1
   ht_max := zero_le_one; ht_sa_nonneg := zero_le_one; ht_sm_nonneg := zero_le_one
   ht_sd_nonneg := zero_le_one; ht_exp_nonneg := zero_le_one
   ht_f_nonneg := Nat.cast_nonneg j
@@ -171,31 +171,31 @@ that `OperationCosts` is jointly inhabited and all structural upper bounds are a
 @[simp] theorem unitOperationCosts_n (n h j : ℕ) : (unitOperationCosts n h j).n = n := rfl
 @[simp] theorem unitOperationCosts_h (n h j : ℕ) : (unitOperationCosts n h j).h = h := rfl
 @[simp] theorem unitOperationCosts_j (n h j : ℕ) : (unitOperationCosts n h j).j = j := rfl
-@[simp] theorem unitOperationCosts_t_max (n h j : ℕ) : (unitOperationCosts n h j).t_max = 1 := rfl
+@[simp] theorem unitOperationCosts_t_max (n h j : ℕ) : (unitOperationCosts n h j).tMax = 1 := rfl
 
-/-- Nonnegativity of vector addition time `c.t_a`. -/
-theorem OperationCosts.t_a_nonneg (c : OperationCosts) : 0 ≤ c.t_a := by
+/-- Nonnegativity of vector addition time `c.tA`. -/
+theorem OperationCosts.t_a_nonneg (c : OperationCosts) : 0 ≤ c.tA := by
   rw [c.ht_a]; exact mul_nonneg (Nat.cast_nonneg c.n) c.ht_sa_nonneg
 
-/-- Nonnegativity of scalar-vector multiplication time `c.t_ms`. -/
-theorem OperationCosts.t_ms_nonneg (c : OperationCosts) : 0 ≤ c.t_ms := by
+/-- Nonnegativity of scalar-vector multiplication time `c.tMS`. -/
+theorem OperationCosts.t_ms_nonneg (c : OperationCosts) : 0 ≤ c.tMS := by
   rw [c.ht_ms]; exact mul_nonneg (Nat.cast_nonneg c.n) c.ht_sm_nonneg
 
-/-- Nonnegativity of vector-scalar division time `c.t_md`. -/
-theorem OperationCosts.t_md_nonneg (c : OperationCosts) : 0 ≤ c.t_md := by
+/-- Nonnegativity of vector-scalar division time `c.tMD`. -/
+theorem OperationCosts.t_md_nonneg (c : OperationCosts) : 0 ≤ c.tMD := by
   rw [c.ht_md]; exact add_nonneg c.ht_sd_nonneg (mul_nonneg (Nat.cast_nonneg c.n) c.ht_sm_nonneg)
 
-/-- Upper bound `c.t_a ≤ n * c.t_max` on vector addition time. -/
-theorem OperationCosts.t_a_le (c : OperationCosts) : c.t_a ≤ (c.n : ℝ) * c.t_max := by
+/-- Upper bound `c.tA ≤ n * c.tMax` on vector addition time. -/
+theorem OperationCosts.t_a_le (c : OperationCosts) : c.tA ≤ (c.n : ℝ) * c.tMax := by
   rw [c.ht_a]; exact mul_le_mul_of_nonneg_left c.ht_sa (Nat.cast_nonneg c.n)
 
-/-- Upper bound `c.t_ms ≤ n * c.t_max` on scalar-vector multiplication time. -/
-theorem OperationCosts.t_ms_le (c : OperationCosts) : c.t_ms ≤ (c.n : ℝ) * c.t_max := by
+/-- Upper bound `c.tMS ≤ n * c.tMax` on scalar-vector multiplication time. -/
+theorem OperationCosts.t_ms_le (c : OperationCosts) : c.tMS ≤ (c.n : ℝ) * c.tMax := by
   rw [c.ht_ms]; exact mul_le_mul_of_nonneg_left c.ht_sm (Nat.cast_nonneg c.n)
 
-/-- Upper bound `c.t_md ≤ (n + 1) * c.t_max` on vector-scalar division time. -/
+/-- Upper bound `c.tMD ≤ (n + 1) * c.tMax` on vector-scalar division time. -/
 theorem OperationCosts.t_md_le (c : OperationCosts) :
-    c.t_md ≤ ((c.n : ℝ) + 1) * c.t_max := by
+    c.tMD ≤ ((c.n : ℝ) + 1) * c.tMax := by
   rw [c.ht_md]
   have hmul := mul_le_mul_of_nonneg_left c.ht_sm (Nat.cast_nonneg c.n)
   linarith [c.ht_sd]
@@ -204,25 +204,25 @@ theorem OperationCosts.t_md_le (c : OperationCosts) :
 
 /-- Computation time for one step of the fourth-order Runge–Kutta integrator. -/
 @[expose] def OperationCosts.tRK (c : OperationCosts) : ℝ :=
-  4 * c.t_f + 3 * c.t_sa + 6 * c.t_ms + 7 * c.t_a + 2 * c.t_sd
+  4 * c.tF + 3 * c.tSA + 6 * c.tMS + 7 * c.tA + 2 * c.tSD
 
 @[simp] theorem OperationCosts.tRK_apply (c : OperationCosts) :
-    c.tRK = 4 * c.t_f + 3 * c.t_sa + 6 * c.t_ms + 7 * c.t_a + 2 * c.t_sd := rfl
+    c.tRK = 4 * c.tF + 3 * c.tSA + 6 * c.tMS + 7 * c.tA + 2 * c.tSD := rfl
 
 /-- Computation time for numerical Jacobian evaluation. -/
 @[expose] def OperationCosts.tJacobian (c : OperationCosts) : ℝ :=
-  (c.n : ℝ) * c.t_f + (c.n : ℝ) * c.t_a + (c.n : ℝ) * c.t_md + (c.n : ℝ) * c.t_sa
+  (c.n : ℝ) * c.tF + (c.n : ℝ) * c.tA + (c.n : ℝ) * c.tMD + (c.n : ℝ) * c.tSA
 
 @[simp] theorem OperationCosts.tJacobian_apply (c : OperationCosts) :
     c.tJacobian =
-      (c.n : ℝ) * c.t_f + (c.n : ℝ) * c.t_a + (c.n : ℝ) * c.t_md + (c.n : ℝ) * c.t_sa := rfl
+      (c.n : ℝ) * c.tF + (c.n : ℝ) * c.tA + (c.n : ℝ) * c.tMD + (c.n : ℝ) * c.tSA := rfl
 
 /-- Computation time for the matrix exponential of an `n × n` matrix via eigen-decomposition. -/
 @[expose] def OperationCosts.tMatExp (c : OperationCosts) : ℝ :=
-  c.t_diag + (c.n : ℝ) * c.t_exp + 2 * c.t_mm
+  c.tDiag + (c.n : ℝ) * c.tExp + 2 * c.tMM
 
 @[simp] theorem OperationCosts.tMatExp_apply (c : OperationCosts) :
-    c.tMatExp = c.t_diag + (c.n : ℝ) * c.t_exp + 2 * c.t_mm := rfl
+    c.tMatExp = c.tDiag + (c.n : ℝ) * c.tExp + 2 * c.tMM := rfl
 
 /-- Computation time required to propagate `2 * n + 1` sigma points in the standard UKF. -/
 @[expose] def OperationCosts.tUKF (c : OperationCosts) : ℝ :=
@@ -234,25 +234,25 @@ theorem OperationCosts.t_md_le (c : OperationCosts) :
 /-- Computation time required to propagate `2 * n + 1` sigma points in the SPUKF. -/
 @[expose] def OperationCosts.tSP (c : OperationCosts) : ℝ :=
   (c.h : ℝ) * c.tRK + c.tJacobian + c.tMatExp +
-    2 * (c.n : ℝ) * c.t_m + 2 * (c.n : ℝ) * c.t_a
+    2 * (c.n : ℝ) * c.tM + 2 * (c.n : ℝ) * c.tA
 
 @[simp] theorem OperationCosts.tSP_apply (c : OperationCosts) :
     c.tSP = (c.h : ℝ) * c.tRK + c.tJacobian + c.tMatExp +
-      2 * (c.n : ℝ) * c.t_m + 2 * (c.n : ℝ) * c.t_a := rfl
+      2 * (c.n : ℝ) * c.tM + 2 * (c.n : ℝ) * c.tA := rfl
 
 /-- Computation time required for a half-step propagation evaluation `N_2(ΔY_i / 2)` in ESPUKF. -/
 @[expose] def OperationCosts.tN2 (c : OperationCosts) : ℝ :=
-  c.t_md + c.t_a + c.t_m + c.tJacobian + c.tMatExp
+  c.tMD + c.tA + c.tM + c.tJacobian + c.tMatExp
 
 @[simp] theorem OperationCosts.tN2_apply (c : OperationCosts) :
-    c.tN2 = c.t_md + c.t_a + c.t_m + c.tJacobian + c.tMatExp := rfl
+    c.tN2 = c.tMD + c.tA + c.tM + c.tJacobian + c.tMatExp := rfl
 
 /-- Computation time required to propagate `2 * n + 1` sigma points in the ESPUKF. -/
 @[expose] def OperationCosts.tESP (c : OperationCosts) : ℝ :=
-  c.tSP + 2 * (c.n : ℝ) * c.tN2 + 2 * (c.n : ℝ) * c.t_ms + 2 * (c.n : ℝ) * c.t_a
+  c.tSP + 2 * (c.n : ℝ) * c.tN2 + 2 * (c.n : ℝ) * c.tMS + 2 * (c.n : ℝ) * c.tA
 
 @[simp] theorem OperationCosts.tESP_apply (c : OperationCosts) :
-    c.tESP = c.tSP + 2 * (c.n : ℝ) * c.tN2 + 2 * (c.n : ℝ) * c.t_ms + 2 * (c.n : ℝ) * c.t_a := rfl
+    c.tESP = c.tSP + 2 * (c.n : ℝ) * c.tN2 + 2 * (c.n : ℝ) * c.tMS + 2 * (c.n : ℝ) * c.tA := rfl
 
 /-- Worst-case UKF propagation complexity polynomial `26 h x^2 + (8 h j + 23 h) x + 4 h j + 5 h`. -/
 @[expose] def maxTimeUKF (x : ℝ) (h j : ℕ) : ℝ :=
@@ -286,15 +286,15 @@ theorem OperationCosts.t_md_le (c : OperationCosts) :
       6 * x ^ 4 + 11 * x ^ 3 + (2 * (j : ℝ) + 18) * x ^ 2 +
         (13 * (h : ℝ) + 3 * (j : ℝ) + 4) * x + 4 * (h : ℝ) * (j : ℝ) + 5 * (h : ℝ) := rfl
 
-/-- Upper bound `c.tRK ≤ (13 * n + 4 * j + 5) * c.t_max` on single-step RK4 time. -/
+/-- Upper bound `c.tRK ≤ (13 * n + 4 * j + 5) * c.tMax` on single-step RK4 time. -/
 theorem OperationCosts.tRK_le (c : OperationCosts) :
-    c.tRK ≤ (13 * (c.n : ℝ) + 4 * (c.j : ℝ) + 5) * c.t_max := by
+    c.tRK ≤ (13 * (c.n : ℝ) + 4 * (c.j : ℝ) + 5) * c.tMax := by
   simp only [tRK_apply]
   linarith [c.ht_f, c.ht_sa, c.t_ms_le, c.t_a_le, c.ht_sd]
 
-/-- Upper bound `c.tJacobian ≤ (2 * n ^ 2 + (j + 2) * n) * c.t_max` on Jacobian evaluation time. -/
+/-- Upper bound `c.tJacobian ≤ (2 * n ^ 2 + (j + 2) * n) * c.tMax` on Jacobian evaluation time. -/
 theorem OperationCosts.tJacobian_le (c : OperationCosts) :
-    c.tJacobian ≤ (2 * (c.n : ℝ) ^ 2 + ((c.j : ℝ) + 2) * (c.n : ℝ)) * c.t_max := by
+    c.tJacobian ≤ (2 * (c.n : ℝ) ^ 2 + ((c.j : ℝ) + 2) * (c.n : ℝ)) * c.tMax := by
   simp only [tJacobian_apply]
   have hn : 0 ≤ (c.n : ℝ) := Nat.cast_nonneg c.n
   have h1 := mul_le_mul_of_nonneg_left c.ht_f hn
@@ -303,37 +303,37 @@ theorem OperationCosts.tJacobian_le (c : OperationCosts) :
   have h4 := mul_le_mul_of_nonneg_left c.ht_sa hn
   linarith
 
-/-- Upper bound `c.tMatExp ≤ (3 * n ^ 3 + n) * c.t_max` on matrix exponential evaluation time. -/
+/-- Upper bound `c.tMatExp ≤ (3 * n ^ 3 + n) * c.tMax` on matrix exponential evaluation time. -/
 theorem OperationCosts.tMatExp_le (c : OperationCosts) :
-    c.tMatExp ≤ (3 * (c.n : ℝ) ^ 3 + (c.n : ℝ)) * c.t_max := by
+    c.tMatExp ≤ (3 * (c.n : ℝ) ^ 3 + (c.n : ℝ)) * c.tMax := by
   simp only [tMatExp_apply]
   have h2 := mul_le_mul_of_nonneg_left c.ht_exp (Nat.cast_nonneg c.n)
   linarith [c.ht_diag, c.ht_mm]
 
-/-- Worst-case polynomial upper bound `c.tUKF ≤ maxTimeUKF c.n c.h c.j * c.t_max` on UKF state
+/-- Worst-case polynomial upper bound `c.tUKF ≤ maxTimeUKF c.n c.h c.j * c.tMax` on UKF state
 propagation time. -/
 theorem OperationCosts.tUKF_le (c : OperationCosts) :
-    c.tUKF ≤ maxTimeUKF c.n c.h c.j * c.t_max := by
+    c.tUKF ≤ maxTimeUKF c.n c.h c.j * c.tMax := by
   simp only [tUKF_apply, maxTimeUKF_apply]
   have hmul := mul_le_mul_of_nonneg_left c.tRK_le
     (show 0 ≤ (c.h : ℝ) * (2 * (c.n : ℝ) + 1) by positivity)
   linarith
 
-/-- Worst-case polynomial upper bound `c.tSP ≤ maxTimeSP c.n c.h c.j * c.t_max` on SPUKF state
+/-- Worst-case polynomial upper bound `c.tSP ≤ maxTimeSP c.n c.h c.j * c.tMax` on SPUKF state
 propagation time. -/
 theorem OperationCosts.tSP_le (c : OperationCosts) :
-    c.tSP ≤ maxTimeSP c.n c.h c.j * c.t_max := by
+    c.tSP ≤ maxTimeSP c.n c.h c.j * c.tMax := by
   simp only [tSP_apply, maxTimeSP_apply]
   have h1 := mul_le_mul_of_nonneg_left c.tRK_le (Nat.cast_nonneg c.h)
   have h4 := mul_le_mul_of_nonneg_left c.ht_m (show 0 ≤ 2 * (c.n : ℝ) by positivity)
   have h5 := mul_le_mul_of_nonneg_left c.t_a_le (show 0 ≤ 2 * (c.n : ℝ) by positivity)
   linarith [c.tJacobian_le, c.tMatExp_le]
 
-/-- Upper bound `c.tN2 ≤ (3 * n ^ 3 + 3 * n ^ 2 + (j + 5) * n + 1) * c.t_max` on the second-level
+/-- Upper bound `c.tN2 ≤ (3 * n ^ 3 + 3 * n ^ 2 + (j + 5) * n + 1) * c.tMax` on the second-level
 Richardson propagation term `c.tN2`. -/
 theorem OperationCosts.tN2_le (c : OperationCosts) :
     c.tN2 ≤ (3 * (c.n : ℝ) ^ 3 + 3 * (c.n : ℝ) ^ 2 +
-      ((c.j : ℝ) + 5) * (c.n : ℝ) + 1) * c.t_max := by
+      ((c.j : ℝ) + 5) * (c.n : ℝ) + 1) * c.tMax := by
   simp only [tN2_apply]
   linarith [c.t_md_le, c.t_a_le, c.ht_m, c.tJacobian_le, c.tMatExp_le]
 
@@ -342,7 +342,7 @@ theorem OperationCosts.tESP_le_tight (c : OperationCosts) :
     c.tESP ≤ (6 * (c.n : ℝ) ^ 4 + 11 * (c.n : ℝ) ^ 3 +
       (2 * (c.j : ℝ) + 18) * (c.n : ℝ) ^ 2 +
       (13 * (c.h : ℝ) + (c.j : ℝ) + 5) * (c.n : ℝ) +
-      4 * (c.h : ℝ) * (c.j : ℝ) + 5 * (c.h : ℝ)) * c.t_max := by
+      4 * (c.h : ℝ) * (c.j : ℝ) + 5 * (c.h : ℝ)) * c.tMax := by
   simp only [tESP_apply]
   have h1 := c.tSP_le
   simp only [maxTimeSP_apply] at h1
@@ -352,14 +352,14 @@ theorem OperationCosts.tESP_le_tight (c : OperationCosts) :
   have h4 := mul_le_mul_of_nonneg_left c.t_a_le h2n
   linarith
 
-/-- Worst-case polynomial upper bound `c.tESP ≤ maxTimeESP c.n c.h c.j * c.t_max` on ESPUKF state
+/-- Worst-case polynomial upper bound `c.tESP ≤ maxTimeESP c.n c.h c.j * c.tMax` on ESPUKF state
 propagation time when the dynamics evaluation uses at least `1 ≤ c.j` basic scalar operations. -/
 theorem OperationCosts.tESP_le (c : OperationCosts) (hj : 1 ≤ c.j) :
-    c.tESP ≤ maxTimeESP c.n c.h c.j * c.t_max := by
+    c.tESP ≤ maxTimeESP c.n c.h c.j * c.tMax := by
   have htight := c.tESP_le_tight
   simp only [maxTimeESP_apply]
   have hjR : (1 : ℝ) ≤ (c.j : ℝ) := Nat.one_le_cast.mpr hj
-  have hnonneg : 0 ≤ (2 * (c.j : ℝ) - 1) * (c.n : ℝ) * c.t_max :=
+  have hnonneg : 0 ≤ (2 * (c.j : ℝ) - 1) * (c.n : ℝ) * c.tMax :=
     mul_nonneg (mul_nonneg (by linarith) (Nat.cast_nonneg c.n)) c.ht_max
   linarith
 

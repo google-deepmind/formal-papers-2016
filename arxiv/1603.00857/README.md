@@ -1,6 +1,8 @@
 # Bounds on the Quenched Pressure and Main Eigenvalue of the Ruelle Operator for Brownian Type Potentials
 
-Lean 4 formalization of `arXiv:1603.00857v1` (`https://arxiv.org/abs/1603.00857v1`), proved under
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:1603.00857v3` (`https://arxiv.org/abs/1603.00857v3`), proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside
 `namespace Papers.arxiv_1603_00857`.
 
@@ -8,12 +10,12 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside
 
 The notes below record statement discrepancies and proof-level formalization notes encountered while
 formalizing L. Chiarini and L. Cioletti, *"Bounds on the Quenched Pressure and Main Eigenvalue of
-the Ruelle Operator for Brownian Type Potentials"*, `arXiv:1603.00857v1`
+the Ruelle Operator for Brownian Type Potentials"*, `arXiv:1603.00857v3`
 (`ruellebrownian.tex`).
 
 ### 1. Statement Discrepancy: Missing Branches $a = 2, \dots, m - 1$ in Section 7 (`ll. 1015–1031`)
 
-- **Source location (`arXiv:1603.00857v1`)**: Section 7 (*Concluding Remarks*, `ruellebrownian.tex` ll. 1010–1031).
+- **Source location (`arXiv:1603.00857v3`)**: Section 7 (*Concluding Remarks*, `ruellebrownian.tex` ll. 1010–1031).
 - **Source formulas**: For the $m$-ary shift space $\Omega_m = \{0, \dots, m - 1\}^{\mathbb{N}}$ (`m ≥ 2`) with coding map $t_m(x) = \sum_{n \ge 1} m^{-n} x_n$, lines 1015–1021 write the $m$-ary stochastic functional equation as
   $$\exp(B_{t/m}) X_{t/m} + \exp(B_{1/m + t/m}) X_{1/m + t/m} = \lambda_B X_t,$$
   and lines 1024–1031 evaluate at $t = 0$ to write
@@ -29,22 +31,22 @@ the Ruelle Operator for Brownian Type Potentials"*, `arXiv:1603.00857v1`
 
 ### 2. Minor Proof-Level Typographical Notes (All Theorem Statements Unchanged)
 
-- **Section 2, proof of Proposition 2 (`ruellebrownian.tex` ll. 407–408, `arXiv:1603.00857v1`)**: Under the 1-based shift metric $d(x, y) = 2^{-N}$ where $N = \inf \{n \ge 1 : x_n \neq y_n\}$ (`ll. 123–125, 407–408`), two sequences differing first at coordinate $N = 1$ (such as $0^\infty$ and $1^\infty$) satisfy $|t(x) - t(y)| = 1$ and $d(x, y) = 1/2$, so the Lipschitz inequality is $|t(x) - t(y)| \le 2\,d(x, y)$ (`abs_baseExpandVal_sub_le_two_mul_shiftDist` in `BaseExpansionAndAmbiguity.lean`) rather than $|t(x) - t(y)| \le d(x, y)$. Absorbing the constant factor $2^\gamma$ into the random Hölder constant leaves Proposition 2 unchanged.
-- **Section 3, proof of continuity of $\Theta(F)$ (`ruellebrownian.tex` l. 618, `arXiv:1603.00857v1`)**: Line 618 writes $d(z, x) \le 2^{n+1}$ as a typographical slip for $d(z, x) \le 2^{-(n+2)}$ (agreement on the first $n + 1$ coordinates so that $t(z) \le t(x)$); see `baseExpand_le_of_cylinder_lowerLift` and `eventually_baseExpand_le_of_mem_ambiguitySet` in `BaseExpansionAndAmbiguity.lean`. The statement of Proposition 3 (`continuous_thetaFun`) is unaffected.
+- **Section 2, proof of Proposition 2 (`ruellebrownian.tex` ll. 407–408, `arXiv:1603.00857v3`)**: Under the 1-based shift metric $d(x, y) = 2^{-N}$ where $N = \inf \{n \ge 1 : x_n \neq y_n\}$ (`ll. 123–125, 407–408`), two sequences differing first at coordinate $N = 1$ (such as $0^\infty$ and $1^\infty$) satisfy $|t(x) - t(y)| = 1$ and $d(x, y) = 1/2$, so the Lipschitz inequality is $|t(x) - t(y)| \le 2\,d(x, y)$ (`abs_baseExpandVal_sub_le_two_mul_shiftDist` in `BaseExpansionAndAmbiguity.lean`) rather than $|t(x) - t(y)| \le d(x, y)$. Absorbing the constant factor $2^\gamma$ into the random Hölder constant leaves Proposition 2 unchanged.
+- **Section 3, proof of continuity of $\Theta(F)$ (`ruellebrownian.tex` l. 618, `arXiv:1603.00857v3`)**: Line 618 writes $d(z, x) \le 2^{n+1}$ as a typographical slip for $d(z, x) \le 2^{-(n+2)}$ (agreement on the first $n + 1$ coordinates so that $t(z) \le t(x)$); see `baseExpand_le_of_cylinder_lowerLift` and `eventually_baseExpand_le_of_mem_ambiguitySet` in `BaseExpansionAndAmbiguity.lean`. The statement of Proposition 3 (`continuous_thetaFun`) is unaffected.
 
 ## Source & Attribution
 
 - **Title**: *Bounds on the Quenched Pressure and Main Eigenvalue of the Ruelle Operator for Brownian Type Potentials*
 - **Author(s)**: Leandro Chiarini, Leandro Cioletti
 - **Copyright**: Copyright © 2016 L. Chiarini, L. Cioletti (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1603.00857v1 (`arXiv:1603.00857v1`); arXiv math.DS (submitted 2016-03-02)
+- **Source**: https://arxiv.org/abs/1603.00857v3 (`arXiv:1603.00857v3`); arXiv math.DS (submitted 2016-03-02)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:1603.00857v1` (`ruellebrownian.tex`, Sections 1–7).
+- **Formalized version**: `arXiv:1603.00857v3` (`ruellebrownian.tex`, Sections 1–7).
 - **Generality**: Every section is formalized both in full generality for the $m$-ary one-sided full shift $\Omega_m = \{0, \dots, m - 1\}^{\mathbb{N}}$ (`m ≥ 2`, Section 7) and specialized to the binary shift $\Omega = \{0, 1\}^{\mathbb{N}}$ (`m = 2`, Sections 1–6). Measurability results are established as `AEMeasurable` on arbitrary probability spaces and as `Measurable` under `[P.IsComplete]`, while almost-sure regularity, stochastic functional equations, expectation bounds, and quenched pressure bounds hold for any `ProbabilityTheory.IsBrownianReal B P` without completeness assumptions.
 - **Statement discrepancy note**: Section 7 (`ruellebrownian.tex` ll. 1015–1031) displays only the two $a = 0, 1$ summands in the $m$-ary stochastic functional equation and $t = 0$ eigenvalue quotient formula; `BrownianFunctionalEq.lean` proves the full $m$-branch formulas alongside compiling $m = 3$ counterexamples (`sec7_twoTermFunctionalEq_false_for_three`, `sec7_twoTermRatio_false_for_three`). See `## Formalization Notes` for details.
 

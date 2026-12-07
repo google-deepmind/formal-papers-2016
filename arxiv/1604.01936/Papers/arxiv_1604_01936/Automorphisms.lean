@@ -51,7 +51,7 @@ open scoped Matrix
 
 section GeneralAutomorphisms
 
-/-- Literal conditions `(i)-(v)` of Theorem 1.5 (`Thesis.tex:86-102`) for
+/-- Literal conditions `(i)-(v)` of Theorem 1.5 (label: `auttheorem`, `Thesis.tex:86-102`) for
 `2 ≤ n` and `s ≤ n - 2`, including the literal requirement `δ = δ ^ (p ^ e)` and `d = δ`. -/
 def LiteralAutTheoremCondition (k : Type*) [Field k] (p e n s : ℕ)
     (g : Matrix.ProjGenLinGroup (Fin (n + 1)) k) : Prop :=
@@ -100,8 +100,9 @@ theorem literalAutTheoremCondition_def (k : Type*) [Field k] (p e n s : ℕ)
           (W' *ᵥ (fun i ↦ a' i ^ (p ^ e))) + d ^ (p ^ e) • c' = 0 ∧
         (a' ᵥ* W' + d • eLast) ⬝ᵥ (fun i ↦ a' i ^ (p ^ e)) + e₀ * d ^ (p ^ e) = 0 := by rfl
 
-/-- Sharp repaired condition for `Aut(X_s)` (`2 ≤ n`, `s ≤ n - 2`), replacing literal `δ = δ^q`
-and `d = δ` with `δ = d ^ (p ^ e)` for `d ∈ kˣ`. -/
+/-- Sharp repaired condition for `Aut(X_s)` (`2 ≤ n`, `s ≤ n - 2`, Theorem 1.5,
+label: `auttheorem`), replacing literal `δ = δ^q` and `d = δ` with `δ = d ^ (p ^ e)` for
+`d ∈ kˣ`. -/
 def RepairedAutTheoremCondition (k : Type*) [Field k] (p e n s : ℕ)
     (g : Matrix.ProjGenLinGroup (Fin (n + 1)) k) : Prop :=
   ∃ (hn : 2 ≤ n) (T : GL (Fin (n - 1)) k) (a c : Fin (n - 1) → k) (d : kˣ) (e₀ : k),
@@ -356,7 +357,7 @@ private lemma autGeneral_extract_of_hermitian {k : Type*} [Field k] {q n s : ℕ
   · rw [autGeneralBlockMat_last_last]; exact hM_last
 
 /-- Sharp repaired characterization of `Aut(X_s)` inside `projHypersurfaceAut` for `2 ≤ n` and
-`s ≤ n - 2` (Theorem 1.5, `Thesis.tex:86-102`). -/
+`s ≤ n - 2` (Theorem 1.5, label: `auttheorem`, `Thesis.tex:86-102`). -/
 theorem mem_projHypersurfaceAut_normalFormMatrix_iff_repaired {k : Type*} [Field k] (p : ℕ)
     [Fact p.Prime] [CharP k p] {e : ℕ} (he : 0 < e) {n s : ℕ} (hn : 2 ≤ n) (hs : s ≤ n - 2)
     (g : Matrix.ProjGenLinGroup (Fin (n + 1)) k) :
@@ -397,7 +398,7 @@ theorem mem_projHypersurfaceAut_normalFormMatrix_iff_repaired {k : Type*} [Field
     rw [← hmk] at hmem; exact (mk_mem_projHypersurfaceAut_hermitianPoly_iff p he _ _).mp hmem
 
 /-- Sharp repaired characterization of `Aut(X_s)` inside `projLocusStab` for `2 ≤ n` and
-`s ≤ n - 2` over an algebraically closed field (Theorem 1.5,
+`s ≤ n - 2` over an algebraically closed field (Theorem 1.5, label: `auttheorem`,
 `Thesis.tex:86-102`). -/
 theorem mem_projLocusStab_normalFormMatrix_iff_repaired {k : Type*} [Field k] [IsAlgClosed k]
     (p : ℕ) [Fact p.Prime] [CharP k p] {e : ℕ} (he : 0 < e) {n s : ℕ} (hn : 2 ≤ n)

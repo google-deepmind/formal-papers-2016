@@ -1,5 +1,7 @@
 # A Note on Alternating Minimization Algorithms: Bregman Frame
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tao Sun and Lizhi Cheng, *"A note on alternating minimization algorithms: Bregman frame"*, `arXiv:1605.08290v1` (`Bregman_frames_for_alternating_minimization_algorithm.tex`, 2016-05-25).
 
 ## Formalization Notes
@@ -72,6 +74,13 @@ The notes below record clarified hypotheses, notation adjustments, and statement
 - **Paper statement (`arXiv:1605.08290v1`, lines 333–335)**: The multi-block update display Eq. (33) prints $B_{\phi_i^k}(y, y^k)$ inside the $i$-th block minimization over $x \in \mathbb{R}^{n_i}$.
 - **Formalized statement (`IsMultiBlockBregmanAMSeq` in `MultiBlockFrame.lean`)**: This copy-paste notation typo from the two-block update is read as the intended $i$-th block Bregman term $B_{\phi_i^k}(x, x_i^k)$, which reduces identically to the two-block Algorithm 1 when $n = 2$ (`isBregmanAMSeq_iff_isMultiBlockBregmanAMSeq_fin2`).
 
+---
+
+### 9. Sections 1–2 (Eq. (1), line 40; lines 79–88): domain convention over convex sets `s₁, s₂` and `s i`
+
+- **Paper statement (`arXiv:1605.08290v1`, lines 40, 79–88)**: Section 1 introduces $H$ as continuously differentiable over an open neighborhood of $\mathrm{dom}(f) \times \mathrm{dom}(g)$, and Proposition 1 states Bregman distance properties on convex sets contained in $\mathrm{dom}(\phi)$.
+- **Formalized statement (`BregmanFrame.lean`, `PreliminaryTools.lean`, `Convergence.lean`, `MultiBlockFrame.lean`, `MultiBlockConvergence.lean`)**: All core two-block and multi-block frame and convergence results work over general convex sets `s₁, s₂` (respectively `s i`) containing $\mathrm{dom}(f), \mathrm{dom}(g)$ (respectively $\overline{\mathrm{dom}(f)}, \overline{\mathrm{dom}(g)}$ for cluster-point, Theorem 2, and KL results) with `H` satisfying `ContDiffAt ℝ 1 H p` for `p ∈ s₁ ×ˢ s₂` (respectively `p ∈ Set.univ.pi s`), while subproblem minimizations in `IsBregmanAMSeq` / `IsMultiBlockBregmanAMSeq` are written over `Set.univ` using `+∞` (`⊤`) outside effective domains. Concrete instantiations (`HybridExample.lean`, `IntendedWitnesses.lean`, `ErrataCounterexamples.lean`) specialize `s₁ = Set.univ`, `s₂ = Set.univ`, where the functionals have full domain.
+
 ## Source & Attribution
 
 - **Title**: *A note on alternating minimization algorithms: Bregman frame*
@@ -87,7 +96,7 @@ The notes below record clarified hypotheses, notation adjustments, and statement
 - Every compiled definition, algorithm, proposition, lemma, theorem, and Section 4 multi-block/hybrid extension of `arXiv:1605.08290v1` (`Bregman_frames_for_alternating_minimization_algorithm.tex`) is formalized under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no additional axioms.
 - All declarations live inside `namespace Papers.arxiv_1605_08290`, stated on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`bregmanDivergence`, `VariationalAnalysis.frechetSubdiff`, `VariationalAnalysis.limitingSubdiff`, `VariationalAnalysis.IsSubdiffKLFun`, `TauCeti.omegaLimitSet`, `Optimization.weightedL1`, `Optimization.weightedGroupL21`, `EuclideanSpace.softThreshold`, `Optimization.blockSoftThreshold`, `WithLp 2`).
 - In Lemma 3 (`Bregman_frames_for_alternating_minimization_algorithm.tex`, line 304; see `## Formalization Notes`, item 7), the uniform subgradient relative-error bound uses a local Lipschitz modulus $L_y$ for $\nabla_y H$ on a bounded set containing the iterates; this tacit hypothesis is made explicit via `hg₁_lip_bdd` in `bregmanAM_relative_error_uniform` and `bregmanAM_kl_tendsto` (and holds automatically for quadratic couplings such as $H(y, z) = \|A y - z\|_2^2$ in Eq. (2)), whereas `bregmanAM_relative_error_pointwise` and `bregmanAM_subdiff_dist_tendsto_zero` (Theorem 2) hold for general $C^1$ couplings without `hg₁_lip_bdd`.
-- Statement discrepancies, clarified hypotheses, and notation notes for `arXiv:1605.08290v1` (Proposition 2 value convergence, uniform vs. pointwise kernel constants in Lemmas 1–2, iterate boundedness in Theorem 2 and Proposition 5, Definition 2's KL desingularizer concavity, Lemma 3's bounded-set partial-gradient Lipschitzness, and Section 4 Eq. (33)'s index typo) are documented in `## Formalization Notes`, with compiling counterexamples for items 1–5 in `Papers/arxiv_1605_08290/ErrataCounterexamples.lean` and sharp amended theorems in `PreliminaryTools.lean`, `Convergence.lean`, `MultiBlockFrame.lean`, and `MultiBlockConvergence.lean`.
+- Statement discrepancies, clarified hypotheses, domain conventions, and notation notes for `arXiv:1605.08290v1` (Proposition 2 value convergence, uniform vs. pointwise kernel constants in Lemmas 1–2, iterate boundedness in Theorem 2 and Proposition 5, Definition 2's KL desingularizer concavity, Lemma 3's bounded-set partial-gradient Lipschitzness, Section 4 Eq. (33)'s index typo, and the convex-domain $C^1$ neighborhood convention) are documented in `## Formalization Notes`, with compiling counterexamples for items 1–5 in `Papers/arxiv_1605_08290/ErrataCounterexamples.lean` and sharp amended theorems in `PreliminaryTools.lean`, `Convergence.lean`, `MultiBlockFrame.lean`, and `MultiBlockConvergence.lean`.
 
 ## Module Map
 

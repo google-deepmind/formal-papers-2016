@@ -1,5 +1,7 @@
 # Guarded Cubical Type Theory: Path Equality for Guarded Recursion
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Guarded Cubical Type Theory: Path Equality for Guarded Recursion* (`arXiv:1606.05223`), proving all syntactic examples and propositions of Section 2, all semantic lemmas and fibrancy/univalence constructions of Section 3 over presheaves on $\mathcal{C} \times \omega$, and the complete presheaf model `presheafGcttCwF : GcttCwF` with non-degenerate witnesses under standard Lean axioms.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of *Guarded Cubical Type Theory: Path Equality for Guarded 
 - **Title**: *Guarded Cubical Type Theory: Path Equality for Guarded Recursion*
 - **Author(s)**: Lars Birkedal, Aleš Bizjak, Ranald Clouston, Hans Bugge Grathwohl, Bas Spitters, Andrea Vezzosi
 - **Copyright**: Copyright © 2016 Lars Birkedal, Aleš Bizjak, Ranald Clouston, Hans Bugge Grathwohl, Bas Spitters, Andrea Vezzosi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1606.05223 (`arXiv:1606.05223`)
+- **Source**: https://arxiv.org/abs/1606.05223 (`arXiv:1606.05223v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

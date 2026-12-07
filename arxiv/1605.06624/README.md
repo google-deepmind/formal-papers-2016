@@ -1,5 +1,7 @@
 # Formalization of *Green's formula and variational inequations* (`arXiv:1605.06624v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Marc Atteia, *Green's formula and variational inequations* (`arXiv:1605.06624v1`, submitted 2016-05-21), covering all formalizable results of Sections 1–3 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
 ## Formalization Notes

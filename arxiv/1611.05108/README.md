@@ -1,5 +1,7 @@
 # Weak Log Majorization and Determinantal Inequalities (`arXiv:1611.05108v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 - **Nonempty index set in Section 1 / Section 3 (`Theorem 1.2`, `Theorem 3.2`, `Remark 3.3`, `Question 3.4`)**: In `arXiv:1611.05108v1`, the matrix family $A_1, \dots, A_m \in \mathbb{P}_n$ is indexed by $1, \dots, m$, which implicitly requires $m \ge 1$ (`hr : 0 < r` in Lean) so that the sums $\sum_{i=1}^m A_i^{-1}$ and $\sum_{i=1}^m (A_i^{(j)})^{-1}$ are positive definite and have strictly positive eigenvalues.

@@ -1,7 +1,9 @@
-# The Ho–Zhao Problem (`arXiv:1607.03286v2`)
+# The Ho–Zhao Problem (`arXiv:1607.03286v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **The Ho-Zhao problem** by Weng Kin Ho, Jean Goubault-Larrecq, Achim Jung,
-and Xiaoyong Xi (`arXiv:1607.03286v2`, *Logical Methods in Computer Science*, Vol. 14, Issue 1,
+and Xiaoyong Xi (`arXiv:1607.03286v3`, *Logical Methods in Computer Science*, Vol. 14, Issue 1,
 Paper 7, 2018).
 
 ## Source & Attribution
@@ -10,7 +12,7 @@ Paper 7, 2018).
 - **Authors**: Weng Kin Ho, Jean Goubault-Larrecq, Achim Jung, and Xiaoyong Xi
 - **Copyright**: Copyright © 2018 Weng Kin Ho, Jean Goubault-Larrecq, Achim Jung, and Xiaoyong Xi,
   retained under the license below.
-- **Source**: https://arxiv.org/abs/1607.03286v2 (`arXiv:1607.03286v2`); published in *Logical
+- **Source**: https://arxiv.org/abs/1607.03286v3 (`arXiv:1607.03286v3`); published in *Logical
   Methods in Computer Science*, Volume 14, Issue 1, Paper 7 (January 17, 2018), DOI:
   https://doi.org/10.23638/LMCS-14(1:7)2018 (`10.23638/LMCS-14(1:7)2018`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —
@@ -28,7 +30,7 @@ Paper 7, 2018).
 ## Mathematical Scope & Verification
 
 Every section, definition, proposition, lemma, theorem, corollary, and mathematical remark of
-`arXiv:1607.03286v2` (Sections 1–5 and Final Remarks) is formalized under standard Lean axioms
+`arXiv:1607.03286v3` (Sections 1–5 and Final Remarks) is formalized under standard Lean axioms
 (`propext`, `Classical.choice`, and `Quot.sound`), with no custom axioms, external pillar
 assumptions, or open-conjecture hypotheses.
 

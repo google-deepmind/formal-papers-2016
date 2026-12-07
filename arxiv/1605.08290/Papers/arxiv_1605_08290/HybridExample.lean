@@ -17,6 +17,7 @@ public import PaperLib.Optimization.VariationalAnalysis.SemialgebraicKL
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Papers.arxiv_1605_08290.Convergence
 
+import PaperLib.Optimization.FirstOrder.BregmanProximal
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
@@ -76,7 +77,7 @@ $\nu_{\psi^k} > 0$ condition of Proposition 5, `plamam_problem2_kl_tendsto` deri
 decrease directly from the $2$-strong convexity of $z \mapsto \|A y - z\|_2^2$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1605_08290
 
@@ -91,7 +92,7 @@ variable {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [InnerProductSpace ℝ E�
 
 /-- Hybrid `PLAM-AM` sequence: linearized proximal update on the first block `y` and exact
 minimization on the second block `z`. -/
-def IsPLAMAMSeq (H : E₁ × E₂ → ℝ) (g₁ : E₁ × E₂ → E₁) (f : E₁ → EReal) (g : E₂ → EReal)
+@[expose] def IsPLAMAMSeq (H : E₁ × E₂ → ℝ) (g₁ : E₁ × E₂ → E₁) (f : E₁ → EReal) (g : E₂ → EReal)
     (α : ℕ → ℝ) (y : ℕ → E₁) (z : ℕ → E₂) : Prop :=
   ∀ k : ℕ,
     IsMinOn (fun u ↦ ((⟪g₁ (y k, z k), u - y k⟫_ℝ + α k / 2 * ‖u - y k‖ ^ 2 : ℝ) : EReal) + f u)
@@ -184,8 +185,9 @@ section Problem2Model
 
 variable {N₁ M : ℕ} {d : Fin M → ℕ}
 
-/-- Smooth quadratic coupling term $H(y, z) = \|A y - z\|_2^2$ for the group-sparse model. -/
-noncomputable def problem2H
+/-- Eq. (2) (`Bregman_frames_for_alternating_minimization_algorithm.tex:59-61`, coupling term):
+Smooth quadratic coupling term $H(y, z) = \|A y - z\|_2^2$ for the group-sparse model. -/
+@[expose] noncomputable def problem2H
     (A : EuclideanSpace ℝ (Fin N₁) →L[ℝ] PiLp 2 (fun g : Fin M ↦ EuclideanSpace ℝ (Fin (d g))))
     (p : EuclideanSpace ℝ (Fin N₁) × PiLp 2 (fun g : Fin M ↦ EuclideanSpace ℝ (Fin (d g)))) : ℝ :=
   ‖A p.1 - p.2‖ ^ 2
@@ -204,10 +206,11 @@ theorem problem2H_apply
     (z : PiLp 2 (fun g : Fin M ↦ EuclideanSpace ℝ (Fin (d g)))) :
     problem2H A (y, z) = ‖A y - z‖ ^ 2 := rfl
 
-/-- Group-sparse composite objective
+/-- Eq. (2) (`Bregman_frames_for_alternating_minimization_algorithm.tex:59-61`):
+Group-sparse composite objective
 $\Phi(y, z) = \lambda_1 \|y\|_1 + \|A y - z\|_2^2 + \lambda_2 \|z\|_{1,2}$
 on `WithLp 2 (EuclideanSpace ℝ (Fin N₁) × PiLp 2 (fun g ↦ EuclideanSpace ℝ (Fin (d g))))`. -/
-noncomputable def problem2Obj
+@[expose] noncomputable def problem2Obj
     (A : EuclideanSpace ℝ (Fin N₁) →L[ℝ] PiLp 2 (fun g : Fin M ↦ EuclideanSpace ℝ (Fin (d g))))
     (lam₁ lam₂ : ℝ) :
     WithLp 2 (EuclideanSpace ℝ (Fin N₁) × PiLp 2 (fun g : Fin M ↦ EuclideanSpace ℝ (Fin (d g)))) →
@@ -733,7 +736,8 @@ theorem isSubdiffKLFun_problem2Obj
   exact VariationalAnalysis.isSemialgebraicEReal_add
     (VariationalAnalysis.isSemialgebraicEReal_add hl1 hH) hl21
 
-/-- Global finite-length Kurdyka–Łojasiewicz convergence for `problem2Obj` under `PLAM-AM`: if
+/-- Eq. (2) (`Bregman_frames_for_alternating_minimization_algorithm.tex:59-61`, global convergence):
+Global finite-length Kurdyka–Łojasiewicz convergence for `problem2Obj` under `PLAM-AM`: if
 `0 < lam₁`, `0 < lam₂`, and the `PLAM` stepsizes satisfy `2 * ‖A‖ ^ 2 + ν_min ≤ α k ≤ α_max`
 (`0 < ν_min`), then every `IsPLAMAMSeq` sequence is bounded, has finite length
 `Summable (fun k ↦ ‖x^{k+1} - x^k‖)`, and converges to a limiting critical point of
@@ -783,8 +787,9 @@ theorem plamam_problem2_kl_tendsto
   have hψ_diff : ∀ k v, DifferentiableAt ℝ (ψ k) v := fun _ _ ↦ differentiableAt_const 0
   have hdesc_mono : ∀ k, Φ (WithLp.toLp 2 (y (k + 1), z (k + 1))) ≤
       Φ (WithLp.toLp 2 (y k, z k)) := fun k ↦ by
-    have hm := bregmanAM_monotone_descent hbreq hφ_conv hψ_conv
-      (fun j ↦ hφ_diff j (y j)) (fun j ↦ hψ_diff j (z j)) k
+    have hm := bregmanAM_monotone_descent hbreq
+      (fun j ↦ Set.mem_univ (y j)) (fun j ↦ Set.mem_univ (z j))
+      hφ_conv hψ_conv (fun j ↦ hφ_diff j (y j)) (fun j ↦ hψ_diff j (z j)) k
     exact hm.1.trans hm.2
   have hbdd : Bornology.IsBounded (Set.range fun k ↦ WithLp.toLp 2 (y k, z k)) := by
     let C : ℝ := (Φ (WithLp.toLp 2 (y 0, z 0))).toReal
@@ -909,9 +914,13 @@ theorem plamam_problem2_kl_tendsto
     (continuous_coe_real_ereal.comp (Optimization.continuous_weightedL1 lam₁)).lowerSemicontinuous
     (continuous_coe_real_ereal.comp
       (Optimization.continuous_weightedGroupL21 lam₂)).lowerSemicontinuous
-    (fun p ↦ ((contDiff_problem2H A).of_le le_top).contDiffAt)
-    (hasFDerivAt_problem2H A) hφ_diff hψ_diff hL_φ hL_ψ hL_bd
-    (fun _ _ ↦ ⟨2 * ‖A‖ * (‖A‖ + 1), by positivity, fun u _ v _ ↦
+    (fun _ _ ↦ Set.mem_univ _) (fun _ _ ↦ Set.mem_univ _)
+    (Set.mem_univ (y 0)) (Set.mem_univ (z 0))
+    (fun p _ ↦ ((contDiff_problem2H A).of_le le_top).contDiffAt)
+    (fun p _ ↦ hasFDerivAt_problem2H A p)
+    (fun k u _ ↦ hφ_diff k u) (fun k v _ ↦ hψ_diff k v)
+    (fun k u₁ _ u₂ _ ↦ hL_φ k u₁ u₂) (fun k v₁ _ v₂ _ ↦ hL_ψ k v₁ v₂) hL_bd
+    (fun _ _ _ ↦ ⟨2 * ‖A‖ * (‖A‖ + 1), by positivity, fun u _ v _ ↦
       lipschitz_problem2H_grad₁ A u v⟩) hbdd
   have hH3 : ∀ (p : WithLp 2 (Y × Z)) (σ : ℕ → ℕ), StrictMono σ →
       Tendsto ((fun k ↦ WithLp.toLp 2 (y k, z k)) ∘ σ) atTop (𝓝 p) →

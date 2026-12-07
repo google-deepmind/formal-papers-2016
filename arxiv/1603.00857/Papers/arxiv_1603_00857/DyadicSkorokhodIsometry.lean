@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Chiarini, L. Cioletti, "Bounds on the
    Quenched Pressure and Main Eigenvalue of the Ruelle Operator for Brownian Type Potentials",
-   arXiv:1603.00857 (v1), https://arxiv.org/abs/1603.00857v1. Original paper copyright (c) 2016 the
+   arXiv:1603.00857 (v3), https://arxiv.org/abs/1603.00857v3. Original paper copyright (c) 2016 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ This module formalizes the closed Skorokhod subspace $\mathscr{D}_m[0, 1]$ (`Sko
 of càdlàg paths on $[0, 1]$ continuous off the ambiguity set $\mathscr{D}_m$, the isometric Banach
 isomorphism $\Theta_m : \mathscr{D}_m[0, 1] \simeq C(\Omega_m, \mathbb{R})$ (Theorem 1),
 and the Wiener-space pullback isometry $W[0, 1] \simeq W_m(\Omega_m)$ from Section 3 and Section 7
-of Chiarini–Cioletti (`arXiv:1603.00857v1`).
+of Chiarini–Cioletti (`arXiv:1603.00857v3`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ of Chiarini–Cioletti (`arXiv:1603.00857v1`).
 
 ## Source correspondence
 
-Corresponds to `ruellebrownian.tex` (`arXiv:1603.00857v1`), Section 3 (ll. 531–737) and Section 7
+Corresponds to `ruellebrownian.tex` (`arXiv:1603.00857v3`), Section 3 (ll. 531–737) and Section 7
 (ll. 1001–1008).
 -/
 

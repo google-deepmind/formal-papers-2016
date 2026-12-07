@@ -1,5 +1,7 @@
 # Formalization of `arXiv:1606.05039v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Every theorem, lemma, and corollary stated in Lihua You, Yafei Chen, Pingzhi Yuan, and Jieqin Shen, *"A characterization of arithmetic functions satisfying $f(u^{2}+kv^{2})=f^{2}(u)+kf^{2}(v)$"* (`arXiv:1606.05039v1`, `https://arxiv.org/abs/1606.05039`), holds as stated. Three minor proof-step and editorial discrepancies occur inside the proofs of Theorem 2.1 and Lemma 6.2 in the source LaTeX (`main.tex`); each has a direct repair and has been verified in Lean 4.

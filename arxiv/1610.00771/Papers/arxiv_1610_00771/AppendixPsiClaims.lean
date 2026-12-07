@@ -19,7 +19,7 @@ Formalizes the single-pair and pull-swap ingredients of Appendix A.1
 of Chao–Reichardt–Sutherland–Vidick (`arXiv:1610.00771`), proved unconditionally under standard
 Lean axioms:
 
-* **Claim A.2** (`\label{t:psistabilized}`, L739–749): proved verbatim (and in the Eq. `(A.3)`
+* **Claim A.2** (`main.tex:739–749`): proved verbatim (and in the Eq. (9)
   variant) with universal constant `c_θ = 1`.
 * **Counterexample to literal Theorem A.1 L732**: proves that the literal EPR stabilizer
   conclusion at L732 fails for every `θ` with `cos θ ≠ sin θ` even at `ε = 0`.
@@ -29,7 +29,7 @@ Lean axioms:
 ## Main results
 
 * `Papers.arxiv_1610_00771.psi_stabilized`: **Claim A.2**.
-* `Papers.arxiv_1610_00771.psi_stabilized_eq_a3`: Eq. `(A.3)` variant of Claim A.2.
+* `Papers.arxiv_1610_00771.psi_stabilized_eq_a3`: Eq. (9) variant of Claim A.2.
 * `Papers.arxiv_1610_00771.psi_from_math_literal_counterexample`: counterexample to literal
   Theorem A.1 L732.
 * `Papers.arxiv_1610_00771.pull_swap_psiTheta`: `|ψ_θ⟩` pull-swap bound (`2 ε`).
@@ -94,7 +94,7 @@ private theorem psi_stabilized_of_zz_and_sin_cos {ι : Type*} [Fintype ι] [Deci
   simp only [Finset.sum_add_distrib]
   linarith
 
-/-- **Claim A.2** (`\label{t:psistabilized}`, L739–749, citing YN13, BP15):
+/-- **Claim A.2** (`main.tex:739–749`, citing YN13, BP15):
 for any `θ : ℝ` (in particular any `0 < θ < 1` or `0 < θ < π/2`), if `|φ⟩ ∈ ℂ² ⊗ ℂ² ⊗ H` is a
 unit state satisfying both `‖(σ^z_1 σ^z_2 - I)|φ⟩‖ ≤ δ` and
 `‖(sin θ · σ^x_1 (I + σ^z_2) - cos θ · σ^x_2 (I - σ^z_2))|φ⟩‖ ≤ δ` (L742), then there exists a
@@ -151,7 +151,7 @@ theorem psi_stabilized {ι : Type*} [Fintype ι] [DecidableEq ι]
   simp_rw [hnorm2, ← Finset.mul_sum] at h10_le
   exact h10_le
 
-/-- Eq. `(\ref{eq:psi-assumptions3})` variant of Claim A.2 (L718–720):
+/-- Eq. (9) variant of Claim A.2 (`main.tex:718–720`):
 `‖(σ^z_1 σ^z_2 - I)|φ⟩‖ ≤ δ` and
 `‖(sin θ · σ^x_1 ⊗ (I + σ^z_2) - cos θ · (I - σ^z_1) ⊗ σ^x_2)|φ⟩‖ ≤ δ`
 likewise imply `‖|φ⟩ - |ψ_θ⟩ ⊗ |φ'⟩‖ ≤ δ`. -/
@@ -210,7 +210,7 @@ theorem psi_stabilized_eq_a3 {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- **Counterexample to literal Theorem A.1 L732** (`arXiv:1610.00771`, `main.tex:732`):
 For `n = 1` and `θ ∈ (0, π/2)` with `cos θ ≠ sin θ` (e.g., `θ = π/6`), the exact state `|ψ_θ⟩`
-with `X_A = X_B = σ^x` and `Z_A = Z_B = σ^z` satisfies all hypotheses (A.1)–(A.4) of Theorem A.1
+with `X_A = X_B = σ^x` and `Z_A = Z_B = σ^z` satisfies all hypotheses (6)–(10) of Theorem A.1
 with `ε = 0`, yet `‖(σ^x ⊗ σ^x)|ψ_θ⟩ - |ψ_θ⟩‖ = √2 |cos θ - sin θ| > 0`, refuting the literal
 EPR-stabilizer claim `‖(X'_j)_A ⊗ (X'_j)_B |ψ'⟩ - |ψ'⟩‖ = O(n ε)` at L732. -/
 theorem psi_from_math_literal_counterexample {θ : ℝ} (hneq : Real.cos θ ≠ Real.sin θ) :
@@ -309,7 +309,7 @@ theorem psi_from_math_literal_counterexample {θ : ℝ} (hneq : Real.cos θ ≠ 
 
 /-! ### Generalized pull-swap lemma for `|ψ_θ⟩`, repaired Theorem A.1, and Corollary A.3 -/
 
-/-- Analogue of Lemma 2.5 for `extendedPsiState n θ ψ`: under Eq. (A.1)–(A.3), the same swap
+/-- Analogue of Lemma 2.5 for `extendedPsiState n θ ψ`: under Eqs. (6)–(9), the same swap
 operator `aliceSwapOp` satisfies `‖(S_i - S'_i) |ψ'⟩‖ ≤ 2 ε` for EVERY `θ : ℝ`! -/
 theorem pull_swap_psiTheta {n : ℕ} (θ : ℝ) {ιA ιB : Type*}
     [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB]

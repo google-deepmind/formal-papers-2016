@@ -43,7 +43,7 @@ Formalizes Section 5.2.1–5.2.3 of `arXiv:1608.05787v10` (`lmcs_final.tex` line
    `ERC₀` program `iExpProg` realizing `Real.exp` on `[0, 2]` (`iExpProg_realizes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 
@@ -301,6 +301,7 @@ private lemma heronLoop_sound {δ0 : State heronCtx}
 
 /-- Literal **Algorithm 1 (`HeronSqrt`)** as printed in `lmcs_final.tex` lines 1626–1635,
 initializing `y = 1` and `z = x / y`. -/
+@[expose]
 def heronSqrtLiteralProg : RealProgram ExtSig.empty where
   precVar := 0
   inputs := [(1, .real)]
@@ -545,6 +546,7 @@ theorem heronSqrtLiteralProg_fails_at_nine :
 
 /-- Fixed **Algorithm 1 (`HeronSqrt`)** initializing `y = max(1, x)` via continuous conditional,
 ensuring `z = x / y ≤ √x ≤ y` on the full stated domain `0 ≤ x`. -/
+@[expose]
 def heronSqrtProg : RealProgram ExtSig.empty where
   precVar := 0
   inputs := [(1, .real)]
@@ -673,6 +675,7 @@ theorem exp_taylor_tail_bound {x : ℝ} (hx : |x| ≤ 1) {m : ℕ} (hm : 2 ≤ m
 
 /-- **Algorithm 2 (`pExp`, Figure `fig:Exp1`)**: `ERC₀` real program realizing `Real.exp` on
 `[-1, 1]` (`lmcs_final.tex` lines 1676–1698). -/
+@[expose]
 def pExpProg : RealProgram ExtSig.empty where
   precVar := 0
   inputs := [(1, .real)]

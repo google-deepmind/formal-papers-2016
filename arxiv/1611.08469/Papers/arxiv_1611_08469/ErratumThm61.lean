@@ -20,7 +20,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Coordinate.Fra
 
 Genuine global non-trivial biwarped product proper generalized `J`-induced submanifold of order 1
 in `ℂ⁵ ≅ ℝ¹⁰` demonstrating that the printed equality conditions **a)–d)** in Theorem 6.2 of Taştan
-(`arXiv:1611.08469v1`, `main.tex` lines 892–898 and 950–965) hold identically everywhere on `M`,
+(`arXiv:1611.08469v2`, `main.tex` lines 892–898 and 950–965) hold identically everywhere on `M`,
 while strict inequality holds in Eq. (6.1) at `p₀ = 0` because the invariant normal subbundle
 `𝒟̄^T` is non-trivial (`𝒟̄^T_0 ≠ {0}`).
 
@@ -42,7 +42,7 @@ while strict inequality holds in Eq. (6.1) at `p₀ = 0` because the invariant n
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:1611.08469v1`, Section 6, Theorem 6.2):
+From `main.tex` (`arXiv:1611.08469v2`, Section 6, Theorem 6.2):
 
 - Counterexample to printed sufficiency of **a)–d)** when `𝒟̄^T ≠ {0}`:
   `erratum_thm61_counterexample` (compare `chen_biwarped_equality_iff` and

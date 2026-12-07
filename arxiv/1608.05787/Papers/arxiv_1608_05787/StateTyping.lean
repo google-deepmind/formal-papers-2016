@@ -33,7 +33,7 @@ and executable type/context inference `inferTy` / `inferCmdCtx` proved equivalen
   `inferCmdCtx`, `inferCmdCtx_eq_some_iff_cmdWellFormed`.
 -/
 
-@[expose] public section
+public section
 
 open Computability Weihrauch
 
@@ -45,6 +45,7 @@ namespace Papers.arxiv_1608_05787
 abbrev State (Γ : Ctx) : Type := ∀ i : Fin Γ.length, (Γ[i].2).Val
 
 /-- Representation of `State Γ` induced by `finRep` and `tyRep`. -/
+@[expose]
 noncomputable def stateRep (Γ : Ctx) : Representation (State Γ) :=
   finRep fun i : Fin Γ.length ↦ tyRep Γ[i].2
 
@@ -72,6 +73,7 @@ theorem Ctx.indexOf_concat_self {Γ : Ctx} {x : Var} {τ : Ty} (hx : x ∉ Γ.do
     rfl
 
 /-- Look up the value of a variable `x` with `Γ.lookup x = some τ` in a state `σ : State Γ`. -/
+@[expose]
 def State.getVar {Γ : Ctx} (σ : State Γ) {x : Var} {τ : Ty} (hx : Γ.lookup x = some τ) : τ.Val :=
   match h : Γ.indexOf x with
   | some i =>
@@ -85,6 +87,7 @@ def State.getVar {Γ : Ctx} (σ : State Γ) {x : Var} {τ : Ty} (hx : Γ.lookup 
       rw [hi]; exact Option.some_ne_none i)
 
 /-- Update the value of a variable `x` with `Γ.lookup x = some τ` in a state `σ : State Γ`. -/
+@[expose]
 def State.setVar {Γ : Ctx} (σ : State Γ) {x : Var} {τ : Ty} (hx : Γ.lookup x = some τ)
     (v : τ.Val) : State Γ :=
   match h : Γ.indexOf x with
@@ -96,6 +99,7 @@ def State.setVar {Γ : Ctx} (σ : State Γ) {x : Var} {τ : Ty} (hx : Γ.lookup 
   | none => σ
 
 /-- Extend `σ : State Γ` with a newly declared binding `(x, τ)` having value `v : τ.Val`. -/
+@[expose]
 def State.extend {Γ : Ctx} (σ : State Γ) (x : Var) {τ : Ty} (v : τ.Val) :
     State (Γ ++ [(x, τ)]) := fun i ↦
   if h : i.val < Γ.length then
@@ -111,6 +115,7 @@ def State.extend {Γ : Ctx} (σ : State Γ) (x : Var) {τ : Ty} (v : τ.Val) :
 
 /-- Restrict `σ : State Γ'` back to `State Γ` along a context-extension witness `∃ Δ, Γ' = Γ ++ Δ`
 (`Definition 4.4`, `σ|_Γ`). -/
+@[expose]
 def State.restrictEq {Γ Γ' : Ctx} (h : ∃ Δ, Γ' = Γ ++ Δ) (σ : State Γ') : State Γ :=
   fun i ↦
     have hlt : i.val < Γ'.length := by rcases h with ⟨Δ, rfl⟩; simp; omega
@@ -361,6 +366,7 @@ theorem isComputablePartial_restrictEq {Γ Γ' : Ctx} (h : ∃ Δ, Γ' = Γ ++ �
   · simp [n, not_lt.mpr hk]
 
 /-- Build an initial state `State (inputCtx inputs)` from an input tuple `TupleVal`. -/
+@[expose]
 def stateOfTuple : (inputs : List (Var × InputTy)) →
     TupleVal (inputs.map Prod.snd) → State (inputCtx inputs)
   | [], _ => fun i ↦ Fin.elim0 i
@@ -371,6 +377,7 @@ def stateOfTuple : (inputs : List (Var × InputTy)) →
 
 /-- Build an initial real-program state `State ((p, .int) :: inputCtx inputs)` from
 `(prec, args)`. -/
+@[expose]
 def stateOfPrecTuple (p : Var) (inputs : List (Var × InputTy))
     (arg : ℤ × TupleVal (inputs.map Prod.snd)) :
     State ((p, Ty.int) :: inputCtx inputs) := fun i ↦
@@ -541,6 +548,7 @@ structure ExtInterp (sig : ExtSig) : Type where
   evalG : ∀ idx : Fin sig.numG, TupleVal (sig.gArity idx) → PlotkinFlat ℤ
 
 /-- Computability condition of `Convention 3.1` on an interpretation `I : ExtInterp sig`. -/
+@[expose]
 def ExtInterp.IsComputable {sig : ExtSig} (I : ExtInterp sig) : Prop :=
   (∀ idx : Fin sig.numF, IsComputablePartial (tupleRep (sig.fArity idx)) realRep (I.evalF idx)) ∧
   (∀ idx : Fin sig.numG, IsComputablePlotkin (tupleRep (sig.gArity idx)) intRep (I.evalG idx))
@@ -548,6 +556,7 @@ def ExtInterp.IsComputable {sig : ExtSig} (I : ExtInterp sig) : Prop :=
 namespace ExtInterp
 
 /-- Empty interpretation for `ERC₀ = ERC(∅, ∅)`. -/
+@[expose]
 def empty : ExtInterp ExtSig.empty where
   evalF := fun i ↦ Fin.elim0 i
   evalG := fun i ↦ Fin.elim0 i
@@ -556,11 +565,13 @@ theorem empty_isComputable : ExtInterp.empty.IsComputable :=
   ⟨fun i ↦ Fin.elim0 i, fun i ↦ Fin.elim0 i⟩
 
 /-- Single unary real function interpretation for `ERC({f}, ∅)`. -/
+@[expose]
 def ofUnaryReal (f : ℝ → Flat ℝ) : ExtInterp ExtSig.ofUnaryReal where
   evalF := fun _ args ↦ f args.1
   evalG := fun i ↦ Fin.elim0 i
 
 /-- Adjoin a new real function to an interpretation (`Section 5.1.1`). -/
+@[expose]
 def addF {sig : ExtSig} (I : ExtInterp sig) {arity : List InputTy}
     (f : TupleVal arity → Flat ℝ) : ExtInterp (sig.addF arity) where
   evalF := fun idx ↦
@@ -578,6 +589,7 @@ def addF {sig : ExtSig} (I : ExtInterp sig) {arity : List InputTy}
   evalG := I.evalG
 
 /-- Adjoin a new integer multi-valued function to an interpretation (`Section 5.1.1`). -/
+@[expose]
 def addG {sig : ExtSig} (I : ExtInterp sig) {arity : List InputTy}
     (g : TupleVal arity → PlotkinFlat ℤ) : ExtInterp (sig.addG arity) where
   evalF := I.evalF
@@ -952,6 +964,7 @@ theorem inferTy_eq_some_iff_hasType {sig : ExtSig} {Γ : Ctx} :
         intro h; cases h with | kond hb' _ _ => rw [(ihb _).mpr hb'] at hb; cases hb
 
 /-- Executable context inference `inferCmdCtx Γ S` matching `CmdWellFormed Γ S Γ'`. -/
+@[expose]
 def inferCmdCtx {sig : ExtSig} (Γ : Ctx) : Cmd sig → Option Ctx
   | .skip => some Γ
   | .assign x t =>

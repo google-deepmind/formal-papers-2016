@@ -28,7 +28,7 @@ Formalizes the scoped command abbreviations from Sections 5.1.4 and 5.3 of `arXi
 - `intToRealCmd` (`x :≡ real(z)`), with exact semantic equation `evalCmd_intToRealCmd`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 

@@ -1,26 +1,28 @@
 # Probability of Partially Decoding Network-Coded Messages
 
-Lean 4 formalization of Jessica Claridge and Ioannis Chatzigeorgiou, *"Probability of Partially Decoding Network-Coded Messages"* (`arXiv:1607.04725v1`, published in *IEEE Communications Letters*, DOI `10.1109/LCOMM.2017.2704110`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Jessica Claridge and Ioannis Chatzigeorgiou, *"Probability of Partially Decoding Network-Coded Messages"* (`arXiv:1607.04725v2`, published in *IEEE Communications Letters*, DOI `10.1109/LCOMM.2017.2704110`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 None.
 
-All mathematical statements and derivations in Jessica Claridge and Ioannis Chatzigeorgiou, *"Probability of Partially Decoding Network-Coded Messages"* (`arXiv:1607.04725v1`, `nonIEEE_final_version.tex`), were formalized directly as stated.
+All mathematical statements and derivations in Jessica Claridge and Ioannis Chatzigeorgiou, *"Probability of Partially Decoding Network-Coded Messages"* (`arXiv:1607.04725v2`, `nonIEEE_final_version.tex`), were formalized directly as stated.
 
 ## Source & Attribution
 
 - **Title**: *Probability of Partially Decoding Network-Coded Messages*
 - **Author(s)**: Jessica Claridge, Ioannis Chatzigeorgiou
 - **Copyright**: Copyright © 2016 Jessica Claridge, Ioannis Chatzigeorgiou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1607.04725 (`arXiv:1607.04725v1`); DOI: https://doi.org/10.1109/LCOMM.2017.2704110; arXiv cs.IT (2016)
+- **Source**: https://arxiv.org/abs/1607.04725 (`arXiv:1607.04725v2`); DOI: https://doi.org/10.1109/LCOMM.2017.2704110; arXiv cs.IT (2016)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Axioms
 
-- All mathematical definitions, lemmas, propositions, theorems, corollaries, and closed-form probability formulas in Sections 2–4 of `arXiv:1607.04725v1` are formalized over an arbitrary finite field $F$ (`[Field F] [Fintype F]`) and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- All mathematical definitions, lemmas, propositions, theorems, corollaries, and closed-form probability formulas in Sections 2–4 of `arXiv:1607.04725v2` are formalized over an arbitrary finite field $F$ (`[Field F] [Fintype F]`) and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - Section 4 also includes Monte Carlo simulation curves (60,000 realizations over $\mathbb{F}_2$) and numerical plots illustrating parameter regimes for information-theoretic security and progressive recovery; those empirical simulation plots are not theorem statements.
 
 ## Module Structure

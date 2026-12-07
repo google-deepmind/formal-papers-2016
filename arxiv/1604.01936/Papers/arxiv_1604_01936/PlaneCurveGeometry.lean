@@ -323,8 +323,8 @@ private lemma exists_gl_transpose_mulVec_of_linearIndependent {k : Type*} [Field
     exact congrArg Subtype.val (Module.Basis.span_apply hv i)
   rw [Matrix.transpose_transpose, hmul, ← hbi]; simp [L, eStd, Pi.basisFun_apply]
 
-/-- **Theorem 5.1(i) (`Thesis.tex:660, 671-676`)**: over an algebraically closed
-field `k` of characteristic `p > 0`, for `q = p ^ e` (`0 < e`), every rank-`1` `3 × 3` matrix
+/-- **Theorem 5.1(i)** (label: `theoinplane`, `Thesis.tex:660, 671-676`): over an algebraically
+closed field `k` of characteristic `p > 0`, for `q = p ^ e` (`0 < e`), every rank-`1` `3 × 3` matrix
 `A` is Hermitian-congruent to `Z_0` (`x_0^{q+1} = 0`) or `Z_1` (`x_0^q x_1 = 0`). -/
 theorem theoinplane_rank_one {k : Type*} [Field k] [IsAlgClosed k] (p : ℕ) [Fact p.Prime]
     [CharP k p] {e : ℕ} (he : 0 < e) {A : Matrix (Fin 3) (Fin 3) k} (hA : A.rank = 1) :
@@ -427,7 +427,8 @@ theorem mem_planeCurveTangentLine_iff {k : Type*} [Field k] (F : MvPolynomial (F
     (x y : ℙ k (Fin 3 → k)) :
     y ∈ planeCurveTangentLine F x ↔ ∑ i : Fin 3, eval x.rep (pderiv i F) * y.rep i = 0 := Iff.rfl
 
-private lemma eval_pderiv_smul_of_isHomogeneous {k : Type*} [Field k] {d : ℕ}
+/-- Scaling of partial derivatives of a homogeneous polynomial on `Fin 3`. -/
+lemma eval_pderiv_smul_of_isHomogeneous {k : Type*} [Field k] {d : ℕ}
     {F : MvPolynomial (Fin 3) k} (hF : F.IsHomogeneous d) (c : k) (hc : c ≠ 0)
     (v : Fin 3 → k) (i : Fin 3) :
     eval (c • v) (pderiv i F) = c ^ (d - 1) * eval v (pderiv i F) := by
@@ -455,7 +456,8 @@ private lemma eval_pderiv_smul_of_isHomogeneous {k : Type*} [Field k] {d : ℕ}
       conv_lhs => rw [show d = (d - 1) + 1 by omega, pow_succ'], mul_assoc] at hder
     exact mul_left_cancel₀ hc hder
 
-private lemma rep_mk_eq_smul (k : Type*) {V : Type*} [Field k] [AddCommGroup V] [Module k V]
+/-- Any nonzero vector `v` determines `(mk k v hv).rep = c • v` for a unit `c : kˣ`. -/
+lemma rep_mk_eq_smul (k : Type*) {V : Type*} [Field k] [AddCommGroup V] [Module k V]
     {v : V} (hv : v ≠ 0) : ∃ c : kˣ, (Projectivization.mk k v hv).rep = c.1 • v := by
   obtain ⟨a, ha⟩ :=
     (Projectivization.mk_eq_mk_iff' k _ _ _ _).mp (Projectivization.mk k v hv).mk_rep
@@ -758,8 +760,11 @@ theorem not_isStrangePlaneCurve_fermat {k : Type*} [Field k] [IsAlgClosed k] (p 
     rw [hQ0, zero_add, mul_eq_zero] at ht3; exact ht3.resolve_left (pow_ne_zero q hζ₁0)
   exact Q.rep_ne_zero (funext fun i ↦ by fin_cases i <;> simp [hQ0, hQ1, hQ2])
 
-/-- A plane curve form `F` is *nonreflexive* in characteristic `p` if every partial derivative
-`∂F/∂x_i` is a `p`-th power (`Thesis.tex:680`). -/
+/-- A plane curve form `F` satisfies the *`p`-th-power partial-derivative form* criterion in
+characteristic `p` if every partial derivative `∂F/∂x_i` is a `p`-th power (`Thesis.tex:680`).
+In characteristic `p`, this is a sufficient condition for geometric nonreflexivity
+(`IsNonreflexivePlaneCurve` in `PlaneCurveNonreflexive.lean`) of geometrically irreducible plane
+curves of degree `d ≥ 2`, though not equivalent to geometric nonreflexivity in general. -/
 def IsNonreflexivePlaneCurveForm {k : Type*} [CommSemiring k] (p : ℕ)
     (F : MvPolynomial (Fin 3) k) : Prop :=
   ∀ i : Fin 3, ∃ g : MvPolynomial (Fin 3) k, pderiv i F = g ^ p
@@ -1051,8 +1056,9 @@ theorem hermitianPlaneExps_def (q : ℕ) :
 /-- Membership characterization for `hermitianPlaneExps`. -/
 @[simp]
 theorem mem_hermitianPlaneExps_iff (q : ℕ) (J : PlaneCurveMonomial q) :
-    J ∈ hermitianPlaneExps q ↔ ∃ p : Fin 3 × Fin 3, hermitianPlaneTriple q p = J := by
-  simp [hermitianPlaneExps_def]
+    J ∈ hermitianPlaneExps q ↔ ∃ p : Fin 3 × Fin 3, hermitianPlaneTriple q p = J :=
+  ⟨fun h ↦ let ⟨p, _, hp⟩ := Finset.mem_image.mp (hermitianPlaneExps_def q ▸ h); ⟨p, hp⟩,
+    fun ⟨p, hp⟩ ↦ hermitianPlaneExps_def q ▸ Finset.mem_image.mpr ⟨p, Finset.mem_univ p, hp⟩⟩
 
 /-- Explicit 9-triple characterization of `hermitianPlaneExps q` (`Thesis.tex:686`). -/
 theorem mem_hermitianPlaneExps_iff_val (q : ℕ) (J : PlaneCurveMonomial q) :

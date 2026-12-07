@@ -15,7 +15,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 
 /-!
-# Explicit Counterexample to Printed Corollary 4.1 (`arXiv:1611.08469v1`)
+# Explicit Counterexample to Printed Corollary 4.1 (`arXiv:1611.08469v2`)
 
 Section 4.1 (`main.tex` lines 392–395) claims that there do not exist (non-trivial) biwarped
 product submanifolds of type `M_⊥ ×_f M_T ×_σ M_θ` in a Kähler manifold `M̄` with `M_⊥` totally
@@ -41,7 +41,7 @@ pointwise slant angle `θ(x) = arccos(1 / (1 + x² / 2)) ∈ (0, π / 2)`.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:1611.08469v1`, Section 4.1):
+From `main.tex` (`arXiv:1611.08469v2`, Section 4.1):
 
 - Refutes the printed `IsTrivialBiwarpedProduct` conclusion of Corollary 4.1 (`lines 392–395`; see
   `ExistenceExample.lean` for the sharp `df₁ = 0` claim and `README.md` (`## Formalization Notes`)).

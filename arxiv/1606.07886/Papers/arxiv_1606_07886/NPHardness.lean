@@ -1305,26 +1305,28 @@ private theorem encodeSATParallel_mem_iff (φ : CNF ℕ) :
     · rw [hb] at hpos
       simp [σ, hpos]
 
-/-- **Theorem 3 (Section 5.2, hardness)**: `2`-time-bounded realizability is `NP`-hard. -/
+/-- **Theorem 3 (Section 5.2, `main.tex:748-751`, fixed `n = 2`, hardness)**: `2`-time-bounded
+realizability is `NP`-hard. -/
 theorem BoundedPTSRealizability_two_npHard :
     NPHard encGroundPTSInstance (BoundedPTSRealizability 2) :=
   CookLevin.SAT_npHard.trans
     ⟨encodeSATParallel, computableInPolyTime_encodeSATParallel, encodeSATParallel_mem_iff⟩
 
-/-- **Theorem 3 (Section 5.2, completeness)**: `2`-time-bounded realizability is `NP`-complete. -/
+/-- **Theorem 3 (Section 5.2, `main.tex:748-751`, fixed `n = 2`, completeness)**: `2`-time-bounded
+realizability is `NP`-complete. -/
 theorem BoundedPTSRealizability_two_npComplete :
     NPComplete encGroundPTSInstance (BoundedPTSRealizability 2) :=
   ⟨BoundedPTSRealizability_mem_NP 2, BoundedPTSRealizability_two_npHard⟩
 
-/-- **Theorem 3 (`thm:np-feasible`, uniform unary `n`, hardness)**: uniform `n`-time-bounded
-realizability is `NP`-hard. -/
+/-- **Theorem 3 (Section 5.2, `main.tex:748-751`, uniform unary `n`, hardness)**: uniform
+`n`-time-bounded realizability is `NP`-hard. -/
 theorem UniformBoundedPTSRealizability_npHard :
     NPHard (encPair encGroundPTSInstance encUnary) UniformBoundedPTSRealizability :=
   BoundedPTSRealizability_two_npHard.trans
     ⟨fun inst => (inst, 2), id'.prod (const 2), fun _ => Iff.rfl⟩
 
-/-- **Theorem 3 (`thm:np-feasible`, uniform unary `n`, completeness)**: uniform `n`-time-bounded
-realizability is `NP`-complete. -/
+/-- **Theorem 3 (Section 5.2, `main.tex:748-751`, uniform unary `n`, completeness)**: uniform
+`n`-time-bounded realizability is `NP`-complete. -/
 theorem UniformBoundedPTSRealizability_npComplete :
     NPComplete (encPair encGroundPTSInstance encUnary) UniformBoundedPTSRealizability :=
   ⟨UniformBoundedPTSRealizability_mem_NP, UniformBoundedPTSRealizability_npHard⟩

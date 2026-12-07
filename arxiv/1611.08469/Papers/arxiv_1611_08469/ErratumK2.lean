@@ -24,7 +24,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Coordinate.Fra
 
 Genuine global non-trivial biwarped product proper generalized `J`-induced submanifold of order 1
 in `ℂ⁸ ≅ ℝ¹⁶` demonstrating that the printed equation Eq. (5.4) in Theorem 5.2 of Taştan
-(`arXiv:1611.08469v1`, `main.tex` line 465) fails as printed while its repaired form holds.
+(`arXiv:1611.08469v2`, `main.tex` line 465) fails as printed while its repaired form holds.
 
 ## Main declarations
 

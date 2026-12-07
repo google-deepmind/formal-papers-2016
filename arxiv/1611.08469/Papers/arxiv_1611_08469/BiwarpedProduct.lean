@@ -49,7 +49,7 @@ field lifts, Koszul formula decomposition, and the Levi-Civita covariant derivat
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:1611.08469v1`, Section 2.1):
+From `main.tex` (`arXiv:1611.08469v2`, Section 2.1):
 
 - Definition of multiply/biwarped product metric and triviality: `IsBiwarpedProduct`,
   `biwarpedProdRiemannianMetric`, `IsTrivialBiwarpedProduct`.

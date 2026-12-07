@@ -29,17 +29,17 @@ the trace-extension and reachability characterizations of survivability used in 
   initial fact count `m = S₀.card`.
 * `Papers.arxiv_1606_07886.progressive_between_ticks_inst_lt`,
   `Papers.arxiv_1606_07886.progressive_between_ticks_le`: sharp form of Proposition 2
-  (`prop:bounded-length`, `main.tex:288-300`): between two consecutive Tick transitions
+  (Section 2, `main.tex:288-300`): between two consecutive Tick transitions
   `Sᵢ ⟶_Tick Sᵢ₊₁ ⟶ ⋯ ⟶ Sⱼ ⟶_Tick Sⱼ₊₁`, the number of instantaneous transitions is
   `j - (i + 1) ≤ m - 1 < m`, so `j - i ≤ m`.
 * `Papers.arxiv_1606_07886.prop_bounded_length_strict_counterexample`: public counterexample
-  showing that the literal strict index inequality `j - i < m` printed in `prop:bounded-length`
-  fails on a non-degenerate progressive timed MSR under lazy time sampling (`m = 2`, `i = 0`,
-  `j = 2`, `j - i = 2 = m`).
+  showing that the literal strict index inequality `j - i < m` printed in Proposition 2
+  (`main.tex:288-300`) fails on a non-degenerate progressive timed MSR under lazy time sampling
+  (`m = 2`, `i = 0`, `j = 2`, `j - i = 2 = m`).
 * `Papers.arxiv_1606_07886.progressive_infTrace_timeTendsToInfty`: Proposition 3
-  (`prop:progressing`, `main.tex:303-308`): in all infinite traces of a PTS, global time tends to
+  (Section 2, `main.tex:303-308`): in all infinite traces of a PTS, global time tends to
   infinity.
-* `Papers.arxiv_1606_07886.progressive_finiteTrace_length_le`: Lemma 3 (`lem:polysize`,
+* `Papers.arxiv_1606_07886.progressive_finiteTrace_length_le`: Lemma 3 (Section 5.2,
   `main.tex:740-743`): any PTS trace with `n` Tick transitions has length at most `(n + 2) * m + n`.
 * `Papers.arxiv_1606_07886.progressive_survivable_iff_no_critical_reachable`,
   `Papers.arxiv_1606_07886.progressive_timeBoundedSurvivable_iff`: exact reachability
@@ -65,8 +65,9 @@ theorem balanced_step_card {A : TimedMSR sig} (hbal : A.IsBalanced)
       Multiset.coe_card, InstantaneousRule.length_instPre, InstantaneousRule.length_instCreated]
     omega
 
-/-- **Proposition 1 (Section 2, finite traces)**: in any finite trace of a balanced timed MSR
-starting from `S₀`, every configuration has the same number of facts `S₀.card`. -/
+/-- **Proposition 1 (Section 2, `main.tex:270-272`, finite traces)**: in any finite trace of a
+balanced timed MSR starting from `S₀`, every configuration has the same number of facts
+`S₀.card`. -/
 theorem balanced_finiteTrace_card {A : TimedMSR sig} (hbal : A.IsBalanced)
     {S₀ : Configuration sig} {L : ℕ} (P : FiniteTrace A S₀ L) (i : Fin (L + 1)) :
     (P.cfg i).card = S₀.card := by
@@ -77,8 +78,9 @@ theorem balanced_finiteTrace_card {A : TimedMSR sig} (hbal : A.IsBalanced)
     have hstep := P.step_valid ⟨n, by omega⟩
     exact (balanced_step_card hbal hstep).trans (ih (by omega))
 
-/-- **Proposition 1 (Section 2, infinite traces)**: in any infinite trace of a balanced timed MSR
-starting from `S₀`, every configuration has the same number of facts `S₀.card`. -/
+/-- **Proposition 1 (Section 2, `main.tex:270-272`, infinite traces)**: in any infinite trace of a
+balanced timed MSR starting from `S₀`, every configuration has the same number of facts
+`S₀.card`. -/
 theorem balanced_infTrace_card {A : TimedMSR sig} (hbal : A.IsBalanced)
     {S₀ : Configuration sig} (P : InfTrace A S₀) (i : ℕ) :
     (P.cfg i).card = S₀.card := by
@@ -155,13 +157,13 @@ theorem progressive_inst_run_lt_card {A : TimedMSR sig} (hprog : A.IsProgressive
   have h3 := balanced_finiteTrace_card hprog.1 P ⟨a + d, by omega⟩
   omega
 
-/-! ### Proposition 2 (`prop:bounded-length`): Sharp Bound and Counterexample -/
+/-! ### Proposition 2 (Section 2, `main.tex:288-300`): Sharp Bound and Counterexample -/
 
-/-- **Proposition 2 (`prop:bounded-length`, sharp instantaneous-step count)**: in any finite trace
-of a PTS starting from `S₀` with `m = S₀.card` facts, if `Sᵢ ⟶_Tick Sᵢ₊₁ ⟶ ⋯ ⟶ Sⱼ ⟶_Tick Sⱼ₊₁`
-has Tick at indices `i` and `j` (`i < j`) and only instantaneous rules strictly between `i + 1`
-and `j`, then the number of instantaneous transitions between the two Ticks satisfies
-`j - (i + 1) < m` (equivalently `j - (i + 1) ≤ m - 1`). -/
+/-- **Proposition 2 (Section 2, `main.tex:288-300`, sharp instantaneous-step count)**: in any
+finite trace of a PTS starting from `S₀` with `m = S₀.card` facts, if
+`Sᵢ ⟶_Tick Sᵢ₊₁ ⟶ ⋯ ⟶ Sⱼ ⟶_Tick Sⱼ₊₁` has Tick at indices `i` and `j` (`i < j`) and only
+instantaneous rules strictly between `i + 1` and `j`, then the number of instantaneous transitions
+between the two Ticks satisfies `j - (i + 1) < m` (equivalently `j - (i + 1) ≤ m - 1`). -/
 theorem progressive_between_ticks_inst_lt {A : TimedMSR sig} (hprog : A.IsProgressive)
     {S₀ : Configuration sig} {L : ℕ} (P : FiniteTrace A S₀ L) {i j : ℕ}
     (hij : i < j) (hj : j < L)
@@ -172,8 +174,8 @@ theorem progressive_between_ticks_inst_lt {A : TimedMSR sig} (hprog : A.IsProgre
   intro t ht
   exact hinst (i + 1 + t) (by omega) (by omega)
 
-/-- **Proposition 2 (`prop:bounded-length`, sharp index difference)**: under the hypotheses of
-`progressive_between_ticks_inst_lt`, the index difference satisfies `j - i ≤ S₀.card`. -/
+/-- **Proposition 2 (Section 2, `main.tex:288-300`, sharp index difference)**: under the hypotheses
+of `progressive_between_ticks_inst_lt`, the index difference satisfies `j - i ≤ S₀.card`. -/
 theorem progressive_between_ticks_le {A : TimedMSR sig} (hprog : A.IsProgressive)
     {S₀ : Configuration sig} {L : ℕ} (P : FiniteTrace A S₀ L) {i j : ℕ}
     (hij : i < j) (hj : j < L)
@@ -183,7 +185,7 @@ theorem progressive_between_ticks_le {A : TimedMSR sig} (hprog : A.IsProgressive
   have h := progressive_between_ticks_inst_lt hprog P hij hj hinst
   omega
 
-/-- Infinite-trace version of Proposition 2 (`prop:bounded-length`): between two consecutive Tick
+/-- Infinite-trace version of Proposition 2 (`main.tex:288-300`): between two consecutive Tick
 transitions at `i` and `j` (`i < j`), there are strictly fewer than `S₀.card` instantaneous
 transitions, and `j - i ≤ S₀.card`. -/
 theorem progressive_infTrace_between_ticks_le {A : TimedMSR sig} (hprog : A.IsProgressive)
@@ -195,7 +197,7 @@ theorem progressive_infTrace_between_ticks_le {A : TimedMSR sig} (hprog : A.IsPr
   exact ⟨hlt, by omega⟩
 
 /-- **Counterexample to the literal strict inequality `j - i < m` in Proposition 2
-(`prop:bounded-length`, `main.tex:288-300`)**: there exists a non-degenerate progressive timed MSR
+(`main.tex:288-300`)**: there exists a non-degenerate progressive timed MSR
 with initial configuration `S₀ = {Time@0, F@1}` (`m = 2` facts) and a lazy-time-sampling trace
 `S₀ ⟶_Tick S₁ ⟶_r S₂ ⟶_Tick S₃` with Tick transitions at `i = 0` and `j = 2` and a single
 instantaneous transition at `1`, so `j - i = 2 = m`, refuting `j - i < m`. (The number of
@@ -284,7 +286,7 @@ theorem prop_bounded_length_strict_counterexample :
   · simp [Configuration.card_eq_body_card_succ, mkCfg]
   · simp [Configuration.card_eq_body_card_succ, mkCfg]
 
-/-! ### Proposition 3 (`prop:progressing`): Global Time Tends to Infinity -/
+/-! ### Proposition 3 (Section 2, `main.tex:303-308`): Global Time Tends to Infinity -/
 
 /-- In any block of `S₀.card` consecutive transitions of an infinite PTS trace, global time
 increases by at least `1`. -/
@@ -319,7 +321,7 @@ theorem progressive_infTrace_globalTime_ge {A : TimedMSR sig} (hprog : A.IsProgr
     rw [Nat.succ_mul]
     omega
 
-/-- **Proposition 3 (`prop:progressing`, Section 2, `main.tex:303-308`)**: in every infinite trace
+/-- **Proposition 3 (Section 2, `main.tex:303-308`)**: in every infinite trace
 of a progressive timed MSR, global time tends to infinity. -/
 theorem progressive_infTrace_timeTendsToInfty {A : TimedMSR sig} (hprog : A.IsProgressive)
     {S₀ : Configuration sig} (P : InfTrace A S₀) :
@@ -333,7 +335,7 @@ theorem progressive_infTrace_timeTendsToInfty {A : TimedMSR sig} (hprog : A.IsPr
     P.globalTime_mono hi
   omega
 
-/-! ### Lemma 3 (`lem:polysize`): Polynomial Length Bound for `n`-Tick Traces -/
+/-! ### Lemma 3 (Section 5.2, `main.tex:740-743`): Polynomial Length Bound for `n`-Tick Traces -/
 
 /-- Strong-induction bound: any finite trace `P` of a PTS has length at most
 `(P.tickCount + 1) * (S₀.card - 1) + P.tickCount`. -/
@@ -416,7 +418,7 @@ theorem progressive_finiteTrace_length_le_sharp {A : TimedMSR sig} (hprog : A.Is
     exact le_of_eq P.tickCount_eq_time_diff.symm)
   exact hspec
 
-/-- **Lemma 3 (`lem:polysize`, Section 5.2, `main.tex:740-743`)**: for any trace `P` of a PTS
+/-- **Lemma 3 (Section 5.2, `main.tex:740-743`)**: for any trace `P` of a PTS
 starting from `S₀` (with `m = S₀.card` facts) having `n` instances of the Tick rule, the length of
 `P` is bounded by `(n + 2) * m + n`. -/
 theorem progressive_finiteTrace_length_le {A : TimedMSR sig} (hprog : A.IsProgressive)

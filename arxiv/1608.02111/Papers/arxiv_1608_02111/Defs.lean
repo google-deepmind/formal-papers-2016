@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John T. Griesmer, "Bohr neighborhoods in
-   three-fold difference sets", arXiv:1608.02111 (v1), https://arxiv.org/abs/1608.02111. Original
+   three-fold difference sets", arXiv:1608.02111 (v2), https://arxiv.org/abs/1608.02111. Original
    paper copyright (c) 2016 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.GroupTheory.Amenable.Sequence
 Foundational definitions, torus-norm estimates, Følner upper Banach density theory on countable
 abelian groups, Bohr-$(k, \eta)$ sets and neighborhoods in discrete and topological abelian groups,
 and trigonometric polynomial Bohr neighborhood lemmas in Lean with standard axioms for Griesmer's
-*Bohr neighborhoods in three-fold difference sets* (`arXiv:1608.02111v1`, §§1–3.1).
+*Bohr neighborhoods in three-fold difference sets* (`arXiv:1608.02111v2`, §§1–3.1).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ and trigonometric polynomial Bohr neighborhood lemmas in Lean with standard axio
 
 ## Source correspondence
 
-Corresponds to `ThreefoldDifferences.tex` (`arXiv:1608.02111v1`):
+Corresponds to `ThreefoldDifferences.tex` (`arXiv:1608.02111v2`):
 - Section 1: `intDist`, `IsIntBohrSet`.
 - Section 2: `IsFolnerSeq`, `exists_isFolnerSeq`, `folnerUpperDensity`, `HasFolnerDensity`,
   `upperBanachDensity`, `exists_hasFolnerDensity_upperBanachDensity`, `upperBanachDensity_int_eq`,

@@ -19,7 +19,7 @@ Defines the complete 4-outcome projective measurements (`TwoBitProjMeas`), gener
 quantum strategies (`ProtocolStrategy`), marginal observables (`margObsA`, `margObsB`),
 sub-protocol acceptance probabilities (`subProtocol1Prob`, `subProtocol2Prob`, `subProtocol3Prob`,
 `acceptProb`), and the optimal acceptance probability `ω_opt = (1/3)(1 + 2 cos²(π/8))`
-(Eq. `(\ref{e:omegaoptdef})`) for Section 3.2 of Chao–Reichardt–Sutherland–Vidick
+(Eq. (2)) for Section 3.2 of Chao–Reichardt–Sutherland–Vidick
 (`arXiv:1610.00771`), together with Tsirelson optimality `acceptProb ≤ omegaOpt`.
 
 ## Main definitions
@@ -29,7 +29,7 @@ sub-protocol acceptance probabilities (`subProtocol1Prob`, `subProtocol2Prob`, `
 * `Papers.arxiv_1610_00771.ProtocolStrategy`: general two-player quantum strategy for the
   `n`-qubit test (Section 3.2.2, L588–596).
 * `Papers.arxiv_1610_00771.omegaOpt`: optimal acceptance probability
-  `(1/3)(1 + 2 cos²(π/8))` (Eq. `(\ref{e:omegaoptdef})`).
+  `(1/3)(1 + 2 cos²(π/8))` (Eq. (2)).
 * `Papers.arxiv_1610_00771.acceptProb`: overall verifier acceptance probability across
   sub-protocols 1, 2, and 3.
 
@@ -90,13 +90,11 @@ def margSecond (M : TwoBitProjMeas ι) : Matrix ι ι ℂ :=
 
 /-- Characterization of `margFirst` as a signed sum of the four measurement projections. -/
 theorem margFirst_eq (M : TwoBitProjMeas ι) :
-    M.margFirst = ∑ x : Bool, ∑ y : Bool, bitSign x • M.proj x y := by
-  rw [margFirst]
+    M.margFirst = ∑ x : Bool, ∑ y : Bool, bitSign x • M.proj x y := by rfl
 
 /-- Characterization of `margSecond` as a signed sum of the four measurement projections. -/
 theorem margSecond_eq (M : TwoBitProjMeas ι) :
-    M.margSecond = ∑ x : Bool, ∑ y : Bool, bitSign y • M.proj x y := by
-  rw [margSecond]
+    M.margSecond = ∑ x : Bool, ∑ y : Bool, bitSign y • M.proj x y := by rfl
 
 private theorem lincomb_isHermitian (M : TwoBitProjMeas ι) (c : Bool → Bool → Bool) :
     (∑ x : Bool, ∑ y : Bool, bitSign (c x y) • M.proj x y).IsHermitian := by
@@ -136,7 +134,7 @@ theorem margSecond_isReflection (M : TwoBitProjMeas ι) : IsReflection M.margSec
   rw [margSecond, M.lincomb_mul]
   simp only [bitSign_mul_self, one_smul, M.sum_eq_one]
 
-/-- Eq. `(\ref{e:commutingmeasurements})`: `[margFirst M, margSecond M] = 0`. -/
+/-- Eq. (3): `[margFirst M, margSecond M] = 0`. -/
 theorem margFirst_commute_margSecond (M : TwoBitProjMeas ι) :
     commutator M.margFirst M.margSecond = 0 := by
   rw [commutator_eq, margFirst, margSecond, M.lincomb_mul, M.lincomb_mul]
@@ -266,17 +264,17 @@ end TwoBitProjMeas
   /-- Normalization `‖|ψ⟩‖ = 1`. -/
   norm_state : ‖state‖ = 1
   /-- Alice's single-question Pauli-Z reflections `(Z_i)_A` (`a = 0`). -/
-  Z_A : Fin n → Matrix ιA ιA ℂ
+  zA : Fin n → Matrix ιA ιA ℂ
   /-- Alice's single-question Pauli-X reflections `(X_i)_A` (`a = 1`). -/
-  X_A : Fin n → Matrix ιA ιA ℂ
+  xA : Fin n → Matrix ιA ιA ℂ
   /-- Bob's single-question Pauli-Z reflections `(Z_i)_B` (`a = 0`). -/
-  Z_B : Fin n → Matrix ιB ιB ℂ
+  zB : Fin n → Matrix ιB ιB ℂ
   /-- Bob's single-question Pauli-X reflections `(X_i)_B` (`a = 1`). -/
-  X_B : Fin n → Matrix ιB ιB ℂ
-  isReflection_Z_A : ∀ i, IsReflection (Z_A i)
-  isReflection_X_A : ∀ i, IsReflection (X_A i)
-  isReflection_Z_B : ∀ i, IsReflection (Z_B i)
-  isReflection_X_B : ∀ i, IsReflection (X_B i)
+  xB : Fin n → Matrix ιB ιB ℂ
+  isReflection_Z_A : ∀ i, IsReflection (zA i)
+  isReflection_X_A : ∀ i, IsReflection (xA i)
+  isReflection_Z_B : ∀ i, IsReflection (zB i)
+  isReflection_X_B : ∀ i, IsReflection (xB i)
   /-- Alice's two-question projective measurements for `i < j` and `b, c ∈ {0, 1}`. -/
   measA : (i j : Fin n) → i < j → Bool → Bool → TwoBitProjMeas ιA
   /-- Bob's two-question projective measurements for `i < j` and `b, c ∈ {0, 1}`. -/
@@ -305,31 +303,31 @@ def margObsB (S : ProtocolStrategy n ιA ιB) (i j : Fin n) (hij : i ≠ j) (b c
 theorem margObsA_eq (S : ProtocolStrategy n ιA ιB) (i j : Fin n) (hij : i ≠ j) (b c : Bool) :
     S.margObsA i j hij b c =
       if h : i < j then (S.measA i j h b c).margFirst
-      else (S.measA j i (lt_of_le_of_ne (not_lt.mp h) hij.symm) c b).margSecond := by
-  rw [margObsA]
+      else (S.measA j i (lt_of_le_of_ne (not_lt.mp h) hij.symm) c b).margSecond := by rfl
 
 /-- Explicit piecewise formula for Bob's marginal reflection `margObsB`. -/
 theorem margObsB_eq (S : ProtocolStrategy n ιA ιB) (i j : Fin n) (hij : i ≠ j) (b c : Bool) :
     S.margObsB i j hij b c =
       if h : i < j then (S.measB i j h b c).margFirst
-      else (S.measB j i (lt_of_le_of_ne (not_lt.mp h) hij.symm) c b).margSecond := by
-  rw [margObsB]
+      else (S.measB j i (lt_of_le_of_ne (not_lt.mp h) hij.symm) c b).margSecond := by rfl
 
 theorem margObsA_isReflection (S : ProtocolStrategy n ιA ιB) (i j : Fin n) (hij : i ≠ j)
     (b c : Bool) : IsReflection (S.margObsA i j hij b c) := by
   rw [margObsA]
-  split_ifs
-  · exact TwoBitProjMeas.margFirst_isReflection _
-  · exact TwoBitProjMeas.margSecond_isReflection _
+  split_ifs with h
+  · exact TwoBitProjMeas.margFirst_isReflection (S.measA i j h b c)
+  · exact TwoBitProjMeas.margSecond_isReflection
+      (S.measA j i (lt_of_le_of_ne (not_lt.mp h) hij.symm) c b)
 
 theorem margObsB_isReflection (S : ProtocolStrategy n ιA ιB) (i j : Fin n) (hij : i ≠ j)
     (b c : Bool) : IsReflection (S.margObsB i j hij b c) := by
   rw [margObsB]
-  split_ifs
-  · exact TwoBitProjMeas.margFirst_isReflection _
-  · exact TwoBitProjMeas.margSecond_isReflection _
+  split_ifs with h
+  · exact TwoBitProjMeas.margFirst_isReflection (S.measB i j h b c)
+  · exact TwoBitProjMeas.margSecond_isReflection
+      (S.measB j i (lt_of_le_of_ne (not_lt.mp h) hij.symm) c b)
 
-/-- Eq. `(\ref{e:commutingmeasurements})` for Alice: `[R^{jc}_{ib}, R^{ib}_{jc}]_A = 0`. -/
+/-- Eq. (3) for Alice: `[R^{jc}_{ib}, R^{ib}_{jc}]_A = 0`. -/
 theorem margObsA_commute (S : ProtocolStrategy n ιA ιB) (i j : Fin n) (hij : i ≠ j)
     (b c : Bool) :
     commutator (S.margObsA i j hij b c) (S.margObsA j i hij.symm c b) = 0 := by
@@ -337,12 +335,12 @@ theorem margObsA_commute (S : ProtocolStrategy n ιA ιB) (i j : Fin n) (hij : i
   by_cases h : i < j
   · have hnot : ¬ j < i := not_lt.mpr (le_of_lt h)
     rw [dite_eq_left h, dite_eq_right hnot]
-    exact TwoBitProjMeas.margFirst_commute_margSecond _
+    exact TwoBitProjMeas.margFirst_commute_margSecond (S.measA i j h b c)
   · have hlt : j < i := lt_of_le_of_ne (not_lt.mp h) hij.symm
     rw [dite_eq_right h, dite_eq_left hlt, commutator_eq, ← neg_sub, ← commutator_eq,
-      TwoBitProjMeas.margFirst_commute_margSecond, neg_zero]
+      TwoBitProjMeas.margFirst_commute_margSecond (S.measA j i hlt c b), neg_zero]
 
-/-- Eq. `(\ref{e:commutingmeasurements})` for Bob: `[R^{jc}_{ib}, R^{ib}_{jc}]_B = 0`. -/
+/-- Eq. (3) for Bob: `[R^{jc}_{ib}, R^{ib}_{jc}]_B = 0`. -/
 theorem margObsB_commute (S : ProtocolStrategy n ιA ιB) (i j : Fin n) (hij : i ≠ j)
     (b c : Bool) :
     commutator (S.margObsB i j hij b c) (S.margObsB j i hij.symm c b) = 0 := by
@@ -350,19 +348,19 @@ theorem margObsB_commute (S : ProtocolStrategy n ιA ιB) (i j : Fin n) (hij : i
   by_cases h : i < j
   · have hnot : ¬ j < i := not_lt.mpr (le_of_lt h)
     rw [dite_eq_left h, dite_eq_right hnot]
-    exact TwoBitProjMeas.margFirst_commute_margSecond _
+    exact TwoBitProjMeas.margFirst_commute_margSecond (S.measB i j h b c)
   · have hlt : j < i := lt_of_le_of_ne (not_lt.mp h) hij.symm
     rw [dite_eq_right h, dite_eq_left hlt, commutator_eq, ← neg_sub, ← commutator_eq,
-      TwoBitProjMeas.margFirst_commute_margSecond, neg_zero]
+      TwoBitProjMeas.margFirst_commute_margSecond (S.measB j i hlt c b), neg_zero]
 
 /-- Swap the roles of Alice and Bob in a strategy (relating sub-protocols 2 and 3). -/
 noncomputable def swap (S : ProtocolStrategy n ιA ιB) : ProtocolStrategy n ιB ιA where
   state := reindexVec (Equiv.prodComm ιA ιB) S.state
   norm_state := by rw [norm_reindexVec, S.norm_state]
-  Z_A := S.Z_B
-  X_A := S.X_B
-  Z_B := S.Z_A
-  X_B := S.X_A
+  zA := S.zB
+  xA := S.xB
+  zB := S.zA
+  xB := S.xA
   isReflection_Z_A := S.isReflection_Z_B
   isReflection_X_A := S.isReflection_X_B
   isReflection_Z_B := S.isReflection_Z_A
@@ -372,10 +370,10 @@ noncomputable def swap (S : ProtocolStrategy n ιA ιB) : ProtocolStrategy n ιB
 
 @[simp] theorem swap_state (S : ProtocolStrategy n ιA ιB) :
     S.swap.state = reindexVec (Equiv.prodComm ιA ιB) S.state := by rfl
-@[simp] theorem swap_Z_A (S : ProtocolStrategy n ιA ιB) : S.swap.Z_A = S.Z_B := by rfl
-@[simp] theorem swap_X_A (S : ProtocolStrategy n ιA ιB) : S.swap.X_A = S.X_B := by rfl
-@[simp] theorem swap_Z_B (S : ProtocolStrategy n ιA ιB) : S.swap.Z_B = S.Z_A := by rfl
-@[simp] theorem swap_X_B (S : ProtocolStrategy n ιA ιB) : S.swap.X_B = S.X_A := by rfl
+@[simp] theorem swap_Z_A (S : ProtocolStrategy n ιA ιB) : S.swap.zA = S.zB := by rfl
+@[simp] theorem swap_X_A (S : ProtocolStrategy n ιA ιB) : S.swap.xA = S.xB := by rfl
+@[simp] theorem swap_Z_B (S : ProtocolStrategy n ιA ιB) : S.swap.zB = S.zA := by rfl
+@[simp] theorem swap_X_B (S : ProtocolStrategy n ιA ιB) : S.swap.xB = S.xA := by rfl
 @[simp] theorem swap_measA (S : ProtocolStrategy n ιA ιB) : S.swap.measA = S.measB := by rfl
 @[simp] theorem swap_measB (S : ProtocolStrategy n ιA ιB) : S.swap.measB = S.measA := by rfl
 
@@ -387,7 +385,7 @@ theorem swap_swap (S : ProtocolStrategy n ιA ιB) : S.swap.swap = S := by
 end ProtocolStrategy
 
 /-- Optimal acceptance probability `ω_opt := (1/3)(1 + 2 cos²(π/8))`
-(Eq. `(\ref{e:omegaoptdef})`). -/
+(Eq. (2)). -/
 noncomputable def omegaOpt : ℝ :=
   (1 / 3 : ℝ) * (1 + 2 * Real.cos (Real.pi / 8) ^ 2)
 
@@ -452,17 +450,16 @@ noncomputable def subProtocol1Prob {n : ℕ} {ιA ιB : Type*}
     [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB]
     (S : ProtocolStrategy n ιA ιB) : ℝ :=
   (1 / (2 * (n : ℝ))) *
-    ∑ i : Fin n, (agreeProb S.state (S.Z_A i) (S.Z_B i) +
-      agreeProb S.state (S.X_A i) (S.X_B i))
+    ∑ i : Fin n, (agreeProb S.state (S.zA i) (S.zB i) +
+      agreeProb S.state (S.xA i) (S.xB i))
 
 /-- Average-over-qubits expression for `subProtocol1Prob`. -/
 theorem subProtocol1Prob_eq {n : ℕ} {ιA ιB : Type*}
     [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB]
     (S : ProtocolStrategy n ιA ιB) :
     subProtocol1Prob S = (1 / (2 * (n : ℝ))) *
-      ∑ i : Fin n, (agreeProb S.state (S.Z_A i) (S.Z_B i) +
-        agreeProb S.state (S.X_A i) (S.X_B i)) := by
-  rw [subProtocol1Prob]
+      ∑ i : Fin n, (agreeProb S.state (S.zA i) (S.zB i) +
+        agreeProb S.state (S.xA i) (S.xB i)) := by rfl
 
 /-- Acceptance probability of sub-protocol 2 (L549). -/
 noncomputable def subProtocol2Prob {n : ℕ} {ιA ιB : Type*}
@@ -471,7 +468,7 @@ noncomputable def subProtocol2Prob {n : ℕ} {ιA ιB : Type*}
   (1 / (2 * (n : ℝ) * ((n : ℝ) - 1))) *
     ∑ p ∈ (Finset.univ : Finset (Fin n)).offDiag.attach,
       ∑ c : Bool,
-        chshWinProb S.state (S.Z_A p.1.1) (S.X_A p.1.1)
+        chshWinProb S.state (S.zA p.1.1) (S.xA p.1.1)
           (S.margObsB p.1.1 p.1.2 (Finset.mem_offDiag.mp p.2).2.2 false c)
           (S.margObsB p.1.1 p.1.2 (Finset.mem_offDiag.mp p.2).2.2 true c)
 
@@ -482,10 +479,9 @@ theorem subProtocol2Prob_eq {n : ℕ} {ιA ιB : Type*}
     subProtocol2Prob S = (1 / (2 * (n : ℝ) * ((n : ℝ) - 1))) *
       ∑ p ∈ (Finset.univ : Finset (Fin n)).offDiag.attach,
         ∑ c : Bool,
-          chshWinProb S.state (S.Z_A p.1.1) (S.X_A p.1.1)
+          chshWinProb S.state (S.zA p.1.1) (S.xA p.1.1)
             (S.margObsB p.1.1 p.1.2 (Finset.mem_offDiag.mp p.2).2.2 false c)
-            (S.margObsB p.1.1 p.1.2 (Finset.mem_offDiag.mp p.2).2.2 true c) := by
-  rw [subProtocol2Prob]
+            (S.margObsB p.1.1 p.1.2 (Finset.mem_offDiag.mp p.2).2.2 true c) := by rfl
 
 /-- Acceptance probability of sub-protocol 3 (L550): sub-protocol 2 with Alice and Bob swapped. -/
 noncomputable def subProtocol3Prob {n : ℕ} {ιA ιB : Type*}
@@ -497,8 +493,7 @@ noncomputable def subProtocol3Prob {n : ℕ} {ιA ιB : Type*}
 theorem subProtocol3Prob_eq {n : ℕ} {ιA ιB : Type*}
     [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB]
     (S : ProtocolStrategy n ιA ιB) :
-    subProtocol3Prob S = subProtocol2Prob S.swap := by
-  rw [subProtocol3Prob]
+    subProtocol3Prob S = subProtocol2Prob S.swap := by rfl
 
 /-- Overall verifier acceptance probability across the three sub-protocols (L546–551). -/
 noncomputable def acceptProb {n : ℕ} {ιA ιB : Type*}
@@ -511,8 +506,7 @@ theorem acceptProb_eq {n : ℕ} {ιA ιB : Type*}
     [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB]
     (S : ProtocolStrategy n ιA ιB) :
     acceptProb S =
-      (1 / 3 : ℝ) * (subProtocol1Prob S + subProtocol2Prob S + subProtocol3Prob S) := by
-  rw [acceptProb]
+      (1 / 3 : ℝ) * (subProtocol1Prob S + subProtocol2Prob S + subProtocol3Prob S) := by rfl
 
 theorem card_offDiag_fin (n : ℕ) :
     ((Finset.univ : Finset (Fin n)).offDiag.card : ℝ) = (n : ℝ) * ((n : ℝ) - 1) := by
@@ -526,8 +520,8 @@ theorem subProtocol1Prob_le_one {n : ℕ} (hn : 1 ≤ n) {ιA ιB : Type*}
     subProtocol1Prob S ≤ 1 := by
   rw [subProtocol1Prob]
   have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.lt_of_lt_of_le Nat.zero_lt_one hn
-  have hsum : ∑ i : Fin n, (agreeProb S.state (S.Z_A i) (S.Z_B i) +
-      agreeProb S.state (S.X_A i) (S.X_B i)) ≤ ∑ _i : Fin n, (2 : ℝ) := by
+  have hsum : ∑ i : Fin n, (agreeProb S.state (S.zA i) (S.zB i) +
+      agreeProb S.state (S.xA i) (S.xB i)) ≤ ∑ _i : Fin n, (2 : ℝ) := by
     refine Finset.sum_le_sum fun i _ => ?_
     linarith [agreeProb_le_one S.norm_state (S.isReflection_Z_A i) (S.isReflection_Z_B i),
       agreeProb_le_one S.norm_state (S.isReflection_X_A i) (S.isReflection_X_B i)]
@@ -546,7 +540,7 @@ theorem subProtocol2Prob_le_cos_sq {n : ℕ} (hn : 2 ≤ n) {ιA ιB : Type*}
   have hsum :
       ∑ p ∈ (Finset.univ : Finset (Fin n)).offDiag.attach,
         ∑ c : Bool,
-          chshWinProb S.state (S.Z_A p.1.1) (S.X_A p.1.1)
+          chshWinProb S.state (S.zA p.1.1) (S.xA p.1.1)
             (S.margObsB p.1.1 p.1.2 (Finset.mem_offDiag.mp p.2).2.2 false c)
             (S.margObsB p.1.1 p.1.2 (Finset.mem_offDiag.mp p.2).2.2 true c) ≤
       ∑ _p ∈ (Finset.univ : Finset (Fin n)).offDiag.attach,

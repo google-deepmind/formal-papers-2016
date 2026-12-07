@@ -40,9 +40,9 @@ for two typographical/algebraic discrepancies in the source equations.
   `Papers.arxiv_1608_05497.contDiffAt_gnssPseudorange`:
   eight-dimensional LEO satellite orbital and dual-constellation receiver clock dynamics, GNSS
   pseudorange measurement models, and smoothness away from emitter-receiver coincidence.
-* `Papers.arxiv_1608_05497.erratum_eq_K_KSP_rhs`,
+* `Papers.arxiv_1608_05497.erratumEqKKSPRhs`,
   `Papers.arxiv_1608_05497.erratum_eq_K_KSP_counterexample`,
-  `Papers.arxiv_1608_05497.erratum_eq_C_ESP_rhs`,
+  `Papers.arxiv_1608_05497.erratumEqCESPRhs`,
   `Papers.arxiv_1608_05497.erratum_eq_C_ESP_counterexample`:
   concrete counterexamples disproving the printed Kalman-gain perturbation formula (eq. (36))
   and the typographical parameter substitution in the ESPUKF percentage efficiency formula
@@ -424,31 +424,31 @@ section SourceErrata
 
 /-- Right-hand side of the Kalman gain perturbation formula as printed in `Proposed_Strategy.tex`
 eq. (36). -/
-@[expose] def erratum_eq_K_KSP_rhs {n m : ℕ}
+@[expose] def erratumEqKKSPRhs {n m : ℕ}
     (P_tilde P_e : Matrix (Fin n) (Fin m) ℝ)
     (S_tilde S_e : Matrix (Fin m) (Fin m) ℝ) : Matrix (Fin n) (Fin m) ℝ :=
   P_tilde * S_tilde⁻¹ + P_e * S_tilde⁻¹ -
     (P_tilde + P_e) * (S_tilde⁻¹ * S_e * (S_e + S_e * S_tilde⁻¹ * S_e) * S_e * S_tilde⁻¹)
 
-/-- Definitional unfolding of `erratum_eq_K_KSP_rhs`. -/
-lemma erratum_eq_K_KSP_rhs_def {n m : ℕ}
+/-- Definitional unfolding of `erratumEqKKSPRhs`. -/
+lemma erratumEqKKSPRhs_def {n m : ℕ}
     (P_tilde P_e : Matrix (Fin n) (Fin m) ℝ)
     (S_tilde S_e : Matrix (Fin m) (Fin m) ℝ) :
-    erratum_eq_K_KSP_rhs P_tilde P_e S_tilde S_e =
+    erratumEqKKSPRhs P_tilde P_e S_tilde S_e =
       P_tilde * S_tilde⁻¹ + P_e * S_tilde⁻¹ -
         (P_tilde + P_e) * (S_tilde⁻¹ * S_e * (S_e + S_e * S_tilde⁻¹ * S_e) * S_e * S_tilde⁻¹) := rfl
 
 /-- Counterexample to eq. (36) in `Proposed_Strategy.tex`: for $n = m = 1$,
 $\widetilde{P} = 1$, $P_e = 0$, $\widetilde{S} = 1$, and $S_e = 1$, the true Kalman gain
 $\bm{K} = (\widetilde{\bm{P}} + \bm{P}_e)(\widetilde{\bm{S}} + \bm{S}_e)^{-1}$ equals `1 / 2`
-whereas the printed expression `erratum_eq_K_KSP_rhs` evaluates to `-1`. -/
+whereas the printed expression `erratumEqKKSPRhs` evaluates to `-1`. -/
 theorem erratum_eq_K_KSP_counterexample :
     (utKalmanGain ((1 : Matrix (Fin 1) (Fin 1) ℝ) + 0)
       ((1 : Matrix (Fin 1) (Fin 1) ℝ) + 1)) 0 0 = 1 / 2 ∧
-    (erratum_eq_K_KSP_rhs (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 1 1) 0 0 = -1 ∧
+    (erratumEqKKSPRhs (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 1 1) 0 0 = -1 ∧
     utKalmanGain ((1 : Matrix (Fin 1) (Fin 1) ℝ) + 0)
       ((1 : Matrix (Fin 1) (Fin 1) ℝ) + 1) ≠
-      erratum_eq_K_KSP_rhs (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 1 1 := by
+      erratumEqKKSPRhs (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 1 1 := by
   have htrue :
       (utKalmanGain ((1 : Matrix (Fin 1) (Fin 1) ℝ) + 0)
         ((1 : Matrix (Fin 1) (Fin 1) ℝ) + 1)) 0 0 = 1 / 2 := by
@@ -460,8 +460,8 @@ theorem erratum_eq_K_KSP_counterexample :
     rw [utKalmanGain_def, add_zero, Matrix.one_mul, hinv]
     simp
   have herr :
-      (erratum_eq_K_KSP_rhs (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 1 1) 0 0 = -1 := by
-    simp [erratum_eq_K_KSP_rhs_def]
+      (erratumEqKKSPRhs (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 1 1) 0 0 = -1 := by
+    simp [erratumEqKKSPRhs_def]
   refine ⟨htrue, herr, fun hmat ↦ ?_⟩
   have hentry := congr_fun (congr_fun hmat 0) 0
   rw [htrue, herr] at hentry
@@ -470,29 +470,29 @@ theorem erratum_eq_K_KSP_counterexample :
 /-- Printed formula for the worst-case percentage computation time reduction $C_{ESP}$ in
 `complexity.tex` eq. (68), retaining the typographical parameter `k` in the
 numerator while `j` appears in the denominator. -/
-@[expose] def erratum_eq_C_ESP_rhs (x : ℝ) (h j k : ℕ) : ℝ :=
+@[expose] def erratumEqCESPRhs (x : ℝ) (h j k : ℕ) : ℝ :=
   ((26 * (h : ℝ) - 2 * (k : ℝ) - 18) * x ^ 2 +
     (8 * (h : ℝ) * (k : ℝ) + 10 * (h : ℝ) - 3 * (k : ℝ) - 4) * x -
     6 * x ^ 4 - 11 * x ^ 3) / maxTimeUKF x h j * 100
 
-/-- Definitional unfolding of `erratum_eq_C_ESP_rhs`. -/
-lemma erratum_eq_C_ESP_rhs_def (x : ℝ) (h j k : ℕ) :
-    erratum_eq_C_ESP_rhs x h j k =
+/-- Definitional unfolding of `erratumEqCESPRhs`. -/
+lemma erratumEqCESPRhs_def (x : ℝ) (h j k : ℕ) :
+    erratumEqCESPRhs x h j k =
       ((26 * (h : ℝ) - 2 * (k : ℝ) - 18) * x ^ 2 +
         (8 * (h : ℝ) * (k : ℝ) + 10 * (h : ℝ) - 3 * (k : ℝ) - 4) * x -
         6 * x ^ 4 - 11 * x ^ 3) / maxTimeUKF x h j * 100 := rfl
 
 /-- Counterexample to eq. (68) in `complexity.tex`: for `n = 1`, `h = 1`, `j = 2`,
-and `k = 1`, the printed formula `erratum_eq_C_ESP_rhs` evaluates to `0` whereas the true
+and `k = 1`, the printed formula `erratumEqCESPRhs` evaluates to `0` whereas the true
 percentage reduction `efficiencyReduction (maxTimeUKF 1 1 2) (maxTimeESP 1 1 2)` equals
 `50 / 13`. -/
 theorem erratum_eq_C_ESP_counterexample :
-    erratum_eq_C_ESP_rhs 1 1 2 1 = 0 ∧
+    erratumEqCESPRhs 1 1 2 1 = 0 ∧
     efficiencyReduction (maxTimeUKF 1 1 2) (maxTimeESP 1 1 2) = 50 / 13 ∧
-    erratum_eq_C_ESP_rhs 1 1 2 1 ≠
+    erratumEqCESPRhs 1 1 2 1 ≠
       efficiencyReduction (maxTimeUKF 1 1 2) (maxTimeESP 1 1 2) := by
-  have herr : erratum_eq_C_ESP_rhs 1 1 2 1 = 0 := by
-    simp [erratum_eq_C_ESP_rhs_def, maxTimeUKF_apply]
+  have herr : erratumEqCESPRhs 1 1 2 1 = 0 := by
+    simp [erratumEqCESPRhs_def, maxTimeUKF_apply]
     norm_num
   have htrue : efficiencyReduction (maxTimeUKF 1 1 2) (maxTimeESP 1 1 2) = 50 / 13 := by
     simp [efficiencyReduction_apply, maxTimeUKF_apply, maxTimeESP_apply]

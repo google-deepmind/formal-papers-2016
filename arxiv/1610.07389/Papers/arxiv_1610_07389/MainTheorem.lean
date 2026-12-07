@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Akihiro Munemasa and Pritta Etriana Putri, "Transforming a matrix into a standard form",
-arXiv:1610.07389 (v1), https://arxiv.org/abs/1610.07389. Original paper copyright (c) 2016
+arXiv:1610.07389 (v2), https://arxiv.org/abs/1610.07389. Original paper copyright (c) 2016
 Akihiro Munemasa and Pritta Etriana Putri, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5; see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ public import Papers.arxiv_1610_07389.WeighingMatrix
 # Main Theorem, Unit Weighing Matrix Corollary, and Boundary Counterexamples
 
 This module formalizes Theorem 2.3 and Corollary 2.4 of Akihiro Munemasa and
-Pritta Etriana Putri, *"Transforming a matrix into a standard form"* (`arXiv:1610.07389v1`,
+Pritta Etriana Putri, *"Transforming a matrix into a standard form"* (`arXiv:1610.07389v2`,
 Section 2, lines 331–343), together with sharp boundary counterexamples documenting two minor
 edge-case discrepancies in the source text and a joint non-vacuity witness.
 
@@ -58,7 +58,7 @@ All declarations live in `namespace Papers.arxiv_1610_07389`:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1610.07389v1`):
+- `main.tex` (`arXiv:1610.07389v2`):
   - Section 1, line 102 (strict `<` typo in row lexicographical order): refuted by
     `not_exists_isMonomialEquiv_hasRowsStrictLexOrdered_zero` and
     `not_exists_isMonomialEquiv_hasRowsStrictLexOrdered_ones_bot`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Urban Larsson, Israel Rocha,
-"Eternal Picaria", arXiv:1607.04236 (v1), https://arxiv.org/abs/1607.04236.
+"Eternal Picaria", arXiv:1607.04236 (v2), https://arxiv.org/abs/1607.04236.
 Original paper copyright (c) 2016 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ import Mathlib.Data.Fintype.Pigeonhole
 
 Constructive game-theoretic analysis showing that player `O` cannot force a win from the initial
 Picaria position and that player `X` cannot force a win from any Loop position, formalized for
-Urban Larsson and Israel Rocha, *Eternal Picaria* (`arXiv:1607.04236v1`).
+Urban Larsson and Israel Rocha, *Eternal Picaria* (`arXiv:1607.04236v2`).
 
 ## Main declarations
 - **Fast orbit evaluators and bounded search**: `fastIsLoopPosition`, `fastIsLoopPosition_iff`,
@@ -39,22 +39,22 @@ Urban Larsson and Israel Rocha, *Eternal Picaria* (`arXiv:1607.04236v1`).
   `IsDualLoopPosition.isDraw`.
 
 ## Source correspondence
-- `arXiv:1607.04236v1`, Section 2.1 (Theorem 1): `posCenterXCornerO`, `posCenterXSideO`,
+- `arXiv:1607.04236v2`, Section 2.1 (Theorem 1): `posCenterXCornerO`, `posCenterXSideO`,
   `canForceWin_X_posCenterXSideO`, `canPreventWin_X_posCenterXCornerO`,
   `canPreventWin_X_initialPosition`, `not_canForceWin_O_initialPosition`.
-- `arXiv:1607.04236v1`, Section 2.2 (Lemma 2): `loopDefenseStrategy`,
+- `arXiv:1607.04236v2`, Section 2.2 (Lemma 2): `loopDefenseStrategy`,
   `isLegalPositionalStrategy_loopDefenseStrategy`, `IsLoopPosition.holds_center_step`,
   `IsLoopPosition.holds_center_return`.
-- `arXiv:1607.04236v1`, Section 2.2 (Lemma 3):
+- `arXiv:1607.04236v2`, Section 2.2 (Lemma 3):
   `IsDualLoopPosition.exists_strategy_force_cycle`, `exists_strategy_force_cycle_dualLoopPosition`,
   `IsDualLoopPosition.canPreventWin_O`, `canPreventWin_O_dualLoopPosition`,
   `IsDualLoopPosition.not_canForceWin_X`, `IsLoopPosition.canPreventWin_X`,
   `IsLoopPosition.not_canForceWin_O`.
-- `arXiv:1607.04236v1`, Section 2.2 (Lemma 4):
+- `arXiv:1607.04236v2`, Section 2.2 (Lemma 4):
   `IsLoopPosition.canPreventWin_O_of_leave_center`,
   `IsLoopPosition.not_canForceWin_X_of_leave_center`,
   `IsLoopPosition.not_winsPlay_X_of_leaves_center`.
-- `arXiv:1607.04236v1`, Section 2.2 (Theorem 5):
+- `arXiv:1607.04236v2`, Section 2.2 (Theorem 5):
   `IsLoopPosition.canPreventWin_O`, `canPreventWin_O_loopPosition`,
   `IsLoopPosition.not_canForceWin_X`, `IsLoopPosition.isDraw`, `IsDualLoopPosition.isDraw`.
 -/

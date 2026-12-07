@@ -19,7 +19,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Pullback.Basic
 /-!
 # Explicit Non-Trivial Biwarped Product Submanifold in `ℂ⁷ ≅ ℝ¹⁴` (Example 4.4)
 
-Section 4.1 (Example 4.4, `lines 411–442`) of Taştan (`arXiv:1611.08469v1`):
+Section 4.1 (Example 4.4, `lines 411–442`) of Taştan (`arXiv:1611.08469v2`):
 
 - **Ambient Kähler manifold** (`Example44Amb`, `example44J`, `example44J_isKahlerStructure`):
   `ℂ⁷ ≅ ℝ¹⁴` equipped with its canonical Kähler structure `J` (multiplication by `i` on each
@@ -54,7 +54,7 @@ Section 4.1 (Example 4.4, `lines 411–442`) of Taştan (`arXiv:1611.08469v1`):
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:1611.08469v1`, Section 4.1):
+From `main.tex` (`arXiv:1611.08469v2`, Section 4.1):
 
 - Example 4.4 (`lines 411–442`): `example44Embedding`, `example44_isBiwarpedProduct`,
   `example44_isIsometricImmersion`, `example44_generalizedJInduced`, `example44_isProper`,

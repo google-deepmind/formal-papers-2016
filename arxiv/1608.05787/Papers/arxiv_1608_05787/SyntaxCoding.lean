@@ -28,7 +28,7 @@ Provides:
    decidable target of Theorem 6.2(a) (`t:Eike`, `lmcs_final.tex` lines 2466–2536).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 
@@ -67,7 +67,7 @@ theorem primrec₂_encode_pair {α β τ : Type*} [Primcodable α] [Primcodable 
         (Primrec.encode.comp Primrec.snd))).of_eq fun ⟨a, b⟩ ↦ (hc a b).symm
 
 /-- Strong-recursion step helper for a leaf constructor with `ℕ` payload. -/
-@[simp] def stepLeaf {α σ : Type*} (f : α → ℕ → σ) (x : α × List σ) (p : ℕ) : Option σ :=
+@[expose, simp] def stepLeaf {α σ : Type*} (f : α → ℕ → σ) (x : α × List σ) (p : ℕ) : Option σ :=
   some (f x.1 p)
 
 theorem primrec_stepLeaf {α σ : Type*} [Primcodable α] [Primcodable σ]
@@ -76,7 +76,7 @@ theorem primrec_stepLeaf {α σ : Type*} [Primcodable α] [Primcodable σ]
   Primrec.option_some.comp (hf.comp (Primrec.fst.comp Primrec.id) hp)
 
 /-- Strong-recursion step helper for a unary recursive constructor. -/
-@[simp] def stepUnary {α σ : Type*} (f : α → σ → σ) (x : α × List σ) (p : ℕ) : Option σ :=
+@[expose, simp] def stepUnary {α σ : Type*} (f : α → σ → σ) (x : α × List σ) (p : ℕ) : Option σ :=
   (x.2[p]?).map (f x.1)
 
 theorem primrec_stepUnary {α σ : Type*} [Primcodable α] [Primcodable σ]
@@ -86,7 +86,8 @@ theorem primrec_stepUnary {α σ : Type*} [Primcodable α] [Primcodable σ]
     (hf.comp (Primrec.fst.comp Primrec.fst) Primrec.snd)
 
 /-- Strong-recursion step helper for an indexed unary recursive constructor. -/
-@[simp] def stepIdxUnary {α σ : Type*} (f : α → ℕ × σ → σ) (x : α × List σ) (p : ℕ) : Option σ :=
+@[expose, simp]
+def stepIdxUnary {α σ : Type*} (f : α → ℕ × σ → σ) (x : α × List σ) (p : ℕ) : Option σ :=
   (x.2[p.unpair.2]?).map fun v ↦ f x.1 (p.unpair.1, v)
 
 theorem primrec_stepIdxUnary {α σ : Type*} [Primcodable α] [Primcodable σ]
@@ -98,7 +99,8 @@ theorem primrec_stepIdxUnary {α σ : Type*} [Primcodable α] [Primcodable σ]
       (Primrec.pair (Primrec.fst.comp (Primrec.unpair.comp (hp.comp Primrec.fst))) Primrec.snd))
 
 /-- Strong-recursion step helper for a binary recursive constructor. -/
-@[simp] def stepBinary {α σ : Type*} (f : α → σ × σ → σ) (x : α × List σ) (p : ℕ) : Option σ :=
+@[expose, simp]
+def stepBinary {α σ : Type*} (f : α → σ × σ → σ) (x : α × List σ) (p : ℕ) : Option σ :=
   (x.2[p.unpair.1]?).bind fun v₁ ↦ (x.2[p.unpair.2]?).map fun v₂ ↦ f x.1 (v₁, v₂)
 
 theorem primrec_stepBinary {α σ : Type*} [Primcodable α] [Primcodable σ]
@@ -123,6 +125,7 @@ theorem primrec₂_of_code_step {α τ σ : Type*} [Primcodable α] [Denumerable
   exact (hrec.comp Primrec.fst (Primrec.encode.comp Primrec.snd)).of_eq fun ⟨a, t⟩ ↦ by simp
 
 /-- Removes all occurrences of variable index `k` from a free-variable list `l`. -/
+@[expose]
 def removeVar (k : ℕ) (l : List ℕ) : List ℕ :=
   l.foldr (fun x acc ↦ if x = k then acc else x :: acc) []
 
@@ -169,7 +172,7 @@ inductive RealPow2Term : Type
   deriving DecidableEq, Repr
 
 /-- Evaluates a `RealPow2Term` under variable assignment `ρ : ℕ → ℝ`. -/
-@[simp] noncomputable def RealPow2Term.eval (ρ : ℕ → ℝ) : RealPow2Term → ℝ
+@[expose, simp] noncomputable def RealPow2Term.eval (ρ : ℕ → ℝ) : RealPow2Term → ℝ
   | .var n => ρ n
   | .zero => 0
   | .one => 1
@@ -179,6 +182,7 @@ inductive RealPow2Term : Type
   | .neg t => -(t.eval ρ)
 
 /-- Free variables of a `RealPow2Term`. -/
+@[expose]
 def RealPow2Term.freeVars : RealPow2Term → List ℕ
   | .var n => [n]
   | .zero | .one => []
@@ -386,7 +390,7 @@ inductive RealPow2Formula : Type
   deriving DecidableEq, Repr
 
 /-- Tarski satisfaction of `RealPow2Formula` in `(ℝ, 0, 1, +, -, ·, >, 2^ℤ)`. -/
-@[simp] noncomputable def RealPow2Formula.eval (ρ : ℕ → ℝ) : RealPow2Formula → Prop
+@[expose, simp] noncomputable def RealPow2Formula.eval (ρ : ℕ → ℝ) : RealPow2Formula → Prop
   | .isPow2 t => ∃ z : ℤ, iota z = t.eval ρ
   | .eq t₁ t₂ => t₁.eval ρ = t₂.eval ρ
   | .gt t₁ t₂ => t₂.eval ρ < t₁.eval ρ
@@ -395,10 +399,12 @@ inductive RealPow2Formula : Type
   | .existsReal n φ => ∃ r : ℝ, φ.eval (Function.update ρ n r)
 
 /-- Derived connectives on `RealPow2Formula`. -/
+@[expose]
 def RealPow2Formula.or (φ ψ : RealPow2Formula) : RealPow2Formula :=
   .not (.and (.not φ) (.not ψ))
 
 /-- Derived non-strict inequality `t₁ ≤ t₂` on `RealPow2Formula`. -/
+@[expose]
 def RealPow2Formula.le (t₁ t₂ : RealPow2Term) : RealPow2Formula :=
   .not (.gt t₁ t₂)
 
@@ -434,6 +440,7 @@ theorem RealPow2Term.eval_powNat (ρ : ℕ → ℝ) (t : RealPow2Term) (k : ℕ)
   | succ k ih => simp [RealPow2Term.powNat, ih, pow_succ']
 
 /-- Free variables of a `RealPow2Formula`. -/
+@[expose]
 def RealPow2Formula.freeVars : RealPow2Formula → List ℕ
   | .isPow2 t => t.freeVars
   | .eq t₁ t₂ | .gt t₁ t₂ => t₁.freeVars ++ t₂.freeVars
@@ -442,6 +449,7 @@ def RealPow2Formula.freeVars : RealPow2Formula → List ℕ
   | .existsReal n φ => removeVar n φ.freeVars
 
 /-- Syntactic check returning `true` iff `ψ` is a closed sentence. -/
+@[expose]
 def RealPow2Formula.IsClosed (ψ : RealPow2Formula) : Bool :=
   ψ.freeVars.isEmpty
 

@@ -34,7 +34,7 @@ Formalizes Section 5.2.4 of `arXiv:1608.05787v10` (`lmcs_final.tex` lines 1792�
   `binRoundProg_wellTyped`, `binRoundProg_realizes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 
@@ -253,10 +253,11 @@ theorem evalTerm_kland {sig : ExtSig} (I : ExtInterp sig) {Γ : Ctx} {t₁ t₂ 
 
 /-- Multi-valued rounding specification (`eqn:Round`, `lmcs_final.tex` line 1800):
 `Round(x) = {k ∈ ℤ | x - 1 < k < x + 1}`. -/
-def roundSpec (x : ℝ) : Set ℤ :=
+@[expose] def roundSpec (x : ℝ) : Set ℤ :=
   {k : ℤ | x - 1 < (k : ℝ) ∧ (k : ℝ) < x + 1}
 
 /-- Lifted `Set (Flat ℤ)` specification of `Round : ℝ ⇉ ℤ`. -/
+@[expose]
 def roundSetSpec (args : TupleVal [.real]) : Set (Flat ℤ) :=
   {a | ∃ k : ℤ, k ∈ roundSpec args.1 ∧ a = .val k}
 
@@ -599,6 +600,7 @@ theorem evalCmd_roundLoops_sound {sig : ExtSig} (I : ExtInterp sig) {Γ : Ctx} {
 
 /-- **Algorithm 5 (`Round`, Figure `fig:Round1`)**: unary integer `ERC₀` program realizing
 `Round : ℝ ⇉ ℤ`. -/
+@[expose]
 def roundProg : IntProgram ExtSig.empty where
   inputs := [(0, .real)]
   body := .seq (.letDecl 1 .int (.intLit 0)) (roundLoops 0 1)
@@ -734,7 +736,7 @@ theorem evalCmd_roundCmd_sound {sig : ExtSig} (I : ExtInterp sig) {Γ : Ctx} {x 
 
 /-- **Algorithm 6 (`BinRound`, Figure `fig:Round2`)**: signed-digit binary-search rounding
 `ERC₀` integer program realizing `Round : ℝ ⇉ ℤ` (`lmcs_final.tex` lines 1850–1884). -/
-def binRoundProg : IntProgram ExtSig.empty where
+@[expose] def binRoundProg : IntProgram ExtSig.empty where
   inputs := [(0, .real)]
   body :=
     .seq (.letDecl 1 .int (.intLit 0)) <|       -- k

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jessica Claridge, Ioannis Chatzigeorgiou,
-   "Probability of Partially Decoding Network-Coded Messages", arXiv:1607.04725 (v1),
+   "Probability of Partially Decoding Network-Coded Messages", arXiv:1607.04725 (v2),
    https://arxiv.org/abs/1607.04725, DOI: https://doi.org/10.1109/LCOMM.2017.2704110. Original
    paper copyright (c) 2016 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Papers.arxiv_1607_04725.InclusionExclusion
 
 This module formalizes Proposition 1 (Eq. (7)) and the non-systematic broadcast erasure channel
 recovery probability (Eq. (15)) from Sections 3 and 4 of Claridge and Chatzigeorgiou
-(`arXiv:1607.04725v1`) under standard Lean axioms:
+(`arXiv:1607.04725v2`) under standard Lean axioms:
 - The $q$-binomial rank-product identity `nonSys_rank_identity` (Eq. (10)):
   $\frac{\binom{n}{r}_q}{\binom{k}{r}_q} \prod_{\ell=0}^{r-1} (q^k - q^\ell) =
   \prod_{\ell=0}^{r-1} (q^n - q^\ell)$.
@@ -43,7 +43,7 @@ recovery probability (Eq. (15)) from Sections 3 and 4 of Claridge and Chatzigeor
 
 ## Source correspondence
 
-- Claridge and Chatzigeorgiou (`arXiv:1607.04725v1`, `nonIEEE_final_version.tex`):
+- Claridge and Chatzigeorgiou (`arXiv:1607.04725v2`, `nonIEEE_final_version.tex`):
   - Section 3, Eq. (8): `nonSysProbAtLeast_eq_sum_rank`.
   - Section 3, Eq. (10): `nonSys_rank_identity`.
   - Section 3, Proposition 1, Eq. (7): `nonSysProbAtLeast_eq_formula`.

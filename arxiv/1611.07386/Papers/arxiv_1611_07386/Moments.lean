@@ -407,10 +407,11 @@ theorem timeSeriesDiffMatrix_eq_smul_obs_of_const_rate {x f : Fin (M + 1) → �
   rw [hrate l]
   ring
 
-/-- On a single logarithmic-relaxation stage with constant exponent `r` (`ln(f_{l+1}) - ln(f_l)
-= r (x_{l+1} - x_l)`), `⟨(d ln(f)/dx) Q_j Q_k⟩ = r • G`, so every generalized eigenvalue of `(L,
-G)` equals `r`. -/
+/-- On a single logarithmic-relaxation stage with constant exponent `r` (`f > 0` and
+`ln(f_{l+1}) - ln(f_l) = r (x_{l+1} - x_l)`), `⟨(d ln(f)/dx) Q_j Q_k⟩ = r • G`, so every
+generalized eigenvalue of `(L, G)` equals `r`. -/
 theorem timeSeriesLogDiffMatrix_eq_smul_gram_of_const_log_rate {x f : Fin (M + 1) → ℝ} {r : ℝ}
+    (_hf : ∀ k, 0 < f k)
     (hrate : ∀ l : Fin M, Real.log (f l.succ) - Real.log (f l.castSucc) =
       r * (x l.succ - x l.castSucc))
     (ω : ℝ → ℝ) (Q : Fin n → ℝ → ℝ) :

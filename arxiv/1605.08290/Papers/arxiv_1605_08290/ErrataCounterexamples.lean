@@ -12,8 +12,8 @@ module
 
 public import PaperLib.Optimization.Nonconvex.ProximalAlternating.Basic
 public import Papers.arxiv_1605_08290.BregmanFrame
-public import Papers.arxiv_1605_08290.PreliminaryTools
 
+import Papers.arxiv_1605_08290.PreliminaryTools
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -73,11 +73,11 @@ Each theorem here witnesses the exact boundary necessity of the repairs formaliz
 `PreliminaryTools.lean` and `Convergence.lean`. See `README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1605_08290
 
-open Filter Set Optimization
+open Filter Set
 open scoped InnerProductSpace Topology
 
 section Helpers
@@ -125,8 +125,8 @@ end Helpers
 section Prop2Counterexample
 
 /-- Lower semicontinuous proper functional `J(x) = x` (`x ≤ 0`), `J(x) = 1` (`x > 0`) witnessing
-that closedness of `limitingSubdiff` requires value convergence $J(x^k) \to J(x)$. -/
-noncomputable def prop2CounterexFn (x : ℝ) : EReal :=
+that closedness of the subdifferential graph requires value convergence $J(x^k) \to J(x)$. -/
+@[expose] noncomputable def prop2CounterexFn (x : ℝ) : EReal :=
   if x ≤ 0 then (x : EReal) else 1
 
 @[simp, grind =]
@@ -250,7 +250,7 @@ $\psi^k(z) = \frac{1}{2} z^2$, we have $\min\{\nu_{\phi^k}, \nu_{\psi^k}\} = (k+
 pointwise and uniformly $1$-Lipschitz kernel gradients, yet no constant $\rho > 0$ satisfies
 $\Phi(x^k) - \Phi(x^{k+1}) \ge \rho \|x^k - x^{k+1}\|_2^2$ for all $k$. -/
 theorem lemma1_counterexample_nonuniform_strong_convexity :
-    let H : ℝ × ℝ → ℝ := fun p ↦ -p.1
+    (let H : ℝ × ℝ → ℝ := fun p ↦ -p.1
     let f : ℝ → EReal := fun _ ↦ 0
     let g : ℝ → EReal := fun _ ↦ 0
     let φ : ℕ → ℝ → ℝ := fun k u ↦ (1 / (2 * ((k : ℝ) + 1))) * u ^ 2
@@ -266,7 +266,7 @@ theorem lemma1_counterexample_nonuniform_strong_convexity :
         twoBlockCompositeObj f H g (WithLp.toLp 2 (y (k + 1), z (k + 1))) +
           ((ρ * ‖WithLp.toLp 2 (y k, z k) - WithLp.toLp 2 (y (k + 1), z (k + 1))‖ ^ 2 : ℝ) :
             EReal) ≤
-          twoBlockCompositeObj f H g (WithLp.toLp 2 (y k, z k)) := by
+          twoBlockCompositeObj f H g (WithLp.toLp 2 (y k, z k))) := by
   intro H f g φ ψ y z
   have hφ_eq : ∀ k : ℕ, φ k = fun t : ℝ ↦ (((k : ℝ) + 1)⁻¹ / 2) * t ^ 2 := fun k ↦ by
     ext t; simp only [φ]; field_simp
@@ -356,7 +356,7 @@ $(y^k, z^k) = (\frac{k}{2(k+1)}, 0)$ satisfy uniform strong convexity ($\nu_{\mi
 Lipschitz kernel gradients ($L_{\phi^k} = (k+2)^2 - 1 < \infty$), and boundedness, and converge to
 $(1/2, 0)$, yet $(1/2, 0)$ is not a limiting critical point of $\Phi$. -/
 theorem lemma2_counterexample_nonuniform_lipschitz :
-    let H : ℝ × ℝ → ℝ := fun p ↦ (1 / 2 : ℝ) * (p.1 - 1) ^ 2 + (1 / 2 : ℝ) * p.2 ^ 2
+    (let H : ℝ × ℝ → ℝ := fun p ↦ (1 / 2 : ℝ) * (p.1 - 1) ^ 2 + (1 / 2 : ℝ) * p.2 ^ 2
     let f : ℝ → EReal := fun _ ↦ 0
     let g : ℝ → EReal := fun _ ↦ 0
     let φ : ℕ → ℝ → ℝ := fun k u ↦ ((((k : ℝ) + 2) ^ 2 - 1) / 2) * u ^ 2
@@ -373,7 +373,7 @@ theorem lemma2_counterexample_nonuniform_lipschitz :
         TauCeti.omegaLimitSet (fun k ↦ WithLp.toLp 2 (y k, z k)) ∧
       (0 : WithLp 2 (ℝ × ℝ) →L[ℝ] ℝ) ∉
         VariationalAnalysis.limitingSubdiff (twoBlockCompositeObj f H g)
-          (WithLp.toLp 2 ((1 / 2 : ℝ), (0 : ℝ))) := by
+          (WithLp.toLp 2 ((1 / 2 : ℝ), (0 : ℝ)))) := by
   intro H f g φ ψ y z
   let a : ℕ → ℝ := fun k ↦ ((k : ℝ) + 2) ^ 2 - 1
   have ha_ge : ∀ k : ℕ, 3 ≤ a k := fun k ↦ by
@@ -517,7 +517,7 @@ $H(y, z) = -y$, $f = g = 0$, constant $1$-strongly convex and $1$-smooth kernels
 $\phi^k(y) = y^2 / 2$ and $\psi^k(z) = z^2 / 2$, and $(y^k, z^k) = (k, 0)$, we have
 $\mathrm{dist}(\mathbf{0}, \partial \Phi(x^k)) = 1$ for every $k$. -/
 theorem thm2_counterexample_unbounded_iterates :
-    let H : ℝ × ℝ → ℝ := fun p ↦ -p.1
+    (let H : ℝ × ℝ → ℝ := fun p ↦ -p.1
     let f : ℝ → EReal := fun _ ↦ 0
     let g : ℝ → EReal := fun _ ↦ 0
     let φ : ℕ → ℝ → ℝ := fun _ u ↦ (1 / 2 : ℝ) * u ^ 2
@@ -530,7 +530,7 @@ theorem thm2_counterexample_unbounded_iterates :
       (∀ k v₁ v₂, ‖gradient (ψ k) v₁ - gradient (ψ k) v₂‖ ≤ 1 * ‖v₁ - v₂‖) ∧
       (∀ k, Metric.infDist (0 : WithLp 2 (ℝ × ℝ) →L[ℝ] ℝ)
         (VariationalAnalysis.limitingSubdiff (twoBlockCompositeObj f H g)
-          (WithLp.toLp 2 (y k, z k))) = 1) := by
+          (WithLp.toLp 2 (y k, z k))) = 1)) := by
   intro H f g φ ψ y z
   have hB : ∀ w₁ w₂ : ℝ, bregmanDivergence (fun t : ℝ ↦ (1 / 2 : ℝ) * t ^ 2) w₁ w₂ =
       (1 / 2 : ℝ) * (w₁ - w₂) ^ 2 := fun w₁ w₂ ↦ by
@@ -612,12 +612,12 @@ section Prop5Counterexample
 
 /-- Smooth coupling $H(y, z) = (1 + y^2)^{-1} + \frac{1}{2} z^2$ used in the counterexample for
 Proposition 5 without boundedness of iterates. -/
-noncomputable def prop5CounterexH (p : ℝ × ℝ) : ℝ :=
+@[expose] noncomputable def prop5CounterexH (p : ℝ × ℝ) : ℝ :=
   (1 + p.1 ^ 2)⁻¹ + (1 / 2 : ℝ) * p.2 ^ 2
 
 /-- One-dimensional Bregman proximal subproblem objective for the Proposition 5 counterexample.
 -/
-noncomputable def prop5StepObj (y_cur u : ℝ) : ℝ :=
+@[expose] noncomputable def prop5StepObj (y_cur u : ℝ) : ℝ :=
   (1 + u ^ 2)⁻¹ + (1 / 2 : ℝ) * (u - y_cur) ^ 2
 
 /-- Existence of a global minimizer for `prop5StepObj y_cur`. -/
@@ -652,7 +652,7 @@ theorem prop5StepObj_exists_min (y_cur : ℝ) :
     exact h1.trans (hcur.trans (le_trans (by norm_num) hv_gt.le))
 
 /-- Exact Bregman proximal update map for the Proposition 5 counterexample. -/
-noncomputable def prop5Next (y_cur : ℝ) : ℝ :=
+@[expose] noncomputable def prop5Next (y_cur : ℝ) : ℝ :=
   Classical.choose (prop5StepObj_exists_min y_cur)
 
 private lemma prop5Next_isMinOn (y_cur : ℝ) :
@@ -713,7 +713,7 @@ private lemma prop5Next_spec_of_one_le {y_cur : ℝ} (hy : 1 ≤ y_cur) :
   exact ⟨hu_gt, heq⟩
 
 /-- Sequence of `y`-iterates for Proposition 5 counterexample starting at `y 0 = 1`. -/
-noncomputable def prop5CounterexIterY : ℕ → ℝ
+@[expose] noncomputable def prop5CounterexIterY : ℕ → ℝ
   | 0 => 1
   | k + 1 => prop5Next (prop5CounterexIterY k)
 
@@ -887,11 +887,11 @@ private lemma prop5_isSubdiffKLFun :
 /-- Counterexample to full-sequence KL convergence without iterate boundedness: with
 $H(y, z) = (1 + y^2)^{-1} + z^2 / 2$, $f = g = 0$, and constant kernels $\phi^k(y) = y^2 / 2$,
 $\psi^k(z) = z^2 / 2$, the objective $\Phi$ is nonnegative, `C^∞`, globally Lipschitz-gradient,
-and satisfies `IsSubdiffKLFun`, the uniform kernel conditions hold with
+and satisfies `IsSubdiffKLFun`, the uniform kernel bounds hold with
 $\nu_{\min} = L_{\max} = 1$, yet the `IsBregmanAMSeq` sequence `(prop5CounterexIterY, 0)` starting
 at `(1, 0)` diverges (`¬ ∃ x_star, Tendsto ...`). -/
 theorem prop5_counterexample_unbounded_kl_nonneg :
-    let f : ℝ → EReal := fun _ ↦ 0
+    (let f : ℝ → EReal := fun _ ↦ 0
     let g : ℝ → EReal := fun _ ↦ 0
     let φ : ℕ → ℝ → ℝ := fun _ u ↦ (1 / 2 : ℝ) * u ^ 2
     let ψ : ℕ → ℝ → ℝ := fun _ v ↦ (1 / 2 : ℝ) * v ^ 2
@@ -910,7 +910,7 @@ theorem prop5_counterexample_unbounded_kl_nonneg :
       (∀ k v₁ v₂, ‖gradient (ψ k) v₁ - gradient (ψ k) v₂‖ ≤ 1 * ‖v₁ - v₂‖) ∧
       VariationalAnalysis.IsSubdiffKLFun (twoBlockCompositeObj f prop5CounterexH g) ∧
       ¬ ∃ x_star : WithLp 2 (ℝ × ℝ),
-        Tendsto (fun k ↦ WithLp.toLp 2 (y k, z k)) atTop (𝓝 x_star) := by
+        Tendsto (fun k ↦ WithLp.toLp 2 (y k, z k)) atTop (𝓝 x_star)) := by
   intro f g φ ψ y z g₁ g₂
   have hB : ∀ w₁ w₂ : ℝ, bregmanDivergence (fun t : ℝ ↦ (1 / 2 : ℝ) * t ^ 2) w₁ w₂ =
       (1 / 2 : ℝ) * (w₁ - w₂) ^ 2 := fun w₁ w₂ ↦ by

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Weng Kin Ho, Jean Goubault-Larrecq, Achim Jung, and Xiaoyong Xi, "The Ho-Zhao problem",
-arXiv:1607.03286v2, https://arxiv.org/abs/1607.03286v2 (DOI: 10.23638/LMCS-14(1:7)2018).
+arXiv:1607.03286v3, https://arxiv.org/abs/1607.03286v3 (DOI: 10.23638/LMCS-14(1:7)2018).
 Original paper copyright (c) 2018 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import Mathlib.Order.Comparable
 # The Ho--Xi Poset and Level Tree
 
 Formalization of Sections 4 and 5.1--5.5 of Ho, Goubault-Larrecq, Jung, and Xi, *The Ho-Zhao
-problem* (`arXiv:1607.03286v2`, LMCS 14(1:7) 2018): the poset
+problem* (`arXiv:1607.03286v3`, LMCS 14(1:7) 2018): the poset
 $\mathcal{H} = \mathbb{N} \times \mathbb{N}^*$, its quotient realization, equivalence with
 $\mathbb{N}_+ \times \mathbb{N}_+^*$, dcpo completeness, Scott topology and principle
 $(\ddagger)$, closed irreducibility of point and level downsets, and the level tree $\mathcal{T}$

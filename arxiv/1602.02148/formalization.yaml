@@ -22,7 +22,8 @@ sources:
     year: 2016
     url: "https://arxiv.org/abs/1602.02148v1"
     source_category: "arxiv"
-    arxiv: "1602.02148v1"
+    arxiv: "1602.02148"
+    arxiv_version: "v1"
     language: "en"
     note: "arXiv open-access under CC0-1.0 (http://creativecommons.org/publicdomain/zero/1.0/)."
 

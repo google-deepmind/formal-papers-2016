@@ -44,7 +44,7 @@ of `arXiv:1608.05787v10` (`lmcs_final.tex`), built directly on `PaperLib`'s
   `exists_slice_fin_of_isType2Computable` (**Proposition 5.2**).
 -/
 
-@[expose] public section
+public section
 
 open Computability Weihrauch
 open scoped Topology
@@ -54,9 +54,11 @@ namespace Papers.arxiv_1608_05787
 /-! ### 1. Integer-Stream Encoding, `Computable` Helpers, and Prefix-Consistent Search -/
 
 /-- Canonical integer encoding compatible with `decodeInt` and `Primcodable ℤ`. -/
+@[expose]
 def encodeInt (z : ℤ) : ℕ := @Encodable.encode ℤ Primcodable.toEncodable z
 
 /-- Canonical integer decoding `ℕ → ℤ` matching `encodeInt` (non-reducible under `simp`). -/
+@[expose]
 def decodeInt (n : ℕ) : ℤ := Denumerable.ofNat ℤ n
 
 /-- Canonical rational encoding compatible with `Denumerable.ofNat ℚ` and `Primcodable ℚ`. -/
@@ -124,9 +126,11 @@ theorem computablePred_int_lt {α : Type*} [Primcodable α] {f g : α → ℤ}
       fun _ ↦ by dsimp only; exact Int.cast_lt.symm⟩ computablePred_rat_lt
 
 /-- Decode a Baire stream `ℕ → ℕ` as an integer stream `ℕ → ℤ` via `decodeInt`. -/
+@[expose]
 def intStream (p : ℕ → ℕ) (n : ℕ) : ℤ := decodeInt (p n)
 
 /-- Encode an integer stream `ℕ → ℤ` as a Baire stream `ℕ → ℕ` via `encodeInt`. -/
+@[expose]
 def natStreamOfInt (φ : ℕ → ℤ) (n : ℕ) : ℕ := encodeInt (φ n)
 
 @[simp]
@@ -144,6 +148,7 @@ theorem natStreamOfInt_intStream (p : ℕ → ℕ) : natStreamOfInt (intStream p
   ext n; simp
 
 /-- Top-down scan from `start` for `fuel` steps for the least `t` with `check t = some true`. -/
+@[expose]
 def firstTrueAux (check : ℕ → Option Bool) : ℕ → ℕ → Option ℕ
   | 0, _ => none
   | fuel + 1, start =>
@@ -153,6 +158,7 @@ def firstTrueAux (check : ℕ → Option Bool) : ℕ → ℕ → Option ℕ
     | some false => firstTrueAux check fuel (start + 1)
 
 /-- Prefix-consistent bounded search for the least `t < w.length` with `check w t = some true`. -/
+@[expose]
 def firstTrue (check : List ℕ → ℕ → Option Bool) (w : List ℕ) : Option ℕ :=
   firstTrueAux (check w) w.length 0
 
@@ -207,6 +213,7 @@ theorem isPrefixConsistent_firstTrue {check : List ℕ → ℕ → Option Bool}
   exact ⟨lt_of_lt_of_le ht.1 huv.length_le, hc huv ht.2.1, fun j hj ↦ hc huv (ht.2.2 j hj)⟩
 
 /-- Bottom-up equivalent of `firstTrueAux` for direct `Computable.nat_rec` computability. -/
+@[expose]
 def firstTrueUp (check : List ℕ → ℕ → Option Bool) (w : List ℕ) (n m : ℕ) : Option ℕ :=
   Nat.rec (motive := fun _ ↦ Option ℕ) none
     (fun k prev ↦
@@ -263,6 +270,7 @@ theorem computable_firstTrue {check : List ℕ → ℕ → Option Bool} (hcheck 
 /-! ### 2. Canonical Representations `δ_Z`, `δ_R`, `δ_K`, Arrays, and Products (`Section 2.1`) -/
 
 /-- Paper integer representation `δ_Z`: `k ∈ intRep p ↔ ∀ n, intStream p n = k`. -/
+@[expose]
 def intRep : Representation ℤ where
   toPFun p := ⟨∀ n, intStream p n = intStream p 0, fun _ ↦ intStream p 0⟩
   surjective k := ⟨fun _ ↦ encodeInt k, fun _ ↦ rfl, by simp⟩
@@ -309,6 +317,7 @@ private lemma realRep_unique {p : ℕ → ℕ} {x y : ℝ}
   linarith
 
 /-- Paper real representation `δ_R`: `x ∈ realRep p ↔ ∀ n, |x - φ(n)·2^{-n}| ≤ 2^{-n}`. -/
+@[expose]
 noncomputable def realRep : Representation ℝ where
   toPFun p :=
     ⟨∃ x : ℝ, ∀ n : ℕ, |x - (intStream p n : ℝ) * (2 : ℝ) ^ (-(n : ℤ))| ≤ (2 : ℝ) ^ (-(n : ℤ)),
@@ -477,6 +486,7 @@ theorem realRep_computablyEquiv_cauchyRepReal :
     linarith
 
 /-- Predicate stating that `p` is a valid `δ_K`-name of `b : Kleene` (`Section 2.1`). -/
+@[expose]
 def IsKleeneName (p : ℕ → ℕ) : Kleene → Prop
   | .tt => ∃ N : ℕ, (∀ i < N, intStream p i = 0) ∧ (∀ i ≥ N, intStream p i = 1)
   | .ff => ∃ N : ℕ, (∀ i < N, intStream p i = 0) ∧ (∀ i ≥ N, intStream p i = -1)
@@ -542,6 +552,7 @@ theorem mem_unitRep_iff {p : ℕ → ℕ} {u : PUnit} : u ∈ unitRep p ↔ ∀ 
 
 /-- Finite-product representation `δ_{X_0 × ⋯ × X_{n-1}}` via `untupleStream`, zero-padded
 outside `Fin n` so name-set compactness is preserved. -/
+@[expose]
 def finRep {n : ℕ} {X : Fin n → Type*} (δ : ∀ i : Fin n, Representation (X i)) :
     Representation (∀ i : Fin n, X i) where
   toPFun p :=
@@ -577,10 +588,12 @@ theorem mem_finRep_iff {n : ℕ} {X : Fin n → Type*} {δ : ∀ i : Fin n, Repr
       funext fun i ↦ Part.get_eq_of_mem (hmem i) _⟩
 
 /-- Representation of fixed-length real arrays `Fin n.val → ℝ`. -/
+@[expose]
 noncomputable def realArrRep (n : ℕ+) : Representation (Fin n.val → ℝ) :=
   finRep (fun _ : Fin n.val ↦ realRep)
 
 /-- Representation assigned to each `ERC` data type `τ : Ty`. -/
+@[expose]
 noncomputable def tyRep : (τ : Ty) → Representation τ.Val
   | .kleene => kleeneRep
   | .int => intRep
@@ -588,9 +601,11 @@ noncomputable def tyRep : (τ : Ty) → Representation τ.Val
   | .realArr n => realArrRep n
 
 /-- Representation assigned to each input type `τ : InputTy`. -/
+@[expose]
 noncomputable def inputTyRep (τ : InputTy) : Representation τ.Val := tyRep τ.toTy
 
 /-- Product representation assigned to a list of input types `ts : List InputTy`. -/
+@[expose]
 noncomputable def tupleRep : (ts : List InputTy) → Representation (TupleVal ts)
   | [] => unitRep
   | τ :: rest => (inputTyRep τ).prod (tupleRep rest)
@@ -598,16 +613,19 @@ noncomputable def tupleRep : (ts : List InputTy) → Representation (TupleVal ts
 /-! ### 3. Partial, Multi-Valued, and Plotkin Computability (`Section 2.1–2.3`, Fact 2.3) -/
 
 /-- A Baire operator `F` realizes a partial function `f : X → Flat Y` (`Section 2.1`). -/
+@[expose]
 def IsPartialRealizer {X Y : Type*} (δX : Representation X) (δY : Representation Y)
     (f : X → Flat Y) (F : (ℕ → ℕ) →. (ℕ → ℕ)) : Prop :=
   ∀ ⦃p : ℕ → ℕ⦄ ⦃x : X⦄ ⦃y : Y⦄, x ∈ δX p → f x = .val y → ∃ q ∈ F p, y ∈ δY q
 
 /-- Computability of a partial function `f : X → Flat Y` (`Section 2.1`). -/
+@[expose]
 def IsComputablePartial {X Y : Type*} (δX : Representation X) (δY : Representation Y)
     (f : X → Flat Y) : Prop :=
   ∃ F : (ℕ → ℕ) →. (ℕ → ℕ), IsType2Computable F ∧ IsPartialRealizer δX δY f F
 
 /-- Convert a flat-domain function `X → Flat Y` into a `PFun` `X →. Y` (`Remark 2.6(1)`). -/
+@[expose]
 def flatToPFun {X Y : Type*} (f : X → Flat Y) : X →. Y :=
   fun x ↦ match f x with | .bot => Part.none | .val y => Part.some y
 
@@ -634,18 +652,21 @@ theorem isComputablePartial_of_isComputableMap_total {X Y : Type*}
 
 /-- A Baire operator `F` realizes a partial multi-valued function `f : X → Set (Flat Y)`
 (`Section 2.2`). -/
+@[expose]
 def IsMultiRealizer {X Y : Type*} (δX : Representation X) (δY : Representation Y)
     (f : X → Set (Flat Y)) (F : (ℕ → ℕ) →. (ℕ → ℕ)) : Prop :=
   ∀ ⦃p : ℕ → ℕ⦄ ⦃x : X⦄, x ∈ δX p → Flat.bot ∉ f x →
     ∃ q ∈ F p, ∃ y : Y, Flat.val y ∈ f x ∧ y ∈ δY q
 
 /-- Computability of a partial multi-valued function `f : X → Set (Flat Y)` (`Section 2.2`). -/
+@[expose]
 def IsComputableMulti {X Y : Type*} (δX : Representation X) (δY : Representation Y)
     (f : X → Set (Flat Y)) : Prop :=
   ∃ F : (ℕ → ℕ) →. (ℕ → ℕ), IsType2Computable F ∧ IsMultiRealizer δX δY f F
 
 /-- Computability of a finite partial multi-valued function `f : X → PlotkinFlat Y`
 (`Section 2.3`). -/
+@[expose]
 def IsComputablePlotkin {X Y : Type*} (δX : Representation X) (δY : Representation Y)
     (f : X → PlotkinFlat Y) : Prop :=
   IsComputableMulti δX δY (fun x ↦ (f x).carrier)
@@ -720,6 +741,7 @@ theorem IsComputableMulti.of_refinement {X Y : Type*} {δX : Representation X}
 /-! ### 4. Compactness of Name Sets and Fact 2.4 (Finite Refinement) -/
 
 /-- A representation has compact fibers `{p | x ∈ δ p}` in Baire space `ℕ → ℕ`. -/
+@[expose]
 def HasCompactNames {X : Type*} (δ : Representation X) : Prop :=
   ∀ x : X, IsCompact {p : ℕ → ℕ | x ∈ δ p}
 

@@ -492,8 +492,8 @@ theorem mem_rankNGenericLocus_iff {k : Type*} [Field k] {q n : ℕ}
       M ∈ rankNMatrices k n ∧
         HermitianEquiv q (Matrix.of fun i j ↦ M (i, j)) (normalFormMatrix k n (n - 1)) := Iff.rfl
 
-/-- **Corollary 1.3** (`Thesis.tex:74-76, 578`): for `1 ≤ n` and `q = p ^ e` (`0 < e`) over
-an algebraically closed field `k` of characteristic `p > 0`, the locus
+/-- **Corollary 1.3** (label: `cor1`, `Thesis.tex:74-76, 578`): for `1 ≤ n` and `q = p ^ e`
+(`0 < e`) over an algebraically closed field `k` of characteristic `p > 0`, the locus
 `rankNGenericLocus k (p ^ e) n` is a nonempty, Zariski-open, Zariski-dense subset of
 `rankNMatrices k n` (in the subspace topology of `affineZariskiTopology`), and every matrix in it
 satisfies `A ~ W_{n-1}`. -/

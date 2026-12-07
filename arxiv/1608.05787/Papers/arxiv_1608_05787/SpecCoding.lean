@@ -35,7 +35,7 @@ Formalizes **Theorem 6.2(a)** (`t:Eike`, `lmcs_final.tex` lines 2466–2536):
    theory `T_0` of `S_0` is decidable (`ComputablePred`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 
@@ -44,6 +44,7 @@ namespace Papers.arxiv_1608_05787
 section KleeneCoding
 
 /-- Explicit bijection `SpecKleeneTerm → ℕ`. -/
+@[expose]
 def encodeSpecKleeneTerm : SpecKleeneTerm → ℕ
   | .ff => 0
   | .uu => 1
@@ -189,6 +190,7 @@ section MutualTermCoding
 
 mutual
 /-- Explicit bijection `SpecIntTerm → ℕ`. -/
+@[expose]
 def encodeSpecIntTerm : SpecIntTerm → ℕ
   | .zero => 0
   | .one => 1
@@ -199,6 +201,7 @@ def encodeSpecIntTerm : SpecIntTerm → ℕ
   | .floorLog2Abs r => 5 * encodeSpecRealTerm r + 6
 
 /-- Explicit bijection `SpecRealTerm → ℕ`. -/
+@[expose]
 def encodeSpecRealTerm : SpecRealTerm → ℕ
   | .zero => 0
   | .one => 1
@@ -548,6 +551,7 @@ end MutualTermCoding
 section SpecFormula0Coding
 
 /-- Explicit bijection `SpecFormula ExtSig.empty → ℕ` via modulo-11 tag coding. -/
+@[expose]
 def encodeSpecFormula0 : SpecFormula ExtSig.empty → ℕ
   | .kleeneEq t₁ t₂ => 11 * Nat.pair (Encodable.encode t₁) (Encodable.encode t₂)
   | .intEq t₁ t₂ => 11 * Nat.pair (Encodable.encode t₁) (Encodable.encode t₂) + 1

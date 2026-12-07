@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jessica Claridge, Ioannis Chatzigeorgiou,
-   "Probability of Partially Decoding Network-Coded Messages", arXiv:1607.04725 (v1),
+   "Probability of Partially Decoding Network-Coded Messages", arXiv:1607.04725 (v2),
    https://arxiv.org/abs/1607.04725, DOI: https://doi.org/10.1109/LCOMM.2017.2704110. Original
    paper copyright (c) 2016 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 # Definitions for Partial Decoding Probabilities in Random Linear Network Coding
 
 This module defines the algebraic and probabilistic objects from Sections 2–4 of
-Claridge and Chatzigeorgiou (`arXiv:1607.04725v1`):
+Claridge and Chatzigeorgiou (`arXiv:1607.04725v2`):
 - Integer-lower-index Gaussian $q$-binomial coefficients `qBinomZ`, extending `qBinom` by $0$ on
   negative lower indices so alternating sums over $j \in \{0, \dots, k - x\}$ match standard
   mathematical convention.
@@ -50,7 +50,7 @@ Claridge and Chatzigeorgiou (`arXiv:1607.04725v1`):
 
 ## Source correspondence
 
-- Claridge and Chatzigeorgiou (`arXiv:1607.04725v1`, `nonIEEE_final_version.tex`):
+- Claridge and Chatzigeorgiou (`arXiv:1607.04725v2`, `nonIEEE_final_version.tex`):
   - Section 2: `rowSpace`, `unitVec`, `recoveredIndices`, `sysCodingMatrix`,
     `sysReceivedMatrix`.
   - Section 3, Eqs. (1), (6), (7), (11), and (14): `condExactFormula`, `condAtLeastFormula`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeremy Tillay, "Spectra of Half-Infinite
-   Quantum Graph Tubes", arXiv:1601.05029 (v1), https://arxiv.org/abs/1601.05029. Original paper
+   Quantum Graph Tubes", arXiv:1601.05029 (v2), https://arxiv.org/abs/1601.05029. Original paper
    copyright (c) 2016 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Dispersion Polynomial Multiplicity and Branch Bounds
 
 This module formalizes the polynomial and Laurent polynomial forms of the Floquet dispersion
-equation (`arXiv:1601.05029v1`), the counterexample and disproof of the unguarded
+equation (`arXiv:1601.05029v2`), the counterexample and disproof of the unguarded
 simple-root claim at `α = β = 1, η = -1`, sharp simple-root repairs for `0 < α < β` and
 `α = β = 1, η ≠ -1`, splitting and `2 * β` root counting, and `2 * β` branch bounds, under
 standard Lean axioms.
@@ -139,9 +139,10 @@ end PolynomialAndLaurent
 
 section UnguardedClaimCounterexample
 
-/-- Explicit counterexample at `α = 1, β = 1, δ = 2, ℓ = 1, μ = π / 2, z = 2`: all stated
-hypotheses (including `sin μ ≠ 0`) hold, yet `dispersionPoly` is identically zero and
-`rootMultiplicity z = 0 ≠ 1`. -/
+/-- Explicit counterexample to Lemma 1's unguarded simple-root assertion
+(`thesis.tex:370-395`, Equations (1.14) and (1.18)) at `α = 1, β = 1, δ = 2, ℓ = 1, μ = π / 2`,
+`z = 2`: all stated hypotheses (including `sin μ ≠ 0`) hold, yet `dispersionPoly` is identically
+zero and `rootMultiplicity z = 0 ≠ 1`. -/
 theorem literal_zequation_simple_root_counterexample :
     let α : ℕ := 1
     let β : ℕ := 1
@@ -183,8 +184,9 @@ theorem literal_zequation_simple_root_counterexample :
   · rw [hpoly, Polynomial.rootMultiplicity_zero]; decide
   · rw [hη]; norm_num
 
-/-- Direct negation of the unguarded simple-root assertion when `α = β` and `η = -1` are not
-excluded, even with `Complex.sin μ ≠ 0`. -/
+/-- Direct negation of Lemma 1's unguarded simple-root assertion
+(`thesis.tex:370-395`, Equation (1.14)) when `α = β` and `η = -1` are not excluded, even with
+`Complex.sin μ ≠ 0`. -/
 theorem not_literal_zequation_simple_root :
     ¬ (∀ α β δ ℓ : ℕ, 0 < α → 0 < β → Nat.Coprime α β → 0 < δ → ℓ < δ →
       ∀ μ z : ℂ, Complex.sin μ ≠ 0 → z ≠ 0 → ‖z‖ ≠ 1 →
@@ -325,7 +327,8 @@ private lemma ellipse_nonintersect {A₁ B₁ A₂ B₂ c₁ s₁ c₂ s₂ : �
       mul_lt_mul_of_pos_left (mul_lt_mul_of_pos_right hAsq hc0') (sq_pos_of_pos hB₁)
     linarith
 
-/-- Non-intersection of the two derivative ellipses when `0 < α < β`, `‖η‖ = 1`, `z ≠ 0`, and
+/-- Lemma 1 (`thesis.tex:370-427`, Equations (1.14) and (1.18)):
+non-intersection of the two derivative ellipses when `0 < α < β`, `‖η‖ = 1`, `z ≠ 0`, and
 `‖z‖ ≠ 1`. -/
 theorem zequation3_deriv_ne_zero_of_lt {α β : ℕ} (hα : 0 < α) (hαβ : α < β) {η z : ℂ}
     (hη : ‖η‖ = 1) (hz0 : z ≠ 0) (hz1 : ‖z‖ ≠ 1) :
@@ -453,7 +456,8 @@ private lemma dispersionPoly_rootMultiplicity_eq_one_of_deriv {α β : ℕ} (hα
     exact hzd hd'
   exact ⟨hzr, hzd, le_antisymm (Nat.not_lt.mp hnotlt) hpos⟩
 
-/-- Sharp simple-root repair for `0 < α < β`, `‖η‖ = 1`, `z ≠ 0`, and `‖z‖ ≠ 1`. -/
+/-- Lemma 1 (`thesis.tex:370-427`, Equation (1.14)):
+sharp simple-root repair for `0 < α < β`, `‖η‖ = 1`, `z ≠ 0`, and `‖z‖ ≠ 1`. -/
 theorem dispersionPoly_rootMultiplicity_eq_one_of_lt {α β : ℕ} (hα : 0 < α) (hαβ : α < β)
     {η μ z : ℂ} (hη : ‖η‖ = 1) (hz0 : z ≠ 0) (hz1 : ‖z‖ ≠ 1)
     (hroot : z ^ β + (z⁻¹) ^ β + η * z ^ α + η⁻¹ * (z⁻¹) ^ α = 4 * Complex.cos μ) :
@@ -485,7 +489,8 @@ theorem dispersionPoly_natDegree_of_one_one {η : ℂ} (hη : η ≠ -1) (μ : �
   · intro k hk
     exact coeff_dispersionPoly_eq_zero_of_gt hk hk η μ
 
-/-- Sharp simple-root repair for `α = β = 1` when `η ≠ -1`, `‖η‖ = 1`, `z ≠ 0`, and `‖z‖ ≠ 1`. -/
+/-- Lemma 1 (`thesis.tex:370-427`, Equation (1.14)):
+sharp simple-root repair for `α = β = 1` when `η ≠ -1`, `‖η‖ = 1`, `z ≠ 0`, and `‖z‖ ≠ 1`. -/
 theorem dispersionPoly_rootMultiplicity_eq_one_of_one_one {η μ z : ℂ} (hη : ‖η‖ = 1)
     (hη_ne : η ≠ -1) (hz0 : z ≠ 0) (hz1 : ‖z‖ ≠ 1)
     (hroot : z ^ 1 + (z⁻¹) ^ 1 + η * z ^ 1 + η⁻¹ * (z⁻¹) ^ 1 = 4 * Complex.cos μ) :
@@ -528,6 +533,7 @@ private lemma dispersionBranch_subset_image_isRoot {α β δ : ℕ} (hαβ : α 
         {z : ℂ | (dispersionPoly α β (etaParam β δ ℓ) μ).IsRoot z} := by
   rintro ⟨z₁, z₂⟩ hp
   rw [mem_dispersionBranch] at hp
+  simp only [dispCond3_iff] at hp
   rcases hp with ⟨z, hz0, hdisp, rfl, rfl⟩
   exact ⟨z, (dispersionPoly_isRoot_iff hαβ hz0).mpr hdisp, rfl⟩
 

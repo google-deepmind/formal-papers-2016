@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Weng Kin Ho, Jean Goubault-Larrecq, Achim Jung, and Xiaoyong Xi, "The Ho-Zhao problem",
-arXiv:1607.03286v2, https://arxiv.org/abs/1607.03286v2 (DOI: 10.23638/LMCS-14(1:7)2018).
+arXiv:1607.03286v3, https://arxiv.org/abs/1607.03286v3 (DOI: 10.23638/LMCS-14(1:7)2018).
 Original paper copyright (c) 2018 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,7 +17,7 @@ public import Papers.arxiv_1607_03286.OrderSobrification
 # Order Sobrifications of $\mathcal{S}$ and $\mathcal{H}$, and the Ho--Zhao Problem
 
 Formalization of the end of Section 3, Section 4, and Section 5.7 of Ho, Goubault-Larrecq, Jung,
-and Xi, *The Ho-Zhao problem* (`arXiv:1607.03286v2`, LMCS 14(1:7) 2018):
+and Xi, *The Ho-Zhao problem* (`arXiv:1607.03286v3`, LMCS 14(1:7) 2018):
 
 1. **Order sobrification $\widehat{\mathcal{S}}$ of Johnstone's dcpo and non-idempotence**:
    the isomorphism $\widehat{\mathcal{S}} \cong \mathcal{S}^\top$, compactness of the top element

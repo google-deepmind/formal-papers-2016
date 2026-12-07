@@ -28,17 +28,18 @@ three quantitative and safety critical-configuration specifications of Section 4
 
 * `Papers.arxiv_1606_07886.DroneSig`, `Papers.arxiv_1606_07886.DroneParams`: genuine
   many-sorted first-order signature and configuration parameters for the Section 3 drone system.
-* `Papers.arxiv_1606_07886.droneMonitoringPTS`: Figure 1 move, charge, click, wind, and
-  Example 3 base-station landing/takeoff rules as a `TimedMSR`.
-* `Papers.arxiv_1606_07886.example1_zeroEnergyCrit`,
-  `Papers.arxiv_1606_07886.example2_stalePictureCrit`,
-  `Papers.arxiv_1606_07886.example3_stationTimeoutCrit`: Section 4 Examples 1–3 critical specs.
+* `Papers.arxiv_1606_07886.DroneParams.droneMonitoringPTS`: Figure 1 move, charge, click, wind,
+  and Example 3 base-station landing/takeoff rules as a `TimedMSR`.
+* `Papers.arxiv_1606_07886.DroneParams.example1ZeroEnergyCrit`,
+  `Papers.arxiv_1606_07886.DroneParams.example2StalePictureCrit`,
+  `Papers.arxiv_1606_07886.DroneParams.example3StationTimeoutCrit`: Section 4 Examples 1–3 critical
+  specs.
 
 ## Main results
 
-* `Papers.arxiv_1606_07886.droneMonitoringPTS_isBalanced`,
-  `Papers.arxiv_1606_07886.droneMonitoringPTS_isProgressive`,
-  `Papers.arxiv_1606_07886.droneMonitoringPTS_offsetsBounded`: Figure 1 + Example 3 is a
+* `Papers.arxiv_1606_07886.DroneParams.droneMonitoringPTS_isBalanced`,
+  `Papers.arxiv_1606_07886.DroneParams.droneMonitoringPTS_isProgressive`,
+  `Papers.arxiv_1606_07886.DroneParams.droneMonitoringPTS_offsetsBounded`: Figure 1 + Example 3 is a
   progressive timed MSR with bounded time offsets.
 * `Papers.arxiv_1606_07886.witness_dronePTS_realizable_survivable`: unconditional non-degenerate
   intended-domain witness of a progressive drone PTS that is both realizable and survivable under
@@ -501,7 +502,8 @@ consisting of all enabled move (north/south/west/east), recharge, click, wind, a
     { r | P.withStation = true ∧ ∃ (id : Fin P.nD) (e : Fin (P.eMax + 1)),
         r = P.mkLandRule id e ∨ r = P.mkTakeoffRule id e }
 
-/-- Every rule of `droneMonitoringPTS` is balanced (Section 3, Figure 1). -/
+/-- Every rule of `droneMonitoringPTS` preserves fact count (`TimedMSR.IsBalanced`, Figure 1,
+Section 3, `main.tex:380-417`). -/
 theorem droneMonitoringPTS_isBalanced (P : DroneParams) :
     P.droneMonitoringPTS.IsBalanced := by
   intro r hr
@@ -649,7 +651,7 @@ theorem droneMonitoringPTS_offsetsBounded (P : DroneParams) :
 
 /-- **Example 1 (`main.tex:480-487`)**: safety specification forbidding any drone from reaching
 zero battery energy (`⟨{Dr(Id, X, Y, 0)@T}, ∅⟩`). -/
-@[expose] def example1_zeroEnergyCrit (P : DroneParams) : CriticalSpec P.sig where
+@[expose] def example1ZeroEnergyCrit (P : DroneParams) : CriticalSpec P.sig where
   patterns :=
     { cp | ∃ (id : Fin P.nD) (x : Fin (P.xMax + 1)) (y : Fin (P.yMax + 1)),
         cp = { varSort := fun _ => .droneId
@@ -663,7 +665,7 @@ zero battery energy (`⟨{Dr(Id, X, Y, 0)@T}, ∅⟩`). -/
 /-- **Example 2 (`main.tex:489-497`)**: quantitative freshness specification forbidding any point
 of interest from having its last picture older than `P.freshBound` time units
 (`⟨{Pt(p_i, x_i, y_i)@T_1, Time@T}, {T > T_1 + M}⟩`). -/
-@[expose] def example2_stalePictureCrit (P : DroneParams) : CriticalSpec P.sig where
+@[expose] def example2StalePictureCrit (P : DroneParams) : CriticalSpec P.sig where
   patterns :=
     { cp | ∃ i : Fin P.nP,
         cp = { varSort := fun _ => .droneId
@@ -681,7 +683,7 @@ of interest from having its last picture older than `P.freshBound` time units
 /-- **Example 3 (`main.tex:499-511`)**: quantitative occupancy specification forbidding any drone
 from occupying the base station for more than `M₁` time units
 (`⟨{St(Id)@T_1, Time@T}, {T > T_1 + M₁}⟩`). -/
-@[expose] def example3_stationTimeoutCrit (P : DroneParams) (M₁ : ℕ) : CriticalSpec P.sig where
+@[expose] def example3StationTimeoutCrit (P : DroneParams) (M₁ : ℕ) : CriticalSpec P.sig where
   patterns :=
     { cp | ∃ id : Fin P.nD,
         cp = { varSort := fun _ => .droneId
@@ -746,7 +748,7 @@ every `n : ℕ`) under the combined Example 1 (no zero-energy) and Example 2 (pi
 theorem witness_dronePTS_realizable_survivable :
     let P := demoDroneParams
     let CS : CriticalSpec P.sig :=
-      ⟨(P.example1_zeroEnergyCrit).patterns ∪ (P.example2_stalePictureCrit).patterns⟩
+      ⟨(P.example1ZeroEnergyCrit).patterns ∪ (P.example2StalePictureCrit).patterns⟩
     let S₀ := demoDroneCfg 0 0 0 ⟨2, by omega⟩
     P.droneMonitoringPTS.IsProgressive ∧
       Realizable P.droneMonitoringPTS CS S₀ ∧
@@ -754,7 +756,7 @@ theorem witness_dronePTS_realizable_survivable :
   dsimp only
   let P := demoDroneParams
   let CS : CriticalSpec P.sig :=
-    ⟨(P.example1_zeroEnergyCrit).patterns ∪ (P.example2_stalePictureCrit).patterns⟩
+    ⟨(P.example1ZeroEnergyCrit).patterns ∪ (P.example2StalePictureCrit).patterns⟩
   let S₀ := demoDroneCfg 0 0 0 ⟨2, by omega⟩
   have hprog : P.droneMonitoringPTS.IsProgressive := P.droneMonitoringPTS_isProgressive
   let zD : Fin P.nD := ⟨0, by simp [P, demoDroneParams]⟩

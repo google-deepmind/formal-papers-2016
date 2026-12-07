@@ -1,7 +1,9 @@
-# Transforming a matrix into a standard form (`arXiv:1610.07389v1`)
+# Transforming a matrix into a standard form (`arXiv:1610.07389v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Akihiro Munemasa and Pritta Etriana Putri, *"Transforming a matrix into a
-standard form"* (`arXiv:1610.07389v1`), proving every definition, algorithm, counterexample, lemma,
+standard form"* (`arXiv:1610.07389v2`), proving every definition, algorithm, counterexample, lemma,
 theorem, and corollary in `main.tex` under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
@@ -9,7 +11,7 @@ theorem, and corollary in `main.tex` under standard Lean axioms
 
 This section records minor boundary discrepancies observed in `main.tex`
 (Akihiro Munemasa and Pritta Etriana Putri, *"Transforming a matrix into a standard form"*,
-`arXiv:1610.07389v1`) together with formally verified counterexamples under standard Lean axioms
+`arXiv:1610.07389v2`) together with formally verified counterexamples under standard Lean axioms
 and the sharp amended statements proved in `Papers.arxiv_1610_07389`.
 
 ### 1. Strict `<` vs. weak `≤` in lexicographical row order (`main.tex`, Section 1, line 102)
@@ -67,7 +69,7 @@ and the sharp amended statements proved in `Papers.arxiv_1610_07389`.
 - **Title**: *Transforming a matrix into a standard form*
 - **Author(s)**: Akihiro Munemasa, Pritta Etriana Putri
 - **Copyright**: Copyright © 2016 Akihiro Munemasa, Pritta Etriana Putri (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1610.07389 (`arXiv:1610.07389v1`); arXiv math.CO (2016)
+- **Source**: https://arxiv.org/abs/1610.07389 (`arXiv:1610.07389v2`); arXiv math.CO (2016)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -99,7 +101,7 @@ All declarations live inside `namespace Papers.arxiv_1610_07389` across the foll
 
 ## Claim-to-Formalization Correspondence
 
-| Source (`main.tex`, `arXiv:1610.07389v1`) | Lean Declaration (`Papers.arxiv_1610_07389.*`) |
+| Source (`main.tex`, `arXiv:1610.07389v2`) | Lean Declaration (`Papers.arxiv_1610_07389.*`) |
 | --- | --- |
 | Sec. 1, lines 84–89: $T_0$, unit weighing / unit Hadamard / classical weighing matrices | `unitSubgroupWithZero`, `TZero`, `tZeroMatrices`, `unitCircleSubgroup`, `IsUnitWeighingMatrix`, `IsUnitHadamardMatrix`, `isUnitHadamardMatrix_iff_isHadamard`, `IsClassicalWeighingMatrix` |
 | Sec. 1, lines 93–102: total order $\prec$ on $T_0$ and row lexicographical order | `IsTZeroLinearOrder`, `defaultTZeroLinearOrder`, `RowLexLT`, `RowLexLE`, `HasRowsLexOrdered`, `HasRowsStrictLexOrdered` |

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John T. Griesmer, "Bohr neighborhoods in
-   three-fold difference sets", arXiv:1608.02111 (v1), https://arxiv.org/abs/1608.02111. Original
+   three-fold difference sets", arXiv:1608.02111 (v2), https://arxiv.org/abs/1608.02111. Original
    paper copyright (c) 2016 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.Analysis.InnerProductSpace.Projection.Completeness
 # Kronecker Reduction of Three-Fold Difference Sets
 
 Completion of Section 5.4 and Proposition 4.1 of Griesmer's *Bohr neighborhoods in three-fold
-difference sets* (`arXiv:1608.02111v1`):
+difference sets* (`arXiv:1608.02111v2`):
 - universal empirical weak* limit lemma (Lemma 5.5) for Borel measures on compact abelian groups;
 - weak $L^2(\mu)$ limit identification (Lemma 5.4) via van der Corput orthogonal vanishing,
   Hilbert-space orthogonal projection onto the Kronecker factor, and Fubini's theorem;
@@ -49,7 +49,7 @@ difference sets* (`arXiv:1608.02111v1`):
 
 ## Source correspondence
 
-Corresponds to `ThreefoldDifferences.tex` (`arXiv:1608.02111v1`):
+Corresponds to `ThreefoldDifferences.tex` (`arXiv:1608.02111v2`):
 - Lemma 5.5: `folnerEmpiricalMeasure`, `integral_folnerEmpiricalMeasure`,
   `lemWeakStar_of_regular`, `lemWeakStar`, `lemWeakStar_of_subseq`.
 - Lemma 5.4: `folnerIndicatorAvgLp`, `folnerKroneckerAvgLp`,

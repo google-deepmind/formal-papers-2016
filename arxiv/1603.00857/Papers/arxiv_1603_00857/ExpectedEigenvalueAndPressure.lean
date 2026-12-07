@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Chiarini, L. Cioletti, "Bounds on the
    Quenched Pressure and Main Eigenvalue of the Ruelle Operator for Brownian Type Potentials",
-   arXiv:1603.00857 (v1), https://arxiv.org/abs/1603.00857v1. Original paper copyright (c) 2016 the
+   arXiv:1603.00857 (v3), https://arxiv.org/abs/1603.00857v3. Original paper copyright (c) 2016 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.FoldedNormal.Moments
 # Expected Main Eigenvalue Bounds and Quenched Topological Pressure
 
 This module formalizes Section 5, Section 6, and the Section 7 $m$-ary bounds (`ll. 1032–1042`) of
-Chiarini–Cioletti (`arXiv:1603.00857v1`), together with a domain-authentic joint non-vacuity
+Chiarini–Cioletti (`arXiv:1603.00857v3`), together with a domain-authentic joint non-vacuity
 witness on standard Brownian motion `(gluedWienerProcess, stdWienerInfinitePi)`:
 - Theorem 2 (ll. 835–936) and its $m$-ary generalization
   (`ll. 1032–1040`): finite first moment `Integrable (brownianSpectralRadius m hm B) P` and the
@@ -60,7 +60,7 @@ witness on standard Brownian motion `(gluedWienerProcess, stdWienerInfinitePi)`:
 
 ## Source correspondence
 
-- `ruellebrownian.tex` (`arXiv:1603.00857v1`), Introduction (`ll. 254–269`), Section 5
+- `ruellebrownian.tex` (`arXiv:1603.00857v3`), Introduction (`ll. 254–269`), Section 5
   (`ll. 808–936`), Section 6 (`ll. 938–997`), and Section 7 (`ll. 1032–1042`).
 -/
 

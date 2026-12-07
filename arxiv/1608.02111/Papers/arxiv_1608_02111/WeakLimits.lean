@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John T. Griesmer, "Bohr neighborhoods in
-   three-fold difference sets", arXiv:1608.02111 (v1), https://arxiv.org/abs/1608.02111. Original
+   three-fold difference sets", arXiv:1608.02111 (v2), https://arxiv.org/abs/1608.02111. Original
    paper copyright (c) 2016 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.MeasureTheory.Integral.RieszMarkovKakutani.Compact
 # Weak* Density Limits and Følner van der Corput Vanishing
 
 Analytic ergodic-theoretic engines for Section 5.4 of Griesmer's *Bohr neighborhoods in
-three-fold difference sets* (`arXiv:1608.02111v1`, Lemmas 5.4 and 5.5),
+three-fold difference sets* (`arXiv:1608.02111v2`, Lemmas 5.4 and 5.5),
 formalized in Lean with standard axioms:
 - **Følner equidistribution on compact abelian groups**: unique ergodicity of dense-image group
   homomorphisms $\rho : \Gamma \to Z$ along Følner sequences via Pontryagin characters and
@@ -65,7 +65,7 @@ formalized in Lean with standard axioms:
 
 ## Source correspondence
 
-Corresponds to `ThreefoldDifferences.tex` (`arXiv:1608.02111v1`):
+Corresponds to `ThreefoldDifferences.tex` (`arXiv:1608.02111v2`):
 - Lemma 5.5: `folnerSetFunctional`, `exists_weakStar_density_of_hasFolnerDensity`,
   `exists_subseq_tendsto_integral_density`.
 - Lemma 5.4: `tendsto_folnerAvg_unitary`, `tendsto_folnerAvg_norm_sq_inner_zero`,

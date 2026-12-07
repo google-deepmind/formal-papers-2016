@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Akihiro Munemasa and Pritta Etriana Putri, "Transforming a matrix into a standard form",
-arXiv:1610.07389 (v1), https://arxiv.org/abs/1610.07389. Original paper copyright (c) 2016
+arXiv:1610.07389 (v2), https://arxiv.org/abs/1610.07389. Original paper copyright (c) 2016
 Akihiro Munemasa and Pritta Etriana Putri, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5; see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 Reusable block-matrix operations (`vcat`, `blockDiag`, `blockPerm`), index-set partitioning,
 lexicographical row sorting, support-size invariance under monomial actions, and preservation of
 standard-form conditions `(S1)`–`(S4)` and `(S3)'` under block concatenation, supporting Lemmas
-2.1 and 2.2 of `arXiv:1610.07389v1`.
+2.1 and 2.2 of `arXiv:1610.07389v2`.
 
 ## Main declarations
 

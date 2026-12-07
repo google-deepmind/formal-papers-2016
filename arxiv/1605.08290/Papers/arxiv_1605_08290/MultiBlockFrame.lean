@@ -11,7 +11,9 @@ module
    original authors is implied. See README.md. -/
 
 public import Papers.arxiv_1605_08290.BregmanFrame
-public import Papers.arxiv_1605_08290.PreliminaryTools
+
+import PaperLib.Optimization.FirstOrder.BregmanProximal
+import Papers.arxiv_1605_08290.PreliminaryTools
 
 /-!
 # Multi-Block Bregman Alternating Minimization Frame (Section 4)
@@ -62,7 +64,7 @@ $B_{\phi_i^k}(x, x_i^k)$; the formalization implements the intended block argume
 $B_{\phi_i^k}(u, x_i^k)$. See `README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1605_08290
 
@@ -125,9 +127,10 @@ private lemma sum_ereal_erase {n : ℕ} {E : Fin n → Type*} (f : ∀ i, E i �
 
 variable {n : ℕ} {E : Fin n → Type*}
 
-/-- Multi-block composite objective
+/-- Eq. (32) (`Bregman_frames_for_alternating_minimization_algorithm.tex:329-331`):
+Multi-block composite objective
 $\Phi(x_1, \dots, x_n) = H(x_1, \dots, x_n) + \sum_{i=1}^n f_i(x_i)$ on `PiLp 2 E`. -/
-noncomputable def multiBlockCompositeObj (f : ∀ i, E i → EReal) (H : (∀ i, E i) → ℝ)
+@[expose] noncomputable def multiBlockCompositeObj (f : ∀ i, E i → EReal) (H : (∀ i, E i) → ℝ)
     (x : PiLp 2 E) : EReal :=
   (H x.ofLp : EReal) + ∑ i : Fin n, f i (x i)
 
@@ -176,45 +179,55 @@ theorem multiBlockCompositeObj_toReal {f : ∀ i, E i → EReal} {H : (∀ i, E 
   rw [multiBlockCompositeObj_def, ← EReal.coe_toReal hsum_top hsum_bot, hsr,
     ← EReal.coe_add, EReal.toReal_coe]
 
-/-- Lower semicontinuity of `multiBlockCompositeObj f H` when each block functional `f i` is
-proper (never `⊥`) and lower semicontinuous and `H` is continuous. -/
-theorem lowerSemicontinuous_multiBlockCompositeObj [∀ i, TopologicalSpace (E i)]
+/-- Pointwise lower semicontinuity of `multiBlockCompositeObj f H` at `x` when each block
+functional `f i` is proper (never `⊥`) and lower semicontinuous and `H` is continuous at
+`x.ofLp`. -/
+theorem lowerSemicontinuousAt_multiBlockCompositeObj [∀ i, TopologicalSpace (E i)]
     {f : ∀ i, E i → EReal} {H : (∀ i, E i) → ℝ} (hf_bot : ∀ i a, f i a ≠ ⊥)
-    (hf_lsc : ∀ i, LowerSemicontinuous (f i)) (hH_cont : Continuous H) :
-    LowerSemicontinuous (multiBlockCompositeObj f H) := by
-  have hH_lsc : LowerSemicontinuous (fun x : PiLp 2 E ↦ (H x.ofLp : EReal)) :=
-    (continuous_coe_real_ereal.comp (hH_cont.comp (PiLp.continuous_ofLp 2 E))).lowerSemicontinuous
+    (hf_lsc : ∀ i, LowerSemicontinuous (f i)) {x : PiLp 2 E} (hH_cont : ContinuousAt H x.ofLp) :
+    LowerSemicontinuousAt (multiBlockCompositeObj f H) x := by
+  have hH_at : LowerSemicontinuousAt (fun q : PiLp 2 E ↦ (H q.ofLp : EReal)) x :=
+    (continuous_coe_real_ereal.continuousAt.comp
+      (hH_cont.comp (PiLp.continuous_ofLp 2 E).continuousAt)).lowerSemicontinuousAt
   have hsum_aux : ∀ s : Finset (Fin n),
-      LowerSemicontinuous (fun x : PiLp 2 E ↦ ∑ i ∈ s, f i (x i)) ∧
-        ∀ x : PiLp 2 E, (∑ i ∈ s, f i (x i)) ≠ ⊥ := by
+      LowerSemicontinuous (fun q : PiLp 2 E ↦ ∑ i ∈ s, f i (q i)) ∧
+        ∀ q : PiLp 2 E, (∑ i ∈ s, f i (q i)) ≠ ⊥ := by
     intro s
     classical
     induction s using Finset.induction_on with
     | empty =>
       exact ⟨by simpa using continuous_const.lowerSemicontinuous, fun _ ↦ by simp⟩
     | insert a s ha ih =>
-      have ha_lsc : LowerSemicontinuous (fun x : PiLp 2 E ↦ f a (x a)) :=
+      have ha_lsc : LowerSemicontinuous (fun q : PiLp 2 E ↦ f a (q a)) :=
         (hf_lsc a).comp ((continuous_apply a).comp (PiLp.continuous_ofLp 2 E))
-      refine ⟨?_, fun x ↦ ?_⟩
-      · have heq : (fun x : PiLp 2 E ↦ ∑ i ∈ insert a s, f i (x i)) =
-            fun x : PiLp 2 E ↦ f a (x a) + ∑ i ∈ s, f i (x i) := by
-          ext x; exact Finset.sum_insert ha
+      refine ⟨?_, fun q ↦ ?_⟩
+      · have heq : (fun q : PiLp 2 E ↦ ∑ i ∈ insert a s, f i (q i)) =
+            fun q : PiLp 2 E ↦ f a (q a) + ∑ i ∈ s, f i (q i) := by
+          ext q; exact Finset.sum_insert ha
         rw [heq]
-        exact ha_lsc.add' ih.1 fun x ↦
-          EReal.continuousAt_add (.inr (ih.2 x)) (.inl (hf_bot a (x a)))
+        exact ha_lsc.add' ih.1 fun q ↦
+          EReal.continuousAt_add (.inr (ih.2 q)) (.inl (hf_bot a (q a)))
       · rw [Finset.sum_insert ha]
-        exact EReal.add_ne_bot_iff.2 ⟨hf_bot a (x a), ih.2 x⟩
+        exact EReal.add_ne_bot_iff.2 ⟨hf_bot a (q a), ih.2 q⟩
   have hsum := hsum_aux Finset.univ
   have heq : multiBlockCompositeObj f H =
-      fun x : PiLp 2 E ↦ (H x.ofLp : EReal) + ∑ i : Fin n, f i (x i) :=
+      fun q : PiLp 2 E ↦ (H q.ofLp : EReal) + ∑ i : Fin n, f i (q i) :=
     funext (multiBlockCompositeObj_def f H)
   rw [heq]
-  exact hH_lsc.add' hsum.1 fun x ↦
-    EReal.continuousAt_add (.inr (hsum.2 x)) (.inl (EReal.coe_ne_bot _))
+  exact hH_at.add' (hsum.1.lowerSemicontinuousAt x)
+    (EReal.continuousAt_add (.inr (hsum.2 x)) (.inl (EReal.coe_ne_bot _)))
+
+/-- Lower semicontinuity of `multiBlockCompositeObj f H` when each block functional `f i` is
+proper (never `⊥`) and lower semicontinuous and `H` is continuous. -/
+theorem lowerSemicontinuous_multiBlockCompositeObj [∀ i, TopologicalSpace (E i)]
+    {f : ∀ i, E i → EReal} {H : (∀ i, E i) → ℝ} (hf_bot : ∀ i a, f i a ≠ ⊥)
+    (hf_lsc : ∀ i, LowerSemicontinuous (f i)) (hH_cont : Continuous H) :
+    LowerSemicontinuous (multiBlockCompositeObj f H) :=
+  fun _ ↦ lowerSemicontinuousAt_multiBlockCompositeObj hf_bot hf_lsc hH_cont.continuousAt
 
 /-- Gauss–Seidel intermediate sweep vector after updating blocks `0, ..., m - 1` from `x_cur` to
 `x_next`. -/
-def afterBlock (x_next x_cur : ∀ i, E i) (m : ℕ) (j : Fin n) : E j :=
+@[expose] def afterBlock (x_next x_cur : ∀ i, E i) (m : ℕ) (j : Fin n) : E j :=
   if (j : ℕ) < m then x_next j else x_cur j
 
 /-- Definitional unfolding of `afterBlock`. -/
@@ -267,7 +280,7 @@ theorem afterBlock_update_next (x_next x_cur : ∀ i, E i) (i : Fin n) :
       simp [Function.update_of_ne hj, afterBlock, hlt, not_lt.2 hge]
 
 /-- Pairing constructor identifying `(E 0) × (E 1)` with `∀ i : Fin 2, E i`. -/
-def twoBlockPair {E : Fin 2 → Type*} (u : E 0) (v : E 1) : ∀ i : Fin 2, E i
+@[expose] def twoBlockPair {E : Fin 2 → Type*} (u : E 0) (v : E 1) : ∀ i : Fin 2, E i
   | ⟨0, _⟩ => u
   | ⟨1, _⟩ => v
 
@@ -304,11 +317,12 @@ section MultiBlockScheme
 variable {n : ℕ} {E : Fin n → Type*}
   [∀ i, NormedAddCommGroup (E i)] [∀ i, InnerProductSpace ℝ (E i)]
 
-/-- Multi-block Gauss–Seidel Bregman alternating minimization sequence: each block `i : Fin n`
-is updated by minimizing
+/-- Eq. (33) (`Bregman_frames_for_alternating_minimization_algorithm.tex:333-335`):
+Multi-block Gauss–Seidel Bregman alternating minimization sequence: each block `i : Fin n` is
+updated by minimizing
 $H(x_1^{k+1}, \dots, x_{i-1}^{k+1}, u, x_{i+1}^k, \dots, x_n^k) + f_i(u) + B_{\phi_i^k}(u, x_i^k)$.
 -/
-def IsMultiBlockBregmanAMSeq (H : (∀ i, E i) → ℝ) (f : ∀ i, E i → EReal)
+@[expose] def IsMultiBlockBregmanAMSeq (H : (∀ i, E i) → ℝ) (f : ∀ i, E i → EReal)
     (φ : ∀ i, ℕ → E i → ℝ) (x : ℕ → ∀ i, E i) : Prop :=
   ∀ (k : ℕ) (i : Fin n),
     IsMinOn
@@ -363,10 +377,11 @@ theorem isBregmanAMSeq_iff_isMultiBlockBregmanAMSeq_fin2 {E : Fin 2 → Type*}
     simp only [hupd]
 
 private lemma multiBlock_step_decrease {H : (∀ i, E i) → ℝ} {f : ∀ i, E i → EReal}
-    {φ : ∀ i, ℕ → E i → ℝ} {x : ℕ → ∀ i, E i}
+    {s : ∀ i, Set (E i)} {φ : ∀ i, ℕ → E i → ℝ} {x : ℕ → ∀ i, E i}
     (hseq : IsMultiBlockBregmanAMSeq H f φ x)
     {k : ℕ} {i : Fin n} {ν : ℝ}
-    (hφ_sc : StrongConvexOn Set.univ ν (φ i k))
+    (hx_cur : x k i ∈ s i) (hx_next : x (k + 1) i ∈ s i)
+    (hφ_sc : StrongConvexOn (s i) ν (φ i k))
     (hφ_diff : DifferentiableAt ℝ (φ i k) (x k i)) :
     multiBlockCompositeObj f H (WithLp.toLp 2 (afterBlock (x (k + 1)) (x k) (i.val + 1))) +
         ((ν / 2 * ‖x (k + 1) i - x k i‖ ^ 2 : ℝ) : EReal) ≤
@@ -378,8 +393,7 @@ private lemma multiBlock_step_decrease {H : (∀ i, E i) → ℝ} {f : ∀ i, E 
       f i (x k i) + (bregmanDivergence (φ i k) (x k i) (x k i) : EReal) at hmin
   rw [afterBlock_update_next, afterBlock_update_cur, bregmanDivergence_self, EReal.coe_zero,
     add_zero] at hmin
-  have hB := bregmanDivergence_ge_half_mul_norm_sq hφ_sc (Set.mem_univ (x (k + 1) i))
-    (Set.mem_univ (x k i)) hφ_diff
+  have hB := bregmanDivergence_ge_half_mul_norm_sq hφ_sc hx_next hx_cur hφ_diff
   have hstep : (H (afterBlock (x (k + 1)) (x k) (i.val + 1)) : EReal) + f i (x (k + 1) i) +
       ((ν / 2 * ‖x (k + 1) i - x k i‖ ^ 2 : ℝ) : EReal) ≤
       (H (afterBlock (x (k + 1)) (x k) i.val) : EReal) + f i (x k i) :=
@@ -402,11 +416,13 @@ private lemma multiBlock_step_decrease {H : (∀ i, E i) → ℝ} {f : ∀ i, E 
   rwa [hlhs, hrhs] at hadd
 
 /-- Multi-block monotone descent: every Gauss–Seidel block update with convex differentiable
-kernels decreases `multiBlockCompositeObj f H`, and across a full sweep `Φ(x^{k+1}) ≤ Φ(x^k)`. -/
+kernels on `s` decreases `multiBlockCompositeObj f H`, and across a full sweep
+`Φ(x^{k+1}) ≤ Φ(x^k)`. -/
 theorem multiBlock_monotone_descent {H : (∀ i, E i) → ℝ} {f : ∀ i, E i → EReal}
-    {φ : ∀ i, ℕ → E i → ℝ} {x : ℕ → ∀ i, E i}
+    {s : ∀ i, Set (E i)} {φ : ∀ i, ℕ → E i → ℝ} {x : ℕ → ∀ i, E i}
     (hseq : IsMultiBlockBregmanAMSeq H f φ x)
-    (hφ_conv : ∀ i k, ConvexOn ℝ Set.univ (φ i k))
+    (hx_mem : ∀ k i, x k i ∈ s i)
+    (hφ_conv : ∀ i k, ConvexOn ℝ (s i) (φ i k))
     (hφ_diff : ∀ i k, DifferentiableAt ℝ (φ i k) (x k i)) (k : ℕ) :
     (∀ i : Fin n,
         multiBlockCompositeObj f H (WithLp.toLp 2 (afterBlock (x (k + 1)) (x k) (i.val + 1))) ≤
@@ -417,7 +433,8 @@ theorem multiBlock_monotone_descent {H : (∀ i, E i) → ℝ} {f : ∀ i, E i �
       multiBlockCompositeObj f H (WithLp.toLp 2 (afterBlock (x (k + 1)) (x k) (i.val + 1))) ≤
         multiBlockCompositeObj f H (WithLp.toLp 2 (afterBlock (x (k + 1)) (x k) i.val)) := by
     intro i
-    have h := multiBlock_step_decrease hseq (strongConvexOn_zero.mpr (hφ_conv i k)) (hφ_diff i k)
+    have h := multiBlock_step_decrease hseq (hx_mem k i) (hx_mem (k + 1) i)
+      (strongConvexOn_zero.mpr (hφ_conv i k)) (hφ_diff i k)
     simpa only [zero_div, zero_mul, EReal.coe_zero, add_zero] using h
   refine ⟨hsingle, ?_⟩
   have hchain : ∀ m : ℕ, m ≤ n →
@@ -430,13 +447,15 @@ theorem multiBlock_monotone_descent {H : (∀ i, E i) → ℝ} {f : ∀ i, E i �
       exact (hsingle ⟨m, hm⟩).trans (ih (Nat.le_of_succ_le hm))
   simpa only [afterBlock_self, afterBlock_zero] using hchain n le_rfl
 
-/-- Multi-block sufficient decrease: under uniform positive strong convexity `0 < ν_min ≤ ν i k`,
-there exists `ρ > 0` (namely `ν_min / 2`) such that `Φ(x^{k+1}) + ρ ‖x^k - x^{k+1}‖² ≤ Φ(x^k)`
-for all `k : ℕ`. -/
+/-- Multi-block sufficient decrease: under uniform positive strong convexity `0 < ν_min ≤ ν i k`
+on `s`, there exists `ρ > 0` (namely `ν_min / 2`) such that
+`Φ(x^{k+1}) + ρ ‖x^k - x^{k+1}‖² ≤ Φ(x^k)` for all `k : ℕ`. -/
 theorem multiBlock_sufficient_decrease {H : (∀ i, E i) → ℝ} {f : ∀ i, E i → EReal}
-    {φ : ∀ i, ℕ → E i → ℝ} {ν : Fin n → ℕ → ℝ} {ν_min : ℝ} {x : ℕ → ∀ i, E i}
+    {s : ∀ i, Set (E i)} {φ : ∀ i, ℕ → E i → ℝ} {ν : Fin n → ℕ → ℝ} {ν_min : ℝ}
+    {x : ℕ → ∀ i, E i}
     (hseq : IsMultiBlockBregmanAMSeq H f φ x)
-    (hφ_sc : ∀ i k, StrongConvexOn Set.univ (ν i k) (φ i k))
+    (hx_mem : ∀ k i, x k i ∈ s i)
+    (hφ_sc : ∀ i k, StrongConvexOn (s i) (ν i k) (φ i k))
     (hφ_diff : ∀ i k, DifferentiableAt ℝ (φ i k) (x k i))
     (hν_pos : 0 < ν_min) (hν_bd : ∀ i k, ν_min ≤ ν i k) :
     ∃ ρ > (0 : ℝ), ∀ k : ℕ,
@@ -456,7 +475,8 @@ theorem multiBlock_sufficient_decrease {H : (∀ i, E i) → ℝ} {f : ∀ i, E 
         mul_zero, EReal.coe_zero, add_zero, le_rfl]
     | succ m ih =>
       let i : Fin n := ⟨m, hm⟩
-      have hstep := multiBlock_step_decrease hseq ((hφ_sc i k).mono (hν_bd i k)) (hφ_diff i k)
+      have hstep := multiBlock_step_decrease hseq (hx_mem k i) (hx_mem (k + 1) i)
+        ((hφ_sc i k).mono (hν_bd i k)) (hφ_diff i k)
       have hprev := ih (Nat.le_of_succ_le hm)
       let S_m : ℝ := ν_min / 2 * ∑ j ∈ Finset.univ.filter (fun j : Fin n ↦ j.val < m),
         ‖x (k + 1) j - x k j‖ ^ 2
@@ -516,19 +536,27 @@ theorem multiBlock_step_ne_top {H : (∀ i, E i) → ℝ} {f : ∀ i, E i → ER
 
 /-- Difference form of `multiBlock_sufficient_decrease` in `ℝ` along finite iterates `k ≥ 1`. -/
 theorem multiBlock_sufficient_decrease_toReal {H : (∀ i, E i) → ℝ} {f : ∀ i, E i → EReal}
-    {φ : ∀ i, ℕ → E i → ℝ} {ν : Fin n → ℕ → ℝ} {ν_min : ℝ} {x : ℕ → ∀ i, E i}
+    {s : ∀ i, Set (E i)} {φ : ∀ i, ℕ → E i → ℝ} {ν : Fin n → ℕ → ℝ} {ν_min : ℝ}
+    {x : ℕ → ∀ i, E i}
     (hseq : IsMultiBlockBregmanAMSeq H f φ x)
     (hf_bot : ∀ i u, f i u ≠ ⊥) (hf_dom : ∀ i, ∃ u₀ : E i, f i u₀ ≠ ⊤)
-    (hφ_sc : ∀ i k, StrongConvexOn Set.univ (ν i k) (φ i k))
-    (hφ_diff : ∀ i k, DifferentiableAt ℝ (φ i k) (x k i))
+    (hf_sub : ∀ i u, f i u ≠ ⊤ → u ∈ s i)
+    (hφ_sc : ∀ i k, StrongConvexOn (s i) (ν i k) (φ i k))
+    (hφ_diff : ∀ i k, DifferentiableAt ℝ (φ i (k + 1)) (x (k + 1) i))
     (hν_pos : 0 < ν_min) (hν_bd : ∀ i k, ν_min ≤ ν i k) :
     ∃ ρ > (0 : ℝ), ∀ k ≥ 1,
       ρ * ‖WithLp.toLp 2 (x k) - WithLp.toLp 2 (x (k + 1))‖ ^ 2 ≤
         (multiBlockCompositeObj f H (WithLp.toLp 2 (x k))).toReal -
           (multiBlockCompositeObj f H (WithLp.toLp 2 (x (k + 1)))).toReal := by
-  obtain ⟨ρ, hρ_pos, hdesc⟩ := multiBlock_sufficient_decrease hseq hφ_sc hφ_diff hν_pos hν_bd
+  let x' : ℕ → ∀ i, E i := fun m ↦ x (m + 1)
+  let φ' : ∀ i, ℕ → E i → ℝ := fun i m ↦ φ i (m + 1)
+  obtain ⟨ρ, hρ_pos, hdesc⟩ := multiBlock_sufficient_decrease (s := s) (H := H) (f := f)
+    (φ := φ') (ν := fun i m ↦ ν i (m + 1)) (x := x') (fun m i ↦ hseq (m + 1) i)
+    (fun m i ↦ hf_sub i _ (multiBlock_step_ne_top hseq hf_dom m i))
+    (fun i m ↦ hφ_sc i (m + 1)) (fun i m ↦ hφ_diff i m) hν_pos (fun i m ↦ hν_bd i (m + 1))
   refine ⟨ρ, hρ_pos, fun k hk ↦ ?_⟩
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
+  obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le' hk
+  subst hm
   have ht1 : multiBlockCompositeObj f H (WithLp.toLp 2 (x (m + 1))) ≠ ⊤ :=
     (multiBlockCompositeObj_ne_top_iff hf_bot _).2 fun i ↦
       multiBlock_step_ne_top hseq hf_dom m i
@@ -537,7 +565,7 @@ theorem multiBlock_sufficient_decrease_toReal {H : (∀ i, E i) → ℝ} {f : �
       multiBlock_step_ne_top hseq hf_dom (m + 1) i
   have hb1 := multiBlockCompositeObj_ne_bot (H := H) hf_bot (WithLp.toLp 2 (x (m + 1)))
   have hb2 := multiBlockCompositeObj_ne_bot (H := H) hf_bot (WithLp.toLp 2 (x (m + 1 + 1)))
-  have hdk := hdesc (m + 1)
+  have hdk := hdesc m
   rw [← EReal.coe_toReal ht2 hb2, ← EReal.coe_toReal ht1 hb1,
     ← EReal.coe_add, EReal.coe_le_coe_iff] at hdk
   linarith

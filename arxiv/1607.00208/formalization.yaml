@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/1607.00208"
     source_category: "arxiv"
     arxiv: "1607.00208"
+    arxiv_version: "v1"
     doi: "10.3923/ajit.2016.1723.1730"
     language: "en"
     note: "arXiv open-access under CC0-1.0 (http://creativecommons.org/publicdomain/zero/1.0/)."

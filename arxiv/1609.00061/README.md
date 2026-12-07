@@ -1,5 +1,7 @@
 # Pixel Arrays: A Fast and Elementary Method for Solving Nonlinear Systems (`arXiv:1609.00061v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, algorithms, and worked examples of David I.
 Spivak, Magdalen R. C. Dobson, Sapna Kumari, and Lawrence Wu, *"Pixel Arrays: A fast and elementary
 method for solving nonlinear systems"*, `arXiv:1609.00061v2` (2017-05-14 source version in

@@ -23,7 +23,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
 /-!
 # Characterization of Biwarped Product Submanifolds of Kähler Manifolds
 
-Section 5 (Remark 5.1 and Theorem 5.2) of Taştan (`arXiv:1611.08469v1`): both directions of
+Section 5 (Remark 5.1 and Theorem 5.2) of Taştan (`arXiv:1611.08469v2`): both directions of
 the characterization theorem for locally biwarped product proper generalized `J`-induced
 submanifolds of order 1 (Eqs. (5.1)–(5.18)).
 
@@ -43,7 +43,7 @@ submanifolds of order 1 (Eqs. (5.1)–(5.18)).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:1611.08469v1`, Section 5):
+From `main.tex` (`arXiv:1611.08469v2`, Section 5):
 
 - Remark 5.1: `dillenNolker_local_biwarped_splitting` in `BiwarpedSplitting.lean`.
 - Theorem 5.2 (Eqs. (5.1)–(5.18)):

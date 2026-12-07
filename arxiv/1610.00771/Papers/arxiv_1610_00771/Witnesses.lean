@@ -33,8 +33,9 @@ theorems of Chao–Reichardt–Sutherland–Vidick (`arXiv:1610.00771`) under st
   at `n = 2`, `ε = 1 / 10`.
 * `witness_psi_separation_and_pairs`: instantiates Repaired Theorem A.1 (`psi_from_math`) and
   Corollary A.3 (`psi_pairs_from_stabilizers`) on `n = 2` copies of `|ψ_{π/6}⟩` (`ε = 0`).
-* `witness_psi_swap_lemma`: instantiates Repaired Lemma A.4 (`psi_swap_lemma`) on `|ψ_{π/6}⟩`.
-* `witness_psi_test_and_xHat`: instantiates Repaired Theorem A.5 (`psi_test`) and Eq. (A.8)–(A.9)
+* `witness_psi_swap_lemma`: instantiates Repaired Lemma A.4 (`psi_swap_lemma`) on `n = 2`
+  copies of `|ψ_{π/6}⟩`.
+* `witness_psi_test_and_xHat`: instantiates Repaired Theorem A.5 (`psi_test`) and Eqs. (17)–(18)
   (`xHat_approx_swap_and_anticomm`) at `α = 1`, `θ = tiltedAngle 1`.
 -/
 
@@ -281,8 +282,10 @@ theorem witness_protocol_soundness_and_robustness :
 theorem witness_attack_low_dimension_strategy :
     ∃ (k : ℕ) (S : ProtocolStrategy 2 (Fin k → Bool) (Fin k → Bool)),
       (k : ℝ) ≤ 5000 * (Real.log (2 : ℝ) / (1 / 10 : ℝ) ^ 2) ∧
-      omegaOpt - (1 / 10 : ℝ) ≤ acceptProb S :=
-  attack_low_dimension_strategy (n := 2) le_rfl (by norm_num)
+      omegaOpt - (1 / 10 : ℝ) ≤ acceptProb S := by
+  obtain ⟨k, S, hk, hacc⟩ :=
+    attack_low_dimension_strategy (n := 2) (ε := (1 / 10 : ℝ)) le_rfl (by norm_num)
+  exact ⟨k, S, hk, hacc⟩
 
 /-- Non-vacuity witness for **Repaired Theorem A.1** (`psi_from_math`) and **Corollary A.3**
 (`psi_pairs_from_stabilizers`) on `n = 2` copies of the non-maximally-entangled state `|ψ_{π/6}⟩`
@@ -327,40 +330,86 @@ theorem witness_psi_separation_and_pairs :
   rw [mul_zero] at hstate
   exact ⟨L_A, L_B, U_A, U_B, extra, hUA1, hUB1, hextra, le_antisymm hstate (norm_nonneg _)⟩
 
-/-- Non-vacuity witness for **Repaired Lemma A.4** (`psi_swap_lemma`) on `|ψ_{π/6}⟩` (`ε = 0`). -/
+private theorem qubitOp_pauliX_refl (n : ℕ) :
+    ∀ j : Fin n, IsReflection (qubitOp n j pauliX) :=
+  fun j => qubitOp_isReflection j pauliX_isReflection
+
+private theorem qubitOp_pauliZ_refl (n : ℕ) :
+    ∀ j : Fin n, IsReflection (qubitOp n j pauliZ) :=
+  fun j => qubitOp_isReflection j pauliZ_isReflection
+
+private theorem norm_comm_qubitOp_left_pair {n : ℕ} (M N : Matrix Bool Bool ℂ)
+    (ψ : EuclideanSpace ℂ ((Fin n → Bool) × (Fin n → Bool))) :
+    ∀ i j : Fin n, i ≠ j →
+      ‖applyOp (commutator (qubitOp n i M) (qubitOp n j N) ⊗ₖ
+        (1 : Matrix (Fin n → Bool) (Fin n → Bool) ℂ)) ψ‖ ≤ 0 :=
+  fun _ _ hij => norm_comm_qubitOp_left_zero hij M N ψ
+
+/-- Non-vacuity witness for **Repaired Lemma A.4** (`psi_swap_lemma`) on `n = 2` copies of
+`|ψ_{π/6}⟩` (`ε = 0`), witnessing Eq. (12), Eq. (13), and Eq. (14) at `0 ≠ 1`. -/
 theorem witness_psi_swap_lemma :
     let θ : ℝ := Real.pi / 6
-    let U := psiSwapU pauliX pauliZ
-    let ψ_00 : EuclideanSpace ℂ ((Bool × Bool) × (Bool × Bool)) :=
-      WithLp.toLp 2 fun p =>
-        if p.1.2 = false ∧ p.2.2 = false then (psiTheta θ).ofLp (p.1.1, p.2.1) else 0
-    ∃ junk : EuclideanSpace ℂ (Bool × Bool),
-      ‖junk‖ = 1 ∧
-      applyOp (U ⊗ₖ U) ψ_00 =
-        reindexVec (Equiv.prodProdProdComm Bool Bool Bool Bool)
-          (tensorVec junk (psiTheta θ)) := by
+    let ψ := psiThetaTensorPower θ 2
+    let X : Fin 2 → Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ := fun j => qubitOp 2 j pauliX
+    let Z : Fin 2 → Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ := fun j => qubitOp 2 j pauliZ
+    let ψ' := psiAncillaExtendedState 2 θ ψ
+    let U_A (j : Fin 2) := liftAncOp j (psiSwapU (X j) (Z j))
+    let U_B (j : Fin 2) := liftAncOp j (psiSwapU (X j) (Z j))
+    let S (i : Fin 2) :=
+      ((U_A i)ᴴ ⊗ₖ (1 : Matrix (Fin 2 → Bool × Bool) (Fin 2 → Bool × Bool) ℂ)) *
+        psiSwapAnc1 2 (Fin 2 → Bool) i * (U_A i ⊗ₖ 1)
+    let S' (i : Fin 2) :=
+      ((1 : Matrix (((Fin 2 → Bool) × (Fin 2 → Bool)) × (Fin 2 → Bool × Bool))
+          (((Fin 2 → Bool) × (Fin 2 → Bool)) × (Fin 2 → Bool × Bool)) ℂ) ⊗ₖ
+        ((U_B i)ᴴ ⊗ₖ (1 : Matrix (Fin 2 → Bool × Bool) (Fin 2 → Bool × Bool) ℂ))) *
+        psiSwapAnc2 2 (Fin 2 → Bool) (Fin 2 → Bool) i * (1 ⊗ₖ (U_B i ⊗ₖ 1))
+    let X'_A (j : Fin 2) := (U_A j)ᴴ * ((1 : Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ) ⊗ₖ
+      qubitOp 2 j pauliX) * U_A j
+    let Z'_A (j : Fin 2) := (U_A j)ᴴ * ((1 : Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ) ⊗ₖ
+      qubitOp 2 j pauliZ) * U_A j
+    (∃ junk : EuclideanSpace ℂ ((Fin 2 → Bool) × (Fin 2 → Bool)), ‖junk‖ = 1 ∧
+      applyOp ((U_A 0 ⊗ₖ (1 : Matrix (Fin 2 → Bool × Bool) (Fin 2 → Bool × Bool) ℂ)) ⊗ₖ
+          (U_B 0 ⊗ₖ (1 : Matrix (Fin 2 → Bool × Bool) (Fin 2 → Bool × Bool) ℂ))) ψ' =
+        WithLp.toLp 2 (fun p =>
+          junk.ofLp (p.1.1.1, p.2.1.1) * (psiTheta θ).ofLp (p.1.1.2 0, p.2.1.2 0) *
+            (ancillaState 2 θ).ofLp p.1.2 * (ancillaState 2 θ).ofLp p.2.2 *
+            (if ∀ k, k ≠ 0 → p.1.1.2 k = false ∧ p.2.1.2 k = false then 1 else 0))) ∧
+    applyOp (S 0 ⊗ₖ (1 : Matrix (((Fin 2 → Bool) × (Fin 2 → Bool)) × (Fin 2 → Bool × Bool))
+        (((Fin 2 → Bool) × (Fin 2 → Bool)) × (Fin 2 → Bool × Bool)) ℂ)) ψ' =
+      applyOp (S' 0) ψ' ∧
+    applyOp (commutator (S 0) (X'_A 1 ⊗ₖ
+        (1 : Matrix (Fin 2 → Bool × Bool) (Fin 2 → Bool × Bool) ℂ)) ⊗ₖ
+        (1 : Matrix (((Fin 2 → Bool) × (Fin 2 → Bool)) × (Fin 2 → Bool × Bool))
+          (((Fin 2 → Bool) × (Fin 2 → Bool)) × (Fin 2 → Bool × Bool)) ℂ)) ψ' = 0 ∧
+    applyOp (commutator (S 0) (Z'_A 1 ⊗ₖ
+        (1 : Matrix (Fin 2 → Bool × Bool) (Fin 2 → Bool × Bool) ℂ)) ⊗ₖ
+        (1 : Matrix (((Fin 2 → Bool) × (Fin 2 → Bool)) × (Fin 2 → Bool × Bool))
+          (((Fin 2 → Bool) × (Fin 2 → Bool)) × (Fin 2 → Bool × Bool)) ℂ)) ψ' = 0 := by
   dsimp only
   set θ : ℝ := Real.pi / 6
-  have hanti : anticommutator pauliX pauliZ = 0 := by
-    ext a b; cases a <;> cases b <;> simp [anticommutator_eq, Matrix.mul_apply]
-  have hstabZ : ‖applyOp (pauliZ ⊗ₖ pauliZ) (psiTheta θ) - psiTheta θ‖ ≤ 0 := by
-    rw [applyOp_pauliZ_kronecker_psiTheta, sub_self, norm_zero]
-  have hstabX : ‖applyOp ((Real.sin θ : ℂ) • (pauliX ⊗ₖ (1 + pauliZ)) -
-      (Real.cos θ : ℂ) • ((1 - pauliZ) ⊗ₖ pauliX)) (psiTheta θ)‖ ≤ 0 := by
-    have h0 : applyOp ((Real.sin θ : ℂ) • (pauliX ⊗ₖ (1 + pauliZ)) -
-        (Real.cos θ : ℂ) • ((1 - pauliZ) ⊗ₖ pauliX)) (psiTheta θ) = 0 := by
-      ext ⟨a, b⟩
-      cases a <;> cases b <;>
-        simp [applyOp_apply, mulVec, dotProduct, Fintype.sum_prod_type, kroneckerMap_apply,
-          psiTheta_apply]
-      ring
-    rw [h0, norm_zero]
-  obtain ⟨⟨junk, hjunk_norm, hjunk⟩, _, _⟩ := psi_swap_lemma θ (norm_psiTheta θ) pauliX pauliZ
-    pauliX pauliZ pauliX_isReflection pauliZ_isReflection pauliX_isReflection pauliZ_isReflection
-    hanti hanti (le_refl (0 : ℝ)) hstabZ hstabX
-  exact ⟨junk, hjunk_norm, sub_eq_zero.mp (norm_le_zero_iff.mp hjunk)⟩
+  set ψ := psiThetaTensorPower θ 2
+  set X : Fin 2 → Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ := fun j => qubitOp 2 j pauliX
+  set Z : Fin 2 → Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ := fun j => qubitOp 2 j pauliZ
+  obtain ⟨h1, h2, h3⟩ := psi_swap_lemma θ (norm_psiThetaTensorPower θ 2) X Z X Z
+    (qubitOp_pauliX_refl 2) (qubitOp_pauliZ_refl 2)
+    (qubitOp_pauliX_refl 2) (qubitOp_pauliZ_refl 2)
+    (qubitOp_pauliX_pauliZ_anticomm 2) (qubitOp_pauliX_pauliZ_anticomm 2)
+    (le_refl (0 : ℝ))
+    (norm_comm_qubitOp_left_pair pauliX pauliX ψ)
+    (norm_comm_qubitOp_left_pair pauliX pauliZ ψ)
+    (norm_comm_qubitOp_left_pair pauliZ pauliX ψ)
+    (norm_comm_qubitOp_left_pair pauliZ pauliZ ψ)
+    (fun j => by rw [applyOp_qubitOp_Z_psiThetaTensorPower, sub_self, norm_zero])
+    (fun j => by rw [applyOp_qubitOp_psi_stab_AB, norm_zero])
+  obtain ⟨junk, hjunk_norm, hjunk⟩ := h1 0
+  have h2_0 := h2 0
+  obtain ⟨h3x, h3z⟩ := h3 0 1 (by decide)
+  rw [mul_zero] at h2_0 h3x h3z
+  exact ⟨⟨junk, hjunk_norm, sub_eq_zero.mp (norm_le_zero_iff.mp hjunk)⟩,
+    sub_eq_zero.mp (norm_le_zero_iff.mp h2_0),
+    norm_le_zero_iff.mp h3x, norm_le_zero_iff.mp h3z⟩
 
-/-- Non-vacuity witness for **Repaired Theorem A.5** (`psi_test`) and **Eq. (A.8)–(A.9)**
+/-- Non-vacuity witness for **Repaired Theorem A.5** (`psi_test`) and **Eqs. (17)–(18)**
 (`xHat_approx_swap_and_anticomm`) at `α = 1`, `θ = tiltedAngle 1` (`ε = 0`). -/
 theorem witness_psi_test_and_xHat :
     let θ := tiltedAngle 1

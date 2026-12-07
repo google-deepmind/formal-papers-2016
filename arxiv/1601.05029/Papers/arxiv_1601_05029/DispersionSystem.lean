@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeremy Tillay, "Spectra of Half-Infinite
-   Quantum Graph Tubes", arXiv:1601.05029 (v1), https://arxiv.org/abs/1601.05029. Original paper
+   Quantum Graph Tubes", arXiv:1601.05029 (v2), https://arxiv.org/abs/1601.05029. Original paper
    copyright (c) 2016 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -170,7 +170,8 @@ end Characters
 
 section DispersionSystems
 
-/-- Equivalence between the first and second dispersion conditions over `ℓ : Fin δ`. -/
+/-- Equivalence between the first and second dispersion conditions (Equations (1.11) and (1.13),
+`thesis.tex:336-365`) over `ℓ : Fin δ`. -/
 theorem dispCond1_iff_exists_dispCond2 {α β δ : ℕ} (hδ : 0 < δ) (μ z₁ z₂ : ℂ) :
     dispCond1 α β δ μ z₁ z₂ ↔ ∃ ℓ : Fin δ, dispCond2 α β δ ℓ.1 μ z₁ z₂ := by
   have hpow : z₁ ^ (α * δ) * z₂ ^ (β * δ) = (z₁ ^ α * z₂ ^ β) ^ δ := by
@@ -196,6 +197,7 @@ private theorem eq_one_of_pow_coprime {α β : ℕ} (hcop : Nat.Coprime α β) {
 
 private theorem dispCond3_unique {α β δ ℓ : ℕ} (hcop : Nat.Coprime α β) {μ z₁ z₂ z w : ℂ}
     (hz : dispCond3 α β δ ℓ μ z₁ z₂ z) (hw : dispCond3 α β δ ℓ μ z₁ z₂ w) : z = w := by
+  rw [dispCond3_iff] at hz hw
   rcases hz with ⟨hz0, -, rfl, hz2⟩
   rcases hw with ⟨hw0, -, hβ, hw2⟩
   have hη : (etaParam β δ ℓ)⁻¹ ≠ 0 := inv_ne_zero (etaParam_ne_zero β δ ℓ)
@@ -216,6 +218,7 @@ private theorem dispCond3_unique {α β δ ℓ : ℕ} (hcop : Nat.Coprime α β)
 private theorem dispCond3_of_dispCond2 {α β δ ℓ : ℕ} (hα : 0 < α) (hβ : 0 < β)
     (hcop : Nat.Coprime α β) (hδ : 0 < δ) {μ z₁ z₂ : ℂ}
     (h : dispCond2 α β δ ℓ μ z₁ z₂) : ∃ z : ℂ, dispCond3 α β δ ℓ μ z₁ z₂ z := by
+  rw [dispCond2_iff] at h
   rcases h with ⟨hz₁, hz₂, hcos, hprod⟩
   set η : ℂ := etaParam β δ ℓ
   have hη0 : η ≠ 0 := etaParam_ne_zero β δ ℓ
@@ -292,16 +295,18 @@ private theorem dispCond3_of_dispCond2 {α β δ ℓ : ℕ} (hα : 0 < α) (hβ 
         _ = z₂⁻¹ := by rw [hz2_eq]
     rw [hz1_eq, hinv1, hinv2, hz2_eq]
     linear_combination hcos
-  exact ⟨z, hz0, hdisp, hz1_eq.symm, hz2_eq.symm⟩
+  exact ⟨z, (dispCond3_iff α β δ ℓ μ z₁ z₂ z).mpr ⟨hz0, hdisp, hz1_eq.symm, hz2_eq.symm⟩⟩
 
 private theorem dispCond2_of_dispCond3 {α β δ ℓ : ℕ} (hβ : 0 < β) (hδ : 0 < δ)
     {μ z₁ z₂ z : ℂ} (h : dispCond3 α β δ ℓ μ z₁ z₂ z) :
     dispCond2 α β δ ℓ μ z₁ z₂ := by
+  rw [dispCond3_iff] at h
   rcases h with ⟨hz0, hdisp, rfl, rfl⟩
   have hη0 : etaParam β δ ℓ ≠ 0 := etaParam_ne_zero β δ ℓ
   have hz1 : z ^ β ≠ 0 := pow_ne_zero β hz0
   have hz2 : (etaParam β δ ℓ)⁻¹ * (z⁻¹) ^ α ≠ 0 :=
     mul_ne_zero (inv_ne_zero hη0) (pow_ne_zero α (inv_ne_zero hz0))
+  rw [dispCond2_iff]
   refine ⟨hz1, hz2, ?_, ?_⟩
   · have h1 : (z ^ β)⁻¹ = (z⁻¹) ^ β := (inv_pow z β).symm
     have h2 : ((etaParam β δ ℓ)⁻¹ * (z⁻¹) ^ α)⁻¹ = etaParam β δ ℓ * z ^ α := by
@@ -317,7 +322,8 @@ private theorem dispCond2_of_dispCond3 {α β δ ℓ : ℕ} (hβ : 0 < β) (hδ 
             rw [mul_inv_cancel₀ hz0, one_pow, mul_one]
       _ = chi ((ℓ : ℝ) / δ) := etaParam_inv_pow hβ.ne' hδ.ne' ℓ
 
-/-- Characterization of the second dispersion condition by unique existence in the third form. -/
+/-- Lemma 1 (`thesis.tex:370-395`, Equations (1.13) ↔ (1.14)):
+characterization of the second dispersion condition by unique existence in the third form. -/
 theorem dispCond2_iff_existsUnique_dispCond3 {α β δ ℓ : ℕ} (hα : 0 < α) (hβ : 0 < β)
     (hcop : Nat.Coprime α β) (hδ : 0 < δ) (μ z₁ z₂ : ℂ) :
     dispCond2 α β δ ℓ μ z₁ z₂ ↔ ∃! z : ℂ, dispCond3 α β δ ℓ μ z₁ z₂ z := by
@@ -328,7 +334,8 @@ theorem dispCond2_iff_existsUnique_dispCond3 {α β δ ℓ : ℕ} (hα : 0 < α)
   · rintro ⟨z, hz, -⟩
     exact dispCond2_of_dispCond3 hβ hδ hz
 
-/-- Existence characterization of the second dispersion condition by the third form. -/
+/-- Lemma 1 (`thesis.tex:370-395`, Equation (1.14)):
+existence characterization of the second dispersion condition by the third form. -/
 theorem dispCond2_iff_exists_dispCond3 {α β δ ℓ : ℕ} (hα : 0 < α) (hβ : 0 < β)
     (hcop : Nat.Coprime α β) (hδ : 0 < δ) (μ z₁ z₂ : ℂ) :
     dispCond2 α β δ ℓ μ z₁ z₂ ↔ ∃ z : ℂ, dispCond3 α β δ ℓ μ z₁ z₂ z := by
@@ -339,8 +346,9 @@ end DispersionSystems
 
 section ShiftSymmetry
 
-/-- Shifting `(z, η)` by `(χ(j / β), χ(-j * α / β))` preserves `z ^ β`, `η⁻¹ * (z⁻¹) ^ α`,
-and the dispersion expression `z ^ β + (z⁻¹) ^ β + η * z ^ α + η⁻¹ * (z⁻¹) ^ α`. -/
+/-- Lemma 1 (`thesis.tex:370-395`, Equations (1.14)–(1.15)):
+shifting `(z, η)` by `(χ(j / β), χ(-j * α / β))` preserves `z ^ β`, `η⁻¹ * (z⁻¹) ^ α`, and
+the dispersion expression `z ^ β + (z⁻¹) ^ β + η * z ^ α + η⁻¹ * (z⁻¹) ^ α`. -/
 theorem dispCond3_shift_invariant (α β : ℕ) (hβ : 0 < β) (η z : ℂ) (j : ℤ) :
     let z' := chi ((j : ℝ) / β) * z
     let η' := chi (-(j : ℝ) * α / β) * η
@@ -453,8 +461,9 @@ end ShiftSymmetry
 
 section BranchDecomposition
 
-/-- The full solution set of `dispCond1` decomposes as the union over `ℓ : Fin δ` of the
-branches `dispersionBranch α β δ μ ℓ.1`. -/
+/-- Theorem 2 (`thesis.tex:431-448`, Equations (1.11), (1.19)–(1.20)):
+the full solution set of `dispCond1` decomposes as the union over `ℓ : Fin δ` of the branches
+`dispersionBranch α β δ μ ℓ.1`. -/
 theorem dispCond1_set_eq_iUnion {α β δ : ℕ} (hα : 0 < α) (hβ : 0 < β)
     (hcop : Nat.Coprime α β) (hδ : 0 < δ) (μ : ℂ) :
     {p : ℂ × ℂ | dispCond1 α β δ μ p.1 p.2} = ⋃ ℓ : Fin δ, dispersionBranch α β δ μ ℓ.1 := by
@@ -464,7 +473,8 @@ theorem dispCond1_set_eq_iUnion {α β δ : ℕ} (hα : 0 < α) (hβ : 0 < β)
   refine exists_congr fun ℓ ↦ ?_
   exact dispCond2_iff_exists_dispCond3 hα hβ hcop hδ μ z₁ z₂
 
-/-- Each Floquet branch `dispersionBranch α β δ μ ℓ` coincides with the solution set of
+/-- Theorem 2 (`thesis.tex:431-448`, Equation (1.20)):
+each Floquet branch `dispersionBranch α β δ μ ℓ` coincides with the solution set of
 `dispCond2 α β δ ℓ μ`. -/
 theorem dispersionBranch_eq_setOf_dispCond2 {α β δ : ℕ} (hα : 0 < α) (hβ : 0 < β)
     (hcop : Nat.Coprime α β) (hδ : 0 < δ) (μ : ℂ) (ℓ : ℕ) :
@@ -473,7 +483,8 @@ theorem dispersionBranch_eq_setOf_dispCond2 {α β δ : ℕ} (hα : 0 < α) (hβ
   rw [mem_dispersionBranch, ← dispCond2_iff_exists_dispCond3 hα hβ hcop hδ]
   rfl
 
-/-- Distinct branches `dispersionBranch α β δ μ ℓ.1` for `ℓ : Fin δ` are pairwise disjoint. -/
+/-- Theorem 2 (`thesis.tex:431-448`, Equation (1.20)):
+distinct branches `dispersionBranch α β δ μ ℓ.1` for `ℓ : Fin δ` are pairwise disjoint. -/
 theorem dispersionBranch_pairwiseDisjoint {α β δ : ℕ} (hα : 0 < α) (hβ : 0 < β)
     (hcop : Nat.Coprime α β) (hδ : 0 < δ) (μ : ℂ) :
     Pairwise fun ℓ k : Fin δ ↦
@@ -486,6 +497,7 @@ theorem dispersionBranch_pairwiseDisjoint {α β δ : ℕ} (hα : 0 < α) (hβ :
     (dispCond2_iff_exists_dispCond3 hα hβ hcop hδ μ z₁ z₂).mpr hpℓ
   have h2k : dispCond2 α β δ k.1 μ z₁ z₂ :=
     (dispCond2_iff_exists_dispCond3 hα hβ hcop hδ μ z₁ z₂).mpr hpk
+  rw [dispCond2_iff] at h2ℓ h2k
   rcases h2ℓ with ⟨_, _, _, heqℓ⟩
   rcases h2k with ⟨_, _, _, heqk⟩
   have hchi_eq : chi ((ℓ : ℝ) / δ) = chi ((k : ℝ) / δ) := heqℓ.symm.trans heqk

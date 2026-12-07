@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Urban Larsson, Israel Rocha,
-"Eternal Picaria", arXiv:1607.04236 (v1), https://arxiv.org/abs/1607.04236.
+"Eternal Picaria", arXiv:1607.04236 (v2), https://arxiv.org/abs/1607.04236.
 Original paper copyright (c) 2016 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 Foundational board, graph, winning-line, two-phase legality, non-deadlock, fast move-enumeration,
 and phase-two color-swap definitions for Picaria on the $3 \times 3$ grid, formalized for Urban
-Larsson and Israel Rocha, *Eternal Picaria* (`arXiv:1607.04236v1`).
+Larsson and Israel Rocha, *Eternal Picaria* (`arXiv:1607.04236v2`).
 
 ## Main declarations
 - **Players, cells, move graph, winning lines**: `Papers.arxiv_1607_04236.PicariaPlayer`,
@@ -38,7 +38,7 @@ Larsson and Israel Rocha, *Eternal Picaria* (`arXiv:1607.04236v1`).
   `Papers.arxiv_1607_04236.PicariaPosition.swapColors`.
 
 ## Source correspondence
-- `arXiv:1607.04236v1`, Section 1 (Introduction and Figure 1.1): `PicariaPlayer`, `PicariaCell`,
+- `arXiv:1607.04236v2`, Section 1 (Introduction and Figure 1.1): `PicariaPlayer`, `PicariaCell`,
   `picariaGraph`, `winningLines`, `PicariaBoard`, `PicariaPosition`, `IsLegalMove`, and phase-2
   color-swap symmetry.
 -/

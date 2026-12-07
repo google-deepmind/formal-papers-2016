@@ -1,13 +1,15 @@
 # Eternal Picaria
 
-Lean 4 formalization of Urban Larsson and Israel Rocha, *Eternal Picaria* (`arXiv:1607.04236v1`),
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Urban Larsson and Israel Rocha, *Eternal Picaria* (`arXiv:1607.04236v2`),
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero
 `sorry`s.
 
 ## Formalization Notes
 
 All ten numbered theorems, lemmas, and corollaries in Section 2 of Urban Larsson and Israel Rocha,
-*Eternal Picaria* (`arXiv:1607.04236v1`, 14 July 2016) hold unconditionally as stated and are
+*Eternal Picaria* (`arXiv:1607.04236v2`, 14 July 2016) hold unconditionally as stated and are
 proved without extra hypotheses in `Papers/arxiv_1607_04236/LoopAnalysis.lean` and
 `Papers/arxiv_1607_04236/TwoStones.lean`.
 
@@ -17,7 +19,7 @@ is recorded below along with its exact reconciliation in `Papers/arxiv_1607_0423
 
 ### 1. Second-Phase Position Orbit Count (`456` vs `450` vs `408`)
 
-- **Source location (`arXiv:1607.04236v1`)**: `main.tex`, Section 1, lines 156–158 (*"Subsequently
+- **Source location (`arXiv:1607.04236v2`)**: `main.tex`, Section 1, lines 156–158 (*"Subsequently
   there are 456 positions modulo symmetries (see Section 3 for details)"*) and Section 3, lines
   2111–2148 (*"Thus we get $225$ orbits. Now, the position graph for the second phase of the game
   contains positions where player X or O is to move. Thus, the position graph for this game contains
@@ -70,7 +72,7 @@ is recorded below along with its exact reconciliation in `Papers/arxiv_1607_0423
 - **Copyright**: Copyright © 2016 Urban Larsson, Israel Rocha (retained under the Creative Commons
   Attribution 4.0 International license)
 - **Source**: [https://arxiv.org/abs/1607.04236](https://arxiv.org/abs/1607.04236), formalized from
-  version `arXiv:1607.04236v1` (14 July 2016)
+  version `arXiv:1607.04236v2` (14 July 2016)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)
   (legal code:
@@ -80,7 +82,7 @@ is recorded below along with its exact reconciliation in `Papers/arxiv_1607_0423
   [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_1607_04236/*.lean`) and
   companion documentation (`README.md`) constitute an AI-generated Lean 4 formalization adapted from
-  `arXiv:1607.04236v1`, translating the paper's board-game definitions, strategy constructions, and
+  `arXiv:1607.04236v2`, translating the paper's board-game definitions, strategy constructions, and
   enumerative arguments into machine-checked Lean 4 definitions and proofs. No endorsement by or
   affiliation with the original authors or copyright holders is implied.
 
@@ -113,7 +115,7 @@ hypotheses (all declarations live in `namespace Papers.arxiv_1607_04236`):
 
 ## Module Structure & Source Correspondence
 
-| Module | Source Section (`arXiv:1607.04236v1`) | Contents |
+| Module | Source Section (`arXiv:1607.04236v2`) | Contents |
 |:--- |:--- |:--- |
 | `Papers/arxiv_1607_04236/Defs.lean` | Section 1 (Figure 1.1) | `PicariaPlayer`, `PicariaCell`, `picariaGraph` (`20` edges), `winningLines` (`8` lines), `PicariaBoard`, `PicariaPosition`, `IsLegalMove`, `IsWellFormed`, non-deadlock `exists_isLegalMove`, fast move evaluators, and phase-two `swapColors` duality |
 | `Papers/arxiv_1607_04236/Game.lean` | Sections 1–2 | `IsValidPlayFrom`, `WinsPlay`, `IsDrawnPlay`, `PicariaStrategy`, `PicariaPositionalStrategy`, `jointPlay`, `exists_periodic_of_positional_drawnPlay`, `CanForceWin`, `CanPreventWin`, `IsDraw`, `InductiveWin` determinacy, and `ForcesWithin` |

@@ -1,5 +1,7 @@
 # Asymptotic for a Semilinear Hyperbolic Equation with Asymptotically Vanishing Damping Term, Convex Potential, and Integrable Source (`arXiv:1608.08760v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization (under standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`) of the paper by Mounir Balti and Ramzi May on the long-time asymptotic behavior of solutions to the semilinear hyperbolic equation
 
 $$u''(t) + \gamma(t) u'(t) + A u(t) + f(u(t)) = g(t), \quad t \ge 0$$

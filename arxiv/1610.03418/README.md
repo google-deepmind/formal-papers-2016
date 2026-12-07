@@ -1,5 +1,7 @@
 # Uniform Avoidance Coupling of Simple Random Walks (`arXiv:1610.03418v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ewa J. Infeld, *Uniform Avoidance Coupling of Simple Random Walks* (`arXiv:1610.03418v1`, `uac2.tex`).
 
 ## Scope & Verification
@@ -44,11 +46,11 @@ This document records mathematical discrepancies found while formalizing Ewa J. 
 
 - **Compiled statement**: In Example 2.1, the transition rule from `((i, 1), (j, 2))` (`i ≠ j`) assigns probability `3/4` to `((i, 2), (j, 1))` and `1/4` to `((0, 0), (j, 3))` (`uac2.tex:266`), and asserts that each token has the simple random walk stationary distribution, in particular `1/6` at the root `(0, 0)` (`uac2.tex:268, 286`).
 - **Discrepancy**: Under the `(3/4, 1/4)` transition kernel on `spiderTree3`, any invariant probability measure `s` satisfies `(s.map Prod.fst) {0} + (s.map Prod.snd) {0} = 1/4 ≠ 1/3`, so no invariant probability measure gives both tokens simple random walk marginals. Its unique symmetric invariant distribution assigns `1/8` (not `1/6`) to `(0, 0)` per token.
-- **Counterexamples (`Papers/arxiv-1610.03418/Counterexamples.lean`)**:
+- **Counterexamples (`Papers/arxiv_1610_03418/Counterexamples.lean`)**:
   - `Papers.arxiv_1610_03418.spiderOrigKernel_center_marginal_sum`
   - `Papers.arxiv_1610_03418.not_exists_srw_marginals_spiderOrig`
   - `Papers.arxiv_1610_03418.spiderOrigMeasure_center_marginals`
-- **Repair (`Papers/arxiv-1610.03418/Counterexamples.lean`)**: Replacing the weights `(3/4, 1/4)` by `(3/5, 2/5)` (`spiderRepairedKernel`, `spiderRepairedMeasure`) gives a stationary Markovian avoidance process whose one-step coordinate laws match the simple random walk (`isMarkovianAvoidanceProcess_spiderRepaired`, `spiderRepaired_stationary_marginals`, `spiderRepaired_pair_succ_fstCoord`), while preserving the intended path-history non-Markovianity (`3/5 ≠ 1/2` after `[3, 2, 1]`, proved in `spiderRepaired_prefixLaw_three_four` and `not_isMarkovChainWithKernel_spiderRepaired`).
+- **Repair (`Papers/arxiv_1610_03418/Counterexamples.lean`)**: Replacing the weights `(3/4, 1/4)` by `(3/5, 2/5)` (`spiderRepairedKernel`, `spiderRepairedMeasure`) gives a stationary Markovian avoidance process whose one-step coordinate laws match the simple random walk (`isMarkovianAvoidanceProcess_spiderRepaired`, `spiderRepaired_stationary_marginals`, `spiderRepaired_pair_succ_fstCoord`), while preserving the intended path-history non-Markovianity (`3/5 ≠ 1/2` after `[3, 2, 1]`, proved in `spiderRepaired_prefixLaw_three_four` and `not_isMarkovChainWithKernel_spiderRepaired`).
 
 ### 2. Cycle Rigidity Without Non-Adjacency or Distance Monotonicity (Section 6: Theorems 6.1, 6.2, Lemma 6.4, Theorem 6.5, `uac2.tex:542, 546, 579-581, 594-596`)
 
@@ -58,13 +60,13 @@ This document records mathematical discrepancies found while formalizing Ewa J. 
   - `uac2.tex:579-581` (Lemma 6.4): at a positive-stationary-mass state `(1, y)` minimizing clockwise distance from `X` to `Y`, the transition probability of increasing clockwise distance (`(1, y) → (n, y + 1)`) is `0`.
   - `uac2.tex:594-596` (Theorem 6.5): every Markovian avoidance coupling of simple random walks on `C_n` (`n ≥ 4`) is a uniform fixed-distance avoidance coupling.
 - **Discrepancy**: Turn-based Markovian (indeed super-Markovian) avoidance couplings can alternate between clockwise distances `d₀` and `d₀ + 2`, violating both clockwise-distance minimality (`d₀ ↦ d₀ + 2` with positive probability) and uniformity (`uac2.tex:542, 546, 579-581, 594-596`). For `n = 4, 5` this uses adjacent pairs (`d₀ = 1`); for `n ≥ 6` (`d₀ = 2`), even all positive-mass stationary pairs are non-adjacent.
-- **Counterexamples (`Papers/arxiv-1610.03418/Cycles.lean`)**:
+- **Counterexamples (`Papers/arxiv_1610_03418/Cycles.lean`)**:
   - `Papers.arxiv_1610_03418.isSRWStationarySuperMarkovianAvoidanceCoupling_alternatingCycle`
   - `Papers.arxiv_1610_03418.isSRWMarkovianAvoidanceCoupling_alternatingCycle`
   - `Papers.arxiv_1610_03418.not_isUniformSRWAvoidanceCoupling_alternatingCycle`
   - `Papers.arxiv_1610_03418.exists_step_cycleCwDist_gt_of_min_alternatingCycle`
   - `Papers.arxiv_1610_03418.not_adj_of_alternatingCycleMeasure_two`
-- **Sharp Repairs (`Papers/arxiv-1610.03418/Cycles.lean`)**:
+- **Sharp Repairs (`Papers/arxiv_1610_03418/Cycles.lean`)**:
   - Excluding adjacent pairs in the stationary support (`∀ x y, s {(x, y)} ≠ 0 → ¬ (cycleGraph n).Adj x y`) makes every Markovian avoidance coupling uniform on `C_4` (`IsSRWMarkovianAvoidanceCoupling.isUniformSRWAvoidanceCoupling_cycleGraph_four`, `isUniformSRWAvoidanceCoupling_cycleGraph_four_iff`) and `C_5` (`IsSRWMarkovianAvoidanceCoupling.isUniformSRWAvoidanceCoupling_cycleGraph_five`, `isUniformSRWAvoidanceCoupling_cycleGraph_five_iff`).
   - For all `n ≥ 4`, a Markovian avoidance coupling on `C_n` is uniform if and only if clockwise distance is non-increasing along every positive-probability transition from the stationary support (`IsSRWMarkovianAvoidanceCoupling.isUniformSRWAvoidanceCoupling_of_cycleCwDist_le`, `isUniformSRWAvoidanceCoupling_cycleGraph_iff_cycleCwDist_le`).
 
@@ -72,7 +74,7 @@ This document records mathematical discrepancies found while formalizing Ewa J. 
 
 - **Compiled statement**: Example 7.2 states that on `C_n`, a pair `(x, y)` is forbidden if and only if `x ~ y` (and `uac2.tex:786` likewise describes `F₀` as pairs `(x, y)` with `x ~ y`).
 - **Discrepancy**: Diagonal pairs `(x, x)` are not adjacent (`¬ (cycleGraph n).Adj x x`) yet are forbidden under Definition 7.1 (`uac2.tex:607-609`), because any avoidance coupling assigns stationary mass `0` to `(x, x)`.
-- **Counterexample & Repair (`Papers/arxiv-1610.03418/ForbiddenStates.lean`, `Cycles.lean`)**:
+- **Counterexample & Repair (`Papers/arxiv_1610_03418/ForbiddenStates.lean`, `Cycles.lean`)**:
   - `Papers.arxiv_1610_03418.isForbiddenState_diag` establishes `IsForbiddenState G (x, x)` for every graph `G` (including `cycleGraph n`, where `(cycleGraph n).loopless.irrefl x` gives `¬ Adj x x`).
   - `Papers.arxiv_1610_03418.exists_isUniformSRWAvoidanceCoupling_measure_ne_zero_cycleGraph_iff` proves that `(x, y)` has positive stationary probability in some uniform avoidance coupling on `cycleGraph n` (`4 ≤ n`) if and only if `x ≠ y ∧ ¬ (cycleGraph n).Adj x y`.
 
@@ -84,6 +86,6 @@ This document records mathematical discrepancies found while formalizing Ewa J. 
 - **Discrepancies**:
   - By `uac2.tex:623`, an allowed step coupling may route mass only across pairs `(u, v) ∉ \mathcal{F}'` (not `(u, v) ∈ \mathcal{F}'`). Using pairs in `F₀` reverses admissibility.
   - When `m = O(n)` (for instance on `C_n`, where `m = n` and `N = n(n - 3)/2`), `(1/2) N (N + 1)` has asymptotic order `Θ(n^4)`, not `O(n^2)`; likewise `l = lcm(|N(x)|, |N(y)|)` can reach `Θ(m^2)` on graphs with coprime degrees of order `m` (so `ml` can reach `Θ(m^3)`, though `ml` remains polynomial in `n` and `m`).
-- **Counterexample & Verification (`Papers/arxiv-1610.03418/ForbiddenStates.lean`)**:
+- **Counterexample & Verification (`Papers/arxiv_1610_03418/ForbiddenStates.lean`)**:
   - `Papers.arxiv_1610_03418.cycleGraph8_zero_four_erratum_counterexample`: on `SimpleGraph.cycleGraph 8`, `(0, 4)` is not forbidden (`¬ IsForbiddenState`), the network with arcs `(u, v) ∉ F₀` achieves maximum flow `2 = lcm (degree 0) (degree 4)`, whereas placing arcs on `(u, v) ∈ F₀` forces every flow to have value `0`.
   - `Papers.arxiv_1610_03418.hasAllowedStepCoupling_iff_exists_maxFlow_val_eq_lcm` formalizes the corrected step-3 network test (`∉ F'`), `Papers.arxiv_1610_03418.sum_range_sub_eq_mul_div_two` proves the exact summation identity `N * (N + 1) / 2`, and `Papers.arxiv_1610_03418.exists_shortestAugmentation_chain_le_lcm` bounds the augmentation steps by `l`.

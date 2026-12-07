@@ -678,7 +678,7 @@ theorem normalFormScheme_isRationalOver_of_pos {k : Type u} [Field k] {q : ℕ} 
     rfl
   exact (hbir1.symm.trans hbir2).isRationalOver _ _
 
-/-- **Corollary 1.4** (`Thesis.tex:78-80, 613-620`): for `2 ≤ n`, `s < n`, and
+/-- **Corollary 1.4** (label: `cor2`, `Thesis.tex:78-80, 613-620`): for `2 ≤ n`, `s < n`, and
 `(n, s) ≠ (2, 0)`, the projective hypersurface `X_s` is rational over `k`. -/
 theorem normalFormScheme_isRationalOver {k : Type u} [Field k] (p : ℕ) [Fact p.Prime]
     {e : ℕ} (_he : 0 < e) {n s : ℕ} (hn : 2 ≤ n) (hs : s < n) (hns : (n, s) ≠ (2, 0)) :

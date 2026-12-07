@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Akihiro Munemasa and Pritta Etriana Putri, "Transforming a matrix into a standard form",
-arXiv:1610.07389 (v1), https://arxiv.org/abs/1610.07389. Original paper copyright (c) 2016
+arXiv:1610.07389 (v2), https://arxiv.org/abs/1610.07389. Original paper copyright (c) 2016
 Akihiro Munemasa and Pritta Etriana Putri, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5; see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,7 +17,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Counterexample to the Four-Step Weighing-Matrix Normalization Algorithm
 
-Formalization of Algorithm 1.3 and Counterexample 1.4 from `arXiv:1610.07389v1`
+Formalization of Algorithm 1.3 and Counterexample 1.4 from `arXiv:1610.07389v2`
 (Section 1, lines 125–182), demonstrating on an explicit $6 \times 6$ complex unit weighing matrix
 $W$ of weight $w = 4$ over $\{0, \pm i, \pm 1\}$ ordered by $1 \prec -1 \prec i \prec -i \prec 0$
 that the four-step normalization procedure from Best, Kharaghani, and Ramp [Disc. Math. 313 (2013),
@@ -52,7 +52,7 @@ All declarations live in `namespace Papers.arxiv_1610_07389`:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1610.07389v1`):
+- `main.tex` (`arXiv:1610.07389v2`):
   - Algorithm 1.3 (lines 127–135): `algStep1`, `algStep2`, `IsAlgStep3`,
     `IsAlgStep4`, `IsAlgorithmC1Output`, `not_forall_isAlgorithmC1Output_isStandardForm`.
   - Counterexample 1.4 (lines 139–181): `fourthRootsSubgroup`, `fourthRootsLinearOrder`,

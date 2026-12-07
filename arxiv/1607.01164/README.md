@@ -1,5 +1,7 @@
 # Domains via Approximation Operators (`arXiv:1607.01164`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zhiwei Zou, Qingguo Li, and Weng Kin Ho, *Domains via approximation
 operators* (`arXiv:1607.01164`, published in *Logical Methods in Computer Science*, Vol. 14,
 Issue 2, April 27, 2018, DOI: `10.23638/LMCS-14(2:6)2018`), verified under standard Lean axioms
@@ -88,7 +90,7 @@ Methods in Computer Science*, Vol. 14, Issue 2, April 27, 2018, DOI: `10.23638/L
 - **Author(s)**: Zhiwei Zou, Qingguo Li, Weng Kin Ho
 - **Copyright**: `© Z. Zou, Q. Li, and W. K. Ho` — Copyright © 2016–2018 Zhiwei Zou, Qingguo Li,
   and Weng Kin Ho (retained by the original authors under the CC BY 4.0 license)
-- **Source**: <https://arxiv.org/abs/1607.01164> (`arXiv:1607.01164`, staged LMCS version
+- **Source**: <https://arxiv.org/abs/1607.01164> (`arXiv:1607.01164v4`, staged LMCS version
   `operators-lmcs.tex`; *Logical Methods in Computer Science*, Vol. 14, Issue 2, April 27, 2018;
   DOI: <https://doi.org/10.23638/LMCS-14(2:6)2018>)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —

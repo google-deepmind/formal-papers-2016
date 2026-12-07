@@ -34,7 +34,7 @@ commands (`lmcs_final.tex` lines 2149–2196) inside typed `ERC(F, G)`:
   `exists_erc_cmd_lengthSeq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 

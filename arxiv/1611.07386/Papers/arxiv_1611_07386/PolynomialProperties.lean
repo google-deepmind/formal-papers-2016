@@ -20,12 +20,11 @@ import Mathlib.Analysis.Polynomial.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Polynomial Basis Multiplication, Rational Order, Extremal Roots, and Distribution Regression
+# Polynomial Basis Multiplication, Rational Order, and Extremal Eigenpolynomial Roots
 
 This module formalizes the polynomial-basis structure theorems, rational-polynomial order and
-asymptotic finiteness properties, derivative-interpolation non-commutation witnesses, extremal
-eigenpolynomial root-simplicity theorems, multi-instance bag distribution regression operators,
-and value-basis moment matrices from
+asymptotic finiteness properties, derivative-interpolation non-commutation witnesses, and extremal
+eigenpolynomial root-simplicity theorems from
 Bobyl--Zabrodskii--Kompan--Malyshkin--Novikova--Terukova--Agafonov (`arXiv:1611.07386v5`,
 2018-07-18):
 
@@ -36,23 +35,20 @@ Bobyl--Zabrodskii--Kompan--Malyshkin--Novikova--Terukova--Agafonov (`arXiv:1611.
    multiplication coefficients `c_l^{jk}` satisfying
    `P_j(x) P_k(x) = ∑_{l=0}^{j+k} c_l^{jk} P_l(x)`.
 2. **Order `2n - 2` rational-polynomial representation & finite limit at `±∞`** (Sec. II, Eq. (7)
-   & Sec. II.A): `Matrix.rnApprox ML MR` is the ratio of `rnNumPoly ML MR P` (degree `≤ 2n - 2`)
-   and `rnDenPoly MR P` (exact degree `2n - 2` and strictly positive everywhere), with common
-   finite real limits as `y → +∞` and `y → -∞`.
+   & Sec. II.A): `Matrix.rnApprox ML MR` is the ratio of `rnNumPoly ML MR P` (degree `≤ 2n - 2`,
+   and exact degree `2n - 2` for positive-definite `ML`) and `rnDenPoly MR P` (exact degree
+   `2n - 2` and strictly positive everywhere), with common finite real limits as `y → +∞` and
+   `y → -∞`.
 3. **Non-commutation of interpolation and differentiation** (Sec. II, following Eq. (9)): explicit
    proof on `[-1, 1]` for `f(x) = x^3`, `f'(x) = 3 x^2`, `n = 2`, and monomial basis `![1, x]` that
    differentiating the `f`-interpolant at `0` disagrees with directly interpolating `f'` at `0` for
    both least squares (`3 / 5 ≠ 1`) and Radon--Nikodym (`6 / 5 ≠ 1`).
-4. **1D extremal eigenpolynomial `n - 1` simple real distinct roots & off-support witness**
+4. **1D extremal eigenpolynomial `n - 1` simple real distinct roots & sharpness witnesses**
    (Sec. III.A, following Eq. (27)): for any Hankel-type polynomial moment pencil `(ML, MR)` on a
    basis spanning `Polynomial.degreeLT ℝ n`, a simple global minimum (or maximum) eigenpolynomial
-   of exact degree `n - 1` splits over `ℝ` with `n - 1` simple distinct real roots; paired with an
-   explicit `n = 2` witness on `[-1, 1]` whose minimum eigenpolynomial root `2` lies outside
-   `[-1, 1]`.
-5. **Multi-instance bag distribution regression & value-basis derivative matrix** (Sec. III.A,
-   Eq. (32) & Sec. IV.B): `bagFeature`, `bagGramMatrix`, and `bagObsMatrix` with symmetry,
-   positive semidefiniteness, and `[c, C]` range bounds, plus `timeSeriesValBasisDiffMatrix` and
-   its symmetry and monotonicity semidefiniteness.
+   splits over `ℝ` with `ψ.natDegree` simple distinct real roots (and `n - 1` when `ψ.natDegree =
+   n - 1`); paired with an explicit `n = 2` off-support root witness (`2 ∉ [-1, 1]`) and explicit
+   counterexamples showing necessity of both simple extremal eigenvalue and `natDegree = n - 1`.
 
 ## Main declarations
 
@@ -64,19 +60,16 @@ All declarations live in `namespace Papers.arxiv_1611_07386`:
 * `rnNumPoly`, `rnNumPoly_def`, `eval_rnNumPoly`, `rnDenPoly`, `rnDenPoly_def`, `eval_rnDenPoly`,
   `rnApprox_poly_eq_div`, `rnNumPoly_mem_degreeLE`, `rnDenPoly_mem_degreeLE`,
   `eval_rnDenPoly_pos`, `coeff_rnDenPoly_top_eq`, `natDegree_rnDenPoly_eq`,
-  `tendsto_rnApprox_poly_atTop`, `tendsto_rnApprox_poly_atBot`,
-  `exists_tendsto_rnApprox_poly_atTop_atBot`.
+  `natDegree_rnNumPoly_eq_of_posDef`, `tendsto_rnApprox_poly_atTop`,
+  `tendsto_rnApprox_poly_atBot`, `exists_tendsto_rnApprox_poly_atTop_atBot`.
 * `deriv_lsApprox_cubic_zero_eq`, `lsApprox_deriv_cubic_zero_eq`,
   `deriv_lsApprox_ne_lsApprox_deriv`, `deriv_rnApprox_cubic_zero_eq`,
   `rnApprox_deriv_cubic_zero_eq`, `deriv_rnApprox_ne_rnApprox_deriv`,
   `interp_deriv_noncommutation_cubic`.
-* `isHermitian_linearMap_momentMatrix`, `extremalEigenpoly_splits_nodup_of_min`,
-  `extremalEigenpoly_splits_nodup_of_max`, `extremalEigenpoly_off_support_witness`.
-* `bagFeature`, `bagFeature_def`, `bagFeature_const`, `bagGramMatrix`, `bagObsMatrix`,
-  `isHermitian_bagGramMatrix`, `isHermitian_bagObsMatrix`, `posSemidef_bagGramMatrix`,
-  `posSemidef_bagObsMatrix`, `bag_rnApprox_bounds`, `bag_pencilEigenvalues_bounds`,
-  `timeSeriesValBasisDiffMatrix`, `isHermitian_timeSeriesValBasisDiffMatrix`,
-  `posSemidef_timeSeriesValBasisDiffMatrix`.
+* `isHermitian_linearMap_momentMatrix`, `extremalEigenpoly_splits_nodup_of_simple_min`,
+  `extremalEigenpoly_splits_nodup_of_simple_max`, `extremalEigenpoly_splits_nodup_of_min`,
+  `extremalEigenpoly_splits_nodup_of_max`, `extremalEigenpoly_off_support_witness`,
+  `extremalEigenpoly_deg_lt_counterexample`, `extremalEigenpoly_nonSimple_counterexample`.
 
 ## Source correspondence
 
@@ -85,16 +78,14 @@ All declarations live in `namespace Papers.arxiv_1611_07386`:
   `exists_hasBasisMulCoeff_of_natDegree_eq`.
 * Sec. II, Eq. (7) & Sec. II.A: `rnNumPoly`, `rnDenPoly`, `rnApprox_poly_eq_div`,
   `rnNumPoly_mem_degreeLE`, `rnDenPoly_mem_degreeLE`, `natDegree_rnDenPoly_eq`,
-  `tendsto_rnApprox_poly_atTop`, `tendsto_rnApprox_poly_atBot`,
-  `exists_tendsto_rnApprox_poly_atTop_atBot`.
+  `natDegree_rnNumPoly_eq_of_posDef`, `tendsto_rnApprox_poly_atTop`,
+  `tendsto_rnApprox_poly_atBot`, `exists_tendsto_rnApprox_poly_atTop_atBot`.
 * Sec. II (following Eq. (9)): `deriv_lsApprox_ne_lsApprox_deriv`,
   `deriv_rnApprox_ne_rnApprox_deriv`, `interp_deriv_noncommutation_cubic`.
-* Sec. III.A (following Eq. (27)): `extremalEigenpoly_splits_nodup_of_min`,
-  `extremalEigenpoly_splits_nodup_of_max`, `extremalEigenpoly_off_support_witness`.
-* Sec. III.A, Eq. (32): `bagFeature`, `bagGramMatrix`, `bagObsMatrix`, `bag_rnApprox_bounds`,
-  `bag_pencilEigenvalues_bounds`.
-* Sec. IV.B (value-basis moments): `timeSeriesValBasisDiffMatrix`,
-  `isHermitian_timeSeriesValBasisDiffMatrix`, `posSemidef_timeSeriesValBasisDiffMatrix`.
+* Sec. III.A (following Eq. (27)): `extremalEigenpoly_splits_nodup_of_simple_min`,
+  `extremalEigenpoly_splits_nodup_of_simple_max`, `extremalEigenpoly_splits_nodup_of_min`,
+  `extremalEigenpoly_splits_nodup_of_max`, `extremalEigenpoly_off_support_witness`,
+  `extremalEigenpoly_deg_lt_counterexample`, `extremalEigenpoly_nonSimple_counterexample`.
 -/
 
 public section
@@ -419,16 +410,15 @@ theorem eval_rnDenPoly_pos {n : ℕ} (hn : 1 ≤ n) {MR : Matrix (Fin n) (Fin n)
     exact hc0 hy0
   simpa only [star_trivial] using hR.inv.dotProduct_mulVec_pos hne
 
-/-- Top degree coefficient of `rnDenPoly MR P` at `2n - 2`: `(rnDenPoly MR P).coeff (2 * n - 2)
-= MR⁻¹ ⟨n - 1, _⟩ ⟨n - 1, _⟩ * (P ⟨n - 1, _⟩).leadingCoeff ^ 2`. -/
-theorem coeff_rnDenPoly_top_eq {n : ℕ} (hn : 1 ≤ n) (MR : Matrix (Fin n) (Fin n) ℝ)
+private lemma coeff_bilinearPoly_top_eq {n : ℕ} (hn : 1 ≤ n) (A : Matrix (Fin n) (Fin n) ℝ)
     {P : Fin n → ℝ[X]} (hdeg : ∀ i : Fin n, (P i).natDegree = (i : ℕ)) :
     let iMax : Fin n := ⟨n - 1, Nat.sub_lt hn zero_lt_one⟩
-    (rnDenPoly MR P).coeff (2 * n - 2) = MR⁻¹ iMax iMax * (P iMax).leadingCoeff ^ 2 := by
+    (∑ i : Fin n, ∑ j : Fin n, C (A i j) * (P i * P j)).coeff (2 * n - 2) =
+      A iMax iMax * (P iMax).leadingCoeff ^ 2 := by
   intro iMax
-  rw [rnDenPoly_def, ← lcoeff_apply, map_sum]
+  rw [← lcoeff_apply, map_sum]
   have houter : ∀ i : Fin n, i ≠ iMax →
-      (lcoeff ℝ (2 * n - 2)) (∑ j : Fin n, C (MR⁻¹ i j) * (P i * P j)) = 0 := by
+      (lcoeff ℝ (2 * n - 2)) (∑ j : Fin n, C (A i j) * (P i * P j)) = 0 := by
     intro i hi
     rw [map_sum]
     refine Finset.sum_eq_zero fun j _ ↦ ?_
@@ -447,7 +437,7 @@ theorem coeff_rnDenPoly_top_eq {n : ℕ} (hn : 1 ≤ n) (MR : Matrix (Fin n) (Fi
   rw [Finset.sum_eq_single iMax (fun i _ hi ↦ houter i hi)
     (fun hmem ↦ (hmem (Finset.mem_univ iMax)).elim), map_sum]
   have hinner : ∀ j : Fin n, j ≠ iMax →
-      (lcoeff ℝ (2 * n - 2)) (C (MR⁻¹ iMax j) * (P iMax * P j)) = 0 := by
+      (lcoeff ℝ (2 * n - 2)) (C (A iMax j) * (P iMax * P j)) = 0 := by
     intro j hj
     rw [lcoeff_apply, coeff_C_mul]
     have hjlt : (j : ℕ) < n - 1 := by
@@ -470,6 +460,14 @@ theorem coeff_rnDenPoly_top_eq {n : ℕ} (hn : 1 ≤ n) (MR : Matrix (Fin n) (Fi
       change (n - 1) + (n - 1) = 2 * n - 2
       omega
     rw [← hdeg_sq, ← leadingCoeff, leadingCoeff_mul, sq]
+
+/-- Top degree coefficient of `rnDenPoly MR P` at `2n - 2`: `(rnDenPoly MR P).coeff (2 * n - 2)
+= MR⁻¹ ⟨n - 1, _⟩ ⟨n - 1, _⟩ * (P ⟨n - 1, _⟩).leadingCoeff ^ 2`. -/
+theorem coeff_rnDenPoly_top_eq {n : ℕ} (hn : 1 ≤ n) (MR : Matrix (Fin n) (Fin n) ℝ)
+    {P : Fin n → ℝ[X]} (hdeg : ∀ i : Fin n, (P i).natDegree = (i : ℕ)) :
+    let iMax : Fin n := ⟨n - 1, Nat.sub_lt hn zero_lt_one⟩
+    (rnDenPoly MR P).coeff (2 * n - 2) = MR⁻¹ iMax iMax * (P iMax).leadingCoeff ^ 2 :=
+  coeff_bilinearPoly_top_eq hn MR⁻¹ hdeg
 
 private lemma coeff_rnDenPoly_top_pos {n : ℕ} (hn : 1 ≤ n) {MR : Matrix (Fin n) (Fin n) ℝ}
     (hR : MR.PosDef) {P : Fin n → ℝ[X]} (hdeg : ∀ i : Fin n, (P i).natDegree = (i : ℕ))
@@ -507,6 +505,52 @@ theorem natDegree_rnDenPoly_eq {n : ℕ} (hn : 1 ≤ n) {MR : Matrix (Fin n) (Fi
     (natDegree_le_of_degree_le
       (mem_degreeLE.mp (rnDenPoly_mem_degreeLE hn MR (deg_graded_fin_mem_degreeLE hdeg))))
     (le_natDegree_of_ne_zero (coeff_rnDenPoly_top_pos hn hR hdeg hP0).ne')
+
+/-- **Exact order `2n - 2` of the Radon--Nikodym numerator polynomial for positive-definite `ML`**:
+when `ML` and `MR` are positive definite and `P : Fin n → ℝ[X]` is degree-graded with `P ⟨0, hn⟩
+≠ 0`, `(rnNumPoly ML MR P).natDegree = 2 * n - 2`. -/
+theorem natDegree_rnNumPoly_eq_of_posDef {n : ℕ} (hn : 1 ≤ n)
+    {ML MR : Matrix (Fin n) (Fin n) ℝ} (hL : ML.PosDef) (hR : MR.PosDef)
+    {P : Fin n → ℝ[X]} (hdeg : ∀ i : Fin n, (P i).natDegree = (i : ℕ)) (hP0 : P ⟨0, hn⟩ ≠ 0) :
+    (rnNumPoly ML MR P).natDegree = 2 * n - 2 := by
+  let iMax : Fin n := ⟨n - 1, Nat.sub_lt hn zero_lt_one⟩
+  have htop : (rnNumPoly ML MR P).coeff (2 * n - 2) =
+      ((MR⁻¹)ᵀ * ML * MR⁻¹) iMax iMax * (P iMax).leadingCoeff ^ 2 :=
+    coeff_bilinearPoly_top_eq hn ((MR⁻¹)ᵀ * ML * MR⁻¹) hdeg
+  have hdiag_pos : 0 < ((MR⁻¹)ᵀ * ML * MR⁻¹) iMax iMax := by
+    let e : Fin n → ℝ := fun k ↦ if k = iMax then 1 else 0
+    have he : e ≠ 0 := fun h0 ↦ by
+      have h1 : e iMax = 0 := congrFun h0 iMax
+      simp only [e, ↓reduceIte] at h1
+      exact one_ne_zero h1
+    have hRinv_pos : 0 < dotProduct e (MR⁻¹ *ᵥ e) := by
+      simpa only [star_trivial] using hR.inv.dotProduct_mulVec_pos he
+    have hMRinv_e : MR⁻¹ *ᵥ e ≠ 0 := fun h0 ↦ by
+      rw [h0, dotProduct_zero] at hRinv_pos
+      exact lt_irrefl 0 hRinv_pos
+    have hpos : 0 < dotProduct (MR⁻¹ *ᵥ e) (ML *ᵥ (MR⁻¹ *ᵥ e)) := by
+      simpa only [star_trivial] using hL.dotProduct_mulVec_pos hMRinv_e
+    have hquad : dotProduct e (((MR⁻¹)ᵀ * ML * MR⁻¹) *ᵥ e) =
+        dotProduct (MR⁻¹ *ᵥ e) (ML *ᵥ (MR⁻¹ *ᵥ e)) := by
+      rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+        Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
+    rw [← hquad] at hpos
+    simpa [e, dotProduct, Matrix.mulVec] using hpos
+  have hPmax_ne : P iMax ≠ 0 := by
+    rcases eq_or_lt_of_le hn with rfl | hn2
+    · exact hP0
+    · intro h0
+      have hd := hdeg iMax
+      rw [h0, natDegree_zero] at hd
+      change 0 = n - 1 at hd
+      omega
+  have htop_pos : 0 < (rnNumPoly ML MR P).coeff (2 * n - 2) := by
+    rw [htop]
+    exact mul_pos hdiag_pos (sq_pos_of_ne_zero (leadingCoeff_ne_zero.mpr hPmax_ne))
+  exact le_antisymm
+    (natDegree_le_of_degree_le
+      (mem_degreeLE.mp (rnNumPoly_mem_degreeLE hn ML MR (deg_graded_fin_mem_degreeLE hdeg))))
+    (le_natDegree_of_ne_zero htop_pos.ne')
 
 private lemma rnNumPoly_degree_cases {n : ℕ} (hn : 1 ≤ n) (ML : Matrix (Fin n) (Fin n) ℝ)
     {MR : Matrix (Fin n) (Fin n) ℝ} (hR : MR.PosDef) {P : Fin n → ℝ[X]}
@@ -807,11 +851,11 @@ private lemma exists_quadratic_sq_add_sq_dvd_of_not_splits_nodup {ψ : ℝ[X]} (
     exact ⟨r, 0, by simpa using (le_rootMultiplicity_iff hψ).mp hmult⟩
 
 private lemma splits_nodup_of_pos_semidef_functional {n : ℕ} {ψ : ℝ[X]} (hψ : ψ ≠ 0)
-    (hdeg : ψ.natDegree = n - 1) {Φ : ℝ[X] →ₗ[ℝ] ℝ}
+    (hdeg_le : ψ.natDegree ≤ n - 1) {Φ : ℝ[X] →ₗ[ℝ] ℝ}
     (horth : ∀ r ∈ degreeLT ℝ n, Φ (ψ * r) = 0)
     (hnonneg : ∀ q ∈ degreeLT ℝ n, 0 ≤ Φ (q ^ 2))
     (heq_zero : ∀ q ∈ degreeLT ℝ n, Φ (q ^ 2) = 0 → ∃ c : ℝ, q = C c * ψ) :
-    ψ.Splits ∧ ψ.roots.Nodup ∧ ψ.roots.toFinset.card = n - 1 := by
+    ψ.Splits ∧ ψ.roots.Nodup ∧ ψ.roots.toFinset.card = ψ.natDegree := by
   have hmain : ψ.Splits ∧ ψ.roots.Nodup := by
     by_contra hnot
     obtain ⟨a, b, q, hψ_eq⟩ := exists_quadratic_sq_add_sq_dvd_of_not_splits_nodup hψ hnot
@@ -825,20 +869,21 @@ private lemma splits_nodup_of_pos_semidef_functional {n : ℕ} {ψ : ℝ[X]} (h�
         exact Nat.zero_lt_two
       exact (natDegree_add_eq_left_of_natDegree_lt hlt).trans hXa_deg
     have hQ₂_ne : Q₂ ≠ 0 := fun h0 ↦ by rw [h0, natDegree_zero] at hQ₂_deg; norm_num at hQ₂_deg
-    have hsum_deg : n - 1 = 2 + q.natDegree := by
+    have hsum_deg : ψ.natDegree = 2 + q.natDegree := by
       have hm := congrArg natDegree hψ_eq
-      rwa [hdeg, natDegree_mul hQ₂_ne hq_ne, hQ₂_deg] at hm
+      rwa [natDegree_mul hQ₂_ne hq_ne, hQ₂_deg] at hm
+    have hψ2 : 2 ≤ ψ.natDegree := by omega
     have hn3 : 3 ≤ n := by omega
-    have hq_deg : q.natDegree = n - 3 := by omega
+    have hq_deg : q.natDegree = ψ.natDegree - 2 := by omega
     let p₁ : ℝ[X] := (X - C a) * q
     let p₂ : ℝ[X] := C b * q
     have hp₁_ne : p₁ ≠ 0 := mul_ne_zero (X_sub_C_ne_zero a) hq_ne
-    have hp₁_deg : p₁.natDegree = n - 2 := by
+    have hp₁_deg : p₁.natDegree = ψ.natDegree - 1 := by
       rw [natDegree_mul (X_sub_C_ne_zero a) hq_ne, natDegree_X_sub_C, hq_deg]; omega
-    have hp₂_deg : p₂.natDegree ≤ n - 3 :=
+    have hp₂_deg : p₂.natDegree ≤ ψ.natDegree - 2 :=
       natDegree_mul_le.trans (by rw [@natDegree_C ℝ _ b, zero_add, hq_deg])
-    have hq_lt : q.natDegree < n := by rw [hq_deg]; omega
-    have hp₁_lt : p₁.natDegree < n := by rw [hp₁_deg]; omega
+    have hq_lt : q.natDegree < n := by omega
+    have hp₁_lt : p₁.natDegree < n := by omega
     have hp₂_lt : p₂.natDegree < n := hp₂_deg.trans_lt (by omega)
     have hq_mem : q ∈ degreeLT ℝ n :=
       mem_degreeLT.mpr (degree_le_natDegree.trans_lt (WithBot.coe_lt_coe.mpr hq_lt))
@@ -855,20 +900,19 @@ private lemma splits_nodup_of_pos_semidef_functional {n : ℕ} {ψ : ℝ[X]} (h�
     obtain ⟨c, hc⟩ := heq_zero p₁ hp₁_mem hp₁_zero
     have hc_ne : c ≠ 0 := fun hc0 ↦ hp₁_ne (by rwa [hc0, map_zero, zero_mul] at hc)
     have hdeg_eq : p₁.natDegree = ψ.natDegree := by rw [hc, natDegree_C_mul hc_ne]
-    rw [hp₁_deg, hdeg] at hdeg_eq
+    rw [hp₁_deg] at hdeg_eq
     omega
   exact ⟨hmain.1, hmain.2,
-    by rw [Multiset.toFinset_card_of_nodup hmain.2, ← hmain.1.natDegree_eq_card_roots, hdeg]⟩
+    by rw [Multiset.toFinset_card_of_nodup hmain.2, ← hmain.1.natDegree_eq_card_roots]⟩
 
 private lemma extremalEigenpoly_splits_nodup_signed {n : ℕ} {P : Fin n → ℝ[X]}
     (hspan : Submodule.span ℝ (Set.range P) = degreeLT ℝ n) (L Lg : ℝ[X] →ₗ[ℝ] ℝ)
     (hL : (Matrix.of fun j k ↦ Lg (P j * P k)).IsHermitian)
     (hR : (Matrix.of fun j k ↦ L (P j * P k)).PosDef) {i₀ : Fin n} (s : ℝ)
     (hs : ∀ i : Fin n, i ≠ i₀ →
-      0 < s * (Matrix.pencilEigenvalues hL hR i - Matrix.pencilEigenvalues hL hR i₀))
-    (hdeg : (∑ k : Fin n, C (Matrix.pencilEigenvector hL hR i₀ k) * P k).natDegree = n - 1) :
+      0 < s * (Matrix.pencilEigenvalues hL hR i - Matrix.pencilEigenvalues hL hR i₀)) :
     let ψ := ∑ k : Fin n, C (Matrix.pencilEigenvector hL hR i₀ k) * P k
-    ψ.Splits ∧ ψ.roots.Nodup ∧ ψ.roots.toFinset.card = n - 1 := by
+    ψ.Splits ∧ ψ.roots.Nodup ∧ ψ.roots.toFinset.card = ψ.natDegree := by
   intro ψ
   set ML := Matrix.of fun j k ↦ Lg (P j * P k)
   set MR := Matrix.of fun j k ↦ L (P j * P k)
@@ -883,6 +927,15 @@ private lemma extremalEigenpoly_splits_nodup_signed {n : ℕ} {P : Fin n → ℝ
     change L (ψ * ψ) = 1 at hnorm
     rw [h0, zero_mul, map_zero] at hnorm
     norm_num at hnorm
+  have hψ_mem : ψ ∈ degreeLT ℝ n := by
+    rw [← hspan]
+    refine Submodule.sum_mem _ fun k _ ↦ ?_
+    rw [C_mul']
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨k, rfl⟩)
+  have hψ_lt : ψ.natDegree < n := by
+    have hdeg_lt := mem_degreeLT.mp hψ_mem
+    rwa [degree_eq_natDegree hψ_ne, Nat.cast_lt] at hdeg_lt
+  have hdeg_le : ψ.natDegree ≤ n - 1 := Nat.le_sub_one_of_lt hψ_lt
   have hexists_coords : ∀ q ∈ degreeLT ℝ n, ∃ u : Fin n → ℝ, q = ∑ k : Fin n, C (u k) * P k := by
     intro q hq
     rw [← hspan, Submodule.mem_span_range_iff_exists_fun] at hq
@@ -906,7 +959,7 @@ private lemma extremalEigenpoly_splits_nodup_signed {n : ℕ} {P : Fin n → ℝ
     by_cases hi : i = i₀
     · subst hi; simp [lam]
     · exact mul_nonneg (hs i hi).le (sq_nonneg _)
-  refine splits_nodup_of_pos_semidef_functional hψ_ne hdeg (Φ := Φ) ?_ ?_ ?_
+  refine splits_nodup_of_pos_semidef_functional hψ_ne hdeg_le (Φ := Φ) ?_ ?_ ?_
   · intro r hr
     obtain ⟨w, rfl⟩ := hexists_coords r hr
     rw [mul_comm, map_sum_C_mul_mul Φ P w v₀, hMΦ, Matrix.smul_mulVec, Matrix.sub_mulVec,
@@ -938,6 +991,36 @@ private lemma extremalEigenpoly_splits_nodup_signed {n : ℕ} {P : Fin n → ℝ
     change C (c * v₀ k) * P k = C c * (C (v₀ k) * P k)
     rw [map_mul, mul_assoc]
 
+/-- **1D extremal eigenpolynomial root splitting without degree maximality (simple minimum)**:
+for a polynomial family `P : Fin n → ℝ[X]` spanning `Polynomial.degreeLT ℝ n` and linear
+functionals `L Lg : ℝ[X] →ₗ[ℝ] ℝ` with positive-definite Gram matrix `MR`, if `i₀ : Fin n` is a
+simple global minimum generalized eigenvalue, then `ψ = ∑ k, C (v_{i₀} k) * P k` splits over `ℝ`
+with `ψ.natDegree` simple distinct real roots (even when `ψ.natDegree < n - 1`). -/
+theorem extremalEigenpoly_splits_nodup_of_simple_min {n : ℕ} {P : Fin n → ℝ[X]}
+    (hspan : Submodule.span ℝ (Set.range P) = degreeLT ℝ n) (L Lg : ℝ[X] →ₗ[ℝ] ℝ)
+    (hL : (Matrix.of fun j k ↦ Lg (P j * P k)).IsHermitian)
+    (hR : (Matrix.of fun j k ↦ L (P j * P k)).PosDef) {i₀ : Fin n}
+    (hmin : ∀ i : Fin n, i ≠ i₀ →
+      Matrix.pencilEigenvalues hL hR i₀ < Matrix.pencilEigenvalues hL hR i) :
+    let ψ := ∑ k : Fin n, C (Matrix.pencilEigenvector hL hR i₀ k) * P k
+    ψ.Splits ∧ ψ.roots.Nodup ∧ ψ.roots.toFinset.card = ψ.natDegree :=
+  extremalEigenpoly_splits_nodup_signed hspan L Lg hL hR 1
+    (fun i hi ↦ by linarith [hmin i hi])
+
+/-- **1D extremal eigenpolynomial root splitting without degree maximality (simple maximum)**:
+if `i₀ : Fin n` is a simple global maximum generalized eigenvalue, then `ψ = ∑ k, C (v_{i₀} k) *
+P k` splits over `ℝ` with `ψ.natDegree` simple distinct real roots. -/
+theorem extremalEigenpoly_splits_nodup_of_simple_max {n : ℕ} {P : Fin n → ℝ[X]}
+    (hspan : Submodule.span ℝ (Set.range P) = degreeLT ℝ n) (L Lg : ℝ[X] →ₗ[ℝ] ℝ)
+    (hL : (Matrix.of fun j k ↦ Lg (P j * P k)).IsHermitian)
+    (hR : (Matrix.of fun j k ↦ L (P j * P k)).PosDef) {i₀ : Fin n}
+    (hmax : ∀ i : Fin n, i ≠ i₀ →
+      Matrix.pencilEigenvalues hL hR i < Matrix.pencilEigenvalues hL hR i₀) :
+    let ψ := ∑ k : Fin n, C (Matrix.pencilEigenvector hL hR i₀ k) * P k
+    ψ.Splits ∧ ψ.roots.Nodup ∧ ψ.roots.toFinset.card = ψ.natDegree :=
+  extremalEigenpoly_splits_nodup_signed hspan L Lg hL hR (-1)
+    (fun i hi ↦ by linarith [hmax i hi])
+
 /-- **1D extremal eigenpolynomial root theorem (simple global minimum)**: for a polynomial
 family `P : Fin n → ℝ[X]` spanning `Polynomial.degreeLT ℝ n` and linear functionals `L Lg : ℝ[X]
 →ₗ[ℝ] ℝ` with positive-definite Gram matrix `MR = Matrix.of fun j k ↦ L (P j * P k)`, if `i₀ :
@@ -951,9 +1034,9 @@ theorem extremalEigenpoly_splits_nodup_of_min {n : ℕ} {P : Fin n → ℝ[X]}
       Matrix.pencilEigenvalues hL hR i₀ < Matrix.pencilEigenvalues hL hR i)
     (hdeg : (∑ k : Fin n, C (Matrix.pencilEigenvector hL hR i₀ k) * P k).natDegree = n - 1) :
     let ψ := ∑ k : Fin n, C (Matrix.pencilEigenvector hL hR i₀ k) * P k
-    ψ.Splits ∧ ψ.roots.Nodup ∧ ψ.roots.toFinset.card = n - 1 :=
-  extremalEigenpoly_splits_nodup_signed hspan L Lg hL hR 1
-    (fun i hi ↦ by linarith [hmin i hi]) hdeg
+    ψ.Splits ∧ ψ.roots.Nodup ∧ ψ.roots.toFinset.card = n - 1 := by
+  have h := extremalEigenpoly_splits_nodup_of_simple_min hspan L Lg hL hR hmin
+  exact ⟨h.1, h.2.1, h.2.2.trans hdeg⟩
 
 /-- **1D extremal eigenpolynomial root theorem (simple global maximum)**: for a polynomial
 family `P : Fin n → ℝ[X]` spanning `Polynomial.degreeLT ℝ n` and linear functionals `L Lg : ℝ[X]
@@ -968,9 +1051,9 @@ theorem extremalEigenpoly_splits_nodup_of_max {n : ℕ} {P : Fin n → ℝ[X]}
       Matrix.pencilEigenvalues hL hR i < Matrix.pencilEigenvalues hL hR i₀)
     (hdeg : (∑ k : Fin n, C (Matrix.pencilEigenvector hL hR i₀ k) * P k).natDegree = n - 1) :
     let ψ := ∑ k : Fin n, C (Matrix.pencilEigenvector hL hR i₀ k) * P k
-    ψ.Splits ∧ ψ.roots.Nodup ∧ ψ.roots.toFinset.card = n - 1 :=
-  extremalEigenpoly_splits_nodup_signed hspan L Lg hL hR (-1)
-    (fun i hi ↦ by linarith [hmax i hi]) hdeg
+    ψ.Splits ∧ ψ.roots.Nodup ∧ ψ.roots.toFinset.card = n - 1 := by
+  have h := extremalEigenpoly_splits_nodup_of_simple_max hspan L Lg hL hR hmax
+  exact ⟨h.1, h.2.1, h.2.2.trans hdeg⟩
 
 private lemma integral_quad_mul_pow_symm_unit (m : ℕ) :
     ∫ x in (-1 : ℝ)..1, (165 * x ^ 2 + 24 * x) * x ^ m =
@@ -988,6 +1071,94 @@ private lemma integral_quad_mul_pow_symm_unit (m : ℕ) :
     integral_pow_symm_unit (m + 1)]
   push_cast
   rfl
+
+private lemma finTwo_simple_min_of_rankOne {ML MR : Matrix (Fin 2) (Fin 2) ℝ}
+    (hL : ML.IsHermitian) (hR : MR.PosDef) {lam₀ c a b : ℝ} (hc : 0 < c)
+    (hab : a ≠ 0 ∨ b ≠ 0)
+    (hquad : ∀ u : Fin 2 → ℝ, dotProduct u ((ML - lam₀ • MR) *ᵥ u) = c * (a * u 0 + b * u 1) ^ 2) :
+    ∃ i₀ : Fin 2,
+      Matrix.pencilEigenvalues hL hR i₀ = lam₀ ∧
+      (∀ i : Fin 2, i ≠ i₀ → lam₀ < Matrix.pencilEigenvalues hL hR i) ∧
+      a * Matrix.pencilEigenvector hL hR i₀ 0 + b * Matrix.pencilEigenvector hL hR i₀ 1 = 0 := by
+  obtain ⟨i₀, hi₀_min⟩ := Matrix.exists_min_pencilEigenvalue hL hR
+  have hray_ge : ∀ u : Fin 2 → ℝ, u ≠ 0 → lam₀ ≤ Matrix.genRayleighQuotient ML MR u := by
+    intro u hu
+    have hden : 0 < dotProduct u (MR *ᵥ u) := by
+      simpa only [star_trivial] using hR.dotProduct_mulVec_pos hu
+    rw [Matrix.genRayleighQuotient_def, le_div_iff₀ hden]
+    have hq := hquad u
+    rw [Matrix.sub_mulVec, Matrix.smul_mulVec, dotProduct_sub, dotProduct_smul,
+      smul_eq_mul] at hq
+    nlinarith [mul_nonneg hc.le (sq_nonneg (a * u 0 + b * u 1))]
+  have hlam_ge : lam₀ ≤ Matrix.pencilEigenvalues hL hR i₀ := by
+    rw [← Matrix.genRayleighQuotient_pencilEigenvector hL hR i₀]
+    exact hray_ge _ (Matrix.pencilEigenvector_ne_zero hL hR i₀)
+  let w : Fin 2 → ℝ := ![b, -a]
+  have hw_ne : w ≠ 0 := fun h0 ↦ by
+    rcases hab with ha | hb
+    · have := congrFun h0 1; simp [w, ha] at this
+    · have := congrFun h0 0; simp [w, hb] at this
+  have hlam_le : Matrix.pencilEigenvalues hL hR i₀ ≤ lam₀ := by
+    have hw_ray : Matrix.genRayleighQuotient ML MR w = lam₀ := by
+      have hden : 0 < dotProduct w (MR *ᵥ w) := by
+        simpa only [star_trivial] using hR.dotProduct_mulVec_pos hw_ne
+      rw [Matrix.genRayleighQuotient_def, div_eq_iff hden.ne']
+      have hq := hquad w
+      rw [Matrix.sub_mulVec, Matrix.smul_mulVec, dotProduct_sub, dotProduct_smul,
+        smul_eq_mul] at hq
+      simp only [w, Matrix.cons_val_zero, Matrix.cons_val_one] at hq
+      linarith [show c * (a * b + b * -a) ^ 2 = 0 by ring]
+    rw [← hw_ray]
+    exact Matrix.min_pencilEigenvalue_le_genRayleighQuotient hL hR hi₀_min hw_ne
+  have hlam_eq : Matrix.pencilEigenvalues hL hR i₀ = lam₀ := le_antisymm hlam_le hlam_ge
+  have hker : ∀ u : Fin 2 → ℝ, ML *ᵥ u = lam₀ • (MR *ᵥ u) → a * u 0 + b * u 1 = 0 := by
+    intro u hu
+    have hq := hquad u
+    rw [Matrix.sub_mulVec, Matrix.smul_mulVec, hu, sub_self, dotProduct_zero] at hq
+    exact sq_eq_zero_iff.mp ((mul_eq_zero.mp hq.symm).resolve_left hc.ne')
+  set v₀ := Matrix.pencilEigenvector hL hR i₀
+  have hv₀_ker : a * v₀ 0 + b * v₀ 1 = 0 :=
+    hker v₀ (by simpa only [hlam_eq] using Matrix.pencilEigenvector_mulVec_eq hL hR i₀)
+  refine ⟨i₀, hlam_eq, fun i hi ↦ ?_, hv₀_ker⟩
+  refine lt_of_le_of_ne (hlam_eq ▸ hi₀_min i) fun heq ↦ ?_
+  set vi := Matrix.pencilEigenvector hL hR i
+  have hvi_ker : a * vi 0 + b * vi 1 = 0 :=
+    hker vi (by simpa only [← heq] using Matrix.pencilEigenvector_mulVec_eq hL hR i)
+  have horth := Matrix.dotProduct_pencilEigenvector_mulVec_right hL hR i i₀
+  change dotProduct vi (MR *ᵥ v₀) = _ at horth
+  rw [ite_eq_right hi] at horth
+  have hMR_self := Matrix.dotProduct_pencilEigenvector_mulVec_right hL hR i₀ i₀
+  change dotProduct v₀ (MR *ᵥ v₀) = _ at hMR_self
+  rw [ite_eq_left rfl] at hMR_self
+  rcases hab with ha | hb
+  · have hprop : vi = (vi 1 / v₀ 1) • v₀ := by
+      have hv₀1 : v₀ 1 ≠ 0 := fun h0 ↦ Matrix.pencilEigenvector_ne_zero hL hR i₀ (by
+        ext j; fin_cases j
+        · exact mul_eq_zero.mp (by simpa [h0] using hv₀_ker) |>.resolve_left ha
+        · exact h0)
+      ext j; fin_cases j
+      · simp only [Pi.smul_apply, smul_eq_mul]
+        have : a * (vi 0 - (vi 1 / v₀ 1) * v₀ 0) = 0 := by
+          field_simp [hv₀1]
+          linear_combination v₀ 1 * hvi_ker - vi 1 * hv₀_ker
+        exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left ha)
+      · simp [div_mul_cancel₀ _ hv₀1]
+    rw [hprop, smul_dotProduct, smul_eq_mul, hMR_self, mul_one] at horth
+    exact Matrix.pencilEigenvector_ne_zero hL hR i (show vi = 0 by rw [hprop, horth, zero_smul])
+  · have hprop : vi = (vi 0 / v₀ 0) • v₀ := by
+      have hv₀0 : v₀ 0 ≠ 0 := fun h0 ↦ Matrix.pencilEigenvector_ne_zero hL hR i₀ (by
+        ext j; fin_cases j
+        · exact h0
+        · exact mul_eq_zero.mp (by simpa [h0] using hv₀_ker) |>.resolve_left hb)
+      ext j; fin_cases j
+      · simp [div_mul_cancel₀ _ hv₀0]
+      · simp only [Pi.smul_apply, smul_eq_mul]
+        have : b * (vi 1 - (vi 0 / v₀ 0) * v₀ 1) = 0 := by
+          field_simp [hv₀0]
+          linear_combination v₀ 0 * hvi_ker - vi 0 * hv₀_ker
+        exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left hb)
+    rw [hprop, smul_dotProduct, smul_eq_mul, hMR_self, mul_one] at horth
+    exact Matrix.pencilEigenvector_ne_zero hL hR i (show vi = 0 by rw [hprop, horth, zero_smul])
 
 /-- **Off-support root witness for 1D extremal eigenpolynomials**: on `[-1, 1]` with `dμ = dx`,
 polynomial basis `P = ![1, X]`, and `g(x) = 165 x^2 + 24 x`, the minimum generalized eigenvalue is
@@ -1009,13 +1180,9 @@ theorem extremalEigenpoly_off_support_witness :
        ψ.roots = {2} ∧ (2 : ℝ) ∉ Set.Icc (-1 : ℝ) 1) := by
   intro P Q g MR ML
   have hQ_eq : Q = ![fun _ ↦ (1 : ℝ), fun x ↦ x] := by
-    ext j x
-    refine (Fin.forall_fin_two
-      (p := fun j ↦ Q j x = (![fun _ ↦ (1 : ℝ), fun x ↦ x] : Fin 2 → ℝ → ℝ) j x)).mpr ?_ j
-    exact ⟨by simp [Q, P], by simp [Q, P]⟩
+    ext j x; fin_cases j <;> simp [Q, P]
   have hMR_eq : MR = Matrix.diagonal ![2, 2 / 3] := by
-    change contMomentMatrix (-1) 1 (fun _ ↦ 1) Q = _
-    rw [hQ_eq, contGram_finTwo_eq]
+    change contMomentMatrix (-1) 1 (fun _ ↦ 1) Q = _; rw [hQ_eq, contGram_finTwo_eq]
   have hML_eq : ML = Matrix.of ![![110, 16], ![16, 66]] := by
     change contMomentMatrix (-1) 1 g Q = _
     rw [hQ_eq, ← Matrix.ext_iff, Fin.forall_fin_two]
@@ -1035,87 +1202,27 @@ theorem extremalEigenpoly_off_support_witness :
         h]
   have hshift : ML - (51 : ℝ) • MR = Matrix.of ![![8, 16], ![16, 32]] := by
     rw [hML_eq, hMR_eq, ← Matrix.ext_iff, Fin.forall_fin_two]
-    simp only [Fin.forall_fin_two]
-    norm_num
+    simp only [Fin.forall_fin_two]; norm_num
   have hL : ML.IsHermitian := isHermitian_contMomentMatrix (-1) 1 g Q
   have hR : MR.PosDef := by
-    change (contMomentMatrix (-1) 1 (fun _ ↦ 1) Q).PosDef
-    rw [hQ_eq]; exact contGram_finTwo_posDef
+    change (contMomentMatrix (-1) 1 (fun _ ↦ 1) Q).PosDef; rw [hQ_eq]; exact contGram_finTwo_posDef
   have hP_deg : ∀ i : Fin 2, (P i).natDegree = (i : ℕ) :=
     Fin.forall_fin_two.mpr ⟨by simp [P], by simp [P]⟩
   have hspan : Submodule.span ℝ (Set.range P) = degreeLT ℝ 2 :=
     span_range_eq_degreeLT_of_natDegree_eq (by omega) hP_deg (by simp [P])
   have hquad_shift : ∀ u : Fin 2 → ℝ,
-      dotProduct u ((ML - (51 : ℝ) • MR) *ᵥ u) = 8 * (u 0 + 2 * u 1) ^ 2 := by
-    intro u
-    rw [hshift]
+      dotProduct u ((ML - (51 : ℝ) • MR) *ᵥ u) = 8 * (1 * u 0 + 2 * u 1) ^ 2 := by
+    intro u; rw [hshift]
     simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_two, Matrix.of_apply,
-      Matrix.cons_val_zero, Matrix.cons_val_one]
-    ring
-  obtain ⟨i₀, hi₀_min⟩ := Matrix.exists_min_pencilEigenvalue hL hR
-  have hray_ge : ∀ u : Fin 2 → ℝ, u ≠ 0 → 51 ≤ Matrix.genRayleighQuotient ML MR u := by
-    intro u hu
-    have hden : 0 < dotProduct u (MR *ᵥ u) := by
-      simpa only [star_trivial] using hR.dotProduct_mulVec_pos hu
-    rw [Matrix.genRayleighQuotient_def, le_div_iff₀ hden]
-    have hq := hquad_shift u
-    rw [Matrix.sub_mulVec, Matrix.smul_mulVec, dotProduct_sub, dotProduct_smul,
-      smul_eq_mul] at hq
-    nlinarith [sq_nonneg (u 0 + 2 * u 1)]
-  have hlam_ge : 51 ≤ Matrix.pencilEigenvalues hL hR i₀ := by
-    rw [← Matrix.genRayleighQuotient_pencilEigenvector hL hR i₀]
-    exact hray_ge _ (Matrix.pencilEigenvector_ne_zero hL hR i₀)
-  have hlam_le : Matrix.pencilEigenvalues hL hR i₀ ≤ 51 := by
-    let w : Fin 2 → ℝ := ![-2, 1]
-    have hw_ne : w ≠ 0 := fun h0 ↦ by have := congrFun h0 1; norm_num [w] at this
-    have hw_ray : Matrix.genRayleighQuotient ML MR w = 51 := by
-      have hden : 0 < dotProduct w (MR *ᵥ w) := by
-        simpa only [star_trivial] using hR.dotProduct_mulVec_pos hw_ne
-      rw [Matrix.genRayleighQuotient_def, div_eq_iff hden.ne']
-      have hq := hquad_shift w
-      rw [Matrix.sub_mulVec, Matrix.smul_mulVec, dotProduct_sub, dotProduct_smul,
-        smul_eq_mul] at hq
-      simp only [w, Matrix.cons_val_zero, Matrix.cons_val_one] at hq
-      linarith
-    rw [← hw_ray]
-    exact Matrix.min_pencilEigenvalue_le_genRayleighQuotient hL hR hi₀_min hw_ne
-  have hlam_eq : Matrix.pencilEigenvalues hL hR i₀ = 51 := le_antisymm hlam_le hlam_ge
-  have hker_rel : ∀ u : Fin 2 → ℝ, ML *ᵥ u = (51 : ℝ) • (MR *ᵥ u) → u 0 = -2 * u 1 := by
-    intro u hu
-    have hq := hquad_shift u
-    rw [Matrix.sub_mulVec, Matrix.smul_mulVec, hu, sub_self, dotProduct_zero] at hq
-    linarith [sq_eq_zero_iff.mp (show (u 0 + 2 * u 1) ^ 2 = 0 by linarith)]
+      Matrix.cons_val_zero, Matrix.cons_val_one]; ring
+  obtain ⟨i₀, hlam_eq, hstrict, hker⟩ :=
+    finTwo_simple_min_of_rankOne hL hR (by norm_num) (Or.inl one_ne_zero) hquad_shift
   set v₀ := Matrix.pencilEigenvector hL hR i₀
-  have hv₀_rel : v₀ 0 = -2 * v₀ 1 :=
-    hker_rel v₀ (by simpa only [hlam_eq] using Matrix.pencilEigenvector_mulVec_eq hL hR i₀)
-  have hv₀1_ne : v₀ 1 ≠ 0 := fun h0 ↦ by
-    have hv₀_zero : v₀ = 0 := by
-      ext j
-      exact (Fin.forall_fin_two (p := fun j ↦ v₀ j = (0 : Fin 2 → ℝ) j)).mpr
-        ⟨by simp [hv₀_rel, h0], h0⟩ j
-    exact Matrix.pencilEigenvector_ne_zero hL hR i₀ hv₀_zero
-  have hstrict : ∀ i : Fin 2, i ≠ i₀ → 51 < Matrix.pencilEigenvalues hL hR i := by
-    intro i hi
-    refine lt_of_le_of_ne (hlam_eq ▸ hi₀_min i) fun heq ↦ ?_
-    set vi := Matrix.pencilEigenvector hL hR i
-    have hvi_rel : vi 0 = -2 * vi 1 :=
-      hker_rel vi (by simpa only [← heq] using Matrix.pencilEigenvector_mulVec_eq hL hR i)
-    have hprop : vi = (vi 1 / v₀ 1) • v₀ := by
-      ext j
-      exact (Fin.forall_fin_two (p := fun j ↦ vi j = ((vi 1 / v₀ 1) • v₀) j)).mpr
-        ⟨by simp only [Pi.smul_apply, smul_eq_mul, hvi_rel, hv₀_rel]; field_simp [hv₀1_ne],
-         by simp only [Pi.smul_apply, smul_eq_mul]; exact (div_mul_cancel₀ (vi 1) hv₀1_ne).symm⟩ j
-    have horth := Matrix.dotProduct_pencilEigenvector_mulVec_right hL hR i i₀
-    change dotProduct vi (MR *ᵥ v₀) = _ at horth
-    rw [ite_eq_right hi, hprop, smul_dotProduct, smul_eq_mul,
-      Matrix.dotProduct_pencilEigenvector_mulVec_right hL hR i₀ i₀, ite_eq_left rfl,
-      mul_one] at horth
-    have hvi1_zero : vi 1 = 0 := (div_eq_zero_iff.mp horth).resolve_right hv₀1_ne
-    have hvi_zero : vi = 0 := by
-      ext j
-      exact (Fin.forall_fin_two (p := fun j ↦ vi j = (0 : Fin 2 → ℝ) j)).mpr
-        ⟨by simp [hvi_rel, hvi1_zero], hvi1_zero⟩ j
-    exact Matrix.pencilEigenvector_ne_zero hL hR i hvi_zero
+  have hv₀_rel : v₀ 0 = -2 * v₀ 1 := by linarith
+  have hv₀1_ne : v₀ 1 ≠ 0 := fun h0 ↦ Matrix.pencilEigenvector_ne_zero hL hR i₀ (by
+    ext j; fin_cases j <;> dsimp
+    · linarith
+    · exact h0)
   refine ⟨hL, hR, i₀, hspan, hshift, hlam_eq, hstrict, ?_⟩
   set ψ := ∑ k : Fin 2, C (v₀ k) * P k
   have hψ_fac : ψ = C (v₀ 1) * (X - C 2) := by
@@ -1127,267 +1234,206 @@ theorem extremalEigenpoly_off_support_witness :
     by rw [hψ_fac, roots_C_mul _ hv₀1_ne, roots_X_sub_C],
     by simp only [Set.mem_Icc]; norm_num⟩
 
-end ExtremalEigenpolynomialRoots
+/-- **Sharpness counterexample for the `natDegree = n - 1` hypothesis**: on `[-1, 1]` with `dμ =
+dx`, basis `P = ![1, X]` (`n = 2`), and `g(x) = x^2`, the minimal generalized eigenvalue `λ^{[min]}
+= 1 / 3` is strictly simple (`λ^{[min]} < 3 / 5 = λ^{[max]}`), yet `ψ^{[min]}` is a nonzero
+constant (`natDegree = 0 < 1`) and thus has `0 ≠ n - 1` real roots. -/
+theorem extremalEigenpoly_deg_lt_counterexample :
+    let P : Fin 2 → ℝ[X] := ![1, X]
+    let Q : Fin 2 → ℝ → ℝ := fun j x ↦ (P j).eval x
+    let g : ℝ → ℝ := fun x ↦ x ^ 2
+    let MR := contMomentMatrix (-1) 1 (fun _ ↦ 1) Q
+    let ML := contMomentMatrix (-1) 1 g Q
+    ∃ (hL : ML.IsHermitian) (hR : MR.PosDef) (i₀ : Fin 2),
+      Submodule.span ℝ (Set.range P) = degreeLT ℝ 2 ∧
+      Matrix.pencilEigenvalues hL hR i₀ = 1 / 3 ∧
+      (∀ i : Fin 2, i ≠ i₀ → 1 / 3 < Matrix.pencilEigenvalues hL hR i) ∧
+      (let ψ := ∑ k : Fin 2, C (Matrix.pencilEigenvector hL hR i₀ k) * P k
+       ψ.natDegree = 0 ∧ ψ.roots.toFinset.card = 0 ∧ ψ.roots.toFinset.card ≠ 2 - 1) := by
+  intro P Q g MR ML
+  have hQ_eq : Q = ![fun _ ↦ (1 : ℝ), fun x ↦ x] := by ext j x; fin_cases j <;> simp [Q, P]
+  have hMR_eq : MR = Matrix.diagonal ![2, 2 / 3] := by
+    change contMomentMatrix (-1) 1 (fun _ ↦ 1) Q = _; rw [hQ_eq, contGram_finTwo_eq]
+  have hML_eq : ML = Matrix.diagonal ![2 / 3, 2 / 5] := by
+    change contMomentMatrix (-1) 1 g Q = _
+    rw [hQ_eq, ← Matrix.ext_iff, Fin.forall_fin_two]
+    simp only [Fin.forall_fin_two, contMomentMatrix_apply_aux, g, Matrix.diagonal_apply,
+      Fin.ext_iff, Fin.val_zero, Fin.val_one, zero_ne_one, one_ne_zero, ↓reduceIte,
+      Matrix.cons_val_zero, Matrix.cons_val_one]
+    have h2 := integral_pow_symm_unit 2; norm_num at h2
+    have h3 := integral_pow_symm_unit 3; norm_num at h3
+    have h4 := integral_pow_symm_unit 4; norm_num at h4
+    refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
+    · simpa using h2
+    · rw [intervalIntegral.integral_congr (fun x _ ↦ show x ^ 2 * 1 * x = x ^ 3 by ring), h3]
+    · rw [intervalIntegral.integral_congr (fun x _ ↦ show x ^ 2 * x * 1 = x ^ 3 by ring), h3]
+    · rw [intervalIntegral.integral_congr (fun x _ ↦ show x ^ 2 * x * x = x ^ 4 by ring), h4]
+  have hL : ML.IsHermitian := isHermitian_contMomentMatrix (-1) 1 g Q
+  have hR : MR.PosDef := by
+    change (contMomentMatrix (-1) 1 (fun _ ↦ 1) Q).PosDef; rw [hQ_eq]; exact contGram_finTwo_posDef
+  have hP_deg : ∀ i : Fin 2, (P i).natDegree = (i : ℕ) :=
+    Fin.forall_fin_two.mpr ⟨by simp [P], by simp [P]⟩
+  have hspan : Submodule.span ℝ (Set.range P) = degreeLT ℝ 2 :=
+    span_range_eq_degreeLT_of_natDegree_eq (by omega) hP_deg (by simp [P])
+  have hquad_shift : ∀ u : Fin 2 → ℝ,
+      dotProduct u ((ML - (1 / 3 : ℝ) • MR) *ᵥ u) = (8 / 45 : ℝ) * (0 * u 0 + 1 * u 1) ^ 2 := by
+    intro u; rw [hML_eq, hMR_eq]
+    simp only [dotProduct, Matrix.mulVec, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
+      Fin.sum_univ_two, Matrix.diagonal_apply, Fin.ext_iff, Fin.val_zero, Fin.val_one,
+      zero_ne_one, one_ne_zero, ↓reduceIte, Matrix.cons_val_zero, Matrix.cons_val_one]
+    ring
+  obtain ⟨i₀, hlam_eq, hstrict, hker⟩ :=
+    finTwo_simple_min_of_rankOne hL hR (by norm_num) (Or.inr one_ne_zero) hquad_shift
+  set v₀ := Matrix.pencilEigenvector hL hR i₀
+  have hv₀1 : v₀ 1 = 0 := by linarith
+  refine ⟨hL, hR, i₀, hspan, hlam_eq, hstrict, ?_⟩
+  set ψ := ∑ k : Fin 2, C (v₀ k) * P k
+  have hψ_eq : ψ = C (v₀ 0) := by
+    simp [ψ, Fin.sum_univ_two, P, hv₀1]
+  dsimp only
+  rw [hψ_eq, natDegree_C, roots_C]
+  simp
 
-/-! ### 5. Multi-Instance Bag Distribution Regression & Value-Basis Moment Matrix -/
-
-section BagAndValueBasis
-
-open MeasureTheory
-
-section BagDistributionRegression
-
-/-- Empirical bag-averaged basis feature `Q̄_k(bag) = (∑_{r=0}^{N-1} Q_k(bag_r)) / N` for a bag
-`bag : Fin N → X` of `N` realizations. -/
-@[expose] noncomputable def bagFeature {ι X : Type*} {N : ℕ} (Q : ι → X → ℝ) (bag : Fin N → X)
-    (k : ι) : ℝ :=
-  (∑ r : Fin N, Q k (bag r)) / (N : ℝ)
-
-/-- Definitional unfolding of `bagFeature`. -/
-theorem bagFeature_def {ι X : Type*} {N : ℕ} (Q : ι → X → ℝ) (bag : Fin N → X) (k : ι) :
-    bagFeature Q bag k = (∑ r : Fin N, Q k (bag r)) / (N : ℝ) := rfl
-
-/-- Evaluating `bagFeature` on a constant basis component `a` over a nonempty bag (`N ≠ 0`)
-returns `a`. -/
-theorem bagFeature_const {ι X : Type*} {N : ℕ} (hN : N ≠ 0) (a : ℝ) (bag : Fin N → X) (k : ι) :
-    bagFeature (fun _ _ ↦ a) bag k = a := by
-  rw [bagFeature_def, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  exact mul_div_cancel_left₀ a (Nat.cast_ne_zero.mpr hN)
-
-/-- Multi-instance bag Gram matrix `G_{jk} = ∑_{l=0}^{M-1} w_l * Q̄_j(bags_l) * Q̄_k(bags_l)`
-for `M` bags of `N` realizations with weights `w : Fin M → ℝ`. -/
-@[expose] noncomputable def bagGramMatrix {ι X : Type*} {M N : ℕ} (bags : Fin M → Fin N → X)
-    (w : Fin M → ℝ) (Q : ι → X → ℝ) : Matrix ι ι ℝ :=
-  Matrix.of fun j k ↦ ∑ l : Fin M, w l * bagFeature Q (bags l) j * bagFeature Q (bags l) k
-
-/-- Definitional unfolding of `bagGramMatrix`. -/
-theorem bagGramMatrix_def {ι X : Type*} {M N : ℕ} (bags : Fin M → Fin N → X) (w : Fin M → ℝ)
-    (Q : ι → X → ℝ) :
-    bagGramMatrix bags w Q =
-      Matrix.of fun j k ↦
-        ∑ l : Fin M, w l * bagFeature Q (bags l) j * bagFeature Q (bags l) k := rfl
-
-@[scoped simp]
-theorem bagGramMatrix_apply {ι X : Type*} {M N : ℕ} (bags : Fin M → Fin N → X) (w : Fin M → ℝ)
-    (Q : ι → X → ℝ) (j k : ι) :
-    bagGramMatrix bags w Q j k =
-      ∑ l : Fin M, w l * bagFeature Q (bags l) j * bagFeature Q (bags l) k := rfl
-
-/-- Multi-instance bag observable moment matrix `M_{jk} = ∑_{l=0}^{M-1} w_l * f_l * Q̄_j(bags_l)
-* Q̄_k(bags_l)` mapping `M` bags to scalar targets `f : Fin M → ℝ` with weights `w : Fin M → ℝ`. -/
-@[expose] noncomputable def bagObsMatrix {ι X : Type*} {M N : ℕ} (bags : Fin M → Fin N → X)
-    (f w : Fin M → ℝ) (Q : ι → X → ℝ) : Matrix ι ι ℝ :=
-  Matrix.of fun j k ↦ ∑ l : Fin M, w l * f l * bagFeature Q (bags l) j * bagFeature Q (bags l) k
-
-/-- Definitional unfolding of `bagObsMatrix`. -/
-theorem bagObsMatrix_def {ι X : Type*} {M N : ℕ} (bags : Fin M → Fin N → X) (f w : Fin M → ℝ)
-    (Q : ι → X → ℝ) :
-    bagObsMatrix bags f w Q =
-      Matrix.of fun j k ↦
-        ∑ l : Fin M, w l * f l * bagFeature Q (bags l) j * bagFeature Q (bags l) k := rfl
-
-@[scoped simp]
-theorem bagObsMatrix_apply {ι X : Type*} {M N : ℕ} (bags : Fin M → Fin N → X) (f w : Fin M → ℝ)
-    (Q : ι → X → ℝ) (j k : ι) :
-    bagObsMatrix bags f w Q j k =
-      ∑ l : Fin M, w l * f l * bagFeature Q (bags l) j * bagFeature Q (bags l) k := rfl
-
-/-- Symmetry of `bagGramMatrix`. -/
-theorem isHermitian_bagGramMatrix {ι X : Type*} {M N : ℕ} (bags : Fin M → Fin N → X)
-    (w : Fin M → ℝ) (Q : ι → X → ℝ) :
-    (bagGramMatrix bags w Q).IsHermitian := by
-  ext j k
-  simp only [Matrix.conjTranspose_apply, star_trivial, bagGramMatrix_apply]
-  refine Finset.sum_congr rfl fun l _ ↦ by ring
-
-/-- Symmetry of `bagObsMatrix`. -/
-theorem isHermitian_bagObsMatrix {ι X : Type*} {M N : ℕ} (bags : Fin M → Fin N → X)
-    (f w : Fin M → ℝ) (Q : ι → X → ℝ) :
-    (bagObsMatrix bags f w Q).IsHermitian := by
-  ext j k
-  simp only [Matrix.conjTranspose_apply, star_trivial, bagObsMatrix_apply]
-  refine Finset.sum_congr rfl fun l _ ↦ by ring
-
-private lemma dotProduct_weighted_sum_sq {ι α : Type*} [Fintype ι] [Fintype α]
-    (weight : α → ℝ) (feat : α → ι → ℝ) (v : ι → ℝ) :
-    dotProduct v ((Matrix.of fun j k ↦ ∑ l : α, weight l * feat l j * feat l k) *ᵥ v) =
-      ∑ l : α, weight l * (∑ j : ι, v j * feat l j) ^ 2 := by
-  rw [dotProduct]
-  calc ∑ j : ι, v j * ((Matrix.of fun j k ↦ ∑ l : α, weight l * feat l j * feat l k) *ᵥ v) j
-      = ∑ j : ι, ∑ k : ι, ∑ l : α, weight l * ((v j * feat l j) * (v k * feat l k)) := by
-          refine Finset.sum_congr rfl fun j _ ↦ ?_
-          rw [Matrix.mulVec, dotProduct, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun k _ ↦ ?_
-          simp only [Matrix.of_apply, Finset.sum_mul, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun l _ ↦ by ring
-    _ = ∑ j : ι, ∑ l : α, ∑ k : ι, weight l * ((v j * feat l j) * (v k * feat l k)) := by
-          refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_comm
-    _ = ∑ l : α, ∑ j : ι, ∑ k : ι, weight l * ((v j * feat l j) * (v k * feat l k)) :=
-          Finset.sum_comm
-    _ = ∑ l : α, weight l * (∑ j : ι, v j * feat l j) ^ 2 := by
-          refine Finset.sum_congr rfl fun l _ ↦ ?_
-          rw [sq, Finset.sum_mul, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun j _ ↦ ?_
-          rw [Finset.mul_sum, Finset.mul_sum]
-
-/-- Quadratic form of `bagGramMatrix`: `vᵀ G v = ∑ l, w_l * (∑ j, v_j Q̄_j(bags_l))^2`. -/
-theorem dotProduct_bagGramMatrix_mulVec {ι X : Type*} [Fintype ι] {M N : ℕ}
-    (bags : Fin M → Fin N → X) (w : Fin M → ℝ) (Q : ι → X → ℝ) (v : ι → ℝ) :
-    dotProduct v (bagGramMatrix bags w Q *ᵥ v) =
-      ∑ l : Fin M, w l * (∑ j : ι, v j * bagFeature Q (bags l) j) ^ 2 :=
-  dotProduct_weighted_sum_sq w (fun l j ↦ bagFeature Q (bags l) j) v
-
-/-- Quadratic form of `bagObsMatrix`: `vᵀ M_f v = ∑ l, w_l * f_l * (∑ j, v_j Q̄_j(bags_l))^2`. -/
-theorem dotProduct_bagObsMatrix_mulVec {ι X : Type*} [Fintype ι] {M N : ℕ}
-    (bags : Fin M → Fin N → X) (f w : Fin M → ℝ) (Q : ι → X → ℝ) (v : ι → ℝ) :
-    dotProduct v (bagObsMatrix bags f w Q *ᵥ v) =
-      ∑ l : Fin M, w l * f l * (∑ j : ι, v j * bagFeature Q (bags l) j) ^ 2 :=
-  dotProduct_weighted_sum_sq (fun l ↦ w l * f l) (fun l j ↦ bagFeature Q (bags l) j) v
-
-/-- Positive semidefiniteness of `bagGramMatrix` for nonnegative bag weights `w ≥ 0`. -/
-theorem posSemidef_bagGramMatrix {ι X : Type*} [Finite ι] {M N : ℕ}
-    (bags : Fin M → Fin N → X) {w : Fin M → ℝ} (hw : ∀ l, 0 ≤ w l) (Q : ι → X → ℝ) :
-    (bagGramMatrix bags w Q).PosSemidef := by
-  let _ : Fintype ι := Fintype.ofFinite ι
-  refine Matrix.posSemidef_iff_dotProduct_mulVec.mpr
-    ⟨isHermitian_bagGramMatrix bags w Q, fun v ↦ ?_⟩
-  simp only [star_trivial, dotProduct_bagGramMatrix_mulVec]
-  exact Finset.sum_nonneg fun l _ ↦ mul_nonneg (hw l) (sq_nonneg _)
-
-/-- Positive semidefiniteness of `bagObsMatrix` for nonnegative bag weights `w ≥ 0` and
-nonnegative bag labels `f ≥ 0`. -/
-theorem posSemidef_bagObsMatrix {ι X : Type*} [Finite ι] {M N : ℕ}
-    (bags : Fin M → Fin N → X) {f w : Fin M → ℝ} (hf : ∀ l, 0 ≤ f l) (hw : ∀ l, 0 ≤ w l)
-    (Q : ι → X → ℝ) :
-    (bagObsMatrix bags f w Q).PosSemidef := by
-  let _ : Fintype ι := Fintype.ofFinite ι
-  refine Matrix.posSemidef_iff_dotProduct_mulVec.mpr
-    ⟨isHermitian_bagObsMatrix bags f w Q, fun v ↦ ?_⟩
-  simp only [star_trivial, dotProduct_bagObsMatrix_mulVec]
-  exact Finset.sum_nonneg fun l _ ↦ mul_nonneg (mul_nonneg (hw l) (hf l)) (sq_nonneg _)
-
-private lemma bag_loewner_bounds {ι X : Type*} [Fintype ι] {M N : ℕ}
-    (bags : Fin M → Fin N → X) {f w : Fin M → ℝ} {c C : ℝ} (hw : ∀ l, 0 ≤ w l)
-    (hlo : ∀ l, c ≤ f l) (hhi : ∀ l, f l ≤ C) (Q : ι → X → ℝ) (v : ι → ℝ) :
-    c * dotProduct v (bagGramMatrix bags w Q *ᵥ v) ≤
-        dotProduct v (bagObsMatrix bags f w Q *ᵥ v) ∧
-      dotProduct v (bagObsMatrix bags f w Q *ᵥ v) ≤
-        C * dotProduct v (bagGramMatrix bags w Q *ᵥ v) := by
-  rw [dotProduct_bagGramMatrix_mulVec, dotProduct_bagObsMatrix_mulVec, Finset.mul_sum,
-    Finset.mul_sum]
-  constructor <;> refine Finset.sum_le_sum fun l _ ↦ ?_
-  · have hnn : 0 ≤ w l * (∑ j : ι, v j * bagFeature Q (bags l) j) ^ 2 :=
-      mul_nonneg (hw l) (sq_nonneg _)
-    linarith [mul_le_mul_of_nonneg_right (hlo l) hnn]
-  · have hnn : 0 ≤ w l * (∑ j : ι, v j * bagFeature Q (bags l) j) ^ 2 :=
-      mul_nonneg (hw l) (sq_nonneg _)
-    linarith [mul_le_mul_of_nonneg_right (hhi l) hnn]
-
-/-- **Range preservation `[c, C]` for multi-instance bag Radon--Nikodym regression**: if `w ≥
-0`, `c ≤ f_l ≤ C` for all bags `l`, and `bagGramMatrix` is positive definite, then for every
-query bag `yBag : Fin N → X` with nonzero feature vector, `rnApprox` lies in `[c, C]`. -/
-theorem bag_rnApprox_bounds {ι X : Type*} [Fintype ι] [DecidableEq ι] {M N : ℕ}
-    (bags : Fin M → Fin N → X) {f w : Fin M → ℝ} {c C : ℝ} (hw : ∀ l, 0 ≤ w l)
-    (hlo : ∀ l, c ≤ f l) (hhi : ∀ l, f l ≤ C) {Q : ι → X → ℝ}
-    (hG : (bagGramMatrix bags w Q).PosDef) {yBag : Fin N → X}
-    (hy : ∃ k : ι, bagFeature Q yBag k ≠ 0) :
-    c ≤ Matrix.rnApprox (bagObsMatrix bags f w Q) (bagGramMatrix bags w Q)
-        (fun k bag ↦ bagFeature Q bag k) yBag ∧
-      Matrix.rnApprox (bagObsMatrix bags f w Q) (bagGramMatrix bags w Q)
-        (fun k bag ↦ bagFeature Q bag k) yBag ≤ C :=
-  ⟨Matrix.le_rnApprox_of_loewner hG
-      (fun v ↦ (bag_loewner_bounds bags hw hlo hhi Q v).1) (fun k bag ↦ bagFeature Q bag k) hy,
-   Matrix.rnApprox_le_of_loewner hG
-      (fun v ↦ (bag_loewner_bounds bags hw hlo hhi Q v).2) (fun k bag ↦ bagFeature Q bag k) hy⟩
-
-/-- **Spectral optimization bounds for multi-instance bag distribution regression**: when `w ≥
-0`, `c ≤ f_l ≤ C`, and `bagGramMatrix` is positive definite, every generalized eigenvalue of
-`(bagObsMatrix, bagGramMatrix)` lies in `[c, C]`. -/
-theorem bag_pencilEigenvalues_bounds {ι X : Type*} [Fintype ι] [DecidableEq ι] {M N : ℕ}
-    (bags : Fin M → Fin N → X) {f w : Fin M → ℝ} {c C : ℝ} (hw : ∀ l, 0 ≤ w l)
-    (hlo : ∀ l, c ≤ f l) (hhi : ∀ l, f l ≤ C) {Q : ι → X → ℝ}
-    (hG : (bagGramMatrix bags w Q).PosDef) (i : ι) :
-    c ≤ Matrix.pencilEigenvalues (isHermitian_bagObsMatrix bags f w Q) hG i ∧
-      Matrix.pencilEigenvalues (isHermitian_bagObsMatrix bags f w Q) hG i ≤ C := by
-  set hL := isHermitian_bagObsMatrix bags f w Q
-  set vi := Matrix.pencilEigenvector hL hG i
-  have hvi_norm : dotProduct vi (bagGramMatrix bags w Q *ᵥ vi) = 1 := by
-    have h := Matrix.dotProduct_pencilEigenvector_mulVec_right hL hG i i
-    rwa [ite_eq_left rfl] at h
-  have hvi_left : dotProduct vi (bagObsMatrix bags f w Q *ᵥ vi) =
-      Matrix.pencilEigenvalues hL hG i := by
-    have h := Matrix.dotProduct_pencilEigenvector_mulVec_left hL hG i i
-    rwa [ite_eq_left rfl] at h
-  have hbounds := bag_loewner_bounds bags hw hlo hhi Q vi
-  rw [hvi_norm, mul_one, mul_one, hvi_left] at hbounds
-  exact hbounds
-
-end BagDistributionRegression
-
-section ValueBasisDiffMatrix
-
-/-- Discrete derivative moment matrix evaluated in the value-argument basis `Q_j(f(x_l))`:
-`D^{val}_{jk} = ⟨(df/dx) Q_j(f) Q_k(f)⟩ = ∑_{l=1}^M Q_j(f_l) Q_k(f_l) (f_l - f_{l-1}) ω(x_l)`. -/
-@[expose] def timeSeriesValBasisDiffMatrix {M n : ℕ} (x f : Fin (M + 1) → ℝ) (ω : ℝ → ℝ)
-    (Q : Fin n → ℝ → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
-  Matrix.of fun j k ↦ timeSeriesValBasisDiffMoment x f ω (fun u ↦ Q j u * Q k u)
-
-/-- Definitional unfolding of `timeSeriesValBasisDiffMatrix`. -/
-theorem timeSeriesValBasisDiffMatrix_def {M n : ℕ} (x f : Fin (M + 1) → ℝ) (ω : ℝ → ℝ)
-    (Q : Fin n → ℝ → ℝ) :
-    timeSeriesValBasisDiffMatrix x f ω Q =
-      Matrix.of fun j k ↦ timeSeriesValBasisDiffMoment x f ω (fun u ↦ Q j u * Q k u) := rfl
-
-@[scoped simp]
-theorem timeSeriesValBasisDiffMatrix_apply {M n : ℕ} (x f : Fin (M + 1) → ℝ) (ω : ℝ → ℝ)
-    (Q : Fin n → ℝ → ℝ) (j k : Fin n) :
-    timeSeriesValBasisDiffMatrix x f ω Q j k =
-      timeSeriesValBasisDiffMoment x f ω (fun u ↦ Q j u * Q k u) := rfl
-
-/-- Symmetry of `timeSeriesValBasisDiffMatrix`. -/
-theorem isHermitian_timeSeriesValBasisDiffMatrix {M n : ℕ} (x f : Fin (M + 1) → ℝ) (ω : ℝ → ℝ)
-    (Q : Fin n → ℝ → ℝ) :
-    (timeSeriesValBasisDiffMatrix x f ω Q).IsHermitian := by
-  ext j k
-  simp only [Matrix.conjTranspose_apply, star_trivial, timeSeriesValBasisDiffMatrix_apply,
-    timeSeriesValBasisDiffMoment_def]
-  refine Finset.sum_congr rfl fun l _ ↦ by ring
-
-/-- Quadratic form of `timeSeriesValBasisDiffMatrix`: `vᵀ D^{val} v = ∑ l, (f_{l+1} - f_l) *
-ω(x_{l+1}) * (∑ j, v_j Q_j(f_{l+1}))^2`. -/
-theorem dotProduct_timeSeriesValBasisDiffMatrix_mulVec {M n : ℕ} (x f : Fin (M + 1) → ℝ)
-    (ω : ℝ → ℝ) (Q : Fin n → ℝ → ℝ) (v : Fin n → ℝ) :
-    dotProduct v (timeSeriesValBasisDiffMatrix x f ω Q *ᵥ v) =
-      ∑ l : Fin M, (f l.succ - f l.castSucc) * ω (x l.succ) *
-        (∑ j : Fin n, v j * Q j (f l.succ)) ^ 2 := by
-  have heq : timeSeriesValBasisDiffMatrix x f ω Q =
-      Matrix.of fun j k ↦
-        ∑ l : Fin M, ((f l.succ - f l.castSucc) * ω (x l.succ)) *
-          Q j (f l.succ) * Q k (f l.succ) := by
+/-- **Sharpness counterexample for strict simplicity of the extremal eigenvalue**: for `n = 3`,
+`P = ![1, X, X^2]`, the positive-definite discrete measure `L(p) = p(-1) + p(0) + p(1)`, and
+`Lg(p) = L((1 - X^2) * p)`, `MR` is positive definite, `ML` is symmetric, the minimal eigenvalue
+`0` is repeated (attained at two distinct eigenindices), and `ψ = X^2` is a minimal
+eigenpolynomial (`ML *ᵥ ![0, 0, 1] = 0 • (MR *ᵥ ![0, 0, 1])`) of exact degree `n - 1 = 2` whose
+roots are not distinct (`¬ ψ.roots.Nodup` and `ψ.roots.toFinset.card = 1 ≠ 2`). -/
+theorem extremalEigenpoly_nonSimple_counterexample :
+    let P : Fin 3 → ℝ[X] := ![1, X, X ^ 2]
+    let L : ℝ[X] →ₗ[ℝ] ℝ :=
+      { toFun := fun p ↦ p.eval (-1) + p.eval 0 + p.eval 1
+        map_add' := fun p q ↦ by simp; ring
+        map_smul' := fun c p ↦ by simp; ring }
+    let Lg : ℝ[X] →ₗ[ℝ] ℝ :=
+      { toFun := fun p ↦ L ((1 - X ^ 2) * p)
+        map_add' := fun p q ↦ by simp only [mul_add, map_add]
+        map_smul' := fun c p ↦ by
+          change L ((1 - X ^ 2) * (c • p)) = c • L ((1 - X ^ 2) * p)
+          rw [mul_smul_comm, map_smul] }
+    let MR := Matrix.of fun j k ↦ L (P j * P k)
+    let ML := Matrix.of fun j k ↦ Lg (P j * P k)
+    ∃ (hL : ML.IsHermitian) (hR : MR.PosDef),
+      Submodule.span ℝ (Set.range P) = degreeLT ℝ 3 ∧
+      (∃ i₀ i₁ : Fin 3, i₀ ≠ i₁ ∧
+        Matrix.pencilEigenvalues hL hR i₀ = 0 ∧ Matrix.pencilEigenvalues hL hR i₁ = 0) ∧
+      (∀ v : Fin 3 → ℝ, 0 ≤ dotProduct v (ML *ᵥ v)) ∧
+      (let α : Fin 3 → ℝ := ![0, 0, 1]
+       let ψ := ∑ k : Fin 3, C (α k) * P k
+       ML *ᵥ α = (0 : ℝ) • (MR *ᵥ α) ∧
+       ψ.natDegree = 3 - 1 ∧ ¬ ψ.roots.Nodup ∧ ψ.roots.toFinset.card ≠ 3 - 1) := by
+  intro P L Lg MR ML
+  have hL : ML.IsHermitian := isHermitian_linearMap_momentMatrix Lg P
+  have hMR_quad : ∀ v : Fin 3 → ℝ,
+      let q := ∑ k : Fin 3, C (v k) * P k
+      dotProduct v (MR *ᵥ v) = q.eval (-1) ^ 2 + q.eval 0 ^ 2 + q.eval 1 ^ 2 := by
+    intro v q
+    rw [← map_sum_C_mul_mul L P v v, ← sq]
+    simp only [L, LinearMap.coe_mk, AddHom.coe_mk, eval_pow, q]
+  have hR : MR.PosDef := by
+    refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨isHermitian_linearMap_momentMatrix L P,
+      fun v hv ↦ ?_⟩
+    rw [star_trivial, hMR_quad v]
+    set q := ∑ k : Fin 3, C (v k) * P k
+    have hq_ev : ∀ x : ℝ, q.eval x = v 0 + v 1 * x + v 2 * x ^ 2 := fun x ↦ by
+      simp [q, Fin.sum_univ_three, P]
+    have hnn : 0 ≤ q.eval (-1) ^ 2 + q.eval 0 ^ 2 + q.eval 1 ^ 2 := by positivity
+    refine lt_of_le_of_ne hnn fun h0 ↦ hv ?_
+    have hq0 : q.eval 0 = 0 := by nlinarith [sq_nonneg (q.eval (-1)), sq_nonneg (q.eval 1)]
+    have hqm : q.eval (-1) = 0 := by nlinarith [sq_nonneg (q.eval 0), sq_nonneg (q.eval 1)]
+    have hqp : q.eval 1 = 0 := by nlinarith [sq_nonneg (q.eval (-1)), sq_nonneg (q.eval 0)]
+    rw [hq_ev] at hq0 hqm hqp
+    norm_num at hq0 hqm hqp
+    ext k; fin_cases k <;> dsimp <;> linarith
+  have hML_eq : ML = Matrix.of ![![1, 0, 0], ![0, 0, 0], ![0, 0, 0]] := by
     ext j k
-    simp only [timeSeriesValBasisDiffMatrix_apply, timeSeriesValBasisDiffMoment_def,
-      Matrix.of_apply]
-    refine Finset.sum_congr rfl fun l _ ↦ by ring
-  rw [heq]
-  exact dotProduct_weighted_sum_sq
-    (fun l : Fin M ↦ (f l.succ - f l.castSucc) * ω (x l.succ))
-    (fun l j ↦ Q j (f l.succ)) v
+    fin_cases j <;> fin_cases k <;>
+      simp [ML, Lg, L, P, eval_mul, eval_sub, eval_one, eval_pow, eval_X]
+  have hML_quad : ∀ v : Fin 3 → ℝ, dotProduct v (ML *ᵥ v) = v 0 ^ 2 := by
+    intro v; rw [hML_eq]
+    simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three]
+    ring
+  have hP_deg : ∀ i : Fin 3, (P i).natDegree = (i : ℕ) := fun i ↦ by
+    fin_cases i <;> simp [P]
+  have hspan : Submodule.span ℝ (Set.range P) = degreeLT ℝ 3 :=
+    span_range_eq_degreeLT_of_natDegree_eq (by omega) hP_deg (by simp [P])
+  have hnonneg : ∀ i : Fin 3, 0 ≤ Matrix.pencilEigenvalues hL hR i := fun i ↦ by
+    have hq := hML_quad (Matrix.pencilEigenvector hL hR i)
+    have hnum : dotProduct (Matrix.pencilEigenvector hL hR i)
+        (ML *ᵥ Matrix.pencilEigenvector hL hR i) = Matrix.pencilEigenvalues hL hR i := by
+      have h := Matrix.dotProduct_pencilEigenvector_mulVec_left hL hR i i
+      rwa [ite_eq_left rfl] at h
+    linarith [sq_nonneg (Matrix.pencilEigenvector hL hR i 0)]
+  have hnot_two_pos : ¬ ∃ i j : Fin 3, i ≠ j ∧
+      0 < Matrix.pencilEigenvalues hL hR i ∧ 0 < Matrix.pencilEigenvalues hL hR j := by
+    rintro ⟨i, j, hij, hi, hj⟩
+    set vi := Matrix.pencilEigenvector hL hR i
+    set vj := Matrix.pencilEigenvector hL hR j
+    let u : Fin 3 → ℝ := vj 0 • vi - vi 0 • vj
+    have hu0 : u 0 = 0 := by simp [u]; ring
+    have hu_quad : dotProduct u (ML *ᵥ u) = 0 := by rw [hML_quad u, hu0, zero_pow two_ne_zero]
+    have hvi_ML : dotProduct vi (ML *ᵥ vi) = Matrix.pencilEigenvalues hL hR i := by
+      have h := Matrix.dotProduct_pencilEigenvector_mulVec_left hL hR i i
+      rwa [ite_eq_left rfl] at h
+    have hvj_ML : dotProduct vj (ML *ᵥ vj) = Matrix.pencilEigenvalues hL hR j := by
+      have h := Matrix.dotProduct_pencilEigenvector_mulVec_left hL hR j j
+      rwa [ite_eq_left rfl] at h
+    have hvij_ML : dotProduct vi (ML *ᵥ vj) = 0 := by
+      have h := Matrix.dotProduct_pencilEigenvector_mulVec_left hL hR i j
+      rwa [ite_eq_right hij] at h
+    have hvji_ML : dotProduct vj (ML *ᵥ vi) = 0 := by
+      have h := Matrix.dotProduct_pencilEigenvector_mulVec_left hL hR j i
+      rwa [ite_eq_right hij.symm] at h
+    have hu_expand : dotProduct u (ML *ᵥ u) =
+        vj 0 ^ 2 * Matrix.pencilEigenvalues hL hR i +
+          vi 0 ^ 2 * Matrix.pencilEigenvalues hL hR j := by
+      simp only [u, sub_dotProduct, smul_dotProduct, Matrix.mulVec_sub, Matrix.mulVec_smul,
+        dotProduct_sub, dotProduct_smul, smul_eq_mul, hvi_ML, hvj_ML, hvij_ML, hvji_ML]
+      ring
+    have hvi0 : vi 0 = 0 := by
+      by_contra hne
+      have h1 : 0 ≤ vj 0 ^ 2 * Matrix.pencilEigenvalues hL hR i :=
+        mul_nonneg (sq_nonneg _) hi.le
+      have h2 : 0 < vi 0 ^ 2 * Matrix.pencilEigenvalues hL hR j :=
+        mul_pos (sq_pos_of_ne_zero hne) hj
+      linarith
+    have hvi_ML' : dotProduct vi (ML *ᵥ vi) = 0 := by rw [hML_quad vi, hvi0, zero_pow two_ne_zero]
+    linarith
+  have htwo_zero : ∃ i₀ i₁ : Fin 3, i₀ ≠ i₁ ∧
+      Matrix.pencilEigenvalues hL hR i₀ = 0 ∧ Matrix.pencilEigenvalues hL hR i₁ = 0 := by
+    by_contra hnone
+    have hz : ∀ i j : Fin 3, i ≠ j →
+        0 < Matrix.pencilEigenvalues hL hR i ∨ 0 < Matrix.pencilEigenvalues hL hR j := by
+      intro i j hij
+      by_contra hboth
+      push Not at hboth
+      exact hnone ⟨i, j, hij, le_antisymm hboth.1 (hnonneg i), le_antisymm hboth.2 (hnonneg j)⟩
+    have h01 := hz 0 1 (by decide)
+    have h02 := hz 0 2 (by decide)
+    have h12 := hz 1 2 (by decide)
+    rcases h01 with h0 | h1
+    · rcases h12 with h1 | h2
+      · exact hnot_two_pos ⟨0, 1, by decide, h0, h1⟩
+      · exact hnot_two_pos ⟨0, 2, by decide, h0, h2⟩
+    · rcases h02 with h0 | h2
+      · exact hnot_two_pos ⟨0, 1, by decide, h0, h1⟩
+      · exact hnot_two_pos ⟨1, 2, by decide, h1, h2⟩
+  refine ⟨hL, hR, hspan, htwo_zero, fun v ↦ by rw [hML_quad v]; positivity, ?_⟩
+  intro α ψ
+  have hmul : ML *ᵥ α = (0 : ℝ) • (MR *ᵥ α) := by
+    rw [hML_eq, zero_smul]
+    ext i; fin_cases i <;> simp [α, Matrix.mulVec]
+  have hψ_eq : ψ = X ^ 2 := by
+    simp [ψ, α, Fin.sum_univ_three, P]
+  refine ⟨hmul, by rw [hψ_eq, natDegree_X_pow], ?_, ?_⟩
+  · rw [hψ_eq, roots_X_pow]
+    intro hnd
+    have hcnt := Multiset.nodup_iff_count_le_one.mp hnd 0
+    simp at hcnt
+  · rw [hψ_eq, roots_X_pow]
+    simp
 
-/-- Positive semidefiniteness of `timeSeriesValBasisDiffMatrix` for nondecreasing signal `f` and
-nonnegative weight `ω ≥ 0`. -/
-theorem posSemidef_timeSeriesValBasisDiffMatrix {M n : ℕ} (x : Fin (M + 1) → ℝ)
-    {f : Fin (M + 1) → ℝ} (hf : Monotone f) {ω : ℝ → ℝ} (hω : ∀ t, 0 ≤ ω t)
-    (Q : Fin n → ℝ → ℝ) :
-    (timeSeriesValBasisDiffMatrix x f ω Q).PosSemidef := by
-  refine Matrix.posSemidef_iff_dotProduct_mulVec.mpr
-    ⟨isHermitian_timeSeriesValBasisDiffMatrix x f ω Q, fun v ↦ ?_⟩
-  simp only [star_trivial, dotProduct_timeSeriesValBasisDiffMatrix_mulVec]
-  refine Finset.sum_nonneg fun l _ ↦ ?_
-  have hdf : 0 ≤ f l.succ - f l.castSucc := sub_nonneg.mpr (hf (Fin.castSucc_le_succ l))
-  exact mul_nonneg (mul_nonneg hdf (hω _)) (sq_nonneg _)
-
-end ValueBasisDiffMatrix
-
-end BagAndValueBasis
+end ExtremalEigenpolynomialRoots
 
 end Papers.arxiv_1611_07386

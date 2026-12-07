@@ -112,7 +112,7 @@ standard axioms:
   uses the mild Volterra formulation Eq. (2.10) directly in Section 3).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter Set
 open scoped ENNReal InnerProductSpace NNReal Topology lp
@@ -256,7 +256,7 @@ noncomputable def scalarNoiseOp (x : H) : ℝ →L[ℝ] H :=
 
 /-- Definitional unfolding of `scalarNoiseOp`. -/
 theorem scalarNoiseOp_def (x : H) :
-    scalarNoiseOp x = ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) x := rfl
+    scalarNoiseOp x = ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) x := by rfl
 
 /-- Evaluation of `scalarNoiseOp x` on a real scalar $r \in \mathbb{R}$ yields $r \cdot x$. -/
 @[simp, grind =]
@@ -329,7 +329,7 @@ theorem isHilbertSchmidt_scalarNoiseOp (x : H) : (scalarNoiseOp x).IsHilbertSchm
 /-- Exact Hilbert–Schmidt norm of `scalarNoiseOp x`:
 $\|\mathrm{scalarNoiseOp}(x)\|_{\mathrm{HS}} = \|x\|_H$. -/
 @[simp]
-theorem hilbertSchmidtNorm_scalarNoiseOp [CompleteSpace H] (x : H) :
+theorem hilbertSchmidtNorm_scalarNoiseOp (x : H) :
     (scalarNoiseOp x).hilbertSchmidtNorm = ‖x‖ := by
   rw [(scalarNoiseOp x).hilbertSchmidtNorm_eq_sqrt unitHilbertBasis,
     ContinuousLinearMap.hilbertSchmidtEnergy_def, tsum_fintype]
@@ -348,7 +348,7 @@ def IsNormalScalarBrownian {Ω : Type*} {mΩ : MeasurableSpace Ω}
 theorem isNormalScalarBrownian_def {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (ℱ : Filtration ℝ≥0 mΩ) (W : ℝ≥0 → Ω → ℝ) (P : Measure Ω) :
     IsNormalScalarBrownian ℱ W P =
-      ProbabilityTheory.IsNormalCylindricalBrownian ℱ (fun _ : Unit ↦ W) P := rfl
+      ProbabilityTheory.IsNormalCylindricalBrownian ℱ (fun _ : Unit ↦ W) P := by rfl
 
 /-- Unfolding equivalence for `IsNormalScalarBrownian`. -/
 @[simp, grind =]
@@ -406,37 +406,36 @@ theorem exists_isNormalScalarBrownian.{u} :
       simp only [Set.mem_iInter, Finset.mem_singleton]
       exact ⟨fun h ↦ h u trivial, fun h i _ ↦ Subsingleton.elim i u ▸ h⟩
 
-private lemma integral_setIntegral_norm_sq_swap_of_stronglyProgressiveOn
-    {Ω H : Type*} {mΩ : MeasurableSpace Ω} [NormedAddCommGroup H]
+private lemma integral_setIntegral_nonneg_swap_of_stronglyProgressiveOn
+    {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω} [IsProbabilityMeasure P]
-    {T t : ℝ≥0} (ht : t ≤ T) {v : ℝ≥0 → Ω → H}
+    {T t : ℝ≥0} (ht : t ≤ T) {v : ℝ≥0 → Ω → ℝ}
     (hv_prog : ProbabilityTheory.IsStronglyProgressiveOn ℱ T v)
-    (hv_ae : ∀ᵐ ω ∂P, IntegrableOn (fun s : ℝ ↦ ‖v s.toNNReal ω‖ ^ 2) (Set.Icc 0 T))
-    (hv_int : Integrable (fun ω ↦ ∫ s in Set.Icc (0 : ℝ) T, ‖v s.toNNReal ω‖ ^ 2) P) :
-    ∫ ω, (∫ s in Set.Icc (0 : ℝ) t, ‖v s.toNNReal ω‖ ^ 2) ∂P =
-      ∫ s in Set.Icc (0 : ℝ) t, (∫ ω, ‖v s.toNNReal ω‖ ^ 2 ∂P) := by
+    (hv_nn : ∀ s ω, 0 ≤ v s ω)
+    (hv_ae : ∀ᵐ ω ∂P, IntegrableOn (fun s : ℝ ↦ v s.toNNReal ω) (Set.Icc 0 T))
+    (hv_int : Integrable (fun ω ↦ ∫ s in Set.Icc (0 : ℝ) T, v s.toNNReal ω) P) :
+    ∫ ω, (∫ s in Set.Icc (0 : ℝ) t, v s.toNNReal ω) ∂P =
+      ∫ s in Set.Icc (0 : ℝ) t, (∫ ω, v s.toNNReal ω ∂P) := by
   have hsub : Set.Icc (0 : ℝ) t ⊆ Set.Icc (0 : ℝ) T :=
     Set.Icc_subset_Icc_right (NNReal.coe_le_coe.mpr ht)
   let μt : Measure ℝ := volume.restrict (Set.Icc (0 : ℝ) t)
   have _ : IsFiniteMeasure μt := ⟨by simp [μt, Real.volume_Icc]⟩
-  have hsq_prog : ProbabilityTheory.IsStronglyProgressiveOn ℱ T (fun s ω ↦ ‖v s ω‖ ^ 2) :=
-    hv_prog.norm.comp_continuous (continuous_pow 2)
   let g : Ω × ℝ → ℝ :=
-    Function.uncurry fun ω s ↦ (Set.Icc (0 : ℝ) T).indicator (fun r ↦ ‖v r.toNNReal ω‖ ^ 2) s
+    Function.uncurry fun ω s ↦ (Set.Icc (0 : ℝ) T).indicator (fun r ↦ v r.toNNReal ω) s
   have hg_mem (ω : Ω) {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) t) :
-      g (ω, s) = ‖v s.toNNReal ω‖ ^ 2 :=
-    Set.indicator_of_mem (hsub hs) (fun r : ℝ ↦ ‖v r.toNNReal ω‖ ^ 2)
+      g (ω, s) = v s.toNNReal ω :=
+    Set.indicator_of_mem (hsub hs) (fun r : ℝ ↦ v r.toNNReal ω)
   have hg_sm : StronglyMeasurable g :=
-    hsq_prog.stronglyMeasurable_indicator_Icc.comp_measurable measurable_swap
-  have ht_sub_int : Integrable (fun ω ↦ ∫ s in Set.Icc (0 : ℝ) t, ‖v s.toNNReal ω‖ ^ 2) P := by
+    hv_prog.stronglyMeasurable_indicator_Icc.comp_measurable measurable_swap
+  have ht_sub_int : Integrable (fun ω ↦ ∫ s in Set.Icc (0 : ℝ) t, v s.toNNReal ω) P := by
     have hsm_t : AEStronglyMeasurable
-        (fun ω ↦ ∫ s in Set.Icc (0 : ℝ) t, ‖v s.toNNReal ω‖ ^ 2) P := by
+        (fun ω ↦ ∫ s in Set.Icc (0 : ℝ) t, v s.toNNReal ω) P := by
       refine (hg_sm.integral_prod_right (ν := μt)).aestronglyMeasurable.congr
         (Eventually.of_forall fun ω ↦ ?_)
       exact setIntegral_congr_fun measurableSet_Icc fun s hs ↦ hg_mem ω hs
     refine hv_int.mono' hsm_t (hv_ae.mono fun ω hω ↦ ?_)
-    rw [Real.norm_of_nonneg (setIntegral_nonneg measurableSet_Icc fun _ _ ↦ sq_nonneg _)]
-    exact setIntegral_mono_set hω (Eventually.of_forall fun _ ↦ sq_nonneg _)
+    rw [Real.norm_of_nonneg (setIntegral_nonneg measurableSet_Icc fun s _ ↦ hv_nn _ _)]
+    exact setIntegral_mono_set hω (Eventually.of_forall fun s ↦ hv_nn _ _)
       (Eventually.of_forall hsub)
   have hg_int : Integrable g (P.prod μt) := by
     rw [integrable_prod_iff hg_sm.aestronglyMeasurable]
@@ -445,24 +444,92 @@ private lemma integral_setIntegral_norm_sq_swap_of_stronglyProgressiveOn
       exact (hω.mono_set hsub).congr_fun (fun s hs ↦ (hg_mem ω hs).symm) measurableSet_Icc
     · refine ht_sub_int.congr (Eventually.of_forall fun ω ↦ ?_)
       refine (setIntegral_congr_fun measurableSet_Icc fun s hs ↦ ?_)
-      rw [hg_mem ω hs, Real.norm_of_nonneg (sq_nonneg _)]
+      rw [hg_mem ω hs, Real.norm_of_nonneg (hv_nn _ _)]
   have hswap := integral_integral_swap (f := fun ω s ↦ g (ω, s)) hg_int
   have hlhs : (∫ ω, (∫ s, g (ω, s) ∂μt) ∂P) =
-      ∫ ω, (∫ s in Set.Icc (0 : ℝ) t, ‖v s.toNNReal ω‖ ^ 2) ∂P :=
+      ∫ ω, (∫ s in Set.Icc (0 : ℝ) t, v s.toNNReal ω) ∂P :=
     integral_congr_ae (Eventually.of_forall fun ω ↦
       setIntegral_congr_fun measurableSet_Icc fun s hs ↦ hg_mem ω hs)
   have hrhs : (∫ s, (∫ ω, g (ω, s) ∂P) ∂μt) =
-      ∫ s in Set.Icc (0 : ℝ) t, (∫ ω, ‖v s.toNNReal ω‖ ^ 2 ∂P) :=
+      ∫ s in Set.Icc (0 : ℝ) t, (∫ ω, v s.toNNReal ω ∂P) :=
     setIntegral_congr_fun measurableSet_Icc fun s hs ↦
       integral_congr_ae (Eventually.of_forall fun ω ↦ hg_mem ω hs)
   exact hlhs.symm.trans (hswap.trans hrhs)
+
+private lemma continuous_finset_sum_ennreal_prelim {E ι : Type*} [TopologicalSpace E]
+    (s : Finset ι) {f : ι → E → ℝ≥0∞} (hf : ∀ i ∈ s, Continuous (f i)) :
+    Continuous (fun x ↦ ∑ i ∈ s, f i x) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using continuous_const
+  | insert a s ha ih =>
+    simp_rw [Finset.sum_insert ha]
+    exact (hf a (Finset.mem_insert_self a s)).add (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
+/-- Strong progressivity of `(Φ s ω).hilbertSchmidtNorm ^ 2` for any strongly progressive
+operator-valued process `Φ : ℝ≥0 → Ω → (U →L[ℝ] H)`. -/
+theorem isStronglyProgressiveOn_hilbertSchmidtNorm_sq
+    {Ω U H : Type*} {mΩ : MeasurableSpace Ω}
+    [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    {ℱ : Filtration ℝ≥0 mΩ} {T : ℝ≥0} {Φ : ℝ≥0 → Ω → (U →L[ℝ] H)}
+    (hΦ_prog : ProbabilityTheory.IsStronglyProgressiveOn ℱ T Φ) :
+    ProbabilityTheory.IsStronglyProgressiveOn ℱ T
+      (fun s ω ↦ (Φ s ω).hilbertSchmidtNorm ^ 2) := by
+  let b₀ := (exists_hilbertBasis ℝ U).choose_spec.choose
+  let _ : MeasurableSpace (U →L[ℝ] H) := borel (U →L[ℝ] H)
+  have _ : BorelSpace (U →L[ℝ] H) := ⟨rfl⟩
+  have hlsc : LowerSemicontinuous (fun T : U →L[ℝ] H ↦ T.hilbertSchmidtEnergy b₀) := by
+    rw [show (fun T : U →L[ℝ] H ↦ T.hilbertSchmidtEnergy b₀) =
+      fun T ↦ ⨆ s : Finset _, ∑ i ∈ s, ENNReal.ofReal (‖T (b₀ i)‖ ^ 2) by
+      ext T; rw [ContinuousLinearMap.hilbertSchmidtEnergy_def, tsum_eq_iSup_sum]
+      congr 1; ext s; refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]]
+    refine lowerSemicontinuous_iSup fun s ↦ (continuous_finset_sum_ennreal_prelim s fun i _ ↦ ?_)
+      |>.lowerSemicontinuous
+    exact ENNReal.continuous_ofReal.comp (((continuous_pow 2).comp continuous_norm).comp
+      (ContinuousLinearMap.apply ℝ H (b₀ i)).continuous)
+  have hmeasE : Measurable (fun T : U →L[ℝ] H ↦ T.hilbertSchmidtNorm ^ 2) := by
+    rw [show (fun T : U →L[ℝ] H ↦ T.hilbertSchmidtNorm ^ 2) =
+      fun T ↦ (T.hilbertSchmidtEnergy b₀).toReal from funext fun T ↦ T.sq_hilbertSchmidtNorm b₀]
+    exact ENNReal.measurable_toReal.comp hlsc.measurable
+  intro t ht
+  exact (hmeasE.comp (hΦ_prog t ht).measurable).stronglyMeasurable
+
+/-- **Itô isometry** (both iterated-integral orders) for any $H$-valued cylindrical Hilbert–Schmidt
+Wiener integral $I$ of an operator-valued integrand `Φ : ℝ≥0 → Ω → (U →L[ℝ] H)` driven by a
+normal cylindrical Brownian motion `β`. -/
+theorem ito_isometry_of_isCylindricalHSWienerIntegral
+    {Ω U H κ : Type*} {mΩ : MeasurableSpace Ω}
+    [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    {ℱ : Filtration ℝ≥0 mΩ} {β : κ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    (hβ : ProbabilityTheory.IsNormalCylindricalBrownian ℱ β P)
+    (e : HilbertBasis κ ℝ U) {T : ℝ≥0}
+    {Φ : ℝ≥0 → Ω → (U →L[ℝ] H)} {I : ℝ≥0 → Ω → H}
+    (hΦ_prog : ProbabilityTheory.IsStronglyProgressiveOn ℱ T Φ)
+    (hI : ProbabilityTheory.IsCylindricalHSWienerIntegral ℱ P β e T Φ I) :
+    (∀ t ≤ T, ∫ ω, ‖I t ω‖ ^ 2 ∂P =
+      ∫ ω, (∫ s in Set.Icc (0 : ℝ) t, (Φ s.toNNReal ω).hilbertSchmidtNorm ^ 2) ∂P) ∧
+    (∀ t ≤ T, ∫ ω, ‖I t ω‖ ^ 2 ∂P =
+      ∫ s in Set.Icc (0 : ℝ) t, (∫ ω, (Φ s.toNNReal ω).hilbertSchmidtNorm ^ 2 ∂P)) := by
+  let _ : IsProbabilityMeasure P := hβ.isProbabilityMeasure
+  have hunswapped : ∀ t ≤ T, ∫ ω, ‖I t ω‖ ^ 2 ∂P =
+      ∫ ω, (∫ s in Set.Icc (0 : ℝ) t, (Φ s.toNNReal ω).hilbertSchmidtNorm ^ 2) ∂P :=
+    fun t ht ↦ hI.integral_norm_sq_eq ht
+  have hΦ_ae := hI.ae_integrableOn_hilbertSchmidtNorm_sq
+  have hΦ_int := hI.integrable_integral_hilbertSchmidtNorm_sq
+  have hΦ_sq_prog := isStronglyProgressiveOn_hilbertSchmidtNorm_sq hΦ_prog
+  refine ⟨hunswapped, fun t ht ↦ (hunswapped t ht).trans
+    (integral_setIntegral_nonneg_swap_of_stronglyProgressiveOn ht hΦ_sq_prog
+      (fun _ _ ↦ sq_nonneg _) hΦ_ae hΦ_int)⟩
 
 /-- **Itô isometry** (both iterated-integral orders) for any $H$-valued Wiener integral $I$ of a
 scalar-driver integrand `fun s ω ↦ scalarNoiseOp (v s ω)` driven by a normal scalar Brownian motion
 $W$. -/
 theorem ito_isometry_of_isCylindricalHSWienerIntegral_scalarNoiseOp
     {Ω H : Type*} {mΩ : MeasurableSpace Ω}
-    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hW : IsNormalScalarBrownian ℱ W P) {T : ℝ≥0}
     {v I : ℝ≥0 → Ω → H}
@@ -473,18 +540,9 @@ theorem ito_isometry_of_isCylindricalHSWienerIntegral_scalarNoiseOp
       ∫ ω, (∫ s in Set.Icc (0 : ℝ) t, ‖v s.toNNReal ω‖ ^ 2) ∂P) ∧
     (∀ t ≤ T, ∫ ω, ‖I t ω‖ ^ 2 ∂P =
       ∫ s in Set.Icc (0 : ℝ) t, (∫ ω, ‖v s.toNNReal ω‖ ^ 2 ∂P)) := by
-  let _ : IsProbabilityMeasure P := hW.isProbabilityMeasure
-  have hunswapped : ∀ t ≤ T, ∫ ω, ‖I t ω‖ ^ 2 ∂P =
-      ∫ ω, (∫ s in Set.Icc (0 : ℝ) t, ‖v s.toNNReal ω‖ ^ 2) ∂P := by
-    intro t ht
-    simpa only [hilbertSchmidtNorm_scalarNoiseOp] using hI.integral_norm_sq_eq ht
-  have hv_ae : ∀ᵐ ω ∂P, IntegrableOn (fun s : ℝ ↦ ‖v s.toNNReal ω‖ ^ 2) (Set.Icc 0 T) := by
-    simpa only [hilbertSchmidtNorm_scalarNoiseOp] using hI.ae_integrableOn_hilbertSchmidtNorm_sq
-  have hv_int : Integrable (fun ω ↦ ∫ s in Set.Icc (0 : ℝ) T, ‖v s.toNNReal ω‖ ^ 2) P := by
-    simpa only [hilbertSchmidtNorm_scalarNoiseOp] using
-      hI.integrable_integral_hilbertSchmidtNorm_sq
-  refine ⟨hunswapped, fun t ht ↦ (hunswapped t ht).trans
-    (integral_setIntegral_norm_sq_swap_of_stronglyProgressiveOn ht hv_prog hv_ae hv_int)⟩
+  simpa only [hilbertSchmidtNorm_scalarNoiseOp] using
+    ito_isometry_of_isCylindricalHSWienerIntegral hW unitHilbertBasis
+      (hv_prog.comp_continuous continuous_scalarNoiseOp) hI
 
 /-- **Existence and Itô isometry of the Hilbert-space stochastic integral against a scalar Wiener
 process**: for any complete real Hilbert space $H$, normal scalar Brownian motion $W$, horizon
@@ -598,7 +656,7 @@ noncomputable def genBinom (α : ℝ) (j : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `genBinom`. -/
 theorem genBinom_def (α : ℝ) (j : ℕ) :
-    genBinom α j = (∏ k ∈ Finset.range j, (α - (k : ℝ))) / (j.factorial : ℝ) := rfl
+    genBinom α j = (∏ k ∈ Finset.range j, (α - (k : ℝ))) / (j.factorial : ℝ) := by rfl
 
 /-- At $j = 0$, $\binom{\alpha}{0} = 1$. -/
 @[simp, grind =]
@@ -668,7 +726,7 @@ noncomputable def grunwaldLetnikovQuotient (α : ℝ) (f : ℝ → E) (t h : ℝ
 theorem grunwaldLetnikovQuotient_def (α : ℝ) (f : ℝ → E) (t h : ℝ) :
     grunwaldLetnikovQuotient α f t h =
       (h ^ (-α)) • ∑ j ∈ Finset.range (⌊t / h⌋₊ + 1),
-        ((-1 : ℝ) ^ j * genBinom α j) • f (t - (j : ℝ) * h) := rfl
+        ((-1 : ℝ) ^ j * genBinom α j) • f (t - (j : ℝ) * h) := by rfl
 
 /-- `grunwaldLetnikovQuotient` vanishes on the zero function. -/
 @[simp, grind =]
@@ -697,7 +755,7 @@ def HasGrunwaldLetnikovDerivAt (α : ℝ) (f : ℝ → E) (d : E) (t : ℝ) : Pr
 /-- Definitional unfolding of `HasGrunwaldLetnikovDerivAt`. -/
 theorem hasGrunwaldLetnikovDerivAt_def (α : ℝ) (f : ℝ → E) (d : E) (t : ℝ) :
     HasGrunwaldLetnikovDerivAt α f d t =
-      Tendsto (grunwaldLetnikovQuotient α f t) (𝓝[>] 0) (𝓝 d) := rfl
+      Tendsto (grunwaldLetnikovQuotient α f t) (𝓝[>] 0) (𝓝 d) := by rfl
 
 /-- Unfolding equivalence for `HasGrunwaldLetnikovDerivAt`. -/
 @[simp, grind =]
@@ -712,7 +770,7 @@ noncomputable def grunwaldLetnikovDeriv (α : ℝ) (f : ℝ → E) (t : ℝ) : E
 
 /-- Definitional unfolding of `grunwaldLetnikovDeriv`. -/
 theorem grunwaldLetnikovDeriv_def (α : ℝ) (f : ℝ → E) (t : ℝ) :
-    grunwaldLetnikovDeriv α f t = limUnder (𝓝[>] 0) (grunwaldLetnikovQuotient α f t) := rfl
+    grunwaldLetnikovDeriv α f t = limUnder (𝓝[>] 0) (grunwaldLetnikovQuotient α f t) := by rfl
 
 /-- Uniqueness of Grünwald–Letnikov fractional derivatives at a point. -/
 theorem HasGrunwaldLetnikovDerivAt.unique {α t : ℝ} {f : ℝ → E} {d₁ d₂ : E}

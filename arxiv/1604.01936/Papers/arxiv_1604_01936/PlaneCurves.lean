@@ -113,9 +113,9 @@ theorem hermitianPoly_normalFormMatrix_two_two (k : Type*) [CommSemiring k] (q :
   norm_num
   simp only [← pow_succ']
 
-/-- **Theorem 5.1(ii) (`Thesis.tex:661-665`)**: over an algebraically closed field
-`k` of characteristic `p > 0`, for `q = p ^ e` (`0 < e`), every rank-`2` `3 × 3` matrix `A` is
-Hermitian-congruent to `W_0`, `W_1`, or `W_2`. -/
+/-- **Theorem 5.1(ii)** (`Thesis.tex:661-665`): over an algebraically
+closed field `k` of characteristic `p > 0`, for `q = p ^ e` (`0 < e`), every rank-`2` `3 × 3`
+matrix `A` is Hermitian-congruent to `W_0`, `W_1`, or `W_2`. -/
 theorem theoinplane_rank_two {k : Type*} [Field k] [IsAlgClosed k] (p : ℕ) [Fact p.Prime]
     [CharP k p] {e : ℕ} (he : 0 < e) {A : Matrix (Fin 3) (Fin 3) k} (hA : A.rank = 2) :
     HermitianEquiv (p ^ e) A (normalFormMatrix k 2 0) ∨
@@ -167,7 +167,7 @@ private lemma rank_pos_of_ne_zero {k : Type*} [Field k] {m n : ℕ}
   rw [hbot, Submodule.mem_bot] at hv
   simpa using congrFun hv i
 
-/-- **Theorem 5.1 (`Thesis.tex:657-666`)**: every nonzero matrix `A : M_3(k)`
+/-- **Theorem 5.1** (label: `theoinplane`, `Thesis.tex:657-666`): every nonzero matrix `A : M_3(k)`
 with `A.rank < 3` is Hermitian-congruent to `Z_0` or `Z_1` (when `A.rank = 1`) or to `W_0`,
 `W_1`, or `W_2` (when `A.rank = 2`). -/
 theorem theoinplane {k : Type*} [Field k] [IsAlgClosed k] (p : ℕ) [Fact p.Prime] [CharP k p]
@@ -183,9 +183,9 @@ theorem theoinplane {k : Type*} [Field k] [IsAlgClosed k] (p : ℕ) [Fact p.Prim
   · exact Or.inl ⟨h1, theoinplane_rank_one p he h1⟩
   · exact Or.inr ⟨h2, theoinplane_rank_two p he h2⟩
 
-/-- Combined scheme-isomorphism form of **Theorem 5.1 (`Thesis.tex:657-666`)**:
-every nonzero `A : M_3(k)` with `A.rank < 3` gives a curve isomorphic to one of `Z_0, Z_1, X_0,
-X_1, X_2`. -/
+/-- Combined scheme-isomorphism form of **Theorem 5.1** (label: `theoinplane`,
+`Thesis.tex:657-666`): every nonzero `A : M_3(k)` with `A.rank < 3` gives a curve isomorphic to
+one of `Z_0, Z_1, X_0, X_1, X_2`. -/
 theorem theoinplane_schemeIso {k : Type u} [Field k] [IsAlgClosed k] (p : ℕ) [Fact p.Prime]
     [CharP k p] {e : ℕ} (he : 0 < e) {A : Matrix (Fin 3) (Fin 3) k} (hA0 : A ≠ 0)
     (hrank : A.rank < 3) :
@@ -201,9 +201,9 @@ theorem theoinplane_schemeIso {k : Type u} [Field k] [IsAlgClosed k] (p : ℕ) [
   · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨(hermitianEquiv_symm p e h1).schemeIso p e⟩)))
   · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨(hermitianEquiv_symm p e h2).schemeIso p e⟩)))
 
-/-- Combined `PGL`-locus-image form of **Theorem 5.1 (`Thesis.tex:657-666`)**:
-every nonzero `A : M_3(k)` with `A.rank < 3` is `PGL_3(k)`-equivalent to one of `Z_0, Z_1, X_0,
-X_1, X_2`. -/
+/-- Combined `PGL`-locus-image form of **Theorem 5.1** (label: `theoinplane`,
+`Thesis.tex:657-666`): every nonzero `A : M_3(k)` with `A.rank < 3` is `PGL_3(k)`-equivalent to
+one of `Z_0, Z_1, X_0, X_1, X_2`. -/
 theorem theoinplane_pgl {k : Type*} [Field k] [IsAlgClosed k] (p : ℕ) [Fact p.Prime] [CharP k p]
     {e : ℕ} (he : 0 < e) {A : Matrix (Fin 3) (Fin 3) k} (hA0 : A ≠ 0) (hrank : A.rank < 3) :
     (∃ g : Matrix.ProjGenLinGroup (Fin 3) k,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Akihiro Munemasa and Pritta Etriana Putri, "Transforming a matrix into a standard form",
-arXiv:1610.07389 (v1), https://arxiv.org/abs/1610.07389. Original paper copyright (c) 2016
+arXiv:1610.07389 (v2), https://arxiv.org/abs/1610.07389. Original paper copyright (c) 2016
 Akihiro Munemasa and Pritta Etriana Putri, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5; see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -14,7 +14,7 @@ public import Papers.arxiv_1610_07389.BlockHelpers
 /-!
 # Lemma 2.1
 
-Formalization of Lemma 2.1 from `arXiv:1610.07389v1` (Section 2, lines 196–277):
+Formalization of Lemma 2.1 from `arXiv:1610.07389v2` (Section 2, lines 196–277):
 for any $A_1 \in T_0^{m \times n_1}$ and $A_2 \in T_0^{m \times n_2}$, there exist a permutation
 matrix $P \in \mathbb{P}_m$ and a monomial $T_0$-matrix $M \in \mathbb{M}_{n_2}$ such that
 $P A_2 M$ satisfies `(S2)` and `(S3)'`, and $\begin{bmatrix} P A_1 & P A_2 M \end{bmatrix}$
@@ -28,7 +28,7 @@ All declarations live in `namespace Papers.arxiv_1610_07389`:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1610.07389v1`):
+- `main.tex` (`arXiv:1610.07389v2`):
   - Section 2, Lemma 2.1 (lines 196–277): `lemma_P1`.
 -/
 

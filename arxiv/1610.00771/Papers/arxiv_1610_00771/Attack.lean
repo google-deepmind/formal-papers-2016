@@ -813,10 +813,10 @@ private noncomputable def reindexStrategy {n : ℕ} {ιA ιB ιA' ιB' : Type*}
     ProtocolStrategy n ιA' ιB' where
   state := reindexVec (Equiv.prodCongr eA eB) S.state
   norm_state := by rw [norm_reindexVec, S.norm_state]
-  Z_A i := (S.Z_A i).submatrix eA.symm eA.symm
-  X_A i := (S.X_A i).submatrix eA.symm eA.symm
-  Z_B i := (S.Z_B i).submatrix eB.symm eB.symm
-  X_B i := (S.X_B i).submatrix eB.symm eB.symm
+  zA i := (S.zA i).submatrix eA.symm eA.symm
+  xA i := (S.xA i).submatrix eA.symm eA.symm
+  zB i := (S.zB i).submatrix eB.symm eB.symm
+  xB i := (S.xB i).submatrix eB.symm eB.symm
   isReflection_Z_A i := (S.isReflection_Z_A i).submatrix_equiv eA.symm
   isReflection_X_A i := (S.isReflection_X_A i).submatrix_equiv eA.symm
   isReflection_Z_B i := (S.isReflection_Z_B i).submatrix_equiv eB.symm
@@ -893,7 +893,7 @@ private theorem acceptProb_reindexStrategy {n : ℕ} {ιA ιB ιA' ιB' : Type*}
     exact subProtocol2Prob_reindexStrategy eB eA S.swap
   rw [acceptProb_eq, acceptProb_eq, h1, h2, h3]
 
-/-- **Lemma 3.3** (Section 3.3, L670–672):
+/-- **Lemma 3.3** (Section 3.3, `main.tex:670–672`):
 For any `n ≥ 2` and `ε > 0`, there exists a `k`-qubit strategy for the `n`-qubit test with
 `k ≤ 5000 (log n / ε²)` (hence Hilbert space dimension `2^k = 2^{O(log n / ε²)}`) that is
 accepted with probability at least `ω_opt - ε`. -/
@@ -921,10 +921,10 @@ theorem attack_low_dimension_strategy {n : ℕ} (hn : 2 ≤ n) {ε : ℝ} (hε :
     let S0 : ProtocolStrategy n (Fin 0 → Bool) (Fin 0 → Bool) := {
       state := e0
       norm_state := he0
-      Z_A := fun _ => 1
-      X_A := fun _ => 1
-      Z_B := fun _ => 1
-      X_B := fun _ => 1
+      zA := fun _ => 1
+      xA := fun _ => 1
+      zB := fun _ => 1
+      xB := fun _ => 1
       isReflection_Z_A := fun _ => IsReflection.one
       isReflection_X_A := fun _ => IsReflection.one
       isReflection_Z_B := fun _ => IsReflection.one
@@ -941,8 +941,8 @@ theorem attack_low_dimension_strategy {n : ℕ} (hn : 2 ≤ n) {ε : ℝ} (hε :
       rw [one_kronecker_one, applyOp_one]; simpa using h.symm
     have h1 : subProtocol1Prob S0 = 1 := by
       rw [subProtocol1Prob_eq]
-      have ht (i : Fin n) : agreeProb S0.state (S0.Z_A i) (S0.Z_B i) +
-          agreeProb S0.state (S0.X_A i) (S0.X_B i) = 2 := by
+      have ht (i : Fin n) : agreeProb S0.state (S0.zA i) (S0.zB i) +
+          agreeProb S0.state (S0.xA i) (S0.xB i) = 2 := by
         simp only [S0, agreeProb_eq, hdot1, Complex.one_re]; norm_num
       simp_rw [ht, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       have hn_ne : (n : ℝ) ≠ 0 := by linarith
@@ -962,7 +962,7 @@ theorem attack_low_dimension_strategy {n : ℕ} (hn : 2 ≤ n) {ε : ℝ} (hε :
         · rw [dite_eq_right hlt]; dsimp only [S0]
           exact TwoBitProjMeas.margSecond_ofCommutingReflections _ _ _ _ _
       have ht (p : {x // x ∈ (Finset.univ : Finset (Fin n)).offDiag}) (c : Bool) :
-          chshWinProb S0.state (S0.Z_A p.1.1) (S0.X_A p.1.1)
+          chshWinProb S0.state (S0.zA p.1.1) (S0.xA p.1.1)
             (S0.margObsB p.1.1 p.1.2 (Finset.mem_offDiag.mp p.2).2.2 false c)
             (S0.margObsB p.1.1 p.1.2 (Finset.mem_offDiag.mp p.2).2.2 true c) = 3 / 4 := by
         rw [hm, hm]; exact hchsh1
@@ -1079,10 +1079,10 @@ theorem attack_low_dimension_strategy {n : ℕ} (hn : 2 ≤ n) {ε : ℝ} (hε :
   let S_ext : ProtocolStrategy n ι ι := {
     state := ψ_emb
     norm_state := hψ_norm
-    Z_A := fun i => (1 : Matrix (Bool × Bool) (Bool × Bool) ℂ) ⊗ₖ Z i
-    X_A := fun i => (1 : Matrix (Bool × Bool) (Bool × Bool) ℂ) ⊗ₖ X i
-    Z_B := fun i => (1 : Matrix (Bool × Bool) (Bool × Bool) ℂ) ⊗ₖ (Z i)ᵀ
-    X_B := fun i => (1 : Matrix (Bool × Bool) (Bool × Bool) ℂ) ⊗ₖ (X i)ᵀ
+    zA := fun i => (1 : Matrix (Bool × Bool) (Bool × Bool) ℂ) ⊗ₖ Z i
+    xA := fun i => (1 : Matrix (Bool × Bool) (Bool × Bool) ℂ) ⊗ₖ X i
+    zB := fun i => (1 : Matrix (Bool × Bool) (Bool × Bool) ℂ) ⊗ₖ (Z i)ᵀ
+    xB := fun i => (1 : Matrix (Bool × Bool) (Bool × Bool) ℂ) ⊗ₖ (X i)ᵀ
     isReflection_Z_A := fun i => (IsReflection.one (ι := Bool × Bool)).kronecker (hrefl i).1
     isReflection_X_A := fun i => (IsReflection.one (ι := Bool × Bool)).kronecker (hrefl i).2.1
     isReflection_Z_B := fun i =>
@@ -1146,8 +1146,8 @@ theorem attack_low_dimension_strategy {n : ℕ} (hn : 2 ≤ n) {ε : ℝ} (hε :
       rw [htr, inv_mul_cancel₀ hcard_ne, Complex.one_re]
       norm_num
     have hterm (i : Fin n) :
-        agreeProb S_ext.state (S_ext.Z_A i) (S_ext.Z_B i) +
-        agreeProb S_ext.state (S_ext.X_A i) (S_ext.X_B i) = 2 := by
+        agreeProb S_ext.state (S_ext.zA i) (S_ext.zB i) +
+        agreeProb S_ext.state (S_ext.xA i) (S_ext.xB i) = 2 := by
       change agreeProb ψ_emb _ _ + agreeProb ψ_emb _ _ = 2
       rw [hsame (Z i) (hrefl i).1, hsame (X i) (hrefl i).2.1]; norm_num
     simp_rw [hterm, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -1291,14 +1291,14 @@ theorem attack_low_dimension_strategy {n : ℕ} (hn : 2 ≤ n) {ε : ℝ} (hε :
   -- Sub-protocol 2 wins with probability ≥ cos²(π/8) - ε
   have hsub2_game (i j : Fin n) (hij : i ≠ j) (c : Bool) :
       Real.cos (Real.pi / 8) ^ 2 - ε ≤
-        chshWinProb S_ext.state (S_ext.Z_A i) (S_ext.X_A i)
+        chshWinProb S_ext.state (S_ext.zA i) (S_ext.xA i)
           (S_ext.margObsB i j hij false c) (S_ext.margObsB i j hij true c) := by
     by_cases hlt : i < j
     · have hmb (b : Bool) (x y : ι₀) :
           (S_ext.margObsB i j hij b c) ((false, false), x) ((false, false), y) = (H i b)ᵀ x y := by
         rw [ProtocolStrategy.margObsB_eq, dite_eq_left hlt]
         exact seqProjMeas_margFirst_block _ _ _ _ x y
-      have heq : chshWinProb S_ext.state (S_ext.Z_A i) (S_ext.X_A i)
+      have heq : chshWinProb S_ext.state (S_ext.zA i) (S_ext.xA i)
             (S_ext.margObsB i j hij false c) (S_ext.margObsB i j hij true c) =
           chshWinProb (maxEntangled ι₀) (Z i) (X i) (H i false)ᵀ (H i true)ᵀ := by
         rw [chshWinProb_eq, chshWinProb_eq, chshCorrelation_eq, chshCorrelation_eq]
@@ -1324,7 +1324,7 @@ theorem attack_low_dimension_strategy {n : ℕ} (hn : 2 ≤ n) {ε : ℝ} (hε :
       have hp10 := (abs_le.mp (hpert (hrefl i).2.1 (hH_refl j c).transpose hcomm0)).1
       have hp11 := (abs_le.mp (hpert (hrefl i).2.1 (hH_refl j c).transpose hcomm1)).2
       have hdiff_corr :
-          chshCorrelation S_ext.state (S_ext.Z_A i) (S_ext.X_A i)
+          chshCorrelation S_ext.state (S_ext.zA i) (S_ext.xA i)
               (S_ext.margObsB i j hij false c) (S_ext.margObsB i j hij true c) -
             chshCorrelation (maxEntangled ι₀) (Z i) (X i) (H i false)ᵀ (H i true)ᵀ ≥
           -64 * η := by
@@ -1349,7 +1349,7 @@ theorem attack_low_dimension_strategy {n : ℕ} (hn : 2 ≤ n) {ε : ℝ} (hε :
           (2 * (Real.cos (Real.pi / 8) ^ 2 - ε)) ≤
         ∑ p ∈ (Finset.univ : Finset (Fin n)).offDiag.attach,
           ∑ c : Bool,
-            chshWinProb S_ext.state (S_ext.Z_A p.1.1) (S_ext.X_A p.1.1)
+            chshWinProb S_ext.state (S_ext.zA p.1.1) (S_ext.xA p.1.1)
               (S_ext.margObsB p.1.1 p.1.2 (Finset.mem_offDiag.mp p.2).2.2 false c)
               (S_ext.margObsB p.1.1 p.1.2 (Finset.mem_offDiag.mp p.2).2.2 true c) := by
       refine Finset.sum_le_sum fun p _ => ?_
@@ -1375,7 +1375,7 @@ theorem attack_low_dimension_strategy {n : ℕ} (hn : 2 ≤ n) {ε : ℝ} (hε :
       rw [htr_eq, htr_eq, htr_eq, htr_eq]
     have hgame3 (i j : Fin n) (hij : i ≠ j) (c : Bool) :
         Real.cos (Real.pi / 8) ^ 2 - ε ≤
-          chshWinProb S_ext.swap.state (S_ext.swap.Z_A i) (S_ext.swap.X_A i)
+          chshWinProb S_ext.swap.state (S_ext.swap.zA i) (S_ext.swap.xA i)
             (S_ext.swap.margObsB i j hij false c) (S_ext.swap.margObsB i j hij true c) := by
       have hst_sw : S_ext.swap.state = ψ_emb := by
         ext ⟨⟨p1, a⟩, ⟨p2, b⟩⟩
@@ -1387,10 +1387,10 @@ theorem attack_low_dimension_strategy {n : ℕ} (hn : 2 ≤ n) {ε : ℝ} (hε :
           simp [h1, h2]
       rw [hst_sw]
       have hZ_blk (x y : ι₀) :
-          S_ext.swap.Z_A i ((false, false), x) ((false, false), y) = (Z i)ᵀ x y := by
+          S_ext.swap.zA i ((false, false), x) ((false, false), y) = (Z i)ᵀ x y := by
         simp [ProtocolStrategy.swap_Z_A, S_ext, kroneckerMap_apply]
       have hX_blk (x y : ι₀) :
-          S_ext.swap.X_A i ((false, false), x) ((false, false), y) = (X i)ᵀ x y := by
+          S_ext.swap.xA i ((false, false), x) ((false, false), y) = (X i)ᵀ x y := by
         simp [ProtocolStrategy.swap_X_A, S_ext, kroneckerMap_apply]
       by_cases hlt : i < j
       · have hma (b : Bool) (x y : ι₀) :
@@ -1398,7 +1398,7 @@ theorem attack_low_dimension_strategy {n : ℕ} (hn : 2 ≤ n) {ε : ℝ} (hε :
               H i b x y := by
           rw [ProtocolStrategy.margObsB_eq, dite_eq_left hlt, ProtocolStrategy.swap_measB]
           exact seqProjMeas_margFirst_block _ _ _ _ x y
-        have heq : chshWinProb ψ_emb (S_ext.swap.Z_A i) (S_ext.swap.X_A i)
+        have heq : chshWinProb ψ_emb (S_ext.swap.zA i) (S_ext.swap.xA i)
               (S_ext.swap.margObsB i j hij false c) (S_ext.swap.margObsB i j hij true c) =
             chshWinProb (maxEntangled ι₀) (Z i)ᵀ (X i)ᵀ (H i false) (H i true) := by
           rw [chshWinProb_eq, chshWinProb_eq, chshCorrelation_eq, chshCorrelation_eq]
@@ -1424,7 +1424,7 @@ theorem attack_low_dimension_strategy {n : ℕ} (hn : 2 ≤ n) {ε : ℝ} (hε :
         have hp10 := (abs_le.mp (hpert (hrefl i).2.1.transpose (hH_refl j c) hcomm0)).1
         have hp11 := (abs_le.mp (hpert (hrefl i).2.1.transpose (hH_refl j c) hcomm1)).2
         have hdiff_corr :
-            chshCorrelation ψ_emb (S_ext.swap.Z_A i) (S_ext.swap.X_A i)
+            chshCorrelation ψ_emb (S_ext.swap.zA i) (S_ext.swap.xA i)
                 (S_ext.swap.margObsB i j hij false c) (S_ext.swap.margObsB i j hij true c) -
               chshCorrelation (maxEntangled ι₀) (Z i)ᵀ (X i)ᵀ (H i false) (H i true) ≥
             -64 * η := by
@@ -1446,7 +1446,7 @@ theorem attack_low_dimension_strategy {n : ℕ} (hn : 2 ≤ n) {ε : ℝ} (hε :
           (2 * (Real.cos (Real.pi / 8) ^ 2 - ε)) ≤
         ∑ p ∈ (Finset.univ : Finset (Fin n)).offDiag.attach,
           ∑ c : Bool,
-            chshWinProb S_ext.swap.state (S_ext.swap.Z_A p.1.1) (S_ext.swap.X_A p.1.1)
+            chshWinProb S_ext.swap.state (S_ext.swap.zA p.1.1) (S_ext.swap.xA p.1.1)
               (S_ext.swap.margObsB p.1.1 p.1.2 (Finset.mem_offDiag.mp p.2).2.2 false c)
               (S_ext.swap.margObsB p.1.1 p.1.2 (Finset.mem_offDiag.mp p.2).2.2 true c) := by
       refine Finset.sum_le_sum fun p _ => ?_

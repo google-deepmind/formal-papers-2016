@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Urban Larsson, Israel Rocha,
-"Eternal Picaria", arXiv:1607.04236 (v1), https://arxiv.org/abs/1607.04236.
+"Eternal Picaria", arXiv:1607.04236 (v2), https://arxiv.org/abs/1607.04236.
 Original paper copyright (c) 2016 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ import Mathlib.Data.Finset.Powerset
 Exact characterization of second-phase (`3` `X`-stones, `3` `O`-stones) Picaria positions reachable
 from `initialPosition` and sharp `DihedralGroup 4`-orbit counts for reachable (`408`) and
 non-terminal (`366`) second-phase positions, formalized for Urban Larsson and Israel Rocha,
-*Eternal Picaria* (`arXiv:1607.04236v1`).
+*Eternal Picaria* (`arXiv:1607.04236v2`).
 
 ## Main declarations
 - **Reachability from `initialPosition`**: `Papers.arxiv_1607_04236.IsReachablePosition`,
@@ -46,12 +46,12 @@ non-terminal (`366`) second-phase positions, formalized for Urban Larsson and Is
   `Papers.arxiv_1607_04236.card_nonTerminalSlidingPositionOrbits`.
 
 ## Source correspondence
-- `arXiv:1607.04236v1`, Section 1 (lines 87–158, Figure 1.1) and Section 3 (lines 2115–2148): play
+- `arXiv:1607.04236v2`, Section 1 (lines 87–158, Figure 1.1) and Section 3 (lines 2115–2148): play
   from `initialPosition` into the sliding phase and exclusion of unreachable second-phase positions
   modulo square symmetries.
 
 ## Formalization notes
-- Section 3 (line 2147 of `arXiv:1607.04236v1`) counts `450` `(board, turn)` orbits after excluding
+- Section 3 (line 2147 of `arXiv:1607.04236v2`) counts `450` `(board, turn)` orbits after excluding
   the `3` simultaneous three-in-a-row board orbits (`card_noDoubleWinSlidingPositionOrbits` in
   `Papers/arxiv_1607_04236/Counting.lean`). Among those `450` orbits, `42` have `board.HasWin turn`
   (witnessed concretely by `unreachableNoDoubleWinPosition` in

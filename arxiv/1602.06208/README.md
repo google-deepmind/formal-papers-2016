@@ -1,5 +1,7 @@
 # Every Positive Integer is a Sum of Three Palindromes (`arXiv:1602.06208v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Javier Cilleruelo, Florian Luca, and Lewis Baxter, *Every positive integer is a sum of three palindromes* (`arXiv:1602.06208v2`). Every formalizable compiled definition, algorithm, worked decimal example, proposition, lemma, and theorem of the preprint is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using the shared base-`g` palindrome carriers in `PaperLib.Data.Nat.Palindrome`.
 
 ## Formalization Notes

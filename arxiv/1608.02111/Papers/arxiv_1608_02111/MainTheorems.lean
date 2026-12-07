@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John T. Griesmer, "Bohr neighborhoods in
-   three-fold difference sets", arXiv:1608.02111 (v1), https://arxiv.org/abs/1608.02111. Original
+   three-fold difference sets", arXiv:1608.02111 (v2), https://arxiv.org/abs/1608.02111. Original
    paper copyright (c) 2016 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_1608_02111.KroneckerReduction
 # Main Theorems on Bohr Neighborhoods in Three-Fold Difference Sets
 
 Main theorems and concrete non-vacuity witnesses for John T. Griesmer's *Bohr neighborhoods in
-three-fold difference sets* (`arXiv:1608.02111v1`, §§1, 2.2, 4):
+three-fold difference sets* (`arXiv:1608.02111v2`, §§1, 2.2, 4):
 - Asymmetric three-fold sumset Bohr containment (`thmMain_asymmetric`), deriving `A + B - B - a`
   Bohr containment from `propComplete`, `exists_isTopBohrNhds_threefold_conv_pos`,
   `exists_isOpen_forall_contains_isTopBohrNhds_half`, density of $\rho(A)$ in $Z$, and
@@ -33,7 +33,7 @@ three-fold difference sets* (`arXiv:1608.02111v1`, §§1, 2.2, 4):
 
 ## Source correspondence
 
-Corresponds to `ThreefoldDifferences.tex` (`arXiv:1608.02111v1`):
+Corresponds to `ThreefoldDifferences.tex` (`arXiv:1608.02111v2`):
 - Theorem 1.1: `thmMainSpecial_part1`, `thmMainSpecial_part2`,
   `thmMainSpecial`, `thmMainSpecial_effective`.
 - Theorem 2.2: `thmMain_part1`, `thmMain_part2`, `thmMain`, `thmMain_nhds`.

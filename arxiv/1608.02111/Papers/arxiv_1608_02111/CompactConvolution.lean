@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John T. Griesmer, "Bohr neighborhoods in
-   three-fold difference sets", arXiv:1608.02111 (v1), https://arxiv.org/abs/1608.02111. Original
+   three-fold difference sets", arXiv:1608.02111 (v2), https://arxiv.org/abs/1608.02111. Original
    paper copyright (c) 2016 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 
 This module formalizes the harmonic-analytic identities and quantitative three-fold convolution
 estimates on compact abelian groups from John T. Griesmer, *Bohr neighborhoods in three-fold
-difference sets* (`arXiv:1608.02111v1`, Section 3.2). Working on an arbitrary additive compact
+difference sets* (`arXiv:1608.02111v2`, Section 3.2). Working on an arbitrary additive compact
 topological abelian group $Z$ without second-countability assumptions, we transport
 `TauCeti.haarProb` and `PontryaginDual.hilbertBasis` from `Multiplicative Z` to $Z$, define
 convolutions via Mathlib's `MeasureTheory.convolution`, prove Plancherel's identity, Parseval's
@@ -52,7 +52,7 @@ lemma (Lemma 3.6).
 
 ## Source correspondence
 
-In `ThreefoldDifferences.tex` (`arXiv:1608.02111v1`, Section 3.2):
+In `ThreefoldDifferences.tex` (`arXiv:1608.02111v2`, Section 3.2):
 lines 149–166 (`haarAddProb`, `compactFourier`, `compactConv`, `compactRealConv`, `negReflect`,
 `compactThreefoldConv`, `compactConv_assoc`, `hasSum_compactThreefoldConv_uniform`),
 Equation (3.1) (`eqnPlancherel`), Equation (3.2) (`eqnIsometry`),
@@ -64,7 +64,7 @@ Equation (3.7) (`eqnRemainderEstimate`), and Lemma 3.6
 
 ## Formalization notes
 
-In `arXiv:1608.02111v1`, Section 3.2, Equation (3.4) (line 163) writes
+In `arXiv:1608.02111v2`, Section 3.2, Equation (3.4) (line 163) writes
 $\widehat{g_-} = \overline{\hat{g}}$ for $g_-(z) = g(-z)$ after introducing $f, g \in L^2(m)$ with
 complex conjugation in Equation (3.1). For general complex-valued $g \in L^2(m)$,
 $\widehat{g_-}(\chi) = \hat{g}(\chi^{-1})$ (`compactFourier_negReflect`) and

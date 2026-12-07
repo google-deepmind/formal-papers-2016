@@ -59,7 +59,7 @@ private theorem kronecker_sub {α β γ δ : Type*} (A : Matrix α β ℂ) (B C 
     A ⊗ₖ (B - C) = A ⊗ₖ B - A ⊗ₖ C := by
   rw [sub_eq_add_neg, kronecker_add, kronecker_neg, ← sub_eq_add_neg]
 
-/-! ### Sequential swap prefix and Theorem 2.1 (`t:EPRstabilizersfrommath`) -/
+/-! ### Sequential swap prefix and Theorem 2.1 (`main.tex:316–340`) -/
 
 /-- The prefix swap product `S_0 S_1 ⋯ S_{k-1}` acting on `H_D ⊗ (ℂ²)^{⊗ 2n}_{D'}`. -/
 noncomputable def swapPrefix {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ}
@@ -539,11 +539,11 @@ private theorem extendedPsiState_swap {ιA ιB : Type*} (n : ℕ) (θ : ℝ)
   simp [reindexVec_apply, extendedPsiState_apply]
   ring
 
-/-- **Theorem 2.1**: given `n` pairs of anticommuting
-reflections `(X_j, Z_j)` on `H_A` and `H_B` satisfying `‖[P_i, Q_j]_D |ψ⟩‖ ≤ ε` (`i ≠ j`) and
-`‖((P_j)_A ⊗ (P_j)_B) |ψ⟩ - |ψ⟩‖ ≤ ε`, there exist reflections `X'_j, Z'_j` on
+/-- **Theorem 2.1** (`main.tex:316–340`): given `n` pairs of
+anticommuting reflections `(X_j, Z_j)` on `H_A` and `H_B` satisfying `‖[P_i, Q_j]_D |ψ⟩‖ ≤ ε`
+(`i ≠ j`) and `‖((P_j)_A ⊗ (P_j)_B) |ψ⟩ - |ψ⟩‖ ≤ ε`, there exist reflections `X'_j, Z'_j` on
 `H_D ⊗ (ℂ²)^{⊗ 2n}_{D'}` (`D ∈ {A, B}`) satisfying `{X'_j, Z'_j} = 0`, `[P'_i, Q'_j] = 0` (`i ≠ j`),
-`‖(P'_j - P_j ⊗ 1) |ψ'⟩‖ ≤ 7 n ε`, and Eq. `(\ref{e:eprccl})`:
+`‖(P'_j - P_j ⊗ 1) |ψ'⟩‖ ≤ 7 n ε`, and Eq. (1):
 `‖((P'_j)_{AA'} ⊗ (P'_j)_{BB'}) |ψ'⟩ - |ψ'⟩‖ ≤ 15 n ε`. -/
 theorem epr_stabilizers_from_math {ιA ιB : Type*}
     [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB] {n : ℕ}
@@ -787,11 +787,12 @@ theorem epr_stabilizers_from_math {ιA ιB : Type*}
     exact ⟨hstab_sep X_A X_B hXA hXB hAX hBX hstabX j,
       hstab_sep Z_A Z_B hZA hZB hAZ hBZ hstabZ j⟩
 
-/-! ### Corollary 2.2 (`t:EPRpairsfromstabilizers`) -/
+/-! ### Corollary 2.2 -/
 
-/-- **Corollary 2.2**: under the assumptions of Theorem 2.1,
-there exist unitaries `U_D : H_D ⊗ (ℂ²)^{⊗ 2n}_{D'} → (ℂ²)^{⊗ n}_D ⊗ Ĥ_D` (`D ∈ {A, B}`) and a
-unit state `|extra⟩ ∈ Ĥ_A ⊗ Ĥ_B` such that `(U_A ⊗ U_B) |ψ'⟩` is `O(n^{3/2} ε)`-close to
+/-- **Corollary 2.2** (`main.tex:348–356`):
+under the assumptions of Theorem 2.1, there exist unitaries
+`U_D : H_D ⊗ (ℂ²)^{⊗ 2n}_{D'} → (ℂ²)^{⊗ n}_D ⊗ Ĥ_D` (`D ∈ {A, B}`) and a unit state
+`|extra⟩ ∈ Ĥ_A ⊗ Ĥ_B` such that `(U_A ⊗ U_B) |ψ'⟩` is `O(n^{3/2} ε)`-close to
 `|EPR⟩^{⊗ n}_{AB} ⊗ |extra⟩`, and `U_D (P_j ⊗ 1) U_D†` is `O(n^{3/2} ε)`-close to
 `σ^p_j ⊗ 1_{Ĥ_D}` on `|EPR⟩^{⊗ n}_{AB} ⊗ |extra⟩` for `P ∈ {X, Z}` and `j ∈ [n]`. -/
 theorem epr_pairs_from_stabilizers {ιA ιB : Type*}

@@ -15,6 +15,7 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.MeasureTheory.Function.ContinuousMapDense
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.MeanInequalities
 
@@ -30,8 +31,10 @@ systems* (`arXiv:1611.07618v1`), under standard Lean axioms:
   Volterra uniqueness (`eq_zero_of_volterra_osgood_bound`), and a concrete non-Osgood
   counterexample (`errata_lemma_3_2_non_osgood_counterexample`).
 * **Cubic-sum inequality and Hölder singular Volterra bridge**: `add_three_pow_le`, conjugate
-  exponents `singularHolderExpP` and `singularHolderExpQ`, `singular_volterra_rpow_le`, and
-  counterexamples (`errata_eq_3_11_singular_kernel_counterexample`,
+  exponents `singularHolderExpP` and `singularHolderExpQ`, sharp $L^q$ estimates for
+  $q > (2\alpha - 1)^{-1}$ (`singularKernelConstOfExp`, `singular_volterra_rpow_le_of_lt`,
+  `singular_volterra_rpow_le`), and counterexamples
+  (`errata_eq_3_11_singular_kernel_counterexample`,
   `errata_singular_osgood_volterra_counterexample`).
 
 ## Main declarations
@@ -40,8 +43,9 @@ systems* (`arXiv:1611.07618v1`), under standard Lean axioms:
   `exists_global_comparison_solution_of_bounded`, `eq_zero_of_volterra_osgood_bound`,
   `errata_lemma_3_2_non_osgood_counterexample`
 * `Papers.arxiv_1611_07618.add_three_pow_le`, `singularHolderExpP`, `singularHolderExpQ`,
-  `singularKernelConst`, `singular_volterra_rpow_le`,
-  `errata_eq_3_11_singular_kernel_counterexample`, `errata_singular_osgood_volterra_counterexample`
+  `singularKernelConst`, `singularKernelConstOfExp`, `singular_volterra_rpow_le_of_lt`,
+  `singular_volterra_rpow_le`, `errata_eq_3_11_singular_kernel_counterexample`,
+  `errata_singular_osgood_volterra_counterexample`
 
 ## Source correspondence
 
@@ -50,8 +54,8 @@ systems* (`arXiv:1611.07618v1`), under standard Lean axioms:
   `eq_zero_of_volterra_osgood_bound`, `errata_lemma_3_2_non_osgood_counterexample`.
 * Section 3, Eqs. (3.8), (3.11), and (3.16)–(3.20) (`SFOCS.tex`, lines 244–265, 298–329):
   `add_three_pow_le`, `singularHolderExpP`, `singularHolderExpQ`, `singularKernelConst`,
-  `singular_volterra_rpow_le`, `errata_eq_3_11_singular_kernel_counterexample`,
-  `errata_singular_osgood_volterra_counterexample`.
+  `singularKernelConstOfExp`, `singular_volterra_rpow_le_of_lt`, `singular_volterra_rpow_le`,
+  `errata_eq_3_11_singular_kernel_counterexample`, `errata_singular_osgood_volterra_counterexample`.
 
 ## Formalization notes
 
@@ -62,11 +66,11 @@ systems* (`arXiv:1611.07618v1`), under standard Lean axioms:
   298–329)**: Cauchy–Schwarz does not extract $t^{2\alpha - 1} / (2\alpha - 1)$ from the singular
   Itô integral (`errata_eq_3_11_singular_kernel_counterexample`), nor does a first-order Osgood
   modulus force $z \equiv 0$ against $(t - s)^{-1 / 2}$
-  (`errata_singular_osgood_volterra_counterexample`); repaired via `singular_volterra_rpow_le` and
-  `exists_osgood_bound_rpow_logPowModulus`.
+  (`errata_singular_osgood_volterra_counterexample`); repaired via `singular_volterra_rpow_le_of_lt`
+  and `exists_osgood_bound_rpow_logPowModulus`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal NNReal Topology InnerProductSpace
@@ -304,46 +308,178 @@ end ComparisonIntegralEquation
 
 section VolterraOsgoodAndErrata2
 
-/-- **Bihari–Osgood zero-integral lemma for Volterra comparison inequalities**. -/
+/-- **Bihari–Osgood zero-integral lemma for Volterra comparison inequalities** (with integrable
+weight $m \in L^1([0, T])$). -/
 theorem eq_zero_of_volterra_osgood_bound {T γ : ℝ} {K : ℝ → ℝ → ℝ} {m ρ z : ℝ → ℝ}
     (hγ : 0 < γ) (hρ : ODE.IsOsgoodModulus ρ)
-    (hm : ContinuousOn m (Icc 0 T)) (hm₀ : ∀ s ∈ Icc 0 T, 0 ≤ m s)
+    (hm : IntegrableOn m (Icc 0 T)) (hm₀ : ∀ s ∈ Icc 0 T, 0 ≤ m s)
     (hK : ∀ s ∈ Icc 0 T, ∀ u ≥ 0, K s u ≤ m s * ρ u)
     (hz : ContinuousOn z (Icc 0 T)) (hz₀ : ∀ t ∈ Icc 0 T, 0 ≤ z t)
     (hK_int : ∀ t ∈ Icc 0 T, IntervalIntegrable (fun s ↦ K s (z s)) volume 0 t)
     (hle : ∀ t ∈ Icc 0 T, z t ≤ γ * ∫ s in (0 : ℝ)..t, K s (z s)) :
     ∀ t ∈ Icc 0 T, z t = 0 := by
-  have hmρ_cont : ContinuousOn (fun s ↦ m s * ρ (z s)) (Icc 0 T) := hm.mul (hρ.1.comp hz hz₀)
-  refine ODE.eq_zero_of_le_integral_mul_osgood hρ hz hz₀ (continuousOn_const.mul hm)
-    (fun s hs ↦ mul_nonneg hγ.le (hm₀ s hs)) fun t ht ↦ ?_
-  have hsub : uIcc 0 t ⊆ Icc 0 T := by rw [uIcc_of_le ht.1]; exact Icc_subset_Icc_right ht.2
-  have hmono := intervalIntegral.integral_mono_on ht.1 (hK_int t ht)
-    ((hmρ_cont.mono hsub).intervalIntegrable)
-    fun s hs ↦ hK s ⟨hs.1, hs.2.trans ht.2⟩ (z s) (hz₀ s ⟨hs.1, hs.2.trans ht.2⟩)
-  calc z t ≤ γ * ∫ s in (0 : ℝ)..t, K s (z s) := hle t ht
-    _ ≤ γ * ∫ s in (0 : ℝ)..t, m s * ρ (z s) := mul_le_mul_of_nonneg_left hmono hγ.le
-    _ = ∫ s in (0 : ℝ)..t, (γ * m s) * ρ (z s) := by
-        rw [← intervalIntegral.integral_const_mul]
-        exact intervalIntegral.integral_congr fun _ _ ↦ (mul_assoc _ _ _).symm
+  intro t₁ ht₁
+  by_contra hne
+  have hzp : 0 < z t₁ := lt_of_le_of_ne (hz₀ t₁ ht₁) (Ne.symm hne)
+  have hT_nn : 0 ≤ T := ht₁.1.trans ht₁.2
+  have hρz_cont : ContinuousOn (fun s ↦ ρ (z s)) (Icc 0 T) := hρ.1.comp hz hz₀
+  obtain ⟨B₀, hB₀⟩ := isCompact_Icc.exists_bound_of_continuousOn hρz_cont
+  let B : ℝ := max B₀ 1
+  have hB_pos : 0 < B := lt_of_lt_of_le zero_lt_one (le_max_right B₀ 1)
+  have hρz_bd : ∀ s ∈ Icc 0 T, 0 ≤ ρ (z s) ∧ ρ (z s) ≤ B := fun s hs ↦ by
+    have h0 : 0 ≤ ρ (z s) := by
+      rw [← hρ.2.2.1]; exact hρ.2.1 le_rfl (hz₀ s hs) (hz₀ s hs)
+    have hb := hB₀ s hs; rw [Real.norm_of_nonneg h0] at hb
+    exact ⟨h0, hb.trans (le_max_left B₀ 1)⟩
+  let δ : ℝ := z t₁ + 1
+  have hδ_pos : 0 < δ := by linarith
+  let M_int : ℝ := ∫ s in Icc 0 T, γ * m s
+  let R : ℝ := (∫ r in z t₁..δ, (ρ r)⁻¹) + M_int + 1
+  obtain ⟨ε, hε_mem, hε_gt⟩ :=
+    (Filter.Eventually.and (Ioo_mem_nhdsGT (lt_min hzp zero_lt_one))
+      ((hρ.2.2.2.2 δ hδ_pos).eventually_gt_atTop R)).exists
+  have hε_pos : 0 < ε := hε_mem.1
+  have hε_lt_z : ε < z t₁ := hε_mem.2.trans_le (min_le_left _ _)
+  have hε_lt_one : ε < 1 := hε_mem.2.trans_le (min_le_right _ _)
+  let η : ℝ := ε / (2 * B + 2)
+  have hη_pos : 0 < η := by positivity
+  have hη_lt_one : η < 1 := by
+    dsimp only [η]; rw [div_lt_one (by positivity)]; linarith
+  have hm_γ : IntegrableOn (fun s ↦ γ * m s) (Icc 0 T) := hm.const_mul γ
+  have : IsFiniteMeasure (volume.restrict (Icc 0 T)) := ⟨by simp [Real.volume_Icc]⟩
+  obtain ⟨g, hg_err, hg_int⟩ := hm_γ.exists_boundedContinuous_integral_sub_le hη_pos
+  let gPos : ℝ → ℝ := fun s ↦ max (g s) 0
+  have hgPos_cont : Continuous gPos := (g.continuous.max continuous_const)
+  have hgPos_nn : ∀ s, 0 ≤ gPos s := fun s ↦ le_max_right (g s) 0
+  have hgPos_err : ∀ s ∈ Icc 0 T, |γ * m s - gPos s| ≤ ‖γ * m s - g s‖ := fun s hs ↦ by
+    have hm_nn : 0 ≤ γ * m s := mul_nonneg hγ.le (hm₀ s hs)
+    rw [Real.norm_eq_abs, abs_le]
+    cases le_total (g s) 0 with
+    | inl hle0 =>
+      simp only [gPos, max_eq_right hle0, sub_zero]
+      have hdiff_le : γ * m s ≤ |γ * m s - g s| := by
+        have : γ * m s ≤ γ * m s - g s := by linarith
+        exact this.trans (le_abs_self _)
+      exact ⟨(neg_nonpos.mpr (abs_nonneg _)).trans hm_nn, hdiff_le⟩
+    | inr hge0 =>
+      simp only [gPos, max_eq_left hge0]
+      exact ⟨neg_abs_le _, le_abs_self _⟩
+  have hbihari_le : ∀ t ∈ Icc 0 t₁, z t ≤ ε + ∫ s in (0 : ℝ)..t, gPos s * ρ (z s) := by
+    intro t ht
+    have hsub_t : Icc 0 t ⊆ Icc 0 T := Icc_subset_Icc_right (ht.2.trans ht₁.2)
+    have hsub_u : uIcc 0 t ⊆ Icc 0 T := by rwa [uIcc_of_le ht.1]
+    have hmρ_int : IntegrableOn (fun s ↦ (γ * m s) * ρ (z s)) (Icc 0 t) := by
+      refine ((hm_γ.mono_set hsub_t).const_mul B).mono'
+        (((hm_γ.mono_set hsub_t).aestronglyMeasurable).mul
+          ((hρz_cont.mono hsub_t).aestronglyMeasurable measurableSet_Icc))
+        (ae_restrict_of_forall_mem measurableSet_Icc fun s hs ↦ ?_)
+      rw [Real.norm_of_nonneg (mul_nonneg (mul_nonneg hγ.le (hm₀ s (hsub_t hs)))
+        (hρz_bd s (hsub_t hs)).1)]
+      exact (mul_le_mul_of_nonneg_left (hρz_bd s (hsub_t hs)).2
+        (mul_nonneg hγ.le (hm₀ s (hsub_t hs)))).trans_eq (mul_comm _ _)
+    have hgρ_int : IntegrableOn (fun s ↦ gPos s * ρ (z s)) (Icc 0 t) :=
+      ((hgPos_cont.continuousOn.mul (hρz_cont.mono hsub_t)).integrableOn_Icc)
+    have herr_int : IntegrableOn (fun s ↦ ‖γ * m s - g s‖) (Icc 0 T) :=
+      (hm_γ.sub hg_int).norm
+    have hBerr_int : IntegrableOn (fun s ↦ B * ‖γ * m s - g s‖) (Icc 0 t) :=
+      (herr_int.mono_set hsub_t).const_mul B
+    have hmono1 : (∫ s in (0 : ℝ)..t, γ * K s (z s)) ≤
+        ∫ s in (0 : ℝ)..t, (γ * m s) * ρ (z s) := by
+      refine intervalIntegral.integral_mono_on ht.1
+        ((hK_int t ⟨ht.1, ht.2.trans ht₁.2⟩).const_mul γ)
+        ((intervalIntegrable_iff_integrableOn_Icc_of_le ht.1).mpr hmρ_int) fun s hs ↦ ?_
+      rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left (hK s (hsub_t hs) (z s) (hz₀ s (hsub_t hs))) hγ.le
+    have hmono2 : (∫ s in (0 : ℝ)..t, (γ * m s) * ρ (z s)) ≤
+        ∫ s in (0 : ℝ)..t, (gPos s * ρ (z s) + B * ‖γ * m s - g s‖) := by
+      refine intervalIntegral.integral_mono_on ht.1
+        ((intervalIntegrable_iff_integrableOn_Icc_of_le ht.1).mpr hmρ_int)
+        ((intervalIntegrable_iff_integrableOn_Icc_of_le ht.1).mpr (hgρ_int.add hBerr_int))
+        fun s hs ↦ ?_
+      have h1 : γ * m s ≤ gPos s + ‖γ * m s - g s‖ := by
+        linarith [le_abs_self (γ * m s - gPos s), hgPos_err s (hsub_t hs)]
+      calc (γ * m s) * ρ (z s)
+          ≤ (gPos s + ‖γ * m s - g s‖) * ρ (z s) :=
+            mul_le_mul_of_nonneg_right h1 (hρz_bd s (hsub_t hs)).1
+        _ = gPos s * ρ (z s) + ‖γ * m s - g s‖ * ρ (z s) := add_mul _ _ _
+        _ ≤ gPos s * ρ (z s) + B * ‖γ * m s - g s‖ := by
+            rw [mul_comm B _]; gcongr; exact (hρz_bd s (hsub_t hs)).2
+    have hadd : (∫ s in (0 : ℝ)..t, (gPos s * ρ (z s) + B * ‖γ * m s - g s‖)) =
+        (∫ s in (0 : ℝ)..t, gPos s * ρ (z s)) + B * ∫ s in (0 : ℝ)..t, ‖γ * m s - g s‖ := by
+      rw [intervalIntegral.integral_add
+        ((intervalIntegrable_iff_integrableOn_Icc_of_le ht.1).mpr hgρ_int)
+        ((intervalIntegrable_iff_integrableOn_Icc_of_le ht.1).mpr hBerr_int),
+        intervalIntegral.integral_const_mul]
+    have herr_le : ∫ s in (0 : ℝ)..t, ‖γ * m s - g s‖ ≤ η := by
+      rw [intervalIntegral.integral_of_le ht.1, ← integral_Icc_eq_integral_Ioc]
+      exact (setIntegral_mono_set herr_int (Eventually.of_forall fun _ ↦ norm_nonneg _)
+        (Eventually.of_forall hsub_t)).trans hg_err
+    have hBη_le : B * η ≤ ε := by
+      dsimp only [η]; rw [mul_div_assoc', div_le_iff₀ (by positivity)]
+      nlinarith [hB_pos, hε_pos]
+    calc z t ≤ γ * ∫ s in (0 : ℝ)..t, K s (z s) := hle t ⟨ht.1, ht.2.trans ht₁.2⟩
+      _ = ∫ s in (0 : ℝ)..t, γ * K s (z s) := (intervalIntegral.integral_const_mul γ _).symm
+      _ ≤ ∫ s in (0 : ℝ)..t, (γ * m s) * ρ (z s) := hmono1
+      _ ≤ ∫ s in (0 : ℝ)..t, (gPos s * ρ (z s) + B * ‖γ * m s - g s‖) := hmono2
+      _ = (∫ s in (0 : ℝ)..t, gPos s * ρ (z s)) + B * ∫ s in (0 : ℝ)..t, ‖γ * m s - g s‖ := hadd
+      _ ≤ (∫ s in (0 : ℝ)..t, gPos s * ρ (z s)) + B * η := by gcongr
+      _ ≤ ε + ∫ s in (0 : ℝ)..t, gPos s * ρ (z s) := by linarith
+  have hsub₁ : Icc 0 t₁ ⊆ Icc 0 T := Icc_subset_Icc_right ht₁.2
+  have hbihari := ODE.bihari_lasalle (hz.mono hsub₁) (fun t ht ↦ hz₀ t (hsub₁ ht))
+    hgPos_cont.continuousOn (fun t _ ↦ hgPos_nn t) hε_pos hδ_pos
+    hρ.1 hρ.2.1 hρ.2.2.2.1 hbihari_le ⟨ht₁.1, le_rfl⟩ hzp
+  simp only [ODE.bihariPrimitive_def] at hbihari
+  have hgPos_int_le : ∫ s in (0 : ℝ)..t₁, gPos s ≤ M_int + η := by
+    have herr_int : IntegrableOn (fun s ↦ ‖γ * m s - g s‖) (Icc 0 T) :=
+      (hm_γ.sub hg_int).norm
+    have h1 : ∫ s in (0 : ℝ)..t₁, gPos s ≤ ∫ s in (0 : ℝ)..t₁, (γ * m s + ‖γ * m s - g s‖) := by
+      refine intervalIntegral.integral_mono_on ht₁.1
+        (hgPos_cont.continuousOn.intervalIntegrable)
+        ((intervalIntegrable_iff_integrableOn_Icc_of_le ht₁.1).mpr
+          ((hm_γ.mono_set hsub₁).add (herr_int.mono_set hsub₁)))
+        fun s hs ↦ ?_
+      have h_err := hgPos_err s (hsub₁ hs)
+      rw [Real.norm_eq_abs] at h_err ⊢
+      linarith [neg_abs_le (γ * m s - gPos s)]
+    have h2 : ∫ s in (0 : ℝ)..t₁, (γ * m s + ‖γ * m s - g s‖) =
+        (∫ s in (0 : ℝ)..t₁, γ * m s) + ∫ s in (0 : ℝ)..t₁, ‖γ * m s - g s‖ :=
+      intervalIntegral.integral_add
+        ((intervalIntegrable_iff_integrableOn_Icc_of_le ht₁.1).mpr (hm_γ.mono_set hsub₁))
+        ((intervalIntegrable_iff_integrableOn_Icc_of_le ht₁.1).mpr (herr_int.mono_set hsub₁))
+    have h3 : ∫ s in (0 : ℝ)..t₁, γ * m s ≤ M_int := by
+      rw [intervalIntegral.integral_of_le ht₁.1, ← integral_Icc_eq_integral_Ioc]
+      exact setIntegral_mono_set hm_γ
+        (ae_restrict_of_forall_mem measurableSet_Icc fun s hs ↦ mul_nonneg hγ.le (hm₀ s hs))
+        (Eventually.of_forall hsub₁)
+    have h4 : ∫ s in (0 : ℝ)..t₁, ‖γ * m s - g s‖ ≤ η := by
+      rw [intervalIntegral.integral_of_le ht₁.1, ← integral_Icc_eq_integral_Ioc]
+      exact (setIntegral_mono_set herr_int (Eventually.of_forall fun _ ↦ norm_nonneg _)
+        (Eventually.of_forall hsub₁)).trans hg_err
+    linarith
+  have h_symm₁ := intervalIntegral.integral_symm (μ := volume) (f := fun σ ↦ (ρ σ)⁻¹) (z t₁) δ
+  have h_symm₂ := intervalIntegral.integral_symm (μ := volume) (f := fun σ ↦ (ρ σ)⁻¹) ε δ
+  linarith
 
 /-- **Non-Osgood counterexample when reciprocal divergence is omitted**. -/
 theorem errata_lemma_3_2_non_osgood_counterexample {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (P : Measure Ω) [IsProbabilityMeasure P] :
-    let f : ℝ → ℝ → ℝ := fun _ x ↦ Real.sqrt (min (max x 0) 1)
-    let σ : ℝ → ℝ → ℝ := fun _ _ ↦ 0
-    let L : ℝ → ℝ → ℝ := fun _ _ ↦ 1
-    let K : ℝ → ℝ → ℝ := fun _ u ↦ Real.sqrt (min (max u 0) 1)
-    let z : ℝ → ℝ := fun t ↦ t ^ 2 / 4
-    IsScalarCaratheodoryPairOn 1 f σ ∧
-      (∀ t u, 0 ≤ L t u ∧ L t u ≤ 1) ∧ IsScalarMomentGrowthBoundOn P 1 f σ L ∧
-      (∀ t u, 0 ≤ K t u ∧ K t u ≤ 1) ∧ (∀ t, ConcaveOn ℝ (Ici 0) (K t)) ∧
-      IsScalarMomentDiffBoundOn P 1 f σ K ∧ (∀ u ≥ 0, LocallyIntegrable (fun t ↦ K t u) volume) ∧
-      (∀ t ∈ Icc (0 : ℝ) 1, ContinuousOn (K t) (Ici 0)) ∧
-      (∀ t ∈ Icc (0 : ℝ) 1, MonotoneOn (K t) (Ici 0)) ∧ (∀ t, K t 0 = 0) ∧
-      ContinuousOn z (Icc 0 1) ∧ (∀ t ∈ Icc (0 : ℝ) 1, 0 ≤ z t) ∧ z 0 = 0 ∧
-      (∀ t ∈ Icc (0 : ℝ) 1, z t ≤ 1 * ∫ s in (0 : ℝ)..t, K s (z s)) ∧
-      z 1 = 1 / 4 ∧ z 1 ≠ 0 := by
-  dsimp only
+    IsScalarCaratheodoryPairOn 1 (fun _ x ↦ Real.sqrt (min (max x 0) 1)) (fun _ _ ↦ 0) ∧
+      (∀ _ _ : ℝ, (0 : ℝ) ≤ 1 ∧ (1 : ℝ) ≤ 1) ∧
+      IsScalarMomentGrowthBoundOn P 1
+        (fun _ x ↦ Real.sqrt (min (max x 0) 1)) (fun _ _ ↦ 0) (fun _ _ ↦ 1) ∧
+      (∀ (_ : ℝ) u, 0 ≤ Real.sqrt (min (max u 0) 1) ∧ Real.sqrt (min (max u 0) 1) ≤ 1) ∧
+      (∀ _ : ℝ, ConcaveOn ℝ (Ici 0) (fun u ↦ Real.sqrt (min (max u 0) 1))) ∧
+      IsScalarMomentDiffBoundOn P 1 (fun _ x ↦ Real.sqrt (min (max x 0) 1)) (fun _ _ ↦ 0)
+        (fun _ u ↦ Real.sqrt (min (max u 0) 1)) ∧
+      (∀ u ≥ 0, LocallyIntegrable (fun _ : ℝ ↦ Real.sqrt (min (max u 0) 1)) volume) ∧
+      (∀ _ ∈ Icc (0 : ℝ) 1, ContinuousOn (fun u ↦ Real.sqrt (min (max u 0) 1)) (Ici 0)) ∧
+      (∀ _ ∈ Icc (0 : ℝ) 1, MonotoneOn (fun u ↦ Real.sqrt (min (max u 0) 1)) (Ici 0)) ∧
+      (∀ _ : ℝ, Real.sqrt (min (max (0 : ℝ) 0) 1) = 0) ∧
+      ContinuousOn (fun t : ℝ ↦ t ^ 2 / 4) (Icc 0 1) ∧
+      (∀ t ∈ Icc (0 : ℝ) 1, 0 ≤ t ^ 2 / 4) ∧ (0 : ℝ) ^ 2 / 4 = 0 ∧
+      (∀ t ∈ Icc (0 : ℝ) 1,
+        t ^ 2 / 4 ≤ 1 * ∫ s in (0 : ℝ)..t, Real.sqrt (min (max (s ^ 2 / 4) 0) 1)) ∧
+      (1 : ℝ) ^ 2 / 4 = 1 / 4 ∧ (1 : ℝ) ^ 2 / 4 ≠ 0 := by
   let φ : ℝ → ℝ := fun x ↦ Real.sqrt (min (max x 0) 1)
   have hφ_cont : Continuous φ :=
     Real.continuous_sqrt.comp ((continuous_id.max continuous_const).min continuous_const)
@@ -410,10 +546,12 @@ theorem errata_lemma_3_2_non_osgood_counterexample {Ω : Type*} {mΩ : Measurabl
       · rw [min_eq_right (by nlinarith [sq_abs (x - y)]), min_eq_right hge1, Real.sqrt_one]
     rw [hrhs_eq]; exact hsqrt_diff.trans (le_min hab_lip hab_le_one)
   have hcara : IsScalarCaratheodoryPairOn 1 (fun _ x ↦ φ x) (fun _ _ ↦ 0) :=
-    ⟨fun _ ↦ stronglyMeasurable_const.indicator measurableSet_Icc,
-      fun _ ↦ stronglyMeasurable_const.indicator measurableSet_Icc,
-      fun _ _ ↦ hφ_cont, fun _ _ ↦ continuous_const⟩
+    isScalarCaratheodoryPairOn_iff.mpr
+      ⟨fun _ ↦ stronglyMeasurable_const.indicator measurableSet_Icc,
+        fun _ ↦ stronglyMeasurable_const.indicator measurableSet_Icc,
+        fun _ _ ↦ hφ_cont, fun _ _ ↦ continuous_const⟩
   have hgrowth : IsScalarMomentGrowthBoundOn P 1 (fun _ x ↦ φ x) (fun _ _ ↦ 0) (fun _ _ ↦ 1) := by
+    rw [isScalarMomentGrowthBoundOn_iff]
     intro _ _ X hX
     have hint : Integrable (fun ω ↦ ‖φ (X ω)‖ ^ 2) P :=
       (integrable_const (1 : ℝ)).mono'
@@ -483,13 +621,13 @@ theorem add_three_pow_le {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤
 noncomputable def singularHolderExpP (α : ℝ) : ℝ := 2 / (3 - 2 * α)
 
 /-- Definitional formula for `singularHolderExpP`. -/
-theorem singularHolderExpP_def (α : ℝ) : singularHolderExpP α = 2 / (3 - 2 * α) := rfl
+theorem singularHolderExpP_def (α : ℝ) : singularHolderExpP α = 2 / (3 - 2 * α) := by rfl
 
 /-- Conjugate exponent $q(\alpha) = 2 / (2\alpha - 1)$ for $\alpha \in (1/2, 1)$. -/
 noncomputable def singularHolderExpQ (α : ℝ) : ℝ := 2 / (2 * α - 1)
 
 /-- Definitional formula for `singularHolderExpQ`. -/
-theorem singularHolderExpQ_def (α : ℝ) : singularHolderExpQ α = 2 / (2 * α - 1) := rfl
+theorem singularHolderExpQ_def (α : ℝ) : singularHolderExpQ α = 2 / (2 * α - 1) := by rfl
 
 /-- Explicit positive Hölder kernel constant on $[0, T]$ associated with $\alpha \in (1/2, 1)$. -/
 noncomputable def singularKernelConst (α T : ℝ) : ℝ :=
@@ -498,7 +636,7 @@ noncomputable def singularKernelConst (α T : ℝ) : ℝ :=
 /-- Definitional formula for `singularKernelConst`. -/
 theorem singularKernelConst_def (α T : ℝ) :
     singularKernelConst α T = max T 1 * ((3 - 2 * α) / (2 * α - 1)) ^ ((3 - 2 * α) / (2 * α - 1)) :=
-  rfl
+  by rfl
 
 /-- For $\alpha \in (1/2, 1)$, `1 < singularHolderExpP α`. -/
 theorem one_lt_singularHolderExpP {α : ℝ} (hα : α ∈ Ioo (1 / 2 : ℝ) 1) :
@@ -536,29 +674,72 @@ private lemma integrableOn_and_integral_sub_rpow {a t r : ℝ} (hat : a < t) (hr
     intervalIntegral.integral_comp_sub_left (fun u : ℝ ↦ u ^ r) t, sub_self,
     integral_rpow (Or.inl hr), Real.zero_rpow hr1_pos.ne', sub_zero]
 
-/-- **Sharp Hölder singular-to-$L^q$ Volterra kernel estimate**. -/
-theorem singular_volterra_rpow_le {α T t : ℝ} {g : ℝ → ℝ}
-    (hα : α ∈ Ioo (1 / 2 : ℝ) 1) (ht : t ∈ Icc 0 T) (hg_nn : ∀ s ∈ Ioo 0 t, 0 ≤ g s)
-    (hgq : IntegrableOn (fun s ↦ g s ^ singularHolderExpQ α) (Ioo 0 t)) :
+/-- Explicit positive Hölder kernel constant on $[0, T]$ for $\alpha \in (1/2, 1)$ and exponent
+$q > (2\alpha - 1)^{-1}$. -/
+noncomputable def singularKernelConstOfExp (α T q : ℝ) : ℝ :=
+  max T 1 ^ ((2 * α - 1) * q - 1) *
+    ((q - 1) / ((2 * α - 1) * q - 1)) ^ (q - 1)
+
+/-- Definitional formula for `singularKernelConstOfExp`. -/
+theorem singularKernelConstOfExp_def (α T q : ℝ) :
+    singularKernelConstOfExp α T q =
+      max T 1 ^ ((2 * α - 1) * q - 1) *
+        ((q - 1) / ((2 * α - 1) * q - 1)) ^ (q - 1) :=
+  by rfl
+
+/-- Strict positivity of `singularKernelConstOfExp α T q` for $\alpha \in (1/2, 1)$ and
+$q > (2\alpha - 1)^{-1}$. -/
+theorem singularKernelConstOfExp_pos {α q : ℝ} (hα : α ∈ Ioo (1 / 2 : ℝ) 1)
+    (hq : (2 * α - 1)⁻¹ < q) (T : ℝ) :
+    0 < singularKernelConstOfExp α T q := by
+  have h2α_pos : 0 < 2 * α - 1 := by linarith [hα.1]
+  have h2α_lt : 2 * α - 1 < 1 := by linarith [hα.2]
+  have hq_gt_one : 1 < q :=
+    lt_trans (one_lt_inv₀ h2α_pos |>.mpr h2α_lt) hq
+  have hnum_pos : 0 < q - 1 := sub_pos.mpr hq_gt_one
+  have hden_pos : 0 < (2 * α - 1) * q - 1 := by
+    have := mul_lt_mul_of_pos_left hq h2α_pos
+    rw [mul_inv_cancel₀ h2α_pos.ne'] at this
+    linarith
+  rw [singularKernelConstOfExp_def]
+  exact mul_pos (Real.rpow_pos_of_pos (zero_lt_one.trans_le (le_max_right T 1)) _)
+    (Real.rpow_pos_of_pos (div_pos hnum_pos hden_pos) _)
+
+/-- **Sharp Hölder singular-to-$L^q$ Volterra kernel estimate** for any exponent
+$q > (2\alpha - 1)^{-1}$. -/
+theorem singular_volterra_rpow_le_of_lt {α T q t : ℝ} {g : ℝ → ℝ}
+    (hα : α ∈ Ioo (1 / 2 : ℝ) 1) (hq : (2 * α - 1)⁻¹ < q) (ht : t ∈ Icc 0 T)
+    (hg_nn : ∀ s ∈ Ioo 0 t, 0 ≤ g s)
+    (hgq : IntegrableOn (fun s ↦ g s ^ q) (Ioo 0 t)) :
     IntegrableOn (fun s ↦ (t - s) ^ (2 * α - 2) * g s) (Ioo 0 t) ∧
-      (∫ s in Ioo 0 t, (t - s) ^ (2 * α - 2) * g s) ^ singularHolderExpQ α ≤
-        singularKernelConst α T * ∫ s in Ioo 0 t, g s ^ singularHolderExpQ α := by
-  let p : ℝ := singularHolderExpP α
-  let q : ℝ := singularHolderExpQ α
-  have hp_pos : 0 < p := zero_lt_one.trans (one_lt_singularHolderExpP hα)
-  have hq_pos : 0 < q := by linarith [two_lt_singularHolderExpQ hα]
-  have hpq : p.HolderConjugate q := holderConjugate_singularHolderExp hα
+      (∫ s in Ioo 0 t, (t - s) ^ (2 * α - 2) * g s) ^ q ≤
+        singularKernelConstOfExp α T q * ∫ s in Ioo 0 t, g s ^ q := by
+  have h2α : 0 < 2 * α - 1 := by linarith [hα.1]
+  have h2α_lt : 2 * α - 1 < 1 := by linarith [hα.2]
+  have hq_gt_one : 1 < q :=
+    lt_trans (one_lt_inv₀ h2α |>.mpr h2α_lt) hq
+  have hq_pos : 0 < q := zero_lt_one.trans hq_gt_one
+  have hq1_pos : 0 < q - 1 := sub_pos.mpr hq_gt_one
+  let p : ℝ := q / (q - 1)
+  have hp_gt_one : 1 < p := by
+    dsimp only [p]; rw [one_lt_div hq1_pos]; linarith
+  have hp_pos : 0 < p := zero_lt_one.trans hp_gt_one
+  have hpq : p.HolderConjugate q := by
+    rw [Real.holderConjugate_iff]; refine ⟨hp_gt_one, ?_⟩
+    dsimp only [p]; rw [inv_div]; field_simp [hq_pos.ne', hq1_pos.ne']; ring
   rcases ht.1.eq_or_lt with rfl | ht_pos
   · simp only [Ioo_self, IntegrableOn, Measure.restrict_empty, integrable_zero_measure,
       integral_zero_measure, mul_zero, true_and]; rw [Real.zero_rpow hq_pos.ne']
   · let μ : Measure ℝ := volume.restrict (Ioo 0 t)
     let r : ℝ := (2 * α - 2) * p
-    let β : ℝ := (2 * α - 1) / (3 - 2 * α)
-    have h3 : 0 < 3 - 2 * α := by linarith [hα.2]
-    have h2α : 0 < 2 * α - 1 := by linarith [hα.1]
-    have hβ_pos : 0 < β := div_pos h2α h3
+    let β : ℝ := ((2 * α - 1) * q - 1) / (q - 1)
+    have hden_pos : 0 < (2 * α - 1) * q - 1 := by
+      have := mul_lt_mul_of_pos_left hq h2α
+      rw [mul_inv_cancel₀ h2α.ne'] at this
+      linarith
+    have hβ_pos : 0 < β := div_pos hden_pos hq1_pos
     have hr_add_one : r + 1 = β := by
-      dsimp only [r, p, β, singularHolderExpP_def]; field_simp [h3.ne']; ring
+      dsimp only [r, p, β]; field_simp [hq1_pos.ne']; ring
     have hg_meas : AEStronglyMeasurable g μ :=
       ((Real.continuous_rpow_const (by positivity : 0 ≤ 1 / q)).comp_aestronglyMeasurable
         hgq.aestronglyMeasurable).congr (ae_restrict_of_forall_mem measurableSet_Ioo fun s hs ↦ by
@@ -628,42 +809,67 @@ theorem singular_volterra_rpow_le {α T t : ℝ} {g : ℝ → ℝ}
     rw [Real.mul_rpow (Real.rpow_nonneg htβ_nn _) (Real.rpow_nonneg hint_g_nn _),
       ← Real.rpow_mul htβ_nn, ← Real.rpow_mul hint_g_nn,
       one_div_mul_cancel hq_pos.ne', Real.rpow_one] at hpow_q
-    have hexp_qp : (1 / p) * q = β⁻¹ := by
-      dsimp only [p, q, β, singularHolderExpP_def, singularHolderExpQ_def]
-      field_simp [h3.ne', h2α.ne']
+    have hexp_qp : (1 / p) * q = q - 1 := by
+      dsimp only [p]; field_simp [hq_pos.ne', hq1_pos.ne']
+    have hβ_mul : β * (q - 1) = (2 * α - 1) * q - 1 := by
+      dsimp only [β]; field_simp [hq1_pos.ne']
     rw [hexp_qp, div_eq_mul_inv (t ^ β) β,
       Real.mul_rpow (Real.rpow_nonneg ht_pos.le β) (inv_nonneg.mpr hβ_pos.le),
-      ← Real.rpow_mul ht_pos.le, mul_inv_cancel₀ hβ_pos.ne', Real.rpow_one,
-      show β⁻¹ = (3 - 2 * α) / (2 * α - 1) by dsimp only [β]; rw [inv_div]] at hpow_q
-    refine hpow_q.trans ?_; rw [singularKernelConst_def]
+      ← Real.rpow_mul ht_pos.le, hβ_mul,
+      show β⁻¹ = (q - 1) / ((2 * α - 1) * q - 1) by dsimp only [β]; rw [inv_div]] at hpow_q
+    refine hpow_q.trans ?_; rw [singularKernelConstOfExp_def]
     exact mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (ht.2.trans (le_max_left T 1))
-        (Real.rpow_nonneg (div_nonneg h3.le h2α.le) _)) hint_g_nn
+      (mul_le_mul_of_nonneg_right
+        (Real.rpow_le_rpow ht_pos.le (ht.2.trans (le_max_left T 1)) hden_pos.le)
+        (Real.rpow_nonneg (div_nonneg hq1_pos.le hden_pos.le) _)) hint_g_nn
+
+/-- **Sharp Hölder singular-to-$L^q$ Volterra kernel estimate** at
+$q = q(\alpha) = 2 / (2\alpha - 1)$. -/
+theorem singular_volterra_rpow_le {α T t : ℝ} {g : ℝ → ℝ}
+    (hα : α ∈ Ioo (1 / 2 : ℝ) 1) (ht : t ∈ Icc 0 T) (hg_nn : ∀ s ∈ Ioo 0 t, 0 ≤ g s)
+    (hgq : IntegrableOn (fun s ↦ g s ^ singularHolderExpQ α) (Ioo 0 t)) :
+    IntegrableOn (fun s ↦ (t - s) ^ (2 * α - 2) * g s) (Ioo 0 t) ∧
+      (∫ s in Ioo 0 t, (t - s) ^ (2 * α - 2) * g s) ^ singularHolderExpQ α ≤
+        singularKernelConst α T * ∫ s in Ioo 0 t, g s ^ singularHolderExpQ α := by
+  have h2α : 0 < 2 * α - 1 := by linarith [hα.1]
+  have hq : (2 * α - 1)⁻¹ < singularHolderExpQ α := by
+    rw [singularHolderExpQ_def, inv_eq_one_div, div_lt_div_iff_of_pos_right h2α]; norm_num
+  have hconst : singularKernelConstOfExp α T (singularHolderExpQ α) = singularKernelConst α T := by
+    rw [singularKernelConstOfExp_def, singularKernelConst_def, singularHolderExpQ_def]
+    have h1 : (2 * α - 1) * (2 / (2 * α - 1)) - 1 = 1 := by field_simp [h2α.ne']; ring
+    have h2 : 2 / (2 * α - 1) - 1 = (3 - 2 * α) / (2 * α - 1) := by
+      field_simp [h2α.ne']; ring
+    rw [h1, h2, Real.rpow_one, div_one]
+  simpa only [hconst] using singular_volterra_rpow_le_of_lt hα hq ht hg_nn hgq
 
 /-- **Counterexample to Cauchy–Schwarz extraction on the singular Itô kernel**. -/
 theorem errata_eq_3_11_singular_kernel_counterexample {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (P : Measure Ω) [IsProbabilityMeasure P] :
-    let α : ℝ := 3 / 4
-    let f : ℝ → ℝ → ℝ := fun _ _ ↦ 0
-    let σ : ℝ → ℝ → ℝ := fun s _ ↦ max 0 (16 * s - 15)
-    let L : ℝ → ℝ → ℝ := fun _ _ ↦ 1
-    let K : ℝ → ℝ → ℝ := fun _ _ ↦ 0
-    α ∈ Ioo (1 / 2 : ℝ) 1 ∧ IsScalarCaratheodoryPairOn 1 f σ ∧
-      (∀ t u, 0 ≤ L t u ∧ L t u ≤ 1) ∧ IsScalarMomentGrowthBoundOn P 1 f σ L ∧
-      IsScalarMomentDiffBoundOn P 1 f σ K ∧
-      (1 ^ (2 * α - 1) / (Real.Gamma α ^ 2 * (2 * α - 1))) * (∫ s in Ioo 0 1, (σ s 0) ^ 2) <
-        (1 / Real.Gamma α ^ 2) * ∫ s in Ioo 0 1, (1 - s) ^ (2 * α - 2) * (σ s 0) ^ 2 := by
-  dsimp only; let α : ℝ := 3 / 4; let g : ℝ → ℝ := fun s ↦ (max 0 (16 * s - 15)) ^ 2
+    (3 / 4 : ℝ) ∈ Ioo (1 / 2 : ℝ) 1 ∧
+      IsScalarCaratheodoryPairOn 1 (fun _ _ : ℝ ↦ (0 : ℝ))
+        (fun s _ ↦ max 0 (16 * s - 15)) ∧
+      (∀ _ _ : ℝ, (0 : ℝ) ≤ 1 ∧ (1 : ℝ) ≤ 1) ∧
+      IsScalarMomentGrowthBoundOn P 1 (fun _ _ : ℝ ↦ (0 : ℝ))
+        (fun s _ ↦ max 0 (16 * s - 15)) (fun _ _ ↦ 1) ∧
+      IsScalarMomentDiffBoundOn P 1 (fun _ _ : ℝ ↦ (0 : ℝ))
+        (fun s _ ↦ max 0 (16 * s - 15)) (fun _ _ ↦ 0) ∧
+      (1 ^ (2 * (3 / 4 : ℝ) - 1) / (Real.Gamma (3 / 4) ^ 2 * (2 * (3 / 4 : ℝ) - 1))) *
+          (∫ s in Ioo 0 1, (max 0 (16 * s - 15)) ^ 2) <
+        (1 / Real.Gamma (3 / 4) ^ 2) *
+          ∫ s in Ioo 0 1, (1 - s) ^ (2 * (3 / 4 : ℝ) - 2) * (max 0 (16 * s - 15)) ^ 2 := by
+  let α : ℝ := 3 / 4; let g : ℝ → ℝ := fun s ↦ (max 0 (16 * s - 15)) ^ 2
   have hα : α ∈ Ioo (1 / 2 : ℝ) 1 := ⟨by norm_num [α], by norm_num [α]⟩
   have hσ_s_cont : Continuous (fun s : ℝ ↦ max 0 (16 * s - 15)) :=
     continuous_const.max ((continuous_const.mul continuous_id).sub continuous_const)
   have hcara : IsScalarCaratheodoryPairOn 1 (fun _ _ : ℝ ↦ (0 : ℝ))
       (fun s _ ↦ max 0 (16 * s - 15)) :=
-    ⟨fun _ ↦ stronglyMeasurable_const.indicator measurableSet_Icc,
-      fun _ ↦ hσ_s_cont.stronglyMeasurable.indicator measurableSet_Icc,
-      fun _ _ ↦ continuous_const, fun _ _ ↦ continuous_const⟩
+    isScalarCaratheodoryPairOn_iff.mpr
+      ⟨fun _ ↦ stronglyMeasurable_const.indicator measurableSet_Icc,
+        fun _ ↦ hσ_s_cont.stronglyMeasurable.indicator measurableSet_Icc,
+        fun _ _ ↦ continuous_const, fun _ _ ↦ continuous_const⟩
   have hgrowth : IsScalarMomentGrowthBoundOn P 1 (fun _ _ : ℝ ↦ (0 : ℝ))
-      (fun s _ ↦ max 0 (16 * s - 15)) (fun _ _ ↦ 1) := fun t ht _ _ ↦ by
+      (fun s _ ↦ max 0 (16 * s - 15)) (fun _ _ ↦ 1) :=
+    isScalarMomentGrowthBoundOn_iff.mpr fun t ht _ _ ↦ by
     refine ⟨by simp, integrable_const _, ?_⟩
     simp only [norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, integral_zero,
       zero_add, integral_const, probReal_univ, one_smul,
@@ -710,20 +916,24 @@ theorem errata_eq_3_11_singular_kernel_counterexample {Ω : Type*} {mΩ : Measur
   have hgamma_pos : 0 < Real.Gamma α := Real.Gamma_pos_of_pos (by norm_num [α])
   have hcoef : 1 ^ (2 * α - 1) / (Real.Gamma α ^ 2 * (2 * α - 1)) = (1 / Real.Gamma α ^ 2) * 2 := by
     rw [show 2 * α - 1 = 1 / 2 by norm_num [α], Real.one_rpow]; field_simp [hgamma_pos.ne']
-  refine ⟨hα, hcara, fun _ _ ↦ ⟨zero_le_one, le_rfl⟩, hgrowth, fun _ _ _ _ _ _ ↦ by simp, ?_⟩
+  refine ⟨hα, hcara, fun _ _ ↦ ⟨zero_le_one, le_rfl⟩, hgrowth,
+    isScalarMomentDiffBoundOn_iff.mpr fun _ _ _ _ _ _ ↦ by simp, ?_⟩
   change (1 ^ (2 * α - 1) / (Real.Gamma α ^ 2 * (2 * α - 1))) * (∫ s in Ioo 0 1, g s) <
     (1 / Real.Gamma α ^ 2) * ∫ s in Ioo 0 1, (1 - s) ^ (2 * α - 2) * g s
   rw [hcoef, mul_assoc]; exact mul_lt_mul_of_pos_left (by linarith) (by positivity)
 
 /-- **Nonzero trajectory satisfying a singular Volterra inequality with `logPowModulus 1`**. -/
 theorem errata_singular_osgood_volterra_counterexample :
-    let α : ℝ := 3 / 4
-    let z : ℝ → ℝ := fun t ↦ if t ≤ 0 then 0 else Real.exp (-4 / t)
-    ODE.IsOsgoodModulus (logPowModulus 1) ∧ ContinuousOn z (Icc 0 1) ∧
-      (∀ t ∈ Icc (0 : ℝ) 1, 0 ≤ z t) ∧ z 0 = 0 ∧ 0 < z 1 ∧
+    ODE.IsOsgoodModulus (logPowModulus 1) ∧
+      ContinuousOn (fun t : ℝ ↦ if t ≤ 0 then (0 : ℝ) else Real.exp (-4 / t)) (Icc 0 1) ∧
+      (∀ t ∈ Icc (0 : ℝ) 1, 0 ≤ if t ≤ 0 then (0 : ℝ) else Real.exp (-4 / t)) ∧
+      (if (0 : ℝ) ≤ 0 then (0 : ℝ) else Real.exp (-4 / 0)) = 0 ∧
+      0 < (if (1 : ℝ) ≤ 0 then (0 : ℝ) else Real.exp (-4 / 1)) ∧
       ∃ C > 0, ∀ t ∈ Icc (0 : ℝ) 1,
-        z t ≤ C * ∫ s in Ioo 0 t, (t - s) ^ (2 * α - 2) * logPowModulus 1 (z s) := by
-  dsimp only; let α : ℝ := 3 / 4; let z : ℝ → ℝ := fun t ↦ if t ≤ 0 then 0 else Real.exp (-4 / t)
+        (if t ≤ 0 then (0 : ℝ) else Real.exp (-4 / t)) ≤
+          C * ∫ s in Ioo 0 t, (t - s) ^ (2 * (3 / 4 : ℝ) - 2) *
+            logPowModulus 1 (if s ≤ 0 then (0 : ℝ) else Real.exp (-4 / s)) := by
+  let α : ℝ := 3 / 4; let z : ℝ → ℝ := fun t ↦ if t ≤ 0 then 0 else Real.exp (-4 / t)
   have hα : α ∈ Ioo (1 / 2 : ℝ) 1 := ⟨by norm_num [α], by norm_num [α]⟩
   have hz_pos : ∀ t > 0, z t = Real.exp (-4 / t) := fun t ht ↦ by
     dsimp only [z]; split_ifs <;> linarith

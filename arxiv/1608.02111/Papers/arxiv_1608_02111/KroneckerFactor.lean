@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John T. Griesmer, "Bohr neighborhoods in
-   three-fold difference sets", arXiv:1608.02111 (v1), https://arxiv.org/abs/1608.02111. Original
+   three-fold difference sets", arXiv:1608.02111 (v2), https://arxiv.org/abs/1608.02111. Original
    paper copyright (c) 2016 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,12 +25,12 @@ R_\rho)$ and Borel factor map $\pi : X \to Z$ for an ergodic probability $\Gamma
 \mathscr{X}, \mu, T)$ on a second-countable Borel space, together with dense image of
 $\rho : \Gamma \to Z$, Equations (5.6) and (5.7), and orthogonality of
 $L^2(\pi^{-1}(\mathcal{Z}))^\perp$ to all joint $\Gamma$-eigenfunctions in Lean with standard
-axioms for Griesmer's *Bohr neighborhoods in three-fold difference sets* (`arXiv:1608.02111v1`,
+axioms for Griesmer's *Bohr neighborhoods in three-fold difference sets* (`arXiv:1608.02111v2`,
 §§5.2, 5.4).
 
 ## Source correspondence
 
-Corresponds to `ThreefoldDifferences.tex` (`arXiv:1608.02111v1`):
+Corresponds to `ThreefoldDifferences.tex` (`arXiv:1608.02111v2`):
 - Section 5.2 (`EigenCharacterDual`, `kroneckerGroup`, `kroneckerHaar`, `kroneckerHom`,
   `denseRange_kroneckerHom`, `kroneckerFactorMap`, `measurePreserving_kroneckerFactorMap`,
   `isFactorMap_kroneckerFactorMap`).

@@ -43,7 +43,7 @@ namespace Papers.arxiv_1610_00771
 open Matrix Finset Cslib.Quantum
 open scoped BigOperators Kronecker ComplexOrder
 
-/-! ### Projection helper and Claim 2.3 (`t:EPRstatestabilized`) -/
+/-! ### Projection helper and Claim 2.3 (`main.tex:361–367`) -/
 
 /-- Given a unit vector `φ` on `(Bool × Bool) × ι` whose projection onto `|ψ_θ⟩ ⊗ H` leaves
 squared residual `≤ δ² / 2`, there exists a unit vector `φ' ∈ H` with `‖φ - |ψ_θ⟩ ⊗ φ'‖ ≤ δ`. -/
@@ -151,9 +151,10 @@ theorem exists_unit_tensorVec_psiTheta_close {ι : Type*} [Fintype ι]
     rw [hdot]
     nlinarith [sq_nonneg (1 - ‖u‖)]
 
-/-- **Claim 2.3**: if `|φ⟩ ∈ ℂ² ⊗ ℂ² ⊗ H` is a unit vector with
-`‖(σ^x ⊗ σ^x) |φ⟩ - |φ⟩‖ ≤ δ` and `‖(σ^z ⊗ σ^z) |φ⟩ - |φ⟩‖ ≤ δ`, then there exists a unit vector
-`|φ'⟩ ∈ H` with `‖|φ⟩ - |EPR⟩ ⊗ |φ'⟩‖ ≤ δ` (universal constant `c = 1`). -/
+/-- **Claim 2.3** (`main.tex:361–367`): if
+`|φ⟩ ∈ ℂ² ⊗ ℂ² ⊗ H` is a unit vector with `‖(σ^x ⊗ σ^x) |φ⟩ - |φ⟩‖ ≤ δ` and
+`‖(σ^z ⊗ σ^z) |φ⟩ - |φ⟩‖ ≤ δ`, then there exists a unit vector `|φ'⟩ ∈ H` with
+`‖|φ⟩ - |EPR⟩ ⊗ |φ'⟩‖ ≤ δ` (universal constant `c = 1`). -/
 theorem epr_state_stabilized {ι : Type*} [Fintype ι] [DecidableEq ι]
     {φ : EuclideanSpace ℂ ((Bool × Bool) × ι)} (hφ : ‖φ‖ = 1) {δ : ℝ}
     (hX : ‖applyOp ((pauliX ⊗ₖ pauliX) ⊗ₖ (1 : Matrix ι ι ℂ)) φ - φ‖ ≤ δ)
@@ -237,7 +238,7 @@ theorem epr_state_stabilized {ι : Type*} [Fintype ι] [DecidableEq ι]
     (Finset.sum_add_distrib).symm
   linarith
 
-/-! ### Claim 2.4 (`t:manyEPRstatesstabilized`) and `n`-pair extraction -/
+/-! ### Claim 2.4 (`main.tex:375–381`) and `n`-pair extraction -/
 
 /-- Insert the basis state `|e₀⟩` at coordinate `j` of a vector `φ` on the remaining `n - 1`
 registers and ancilla `ι`, modeling `|e₀⟩_j |φ⟩_{-j}`. -/
@@ -254,9 +255,9 @@ theorem insertCoordVec_apply {n : ℕ} {α ι : Type*} [DecidableEq α]
     (insertCoordVec j e₀ φ).ofLp (x, h) =
       if x j = e₀ then φ.ofLp (fun k => x k.1, h) else 0 := by rfl
 
-/-- **Claim 2.4**: if `|ψ⟩ ∈ (ℂ^d)^{⊗ n} ⊗ H` is a unit
-vector such that for every `j ∈ [n]` there is a vector `|φ_j⟩` with
-`‖|ψ⟩ - |e₀⟩_j |φ_j⟩_{-j}‖ ≤ δ`, then there exists a unit vector `|v⟩ ∈ H` with
+/-- **Claim 2.4** (`main.tex:375–381`): if
+`|ψ⟩ ∈ (ℂ^d)^{⊗ n} ⊗ H` is a unit vector such that for every `j ∈ [n]` there is a vector
+`|φ_j⟩` with `‖|ψ⟩ - |e₀⟩_j |φ_j⟩_{-j}‖ ≤ δ`, then there exists a unit vector `|v⟩ ∈ H` with
 `‖|ψ⟩ - |e₀⟩^{⊗ n} ⊗ |v⟩‖ ≤ √(2n) · δ`. -/
 theorem many_epr_states_stabilized {n : ℕ} {α ι : Type*}
     [Fintype α] [DecidableEq α] [Fintype ι]

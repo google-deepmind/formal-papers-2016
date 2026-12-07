@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos Rojas Mena, "$\tau$-Norm-Perfect and
-   $\tau$-Perfect Eisenstein Integers for $\tau=\omega+2$ and $2$", arXiv:1608.00157 (v1),
-   https://arxiv.org/abs/1608.00157v1. Public domain dedication under CC0 1.0
+   $\tau$-Perfect Eisenstein Integers for $\tau=\omega+2$ and $2$", arXiv:1608.00157 (v2),
+   https://arxiv.org/abs/1608.00157v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See README.md.
@@ -16,7 +16,7 @@ public import Papers.arxiv_1608_00157.MersenneTable
 # Classification of $(\omega + 2)$-Norm-Perfect and $(\omega + 2)$-Perfect Numbers
 
 Section 3 classification of $(\omega + 2)$-norm-perfect and $(\omega + 2)$-perfect Eisenstein
-integers divisible by $\tau = \omega + 2$ from `Perfect.ltx` (`arXiv:1608.00157v1`).
+integers divisible by $\tau = \omega + 2$ from `Perfect.ltx` (`arXiv:1608.00157v2`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ integers divisible by $\tau = \omega + 2$ from `Perfect.ltx` (`arXiv:1608.00157v
 
 ## Source correspondence
 
-- `Perfect.ltx` (`arXiv:1608.00157v1`), Section 3:
+- `Perfect.ltx` (`arXiv:1608.00157v2`), Section 3:
   - Lemma 3.5: `first_elimination_lemma`.
   - Corollary 3.6: `corollary_elimination`.
   - Lemma 3.7: `mk_prime_of_tauNormPerfect`.

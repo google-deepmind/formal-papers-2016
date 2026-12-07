@@ -1,18 +1,20 @@
-# Biwarped Product Submanifolds of a Kähler Manifold (`arXiv:1611.08469v1`)
+# Biwarped Product Submanifolds of a Kähler Manifold (`arXiv:1611.08469v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Biwarped product submanifolds of a K\"{a}hler manifold*
 - **Author(s)**: Hakan Mete Taştan
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/1611.08469 (`arXiv:1611.08469v1`); arXiv math.DG (2016)
+- **Source**: https://arxiv.org/abs/1611.08469 (`arXiv:1611.08469v2`); arXiv math.DG (2016)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers all compiled definitions, constructions, lemmas, theorems, corollaries, and examples of Hakan Mete Taştan, *Biwarped product submanifolds of a Kähler manifold* (`arXiv:1611.08469v1`), written inside `namespace Papers.arxiv_1611_08469` and verified unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` declarations:
+This formalization covers all compiled definitions, constructions, lemmas, theorems, corollaries, and examples of Hakan Mete Taştan, *Biwarped product submanifolds of a Kähler manifold* (`arXiv:1611.08469v2`), written inside `namespace Papers.arxiv_1611_08469` and verified unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` declarations:
 
 - **Section 2.1 (`BiwarpedProduct.lean`)**: Biwarped product Riemannian metrics, local triviality, factor vector field lifts, and all nine Levi-Civita covariant derivative identities of Lemma 2.1 (Eqs. (2.1)–(2.3)).
 - **Sections 2.2–2.3 (`KahlerSubmanifold.lean`)**: Submanifolds of Kähler manifolds, Weingarten shape operator, submanifold and distribution curvature predicates, tangential/normal operators `T` and `F`, and slant / pointwise slant submanifolds and distributions (Eqs. (2.4)–(2.12)).
@@ -50,7 +52,7 @@ See [Formalization Notes](#formalization-notes) for all four source discrepancie
 
 ### 1. Index Swap in Equation (5.4) (Section 5, Theorem 5.2)
 
-- **Source location**: `main.tex` (`arXiv:1611.08469v1`), Section 5, Theorem 5.2, Eq. (5.4) (line 465), its derivation in the forward proof (lines 560–565, where Eq. (3.8) at line 332 is also misreferenced as Eq. (5.5)), and its application in the converse proof (lines 634–640 and 710–715, where Eq. (5.3) is cited alongside Eq. (3.8)).
+- **Source location**: `main.tex` (`arXiv:1611.08469v2`), Section 5, Theorem 5.2, Eq. (5.4) (line 465), its derivation in the forward proof (lines 560–565, where Eq. (3.8) at line 332 is also misreferenced as Eq. (5.5)), and its application in the converse proof (lines 634–640 and 710–715, where Eq. (5.3) is cited alongside Eq. (3.8)).
 - **Printed statement**: For $Y \in \mathcal{D}^\bot$ and $Z, W \in \mathcal{D}^\theta$, Eq. (5.4) is written as
   $$g(A_{JY} TW, Z) = g(A_{FTZ} Y, W).$$
 - **Discrepancy**: In Lemma 3.4 (Eq. (3.8), line 332), the paper establishes
@@ -64,7 +66,7 @@ See [Formalization Notes](#formalization-notes) for all four source discrepancie
 
 ### 2. Omitted $\overline{\mathcal{D}}^T$-Normal Mixed Vanishing Conditions in Theorem 6.2 Equality (Section 6, Theorem 6.2)
 
-- **Source location**: `main.tex` (`arXiv:1611.08469v1`), Section 6, Theorem 6.2 (lines 892–898) and the equality argument in its proof (lines 907–917 Eq. (6.2), and lines 950–965 Eqs. (6.5)–(6.6)).
+- **Source location**: `main.tex` (`arXiv:1611.08469v2`), Section 6, Theorem 6.2 (lines 892–898) and the equality argument in its proof (lines 907–917 Eq. (6.2), and lines 950–965 Eqs. (6.5)–(6.6)).
 - **Printed statement**: Theorem 6.2 states that equality holds identically in Eq. (6.1),
   $$\|h\|^2 \ge 2\bigl\{n \|\nabla(\ln f)\|^2 + m(\csc^2\theta + \cot^2\theta)\|\nabla(\ln \sigma)\|^2\bigr\},$$
   if and only if:
@@ -82,7 +84,7 @@ See [Formalization Notes](#formalization-notes) for all four source discrepancie
 
 ### 3. Non-Constant Second Warping Function in Corollaries 4.1–4.3 (Section 4.1)
 
-- **Source location**: `main.tex` (`arXiv:1611.08469v1`), Section 2.1 (lines 127–129, definition of *trivial* biwarped product) and Section 4.1, Corollaries 4.1 (lines 392–395), 4.2 (lines 398–400), and 4.3 (lines 404–407).
+- **Source location**: `main.tex` (`arXiv:1611.08469v2`), Section 2.1 (lines 127–129, definition of *trivial* biwarped product) and Section 4.1, Corollaries 4.1 (lines 392–395), 4.2 (lines 398–400), and 4.3 (lines 404–407).
 - **Printed statement**: Corollaries 4.1–4.3 assert that in a Kähler manifold $(\bar{M}, J, g)$ there do not exist *(non-trivial)* biwarped product submanifolds of types:
   - $M_\bot \times_f M_T \times_\sigma M_\theta$ with $M_\bot$ totally real, $M_T$ holomorphic, and $M_\theta$ pointwise slant or slant (Corollary 4.1),
   - $M_\theta \times_f M_T \times_\sigma M_\bot$ with $M_\theta$ proper pointwise slant or proper slant, $M_T$ holomorphic, and $M_\bot$ totally real (Corollary 4.2),
@@ -97,7 +99,7 @@ See [Formalization Notes](#formalization-notes) for all four source discrepancie
 
 ### 4. Omitted Non-Degeneracy $\mathcal{D}^\theta \neq \{0\}$ in *Proper* (Sections 3 & 5, Theorem 5.7)
 
-- **Source location**: `main.tex` (`arXiv:1611.08469v1`), Section 3 (lines 295–296, definition of *proper*) and Section 5, Theorem 5.7 (lines 812–815, converse proof line 857 Eq. (5.27)).
+- **Source location**: `main.tex` (`arXiv:1611.08469v2`), Section 3 (lines 295–296, definition of *proper*) and Section 5, Theorem 5.7 (lines 812–815, converse proof line 857 Eq. (5.27)).
 - **Printed statement**: Lines 295–296 define a generalized $J$-induced submanifold of order 1 to be *proper* if $\mathcal{D}^T \neq \{0\}$, $\mathcal{D}^\bot \neq \{0\}$, and $\theta \in (0, \pi/2)$. Theorem 5.7 asserts that a biwarped product *proper* generalized $J$-induced submanifold of order 1 with $\overline{\mathcal{D}}^T = \{0\}$ is locally trivial iff it is $(\mathcal{D}^T, \mathcal{D}^\bot)$- and $(\mathcal{D}^T, \mathcal{D}^\theta)$-mixed geodesic.
 - **Discrepancy**: In the converse proof (`main.tex` line 857), Eq. (5.27) reads $\sin^2\!\theta\, JV(\ln\sigma)\, g(Z, W) = 0$ for all $Z, W \in \mathcal{D}^\theta$. Canceling $\sin^2\!\theta$ and $g(Z, W)$ to deduce $JV(\ln\sigma) = 0$ requires a non-zero vector in $\mathcal{D}^\theta$ ($\mathcal{D}^\theta \neq \{0\}$). When $\mathcal{D}^\theta = \{0\}$ (i.e., $M_\theta$ is $0$-dimensional), $(\mathcal{D}^T, \mathcal{D}^\theta)$-mixed geodesicity holds vacuously while $\sigma$ can vary arbitrarily and all printed *proper* conditions of lines 295–296 are still satisfied. (Remark 5.1 at line 452 and Theorem 5.2 `(⇐)` likewise assume nontrivial $\mathcal{D}^\theta$.)
 - **Lean counterexample**: `Papers.arxiv_1611_08469.erratum_thm57_counterexample` in `Papers/arxiv_1611_08469/ErratumThm57.lean` embeds $\mathbb{R}^2 \times_1 (\mathbb{R}^1 \times \mathbb{R}^0) \to \mathbb{C}^2$ via $\varphi((u, v), (x, \_)) = (u + iv, x)$ with $f_1 \equiv 1$ and $\sigma(u, v) = \sqrt{1 + u^2 + v^2}$, proving `IsBiwarpedProduct`, `¬IsTrivialBiwarpedProduct`, printed `IsProper` (`𝒟^T ≠ ⊥`, `𝒟^⊥ ≠ ⊥`, `θ ≡ π / 4 ∈ (0, π / 2)`), $\overline{\mathcal{D}}^T = \{0\}$, and both mixed-geodesic conditions, while $\mathcal{D}^\theta = \{0\}$.

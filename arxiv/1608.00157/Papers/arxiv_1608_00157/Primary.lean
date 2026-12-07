@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos Rojas Mena, "$\tau$-Norm-Perfect and
-   $\tau$-Perfect Eisenstein Integers for $\tau=\omega+2$ and $2$", arXiv:1608.00157 (v1),
-   https://arxiv.org/abs/1608.00157v1. Public domain dedication under CC0 1.0
+   $\tau$-Perfect Eisenstein Integers for $\tau=\omega+2$ and $2$", arXiv:1608.00157 (v2),
+   https://arxiv.org/abs/1608.00157v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See README.md.
@@ -15,7 +15,7 @@ public import Papers.arxiv_1608_00157.Sextants
 # Primary Submonoid, Primary Associates, and Primary Divisors
 
 Section 2 primary normalization $\eta^*$ and primary divisor factorization in `EisensteinInt`
-from `Perfect.ltx` (`arXiv:1608.00157v1`).
+from `Perfect.ltx` (`arXiv:1608.00157v2`).
 
 ## Main declarations
 
@@ -28,7 +28,7 @@ from `Perfect.ltx` (`arXiv:1608.00157v1`).
 
 ## Source correspondence
 
-- `Perfect.ltx` (`arXiv:1608.00157v1`), Section 2 (Definition 2.13 and inline example).
+- `Perfect.ltx` (`arXiv:1608.00157v2`), Section 2 (Definition 2.13 and inline example).
 
 ## Formalization notes
 

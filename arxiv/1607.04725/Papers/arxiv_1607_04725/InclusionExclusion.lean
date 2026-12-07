@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jessica Claridge, Ioannis Chatzigeorgiou,
-   "Probability of Partially Decoding Network-Coded Messages", arXiv:1607.04725 (v1),
+   "Probability of Partially Decoding Network-Coded Messages", arXiv:1607.04725 (v2),
    https://arxiv.org/abs/1607.04725, DOI: https://doi.org/10.1109/LCOMM.2017.2704110. Original
    paper copyright (c) 2016 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 /-!
 # Inclusion–Exclusion and Conditional Partial-Decoding Probabilities Given Rank
 
-This module formalizes Section 3 of Claridge and Chatzigeorgiou (`arXiv:1607.04725v1`), deriving
+This module formalizes Section 3 of Claridge and Chatzigeorgiou (`arXiv:1607.04725v2`), deriving
 closed-form expressions for the conditional probability that a uniformly random $n \times k$
 matrix $\mathbf{M}$ over a finite field $\mathbb{F}_q$ of rank $r$ recovers a prescribed subset,
 exact number, or minimum number of source packets under standard Lean axioms:
@@ -58,7 +58,7 @@ exact number, or minimum number of source packets under standard Lean axioms:
 
 ## Source correspondence
 
-- Claridge and Chatzigeorgiou (`arXiv:1607.04725v1`, `nonIEEE_final_version.tex`):
+- Claridge and Chatzigeorgiou (`arXiv:1607.04725v2`, `nonIEEE_final_version.tex`):
   - Section 3, Lemma 1: `pie_superset`.
   - Section 3, Eq. (2): `natCard_rowSpace_eq`, `natCard_rank_and_le_rowSpace`,
     `condProbSubsetSuperset_eq`.

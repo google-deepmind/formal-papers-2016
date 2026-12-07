@@ -603,8 +603,9 @@ private lemma sum_mul_frob_blockTransTG {k : Type*} [Field k] (p : ℕ) [Fact p.
           show ¬ ((y : ℕ) = s + r + 1 ∧ (j : ℕ) < s) from fun h ↦ hj1 h.2, zero_pow_pe p e]
       · intro hj; exact (hj (Finset.mem_univ _)).elim
 
-/-- **Lemma 2.2** ( `Thesis.tex:125-168`): for `s + r + 1 ≤ n`,
-`G_{s,r} ~ G_{s,r+2}` with parameter `fun i ↦ a i ^ (p ^ (2 * e))`. -/
+/-- **Lemma 2.2** (label: `lemma1`, `Thesis.tex:125-168`; covers Remark 2.3, label: `remark1`,
+`Thesis.tex:166-168`): for `s + r + 1 ≤ n`, `G_{s,r} ~ G_{s,r+2}` with parameter
+`fun i ↦ a i ^ (p ^ (2 * e))`. -/
 theorem hermitianEquiv_blockMatrixG_add_two {k : Type*} [Field k] (p : ℕ) [Fact p.Prime]
     [CharP k p] (e n s r : ℕ) (hsr : s + r + 1 ≤ n) (a : Fin s → k) :
     HermitianEquiv (p ^ e) (blockMatrixG k n s r a)

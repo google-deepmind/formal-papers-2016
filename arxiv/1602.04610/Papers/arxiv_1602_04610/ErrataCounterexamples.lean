@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sêcloka Lazare Guedezounme, Antonin Danvidé
    Kanfon, Dine Ousmane Samary, "Spherically symmetric potential in noncommutative spacetime
-   with a compactified extra dimensions", arXiv:1602.04610, https://arxiv.org/abs/1602.04610v1,
+   with a compactified extra dimensions", arXiv:1602.04610, https://arxiv.org/abs/1602.04610v5,
    DOI: https://doi.org/10.1140/epjc/s10052-016-4359-3. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -11,11 +11,12 @@ module
    README.md.
 -/
 
-public import Papers.arxiv_1602_04610.CompactifiedLattice
-public import Papers.arxiv_1602_04610.CompactifiedSpectrum
+public import PaperLib.Analysis.RadonTransform.BesselZero
 public import Papers.arxiv_1602_04610.Defs
-public import Papers.arxiv_1602_04610.NonCompactRadial
 
+import Papers.arxiv_1602_04610.CompactifiedLattice
+import Papers.arxiv_1602_04610.CompactifiedSpectrum
+import Papers.arxiv_1602_04610.NonCompactRadial
 import PaperLib.Analysis.SpecialFunctions.PeriodicCylinderKernel
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -72,6 +73,24 @@ and repaired identities corresponding to the compiled-source discrepancies in
    - `counterexample_kg_paper_b4_coeff`: at unit parameters with `\ell = 0`, `n = 0`, the paper's
      `b_4 = 1 / 2` differs from `kgTaylorCoeff 1 1 1 1 1 1 1 0 0 4 = 3 / 4`, leaving an uncanceled
      `(1 / 4) r^{-4}` pole that diverges to `+\infty` as `r \to 0^+` and is unbounded on `(0, 1)`.
+
+## Source correspondence
+
+* `DLK-Reponse.tex` (`arXiv:1602.04610`):
+  - Section 2, Eqs. (8), (10), (12) (lines 231-244, 252-256):
+    `counterexample_bessel_order_nu_not_solution`, `counterexample_homogeneous_missing_inv_r`.
+  - Section 3, Eqs. (20)–(22), (24)–(25) (lines 300-306, 315, 318-321):
+    `counterexample_differentiated_lattice_sum_sign`,
+    `counterexample_differentiated_lattice_sum_sign_unit`,
+    `counterexample_fourier_b_missing_r_div_R`.
+  - Section 3, Eqs. (28)–(31), Remark 1 (lines 345-373):
+    `counterexample_energyBranch1_first_order_theta`.
+  - Section 3, Eqs. (33)–(38) (lines 375-405):
+    `counterexample_yukawa_lattice_sum`, `counterexample_yukawa_lattice_sum_unit`.
+  - Section 4, Eqs. (50), (52), (54)–(57) (lines 484-488, 494-496, 503-511, 524-534):
+    `kgTimeOperatorSq_harmonic_eigenvalue`, `counterexample_kg_commutator_factor_three`,
+    `counterexample_deriv_inv_r_sq_coth`, `counterexample_deriv_inv_r_sq_coth_concrete`,
+    `counterexample_malfra1_duplicate_phase`, `counterexample_kg_paper_b4_coeff`.
 -/
 
 public section
@@ -170,7 +189,7 @@ private lemma inv_mul_besselJ_one_apply_eq (ε : ℝ) :
 
 /-- Counterexample showing that using the Bessel order `\nu` rather than `\varepsilon =
 (1 + \lambda_4 - \nu^2)^{1/2}` fails to solve the zero-order (`\theta = 0`) radial Schrödinger
-equation `radialSchrodingerOp4 = 0`:
+equation `radialSchrodingerOp4 = 0` (Eqs. (8), (10), `DLK-Reponse.tex:231-244`):
 - At `m = 1`, `\hbar = 1`, `q_e = 1`, `E = 1 / 2`, `\ell = 0`, `r = 1` (`\nu = \sqrt{2}`,
   `\alpha = 1`, `\lambda_4 = 0`), `r \mapsto (1 / r) J_{\sqrt{2}}(r)` gives a nonzero residual.
 - At `\ell = 2` (same `m = 1`, `\hbar = 1`, `q_e = 1`, `E = 1 / 2`, `r = 1`), `\nu = \sqrt{2}`
@@ -234,7 +253,8 @@ theorem counterexample_bessel_order_nu_not_solution :
 basis functions (`r \mapsto J_\varepsilon(\alpha r)` instead of `r \mapsto (1 / r)
 J_\varepsilon(\alpha r)`) fails to satisfy the reduced `(4 + 1)`-dimensional homogeneous ODE
 `f''(r) + (3 / r) f'(r) + (\alpha^2 - (\varepsilon^2 - 1) / r^2) f(r) = 0` at `\alpha = 1`,
-`\varepsilon = 1 / 2`, `r = 1`, whereas `r \mapsto (1 / r) J_{1/2}(r)` solves it. -/
+`\varepsilon = 1 / 2`, `r = 1`, whereas `r \mapsto (1 / r) J_{1/2}(r)` solves it
+(Eq. (12), `DLK-Reponse.tex:252-256`). -/
 theorem counterexample_homogeneous_missing_inv_r :
     let f : ℝ → ℝ := fun r ↦ Real.besselJ (1 / 2) (1 * r)
     let g : ℝ → ℝ := fun r ↦ (1 / r) * Real.besselJ (1 / 2) (1 * r)
@@ -297,7 +317,8 @@ theorem counterexample_homogeneous_missing_inv_r :
 /-- Counterexample showing that for all `0 < r` and `0 < R` at `w = 0`, the paper's `G(r) + F(r)`
 is strictly negative while the differentiated lattice sum `\sum_{n \in \mathbb{Z}} 2 r /
 (r^2 + (w - 2 \pi n R)^2)^2` is strictly positive (matching `-(G(r) + F(r))` in
-`tsum_compactifiedCoulombKernel_sq_eq`). -/
+`tsum_compactifiedCoulombKernel_sq_eq`) (Eqs. (20)–(22),
+`DLK-Reponse.tex:299-306`). -/
 theorem counterexample_differentiated_lattice_sum_sign {R r : ℝ} (hr : 0 < r) (hR : 0 < R) :
     compactifiedGradG R r 0 + compactifiedGradF R r 0 < 0 ∧
       0 < ∑' n : ℤ, 2 * r / (r ^ 2 + (0 - 2 * Real.pi * (n : ℝ) * R) ^ 2) ^ 2 ∧
@@ -324,7 +345,7 @@ theorem counterexample_differentiated_lattice_sum_sign {R r : ℝ} (hr : 0 < r) 
   exact ⟨hGF_neg, hsum_pos, by linarith⟩
 
 /-- Concrete instantiation at `r = 1`, `R = 1`, `w = 0` of the sign discrepancy between
-`G(r) + F(r)` and the differentiated lattice sum. -/
+`G(r) + F(r)` and the differentiated lattice sum (Eqs. (20)–(22), `DLK-Reponse.tex:299-306`). -/
 theorem counterexample_differentiated_lattice_sum_sign_unit :
     compactifiedGradG 1 1 0 + compactifiedGradF 1 1 0 < 0 ∧
       0 < ∑' n : ℤ, 2 * (1 : ℝ) / ((1 : ℝ) ^ 2 + (0 - 2 * Real.pi * (n : ℝ) * 1) ^ 2) ^ 2 ∧
@@ -335,7 +356,8 @@ theorem counterexample_differentiated_lattice_sum_sign_unit :
 /-- Counterexample showing that at `q_e = 1`, `R = 2`, `r = 1`, `n = 1`, omitting the factor
 `r / R = 1 / 2` in `-(q_e^2 / (2 R r^2)) (1 + |n|) \exp(-|n| r / R)` yields `-(1 / 2) e^{-1/2}`
 instead of the exact Fourier coefficient `coulombFourierB 1 2 1 1 = -(3 / 8) e^{-1/2}` from
-`compactifiedCoulombFirstOrder_eq_fourier`. -/
+`compactifiedCoulombFirstOrder_eq_fourier` (Eqs. (24)–(25),
+`DLK-Reponse.tex:315-321`). -/
 theorem counterexample_fourier_b_missing_r_div_R :
     -((1 : ℝ) ^ 2 / (2 * 2 * 1 ^ 2)) * (1 + (|(1 : ℤ)| : ℝ)) *
         Real.exp (-((|(1 : ℤ)| : ℝ) * 1 / 2)) ≠
@@ -359,7 +381,9 @@ theorem counterexample_fourier_b_missing_r_div_R :
 satisfies `radialQuantumNumber = 0` at `\theta = 0` but violates it at `\theta = 1 / 2` (where
 `4 \nu_\theta^2 + 1 = 1 / 4 > 0`) and has nonzero first-order `\theta`-derivative `3 / 8` at
 `\theta = 0`, whereas the repaired first-order energy `E_{\mathrm{corr}}(\theta) =
-3 / 8 - (3 / 32) \theta` achieves zero `\theta`-derivative at `\theta = 0`. -/
+3 / 8 - (3 / 32) \theta` achieves zero `\theta`-derivative at `\theta = 0`
+(Eqs. (28)–(31),
+`DLK-Reponse.tex:345-360`). -/
 theorem counterexample_energyBranch1_first_order_theta :
     let E₁ : ℝ := compactifiedEnergySpectrum 1 1 1 1 0 0 1
     E₁ = 3 / 8 ∧
@@ -430,7 +454,8 @@ theorem counterexample_energyBranch1_first_order_theta :
 periodic Yukawa lattice sum `\sum_{n \in \mathbb{Z}} \exp(-c \sqrt{(a - n)^2 + b^2}) /
 ((a - n)^2 + b^2)` does not equal the unscreened closed form `(\pi / b) \sinh(2 \pi b) /
 (\cosh(2 \pi b) - \cos(2 \pi a))` (which holds only at `c = 0` by
-`coulombNormalizedLatticeSum_eq`). -/
+`coulombNormalizedLatticeSum_eq`) (Eqs. (33)–(38),
+`DLK-Reponse.tex:375-405`). -/
 theorem counterexample_yukawa_lattice_sum {c b : ℝ} (hc : 0 < c) (hb : 0 < b) (a : ℝ) :
     ∑' n : ℤ, Real.exp (-c * Real.sqrt ((a - (n : ℝ)) ^ 2 + b ^ 2)) /
         ((a - (n : ℝ)) ^ 2 + b ^ 2) ≠
@@ -440,7 +465,8 @@ theorem counterexample_yukawa_lattice_sum {c b : ℝ} (hc : 0 < c) (hb : 0 < b) 
   ne_of_lt (yukawaLatticeSum_lt_coulomb hc hb a)
 
 /-- Concrete instantiation at `a = 0`, `b = 1`, `c = 1` of the Yukawa lattice sum inequality,
-contrasted with equality at `c = 0`. -/
+contrasted with equality at `c = 0` (Eqs. (37)–(38),
+`DLK-Reponse.tex:396-405`). -/
 theorem counterexample_yukawa_lattice_sum_unit :
     (∑' n : ℤ, Real.exp (-(1 : ℝ) * Real.sqrt ((0 - (n : ℝ)) ^ 2 + 1 ^ 2)) /
         ((0 - (n : ℝ)) ^ 2 + 1 ^ 2) ≠
@@ -461,7 +487,8 @@ theorem counterexample_yukawa_lattice_sum_unit :
 /-- Exact eigenvalue of the squared time-covariant operator `(i \hbar \partial_t - V)^2` acting on
 the harmonic mode `t \mapsto \exp(-i E t / \hbar)` for `V u t = (-\wp \hbar c A_0) u(t) +
 i \theta \wp \hbar c A_r \partial_t u(t)` when `\hbar \ne 0`: the first-order `\theta`-coefficient
-multiplying `A_r` is `-2 \wp c E^2 A_r` (not `-3 \wp c E^2 A_r`). -/
+multiplying `A_r` is `-2 \wp c E^2 A_r` (not `-3 \wp c E^2 A_r`)
+(Eq. (50), `DLK-Reponse.tex:484-488`). -/
 theorem kgTimeOperatorSq_harmonic_eigenvalue {hbar : ℝ} (hhbar : hbar ≠ 0)
     (c wp E θ A₀ A_r : ℝ) (t : ℝ) :
     let ψ : ℝ → ℂ := fun s ↦ Complex.exp (-Complex.I * (E : ℂ) * (s : ℂ) / (hbar : ℂ))
@@ -520,7 +547,8 @@ theorem kgTimeOperatorSq_harmonic_eigenvalue {hbar : ℝ} (hhbar : hbar ≠ 0)
 
 /-- Counterexample at `\hbar = 1`, `c = 1`, `\wp = 1`, `E = 1`, `\theta = 1`, `A_0 = 0`,
 `A_r = -1` showing that the first-order `\theta`-coefficient of `(i \hbar \partial_0 - V)^2`
-acting on `e^{-i E t / \hbar}` is `2 \wp E^2 (-A_r) / c = 2`, not `3 \wp E^2 (-A_r) / c = 3`. -/
+acting on `e^{-i E t / \hbar}` is `2 \wp E^2 (-A_r) / c = 2`, not `3 \wp E^2 (-A_r) / c = 3`
+(Eqs. (50), (55), `DLK-Reponse.tex:484-488,509`). -/
 theorem counterexample_kg_commutator_factor_three :
     let hbar : ℝ := 1
     let c : ℝ := 1
@@ -550,7 +578,8 @@ theorem counterexample_kg_commutator_factor_three :
 
 /-- Counterexample showing that for all `0 < r` and `0 < R`, `\partial_r (r^{-2} \coth(r / R)) =
 -r^{-2} ((2 / r) \coth(r / R) + (R \sinh^2(r / R))^{-1})`, which differs from the paper's
-expression `-r^{-2} ((2 / r) \coth(r / R) + r / \sinh^2(r / R))` whenever `r \ne 1 / R`. -/
+expression `-r^{-2} ((2 / r) \coth(r / R) + r / \sinh^2(r / R))` whenever `r \ne 1 / R`
+(Eq. (55), `DLK-Reponse.tex:508-511`). -/
 theorem counterexample_deriv_inv_r_sq_coth {R r : ℝ} (hr : 0 < r) (hR : 0 < R) :
     deriv (fun ρ ↦ (1 / ρ ^ 2) * Real.coth (ρ / R)) r =
       -(1 / r ^ 2) * (2 / r * Real.coth (r / R) + 1 / (R * Real.sinh (r / R) ^ 2)) ∧
@@ -588,7 +617,7 @@ theorem counterexample_deriv_inv_r_sq_coth {R r : ℝ} (hr : 0 < r) (hR : 0 < R)
   exact hrR (sub_eq_zero.mp ((div_eq_zero_iff.mp hdiff).resolve_right hden_ne))
 
 /-- Concrete instantiation at `r = 1`, `R = 2` (`r = 1 \ne 1 / 2 = 1 / R`) of the derivative
-discrepancy for `\partial_r (r^{-2} \coth(r / R))`. -/
+discrepancy for `\partial_r (r^{-2} \coth(r / R))` (Eq. (55), `DLK-Reponse.tex:508-511`). -/
 theorem counterexample_deriv_inv_r_sq_coth_concrete :
     deriv (fun ρ ↦ (1 / ρ ^ 2) * Real.coth (ρ / 2)) 1 =
       -(1 / (1 : ℝ) ^ 2) * (2 / 1 * Real.coth (1 / 2) + 1 / (2 * Real.sinh (1 / 2) ^ 2)) ∧
@@ -601,7 +630,7 @@ theorem counterexample_deriv_inv_r_sq_coth_concrete :
 `\sum_{n \in \mathbb{Z}} e^{i n w / R} e^{i n w / R}` with duplicate phase factors is not summable
 over `\mathbb{Z}`, whereas replacing the first factor by `e^{-|n| r / R}` yields an
 unconditionally summable Fourier series equal to `2 r R` times
-`compactifiedKernelClosedForm R r w`. -/
+`compactifiedKernelClosedForm R r w` (Eq. (52), `DLK-Reponse.tex:494-496`). -/
 theorem counterexample_malfra1_duplicate_phase {R r : ℝ} (hr : 0 < r) (hR : 0 < R) (w : ℝ) :
     ¬ Summable (fun n : ℤ ↦
         Complex.exp (Complex.I * (n : ℂ) * (w : ℂ) / (R : ℂ)) *
@@ -666,7 +695,8 @@ theorem counterexample_malfra1_duplicate_phase {R r : ℝ} (hr : 0 < r) (hR : 0 
 at `r = 1 / 2`), and that subtracting the five-term inverse-power sum with coefficients
 `b_0 = 0`, `b_1 = 13 / 12`, `b_2 = 5 / 3`, `b_3 = 1 / 2`, `b_4 = 1 / 2` from
 `kgEffectivePotential 1 1 1 1 1 1 0 r` leaves an uncanceled `(1 / 4) r^{-4}` pole that diverges to
-`+\infty` as `r \to 0^+` and is unbounded on `(0, 1)`. -/
+`+\infty` as `r \to 0^+` and is unbounded on `(0, 1)`
+(Eq. (57), `DLK-Reponse.tex:524-534`). -/
 theorem counterexample_kg_paper_b4_coeff :
     let bPaper : Fin 5 → ℝ := fun j ↦
       match j with

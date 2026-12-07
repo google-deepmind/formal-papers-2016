@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/1607.04236"
     source_category: "arxiv"
     arxiv: "1607.04236"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     venue: "arXiv math.CO (2016)"
 
 related_formalizations:

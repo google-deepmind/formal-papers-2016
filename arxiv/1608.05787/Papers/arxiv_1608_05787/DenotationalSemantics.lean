@@ -41,7 +41,7 @@ Formalizes Section 4 and Section 5.1.1–5.1.2 of `arXiv:1608.05787v10` (`lmcs_f
   `RealProgram.Realizes.isComputable`, `IntProgram.Realizes.isComputable` (**Corollary 4.10**).
 -/
 
-@[expose] public section
+public section
 
 open Computability Weihrauch
 
@@ -50,6 +50,7 @@ namespace Papers.arxiv_1608_05787
 /-! ### 4. Denotational Semantics of Terms (`Definition 4.2`) and Lemma 4.3 -/
 
 /-- Semantic binary operator matching `BinTy op τ τ'`. -/
+@[expose]
 noncomputable def evalBinOpVal :
     (op : BinOp) → (τ τ' : Ty) → BinTy op τ τ' → τ.Val → τ.Val → Flat τ'.Val
   | .add, .real, .real, _, x, y => .val (x + y)
@@ -63,6 +64,7 @@ noncomputable def evalBinOpVal :
   | _, _, _, _, _, _ => .bot
 
 /-- Semantic unary operator matching `UnTy op τ τ'`. -/
+@[expose]
 noncomputable def evalUnOpVal : (op : UnOp) → (τ τ' : Ty) → UnTy op τ τ' → τ.Val → Flat τ'.Val
   | .neg, .real, .real, _, x => .val (-x)
   | .neg, .int, .int, _, x => .val (-x)
@@ -95,6 +97,7 @@ theorem isComputablePartial_evalUnOpVal {op : UnOp} {τ τ' : Ty} (hop : UnTy op
 
 mutual
 /-- Denotational semantics `⟦Γ ⊢ t : τ⟧ : State Γ → ℙ(⟦τ⟧_⊥)` (`Definition 4.2`). -/
+@[expose]
 noncomputable def evalTerm {sig : ExtSig} (I : ExtInterp sig) {Γ : Ctx}
     (t : Term sig) {τ : Ty} (ht : HasType Γ t τ) (σ : State Γ) : PlotkinFlat τ.Val :=
   match t with
@@ -208,6 +211,7 @@ decreasing_by
     | (have := List.sizeOf_lt_of_mem (List.getElem_mem i.isLt); omega)
 
 /-- Evaluate an argument list `args` into `PlotkinFlat (TupleVal tys)`. -/
+@[expose]
 noncomputable def evalArgsTuple {sig : ExtSig} (I : ExtInterp sig) {Γ : Ctx} :
     (tys : List InputTy) → (args : List (Term sig)) → (hlen : args.length = tys.length) →
     (∀ i : Fin args.length, HasType Γ args[i] (tys[i.1]'(hlen ▸ i.2)).toTy) →
@@ -454,6 +458,7 @@ theorem evalTerm_isComputable {sig : ExtSig} {I : ExtInterp sig} (hI : I.IsCompu
 /-! ### 5. Denotational Semantics of Commands (`Definition 4.4`) and Lemma 4.6 -/
 
 /-- Denotational semantics `⟦Γ ⊢ S ▷ Γ'⟧ : State Γ → ℙ(State Γ'_⊥)` (`Definition 4.4`). -/
+@[expose]
 noncomputable def evalCmd {sig : ExtSig} (I : ExtInterp sig) {Γ Γ' : Ctx}
     (S : Cmd sig) (hS : CmdWellFormed Γ S Γ') (σ : State Γ) : PlotkinFlat (State Γ') :=
   match S with
@@ -775,6 +780,7 @@ theorem evalCmd_isComputable {sig : ExtSig} {I : ExtInterp sig} (hI : I.IsComput
 /-! ### 6. Program Denotations (`Definition 4.7`), Theorem 4.8, Def. 4.9, Corollary 4.10 -/
 
 /-- Denotation `⟦P_Z⟧ : TupleVal → ℙ(ℤ_⊥)` of a well-typed integer program (`Definition 4.7`). -/
+@[expose]
 noncomputable def denoteIntProg {sig : ExtSig} (I : ExtInterp sig) (P : IntProgram sig)
     (hP : P.WellTyped) (args : TupleVal (P.inputs.map Prod.snd)) : PlotkinFlat ℤ :=
   match hΓ' : inferCmdCtx (inputCtx P.inputs) P.body with
@@ -805,6 +811,7 @@ theorem denoteIntProg_eq {sig : ExtSig} (I : ExtInterp sig) (P : IntProgram sig)
   · rename_i hbad; rw [hi] at hbad; cases hbad
 
 /-- Step function `p, x̄ ↦ ⟦u⟧† ∘ ⟦S⟧(p, x̄)` inside a well-typed real program. -/
+@[expose]
 noncomputable def evalRealProgStep {sig : ExtSig} (I : ExtInterp sig) (P : RealProgram sig)
     (hP : P.WellTyped) (arg : ℤ × TupleVal (P.inputs.map Prod.snd)) : PlotkinFlat ℝ :=
   match hΓ' : inferCmdCtx ((P.precVar, Ty.int) :: inputCtx P.inputs) P.body with
@@ -836,6 +843,7 @@ theorem evalRealProgStep_eq {sig : ExtSig} (I : ExtInterp sig) (P : RealProgram 
   · rename_i hbad; rw [hi] at hbad; cases hbad
 
 /-- Denotation `⟦P_R⟧ : TupleVal → ℝ_⊥` of a well-typed real program (`Definition 4.7`). -/
+@[expose]
 noncomputable def denoteRealProg {sig : ExtSig} (I : ExtInterp sig) (P : RealProgram sig)
     (hP : P.WellTyped) (args : TupleVal (P.inputs.map Prod.snd)) : Flat ℝ :=
   realLimitFlat (evalRealProgStep I P hP) args
@@ -894,12 +902,14 @@ theorem denoteRealProg_isComputable {sig : ExtSig} {I : ExtInterp sig} (hI : I.I
 
 /-- **Definition 4.9(1)**: a well-typed real program `P` realizes a partial real function `f` iff
 `∀ x, f x ≤ ⟦P⟧ x`. -/
+@[expose]
 def RealProgram.Realizes {sig : ExtSig} (I : ExtInterp sig) (P : RealProgram sig)
     (hP : P.WellTyped) (f : TupleVal (P.inputs.map Prod.snd) → Flat ℝ) : Prop :=
   ∀ x, f x ≤ denoteRealProg I P hP x
 
 /-- **Definition 4.9(2)**: a well-typed integer program `P` realizes a (possibly infinite) partial
 integer multi-valued function `f` iff `∀ x, f x ⊑ ⟦P⟧ x ∨ ⟦P⟧ x ⊆ f x`. -/
+@[expose]
 def IntProgram.Realizes {sig : ExtSig} (I : ExtInterp sig) (P : IntProgram sig)
     (hP : P.WellTyped) (f : TupleVal (P.inputs.map Prod.snd) → Set (Flat ℤ)) : Prop :=
   ∀ x, EgliMilnerLe (f x) (denoteIntProg I P hP x).carrier ∨
@@ -922,6 +932,7 @@ theorem IntProgram.Realizes.isComputable {sig : ExtSig} {I : ExtInterp sig} (hI 
   (denoteIntProg_isComputable hI P hP).of_refinement hreal
 
 /-- Extension by denotation of a real program (`Section 5.1.1`): `ERC(F ∪ {P}, G)`. -/
+@[expose]
 noncomputable def ExtInterp.extendByRealProg {sig : ExtSig} (I : ExtInterp sig)
     (P : RealProgram sig) (hP : P.WellTyped) :
     ExtInterp (sig.addF (P.inputs.map Prod.snd)) :=
@@ -933,6 +944,7 @@ theorem ExtInterp.extendByRealProg_isComputable {sig : ExtSig} {I : ExtInterp si
   I.addF_isComputable hI (denoteRealProg_isComputable hI P hP)
 
 /-- Extension by denotation of an integer program (`Section 5.1.1`): `ERC(F, G ∪ {P})`. -/
+@[expose]
 noncomputable def ExtInterp.extendByIntProg {sig : ExtSig} (I : ExtInterp sig)
     (P : IntProgram sig) (hP : P.WellTyped) :
     ExtInterp (sig.addG (P.inputs.map Prod.snd)) :=

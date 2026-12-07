@@ -16,7 +16,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
 /-!
 # Integrability and Autoparallelism on Generalized $J$-Induced Submanifolds
 
-Section 3 (Lemma 3.4, Theorems 3.5–3.6, and Remark 3.7) of Taştan (`arXiv:1611.08469v1`):
+Section 3 (Lemma 3.4, Theorems 3.5–3.6, and Remark 3.7) of Taştan (`arXiv:1611.08469v2`):
 covariant derivative identities Eqs. (3.5)–(3.11) involving `𝒟^⊥`, the totally geodesic
 criterion for `𝒟^T` (Theorem 3.5), the integrability criterion for `𝒟^θ` (Theorem 3.6), and
 the automatic integrability of `𝒟^⊥` (Remark 3.7).
@@ -40,7 +40,7 @@ the automatic integrability of `𝒟^⊥` (Remark 3.7).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:1611.08469v1`, Section 3):
+From `main.tex` (`arXiv:1611.08469v2`, Section 3):
 
 - Lemma 3.4 (Eqs. (3.5)–(3.11)): `inner_leviCivita_T_T_perp`,
   `inner_leviCivita_T_perp_theta`, `inner_leviCivita_perp_perp_T`,

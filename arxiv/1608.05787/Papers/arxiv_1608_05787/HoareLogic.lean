@@ -29,7 +29,7 @@ all 8 inference rules including `assign`, `arrAssign` via `ArrPre`/`semupdate`, 
 (`hoare_sound` [HEADLINE], `lmcs_final.tex` lines 2692–2937, 3141–3355).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 
@@ -39,6 +39,7 @@ section HoareCalculus
 
 /-- **Definition 6.7** (`lmcs_final.tex` lines 2692–2709): total-correctness validity
 `Γ ⊨ {φ} S {ψ} ▷ Γ'` of a Hoare triple in `ERC(F, G)`. -/
+@[expose]
 def HoareValid {sig : ExtSig} (I : ExtInterp sig) {Γ Γ' : Ctx}
     (φ : SpecFormula sig) (S : Cmd sig) (hS : CmdWellFormed Γ S Γ')
     (ψ : SpecFormula sig) : Prop :=
@@ -48,6 +49,7 @@ def HoareValid {sig : ExtSig} (I : ExtInterp sig) {Γ Γ' : Ctx}
 
 /-- Assignment / `let`-declaration precondition from Figure 3 (`lmcs_final.tex` lines 2755–2778):
 `(∃ w, ⟦t⟧(w)) ∧ (∀ w, ⟦t⟧(w) → ψ[w/x])`. -/
+@[expose]
 def assignPreFormula {sig : ExtSig} {Γ : Ctx} (x : Var) {τ : Ty} {t : Term sig}
     (ht : HasType Γ t τ) (ψ : SpecFormula sig) : SpecFormula sig :=
   let b := max (ctxSpecBound Γ) ψ.allVarBound
@@ -182,12 +184,14 @@ section AppendixA
 
 /-- Active states `B^n_{b, S}(σ)` still requiring further loop iterations after `n` steps
 (`Appendix A`, `lmcs_final.tex` lines 3150–3159). -/
+@[expose]
 def loopB {X : Type*} (b : X → PlotkinFlat Kleene) (S : X → PlotkinFlat X) : ℕ → X → Set X
   | 0, σ => {σ}
   | n + 1, σ => {δ' | ∃ δ ∈ loopB b S n σ, Flat.val Kleene.tt ∈ b δ ∧ Flat.val δ' ∈ S δ}
 
 /-- Escaped results `C^n_{b, S}(σ)` (normal loop exits or `⊥`) accumulated during the first `n`
 iterations (`Appendix A`, `lmcs_final.tex` lines 3152–3168). -/
+@[expose]
 def loopC {X : Type*} (b : X → PlotkinFlat Kleene) (S : X → PlotkinFlat X) :
     ℕ → X → Set (Flat X)
   | 0, _ => ∅

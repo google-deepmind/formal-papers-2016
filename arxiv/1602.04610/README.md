@@ -1,7 +1,9 @@
 # Spherically Symmetric Potential in Noncommutative Spacetime with a Compactified Extra Dimension
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical results of Sêcloka Lazare Guedezounme, Antonin Danvidé
-Kanfon, and Dine Ousmane Samary (`arXiv:1602.04610v1`). Every declaration in this directory is
+Kanfon, and Dine Ousmane Samary (`arXiv:1602.04610v5`). Every declaration in this directory is
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside
 `namespace Papers.arxiv_1602_04610`, with zero `sorry`s and zero megatheorem axioms or unproved
 conjecture hypotheses.
@@ -9,22 +11,22 @@ conjecture hypotheses.
 ## Formalization Notes
 
 This note records mathematical statement and algebraic discrepancies encountered while formalizing
-`DLK-Reponse.tex` (`arXiv:1602.04610v1`) in Lean 4, together with
+`DLK-Reponse.tex` (`arXiv:1602.04610v5`) in Lean 4, together with
 the corresponding counterexamples in `Papers/arxiv_1602_04610/ErrataCounterexamples.lean` and the
 amended statements proved in the main modules.
 
 ### 1. Non-Compactified `D = 4` Bessel Order and Homogeneous `1 / r` Prefactor (Section 2)
 
-- **Compiled location**: `DLK-Reponse.tex`, lines 241–244 (unnumbered equation following
-  `\label{sol1}`) and lines 252–256.
+- **Compiled location**: `DLK-Reponse.tex`, Eq. (10) (lines 241–244, following Eq. (9)) and
+  Eq. (12) (lines 252–256).
 - **Note**:
-  1. Lines 242–243 write the `\theta = 0` radial solution of `\label{sch1}` as
-     `\psi(r, 0) = (c / r) J_\nu(\alpha r) + (c' / r) Y_\nu(\alpha r)` with Bessel order `\nu`,
+  1. Eq. (10) (lines 242–243) writes the `\theta = 0` radial solution of Eq. (8) (lines 231–233)
+     as `\psi(r, 0) = (c / r) J_\nu(\alpha r) + (c' / r) Y_\nu(\alpha r)` with Bessel order `\nu`,
      whereas substituting `u(r) = r^{-1} Z_\varepsilon(\alpha r)` into
      `u'' + (3 / r) u' + (\alpha^2 - (\lambda_4 - \nu^2) / r^2) u = 0` requires
      `\varepsilon^2 - 1 = \lambda_4 - \nu^2`, i.e. `\varepsilon = (1 + \lambda_4 - \nu^2)^{1/2}`
      (consistent with line 251).
-  2. Line 253 writes the homogeneous terms of `\tilde{\chi}(r)` in `\label{malade}` as
+  2. Eq. (12) (line 253) writes the homogeneous terms of `\tilde{\chi}(r)` as
      `c J_\varepsilon(\alpha r) + c' Y_\varepsilon(\alpha r)` without the `1 / r` prefactor
      present in the particular-integral terms on lines 254–255.
 - **Counterexample and formalization**:
@@ -40,15 +42,16 @@ amended statements proved in the main modules.
 
 ### 2. Differentiated Periodic Lattice Sum Sign and First-Order Fourier Coefficient `b_n(r)` (Section 3)
 
-- **Compiled location**: `DLK-Reponse.tex`, lines 300–306 and line 315.
+- **Compiled location**: `DLK-Reponse.tex`, Eqs. (20)–(22) (lines 300–306) and Eq. (24) (line 315).
 - **Note**:
-  1. Lines 300–306 state `\sum_{n \in \mathbb{Z}} 2 r (r^2 + (w - 2 \pi n R)^2)^{-2} = G(r) + F(r)`
-     with `G(r)` and `F(r)` equal to the components of `+\partial_r A(r, w)`. Because
+  1. Eqs. (20)–(22) (lines 300–306) state
+     `\sum_{n \in \mathbb{Z}} 2 r (r^2 + (w - 2 \pi n R)^2)^{-2} = G(r) + F(r)` with `G(r)` and
+     `F(r)` equal to the components of `+\partial_r A(r, w)`. Because
      `\partial_r (r^2 + c_n)^{-1} = -2 r (r^2 + c_n)^{-2}`, the positive series equals
      `-\partial_r A(r, w) = -(G(r) + F(r))`.
-  2. Line 315 writes `b_n(r) = -(q_e^2 / (2 R r^2)) (1 + |n|) e^{-|n| r / R}`, omitting the
-     dimensionless factor `r / R` multiplying `|n|` that subsequently appears in `\label{V_{comp}}`
-     on line 320 (`1 / r + |n| / R = r^{-1} (1 + |n| r / R)`).
+  2. Eq. (24) (line 315) writes `b_n(r) = -(q_e^2 / (2 R r^2)) (1 + |n|) e^{-|n| r / R}`,
+     omitting the dimensionless factor `r / R` multiplying `|n|` that subsequently appears in
+     Eq. (25) on line 320 (`1 / r + |n| / R = r^{-1} (1 + |n| r / R)`).
 - **Counterexample and formalization**:
   - `Papers.arxiv_1602_04610.counterexample_differentiated_lattice_sum_sign` (and
     `counterexample_differentiated_lattice_sum_sign_unit` at `r = 1, R = 1, w = 0`) shows
@@ -59,20 +62,21 @@ amended statements proved in the main modules.
     exact Fourier coefficient `coulombFourierB 1 2 1 1 = -(3/8) e^{-1/2}` established in
     `compactifiedCoulombFirstOrder_eq_fourier`.
 
-### 3. First-Order `\theta`-Dependence of the Quantization Relation `\label{zaaa}` (Section 3)
+### 3. First-Order `\theta`-Dependence of the Quantization Relation (Eq. (28), Section 3)
 
-- **Compiled location**: `DLK-Reponse.tex`, lines 346–365 (`\label{zaaa}`, and Remark 1).
-- **Note**: Expanding the squared quantization relation
+- **Compiled location**: `DLK-Reponse.tex`, Eqs. (28)–(31) (lines 345–360) and Remark 1
+  (lines 361–373).
+- **Note**: Expanding the squared quantization relation (Eq. (28))
   `(2 l + 1 + \sqrt{4 \nu_\theta^2 + 1})^2 (n^2 / R^2 - 2 m E / \hbar^2) = \zeta^2` to `O(\theta)`
   gives the quadratic `A E^2 - (1 + A E_{\mathrm{KK}}) E + E_{n,l}^{(1)} = 0` with
   `A = 4 \zeta \theta / (\hbar s (2 l + 1 + s))` and `s = \sqrt{1 + 4 \lambda_4}`. In solving
   `E = ((1 + A E_{\mathrm{KK}}) \mp \sqrt{(1 + A E_{\mathrm{KK}})^2 - 4 A E_{n,l}^{(1)}}) / (2 A)`,
   truncating the square root at `O(A)` before dividing by `2 A \propto \theta` drops the `O(A^2)`
   discriminant contribution `2 A^2 E_{n,l}^{(1)} \Delta`, which shifts the smooth root at `O(\theta)`
-  and produces the `\theta`-independent `E_{n,l}^{(1)}` of `\label{e1}` / `\label{solenergy1}`
-  (the exact root of the perturbed quadratic with constant term `E_{n,l}^{(1)} (1 + A \Delta)`).
+  and produces the `\theta`-independent `E_{n,l}^{(1)}` of Eqs. (29) and (31) (lines 349–360;
+  the exact root of the perturbed quadratic with constant term `E_{n,l}^{(1)} (1 + A \Delta)`).
   Consequently, holding `E = E_{n,l}^{(1)}` independent of `\theta` leaves a nonzero `O(\theta)`
-  residual `(\zeta E_{n,l}^{(1)} / (\hbar s)) \theta` in `\label{zaaa}` whenever `E_{n,l}^{(1)} \ne 0`.
+  residual `(\zeta E_{n,l}^{(1)} / (\hbar s)) \theta` in Eq. (28) whenever `E_{n,l}^{(1)} \ne 0`.
 - **Counterexample and formalization**:
   - `Papers.arxiv_1602_04610.counterexample_energyBranch1_first_order_theta` proves at
     `m = 1, \hbar = 1, q_e = 1, R = 1, \ell = 0, l = 0, n = 1` (`E_{1,0}^{(1)} = 3/8`) that
@@ -88,18 +92,19 @@ amended statements proved in the main modules.
 
 ### 4. Screened Periodic Yukawa Lattice Sum vs. Unscreened Closed Form (Section 3)
 
-- **Compiled location**: `DLK-Reponse.tex`, lines 375–435 (`\label{relationm1}`,
-  and the subsequent Yukawa Fourier expansion and radial ODE).
-- **Note**: Lines 381–399 treat `z \mapsto ((a - z)^2 + b^2)^{1/2}` as single-valued and
-  meromorphic on `\mathbb{C}` with only simple poles at `z = n` and `z = a \pm i b`, concluding
-  that `\sum_{n \in \mathbb{Z}} \exp(-c \sqrt{(a - n)^2 + b^2}) / ((a - n)^2 + b^2)` equals the
+- **Compiled location**: `DLK-Reponse.tex`, Eqs. (33)–(43) (lines 375–435).
+- **Note**: Eqs. (34)–(37) (lines 381–399) treat `z \mapsto ((a - z)^2 + b^2)^{1/2}` as
+  single-valued and meromorphic on `\mathbb{C}` with only simple poles at `z = n` and
+  `z = a \pm i b`, concluding that
+  `\sum_{n \in \mathbb{Z}} \exp(-c \sqrt{(a - n)^2 + b^2}) / ((a - n)^2 + b^2)` equals the
   `c`-independent Coulomb closed form `(\pi / b) \sinh(2 \pi b) / (\cosh(2 \pi b) - \cos(2 \pi a))`.
   Because `z = a \pm i b` are square-root branch points (and `\exp(-c \sqrt{(a - z)^2 + b^2})`
   grows along the imaginary axis for `c > 0`), equality holds only in the unscreened limit `c = 0`
   (`\eta = 0`), while for every `c > 0` and `b > 0` each summand is strictly smaller than the
-  `c = 0` term. Consequently, `\label{relationm1}` (lines 375–379), the resulting Fourier series
-  `a_n(r)` / `b_n(r)` (lines 408–430), and the compactified Yukawa radial ODE (lines 431–435)
-  omit the screening parameter `\eta` (`\zeta`) and correspond only to the `\eta = 0` limit.
+  `c = 0` term. Consequently, Eq. (33) (lines 375–379), the resulting Fourier series
+  `a_n(r)` / `b_n(r)` in Eqs. (39)–(42) (lines 408–430), and the compactified Yukawa radial ODE
+  in Eq. (43) (lines 431–435) omit the screening parameter `\eta` (`\zeta`) and correspond only to
+  the `\eta = 0` limit.
 - **Counterexample and formalization**:
   - `Papers.arxiv_1602_04610.yukawaLatticeSum_lt_coulomb`,
     `counterexample_yukawa_lattice_sum`, and `counterexample_yukawa_lattice_sum_unit` prove strict
@@ -109,24 +114,25 @@ amended statements proved in the main modules.
     identities (`yukawa_compactified_spectrum_correspondence` formalizes the `\eta = 0` ODE
     correspondence on lines 431–435).
 
-### 5. Klein-Gordon Operator Expansion, Duplicate Phase in `\label{malfra1}`, and `V_{\mathrm{eff}}` Taylor Terms (Section 4)
+### 5. Klein-Gordon Operator Expansion, Duplicate Phase in Eq. (52), and `V_{\mathrm{eff}}` Taylor Terms (Section 4)
 
-- **Compiled location**: `DLK-Reponse.tex`, line 486, line 495,
-  lines 509–510, and lines 529–533.
+- **Compiled location**: `DLK-Reponse.tex`, Eq. (50) (line 486), Eq. (52) (line 495),
+  Eq. (55) (lines 508–511), and Eq. (57) (lines 524–534).
 - **Note**:
-  1. In `\label{oui}` (line 486), expanding `(i \hbar \partial_0 + \wp \hbar c A -
+  1. In Eq. (50) (line 486), expanding `(i \hbar \partial_0 + \wp \hbar c A -
      i \wp \hbar c \theta (\partial_r A) \partial_0)^2` on time-dependent wavefunctions gives cross
      term `2 (i \hbar) (-i \wp \hbar c \theta (\partial_r A) \partial_0^2) =
      2 \wp \hbar^2 c \theta (\partial_r A) \partial_0^2` with coefficient `2` rather than `3`
-     (propagating `3/2` instead of `1` into line 509 and `b_2` on line 531).
-  2. In `\label{malfra1}` (line 495), the Fourier series of `A(r, w)` is printed with a duplicated
+     (propagating `3/2` instead of `1` into Eq. (55) on line 509 and `b_2` on line 531).
+  2. In Eq. (52) (line 495), the Fourier series of `A(r, w)` is printed with a duplicated
      oscillatory factor `e^{i n w / R} e^{i n w / R}` instead of `e^{-|n| r / R} e^{i n w / R}`.
   3. Differentiating `(A^2)_0(r) = (2 R r)^{-2} \coth(r / R)` in `r` yields
-     `-(2 R r)^{-2} ((2 / r) \coth(r / R) + (R \sinh^2(r / R))^{-1})`, whereas line 510 writes
-     `r / \sinh^2(r / R)` in place of `1 / (R \sinh^2(r / R))`; combined with omitting `-1/3` in
-     `\sinh^{-2}(u) = u^{-2} - 1/3 + O(u^2)`, lines 529–531 list `b_4 = \theta \wp^2 E / (2 R \hbar)`,
-     `b_3 = \theta \wp^2 E / (4 \hbar) + \wp^2 / (4 R)`, and `b_2` with `1 / (6 R^3)` instead of
-     `b_4 = 3 \theta \wp^2 E / (4 R \hbar)`, `b_3 = \wp^2 / (4 R)`, and `1 / (12 R^3)` in `b_2`.
+     `-(2 R r)^{-2} ((2 / r) \coth(r / R) + (R \sinh^2(r / R))^{-1})`, whereas Eq. (55) (line 510)
+     writes `r / \sinh^2(r / R)` in place of `1 / (R \sinh^2(r / R))`; combined with omitting `-1/3`
+     in `\sinh^{-2}(u) = u^{-2} - 1/3 + O(u^2)`, lines 529–531 list
+     `b_4 = \theta \wp^2 E / (2 R \hbar)`, `b_3 = \theta \wp^2 E / (4 \hbar) + \wp^2 / (4 R)`, and
+     `b_2` with `1 / (6 R^3)` instead of `b_4 = 3 \theta \wp^2 E / (4 R \hbar)`,
+     `b_3 = \wp^2 / (4 R)`, and `1 / (12 R^3)` in `b_2`.
 - **Counterexample and formalization**:
   - `Papers.arxiv_1602_04610.kgTimeOperatorSq_harmonic_eigenvalue`,
     `counterexample_kg_commutator_factor_three`, and `kgOperator_first_order_expansion` verify the
@@ -145,7 +151,7 @@ amended statements proved in the main modules.
 - **Title**: *Spherically symmetric potential in noncommutative spacetime with a compactified extra dimensions*
 - **Author(s)**: Sêcloka Lazare Guedezounme, Antonin Danvidé Kanfon, Dine Ousmane Samary
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/1602.04610 (`arXiv:1602.04610v1`, version `arXiv:1602.04610v1`); DOI: https://doi.org/10.1140/epjc/s10052-016-4359-3; *Eur. Phys. J. C* (2016) 76:505
+- **Source**: https://arxiv.org/abs/1602.04610 (`arXiv:1602.04610v5`, version `arXiv:1602.04610v5`); DOI: https://doi.org/10.1140/epjc/s10052-016-4359-3; *Eur. Phys. J. C* (2016) 76:505
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source article. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -156,7 +162,7 @@ amended statements proved in the main modules.
   equations, periodic image lattice sums, Fourier series, generalized Laguerre radial
   wavefunctions, normalization integrals, bound-state quantization relations, higher-dimensional
   (`D = 6`) closed forms, and `(4 + 1)`-dimensional Klein-Gordon asymptotic reductions in
-  `DLK-Reponse.tex` (`arXiv:1602.04610v1`) are formalized under standard Lean axioms on shared
+  `DLK-Reponse.tex` (`arXiv:1602.04610v5`) are formalized under standard Lean axioms on shared
   `Mathlib` and `PaperLib` special-function and orthogonal-polynomial carriers (`Real.besselJ`,
   `Real.besselY`, `Polynomial.genLaguerre`, `Polynomial.genLaguerreRadialProfile`,
   `Polynomial.genLaguerreRadialEigenfunction`, `Real.periodicCylinderKernel`,
@@ -164,29 +170,35 @@ amended statements proved in the main modules.
 - **Statement discrepancies**: Several algebraic, sign, and series-truncation discrepancies in
   `DLK-Reponse.tex` are documented in [Formalization Notes](#formalization-notes), paired with compiling
   counterexamples in `ErrataCounterexamples.lean` and amended identities in the main modules.
-- **Dimensional radial-operator conventions**: In `DLK-Reponse.tex` (Section 3 lines 326, 330,
-  433–435 and Section 4 lines 462, 502–504), the compactified `D = 4` and `D = 6` radial equations
-  retain the `3`-dimensional radial term `(2 / r) d/dr` together with the `S^3` angular
-  eigenvalue symbol `\lambda_4 = \ell(\ell + 2)`. The Lean statements
-  (`compactifiedCoulomb4_radial_ode_zero_mode`, `compactifiedRadialWave_solves_radialSchrodinger`,
-  `compactifiedCoulomb6_radial_ode_zero_mode`, and `kgEffectivePotential_from_zero_mode`) follow
-  those compiled operator coefficients verbatim.
-- **Illustrative figure**: Figure 1 (`\label{fignew}`, `DLK-Reponse.tex` lines 512–517) is an
-  illustrative plot of $V_{\mathrm{eff}}(r)$ for parameters $R = 0.01$, $\theta = 0.01$,
-  $\hbar = c = 1$, $\wp = 1/137$, $E = 1$, $\ell = 1$ (showing a smooth negative curve ascending
-  toward $0^-$ as $r$ increases); the analytical definition `kgEffectivePotential`, its small-$r/R$
-  asymptotic expansion, and its $r \to \infty$ vanishing limit are formalized in `Defs.lean` and
+- **Dimensional radial-operator conventions**: In `DLK-Reponse.tex` (Section 3, Eqs. (26) and (43)
+  at lines 326, 330, 433–435; Section 4, Eq. (46) at line 462 and Eq. (54) at lines 502–504), the
+  compactified `D = 4` and `D = 6` radial equations retain the `3`-dimensional radial term
+  `(2 / r) d/dr` together with the `S^3` angular eigenvalue symbol `\lambda_4 = \ell(\ell + 2)`.
+  The Lean statements (`compactifiedCoulomb4_radial_ode_zero_mode`,
+  `compactifiedRadialWave_solves_radialSchrodinger`, `compactifiedCoulomb6_radial_ode_zero_mode`,
+  and `kgEffectivePotential_from_zero_mode`) follow those compiled operator coefficients verbatim.
+- **Zero-mode decoupling and real-parameter regime**: In Sections 3–4 (`DLK-Reponse.tex`,
+  Eqs. (26), (43), (46), and (54)), the decoupled radial ODEs use the circle-average `n = 0`
+  Fourier mode of the periodic potentials (formalized explicitly via
+  `integral_compactifiedCoulomb_zeroMode`, `compactifiedCoulomb4_radial_ode_zero_mode`,
+  `compactifiedCoulomb6_radial_ode_zero_mode`, and `kgEffectivePotential_from_zero_mode`), and the
+  real Bessel solutions in Section 2 (Eqs. (10)–(12)) explicitly assume `\alpha > 0` and
+  `\varepsilon \in \mathbb{R}`.
+- **Illustrative figure**: Figure 1 (`DLK-Reponse.tex`, lines 512–517) is an illustrative plot of
+  $V_{\mathrm{eff}}(r)$ for parameters $R = 0.01$, $\theta = 0.01$, $\hbar = c = 1$,
+  $\wp = 1/137$, $E = 1$, $\ell = 1$ (showing a smooth negative curve ascending toward $0^-$ as
+  $r$ increases); the analytical definition `kgEffectivePotential`, its small-$r/R$ asymptotic
+  expansion, and its $r \to \infty$ vanishing limit are formalized in `Defs.lean` and
   `KleinGordon.lean`.
 
 ## Module Map
 
-| Module | Contents |
-|:--- |:--- |
-| `Papers/arxiv_1602_04610.lean` | Top-level umbrella re-exporting all modules for `arXiv:1602.04610v1`. |
-| `Papers/arxiv_1602_04610/Defs.lean` | Core potentials, radial Schrödinger operators, compactified circle modes, lattice kernels, Fourier coefficients, Laguerre radial wavefunctions, energy branches, `D = 6` closed forms, and Klein-Gordon effective potential and Taylor coefficients. |
-| `Papers/arxiv_1602_04610/NonCompactRadial.lean` | Section 1–2 Bopp-shift commutation relations, stationary time-harmonic modes, first-order `\theta` expansions of Coulomb and Yukawa potentials, `(D + 1)` and `(4 + 1)` radial Schrödinger equations, Bessel Wronskian, and Wronskian variation-of-parameters solutions. |
-| `Papers/arxiv_1602_04610/CompactifiedLattice.lean` | Section 1 & 3 orthonormal circle Fourier modes, `(D + 1)` periodic image-term `\theta`-expansions, exact `D = 4` periodic Coulomb sum and radial derivative, Fourier series, circle-average zero-mode extraction, and Yukawa periodic lattice-sum bounds and zero-screening Fourier series. |
-| `Papers/arxiv_1602_04610/CompactifiedSpectrum.lean` | Section 3 zero-mode radial Schrödinger reduction, generalized Laguerre radial eigenfunctions, spherical `L^2` normalization, quantization at `\theta = 0` and at `O(\theta)`, `\theta \to 0` branch behavior, non-degenerate `\theta \neq 0` bound-state existence, and Yukawa parameter correspondence. |
-| `Papers/arxiv_1602_04610/HigherDimension.lean` | Section 4 `D = 6` compactified Coulomb potential closed-form radial-derivative identities, periodic `ℤ`-lattice sums, `ℤ`-Fourier series, and zero-mode radial Schrödinger equation. |
-| `Papers/arxiv_1602_04610/KleinGordon.lean` | Section 4 `(4 + 1)`-dimensional compactified noncommutative Klein-Gordon operator expansion, discrete convolution Fourier series for `A(r, w)^2`, zero-mode effective potential, `r \to \infty` limit and asymptotic solution, small-`r / R` asymptotic error bound, and reduced `U(r)` ODE. |
-| `Papers/arxiv_1602_04610/ErrataCounterexamples.lean` | Compiling counterexamples and repaired comparisons for the source discrepancies documented in `## Formalization Notes`. |
+| Module | Source Coverage (`DLK-Reponse.tex`) | Contents |
+|:--- |:--- |:--- |
+| `Papers/arxiv_1602_04610/Defs.lean` | Sections 1–4, Eqs. (2)–(8), (13)–(16), (19)–(25), (27)–(32), (44), (54)–(57) (`DLK-Reponse.tex:186-534`) | Core potentials, radial Schrödinger operators, compactified circle modes, lattice kernels, Fourier coefficients, Laguerre radial wavefunctions, energy branches, `D = 6` closed forms, and Klein-Gordon effective potential and Taylor coefficients. |
+| `Papers/arxiv_1602_04610/NonCompactRadial.lean` | Sections 1–2, Eqs. (1), (4)–(16) (`DLK-Reponse.tex:173-282`) | Bopp-shift commutation relations, stationary time-harmonic modes, first-order `\theta` expansions of Coulomb and Yukawa potentials, `(D + 1)` and `(4 + 1)` radial Schrödinger equations, Bessel Wronskian, and Wronskian variation-of-parameters solutions. |
+| `Papers/arxiv_1602_04610/CompactifiedLattice.lean` | Sections 1 & 3, Eqs. (2), (17)–(25), (33)–(42) (`DLK-Reponse.tex:185-188,286-321,375-430`) | Orthonormal circle Fourier modes, `(D + 1)` periodic image-term `\theta`-expansions, exact `D = 4` periodic Coulomb sum and radial derivative, Fourier series, circle-average zero-mode extraction, and Yukawa periodic lattice-sum bounds and zero-screening Fourier series. |
+| `Papers/arxiv_1602_04610/CompactifiedSpectrum.lean` | Section 3, Eqs. (26)–(32), (43), Remark 1 (`DLK-Reponse.tex:322-373,431-435`) | Zero-mode radial Schrödinger reduction, generalized Laguerre radial eigenfunctions, spherical `L^2` normalization, quantization at `\theta = 0` and at `O(\theta)`, `\theta \to 0` branch behavior, non-degenerate `\theta \neq 0` bound-state existence, and Yukawa parameter correspondence. |
+| `Papers/arxiv_1602_04610/HigherDimension.lean` | Section 4, Eqs. (44)–(46) (`DLK-Reponse.tex:287,441-464`) | `D = 6` compactified Coulomb potential closed-form radial-derivative identities, periodic `ℤ`-lattice sums, `ℤ`-Fourier series, and zero-mode radial Schrödinger equation. |
+| `Papers/arxiv_1602_04610/KleinGordon.lean` | Section 4, Eqs. (47)–(61), Figure 1 (`DLK-Reponse.tex:468-553`) | `(4 + 1)`-dimensional compactified noncommutative Klein-Gordon operator expansion, discrete convolution Fourier series for `A(r, w)^2`, zero-mode effective potential, `r \to \infty` limit and asymptotic solution, small-`r / R` asymptotic error bound, and reduced `U(r)` ODE. |
+| `Papers/arxiv_1602_04610/ErrataCounterexamples.lean` | Sections 2–4, Eqs. (10), (12), (20)–(22), (24), (28)–(31), (33)–(38), (50), (52), (55)–(57) (`DLK-Reponse.tex:241-256,300-316,345-405,484-534`) | Compiling counterexamples and repaired comparisons for the source discrepancies documented in `## Formalization Notes`. |

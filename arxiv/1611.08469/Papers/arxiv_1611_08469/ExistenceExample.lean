@@ -17,7 +17,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Met
 /-!
 # Sharp Non-Existence Conditions for Biwarped Product Submanifolds
 
-Section 4.1 (Corollaries 4.1–4.3) of Taştan (`arXiv:1611.08469v1`):
+Section 4.1 (Corollaries 4.1–4.3) of Taştan (`arXiv:1611.08469v2`):
 
 - **Corollary 4.1 (sharp form)** (`nonexistence_biwarped_perp_T_theta`): every biwarped product
   submanifold `M_⊥ ×_f M_T ×_σ M_θ` of a Kähler manifold `(M̄, J, g)` with `M_⊥` totally real and
@@ -38,7 +38,7 @@ Section 4.1 (Corollaries 4.1–4.3) of Taştan (`arXiv:1611.08469v1`):
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:1611.08469v1`, Section 4.1):
+From `main.tex` (`arXiv:1611.08469v2`, Section 4.1):
 
 - Corollary 4.1 (`lines 392–395`): `nonexistence_biwarped_perp_T_theta`.
 - Corollary 4.2 (`lines 398–400`): `nonexistence_biwarped_theta_T_perp`.

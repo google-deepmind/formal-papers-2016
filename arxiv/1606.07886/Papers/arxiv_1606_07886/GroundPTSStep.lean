@@ -772,18 +772,22 @@ theorem tickPairs_eq_map (pairs : List (ℕ × ℕ)) :
 theorem rawLazyStepWith_false_iff (inst : GroundPTSInstance) (W₁ W₂ : RawDeltaConfig) :
     rawLazyStepWith inst false W₁ W₂ = true ↔
       ∃ r ∈ inst.rules, rawRuleStep inst.Dmax r (realizePairs inst W₁) W₂ = true := by
-  simp only [rawLazyStepWith, Bool.false_eq_true, ↓reduceIte, List.any_eq_true]
+  change (inst.rules.any fun r => rawRuleStep inst.Dmax r (realizePairs inst W₁) W₂) = true ↔ _
+  exact List.any_eq_true
 
 theorem rawLazyStepWith_true_iff (inst : GroundPTSInstance) (W₁ W₂ : RawDeltaConfig) :
     rawLazyStepWith inst true W₁ W₂ = true ↔
       (inst.rules.any fun r => rawRuleEnabled r (realizePairs inst W₁)) = false ∧
       deltaOfPairs inst.Dmax (tickPairs (realizePairs inst W₁)) = W₂ := by
-  simp only [rawLazyStepWith, ↓reduceIte, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq]
+  change (!(inst.rules.any fun r => rawRuleEnabled r (realizePairs inst W₁)) &&
+      decide (deltaOfPairs inst.Dmax (tickPairs (realizePairs inst W₁)) = W₂)) = true ↔ _
+  simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq]
 
 theorem rawLazyStep_eq_true_iff (inst : GroundPTSInstance) (W₁ W₂ : RawDeltaConfig) :
     rawLazyStep inst W₁ W₂ = true ↔
       rawLazyStepWith inst false W₁ W₂ = true ∨ rawLazyStepWith inst true W₁ W₂ = true := by
-  simp only [rawLazyStep, Bool.or_eq_true]
+  change (rawLazyStepWith inst false W₁ W₂ || rawLazyStepWith inst true W₁ W₂) = true ↔ _
+  exact (Bool.or_eq_true _ _).to_iff
 
 /-! ### Shared Multiset, Guard, and Lookup Bridges -/
 

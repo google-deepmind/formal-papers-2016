@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sêcloka Lazare Guedezounme, Antonin Danvidé
    Kanfon, Dine Ousmane Samary, "Spherically symmetric potential in noncommutative spacetime
-   with a compactified extra dimensions", arXiv:1602.04610, https://arxiv.org/abs/1602.04610v1,
+   with a compactified extra dimensions", arXiv:1602.04610, https://arxiv.org/abs/1602.04610v5,
    DOI: https://doi.org/10.1140/epjc/s10052-016-4359-3. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -60,23 +60,22 @@ and energy spectrum expressions studied in Guedezounme, Kanfon, and Samary (`arX
 ## Source correspondence
 
 * `DLK-Reponse.tex` (`arXiv:1602.04610`):
-  - Line 186: `circleMode`, `kkEigenvalue`.
-  - `\label{potent}` (line 198), `\label{intpot}` (line 206): `coulombPotential`,
+  - Section 1, Eq. (2) (lines 185-188): `circleMode`, `kkEigenvalue`.
+  - Section 2, Eqs. (3), (5) (lines 197-210): `coulombPotential`,
     `ncCoulombPotentialFirstOrder`.
-  - `\label{harmonic}` (line 212): `hypersphericalEigenvalue`.
-  - `\label{sch0}` (line 222), `\label{sch1}` (line 232): `radialSchrodingerOp`,
+  - Section 2, Eq. (6) (lines 211-213): `hypersphericalEigenvalue`.
+  - Section 2, Eqs. (7)–(8) (lines 222-233): `radialSchrodingerOp`,
     `radialSchrodingerOp4`.
-  - `\label{Yukawa}` (line 261), line 265, line 274: `yukawaPotential`,
+  - Section 2, Eqs. (13)–(16) (lines 260-281): `yukawaPotential`,
     `ncYukawaPotentialFirstOrder`, `yukawaRadialCoeff`.
-  - `\label{newphan}` (line 296), lines 300-306, lines 314-316: `compactifiedCoulombKernel`,
+  - Section 3, Eqs. (19)–(25) (lines 295-321): `compactifiedCoulombKernel`,
     `compactifiedKernelClosedForm`, `compactifiedGradG`, `compactifiedGradF`,
     `coulombFourierA`, `coulombFourierB`.
-  - `\label{wave}` (line 337), `\label{zaaa}` (line 346), `\label{e1}` (line 350),
-    `\label{e2}` (line 354), `\label{solenergy1}` (line 359), line 368:
+  - Section 3, Eqs. (27)–(32) (lines 336-370):
     `compactifiedRadialWave`, `radialQuantumNumber`, `energyBranch1`, `energyBranch2`,
     `compactifiedEnergySpectrum`, `reducedDimensionEnergy`.
-  - `\label{show}` (line 442), line 509, lines 529-534: `compactifiedCoulomb6ClosedForm`,
-    `kgEffectivePotential`, `kgTaylorCoeff`.
+  - Section 4, Eq. (44), Eqs. (54)–(57) (lines 442-453, 503-534):
+    `compactifiedCoulomb6ClosedForm`, `kgEffectivePotential`, `kgTaylorCoeff`.
 
 ## Formalization Notes
 
@@ -88,7 +87,7 @@ and energy spectrum expressions studied in Guedezounme, Kanfon, and Samary (`arX
   `compactifiedGradF` define the paper's `G(r)` and `F(r)` verbatim so the corrected identity
   `\sum_{n} 2 r / (r^2 + (w - 2 \pi n R)^2)^2 = -G(r) - F(r)` is stated explicitly.
 * In `DLK-Reponse.tex` line 315, `b_n(r)` omits the factor `r / R` multiplying `|n|`;
-  `coulombFourierB` includes `1 + |n| r / R` in agreement with `\label{V_{comp}}` (line 320).
+  `coulombFourierB` includes `1 + |n| r / R` in agreement with Eq. (25) (lines 318-321).
 * In `DLK-Reponse.tex` lines 346-360, `energyBranch1`, `energyBranch2`, and
   `compactifiedEnergySpectrum` define the paper's expressions verbatim (arising when the quadratic
   discriminant is truncated at `O(\theta)` before dividing by `2 A \propto \theta`), while the
@@ -96,12 +95,12 @@ and energy spectrum expressions studied in Guedezounme, Kanfon, and Samary (`arX
   `CompactifiedSpectrum.lean` and `ErrataCounterexamples.lean`.
 * In `DLK-Reponse.tex` lines 486, 495, 509-510, 529-531, the Klein-Gordon expansion writes
   `3 \theta \partial_r A` instead of `2 \theta \partial_r A`, duplicates `e^{i n w / R}` in
-  `\label{malfra1}`, and writes `r / \sinh^2(r / R)` instead of `1 / (R \sinh^2(r / R))`;
+  Eq. (52) (lines 494-496), and writes `r / \sinh^2(r / R)` instead of `1 / (R \sinh^2(r / R))`;
   `kgEffectivePotential` and `kgTaylorCoeff` record the repaired expressions while the paper's
   verbatim expressions are tested in `ErrataCounterexamples.lean`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -113,60 +112,68 @@ namespace Papers.arxiv_1602_04610
 /-! ### Section 1 & 2: Non-compactified Potentials and Radial Schrödinger Operators -/
 
 /-- Eigenvalue `\lambda_D = \ell (\ell + D - 2)` of the Laplace-Beltrami operator
-`\mathcal{L}^2(D - 1)` on the `(D - 1)`-sphere for orbital quantum number `\ell`. -/
+`\mathcal{L}^2(D - 1)` on the `(D - 1)`-sphere for orbital quantum number `\ell`
+(Eq. (6), `DLK-Reponse.tex:211-213`). -/
 def hypersphericalEigenvalue (D ℓ : ℕ) : ℝ :=
   (ℓ : ℝ) * ((ℓ : ℝ) + (D : ℝ) - 2)
 
-/-- Definitional unfolding of `hypersphericalEigenvalue`. -/
+/-- Definitional unfolding of `hypersphericalEigenvalue` (Eq. (6), `DLK-Reponse.tex:211-213`). -/
 theorem hypersphericalEigenvalue_def (D ℓ : ℕ) :
-    hypersphericalEigenvalue D ℓ = (ℓ : ℝ) * ((ℓ : ℝ) + (D : ℝ) - 2) :=
+    hypersphericalEigenvalue D ℓ = (ℓ : ℝ) * ((ℓ : ℝ) + (D : ℝ) - 2) := by
   rfl
 
-/-- Commutative `D`-dimensional Coulomb potential `V(r) = -q_e^2 / r^{D - 2}`. -/
+/-- Commutative `D`-dimensional Coulomb potential `V(r) = -q_e^2 / r^{D - 2}`
+(Eq. (3), `DLK-Reponse.tex:197-199`). -/
 def coulombPotential (q_e : ℝ) (D : ℕ) (r : ℝ) : ℝ :=
   -q_e ^ 2 / r ^ (D - 2)
 
-/-- Definitional unfolding of `coulombPotential`. -/
+/-- Definitional unfolding of `coulombPotential` (Eq. (3), `DLK-Reponse.tex:197-199`). -/
 theorem coulombPotential_def (q_e : ℝ) (D : ℕ) (r : ℝ) :
-    coulombPotential q_e D r = -q_e ^ 2 / r ^ (D - 2) :=
+    coulombPotential q_e D r = -q_e ^ 2 / r ^ (D - 2) := by
   rfl
 
 /-- First-order space-time noncommutative Coulomb potential at energy `E`:
-`V^{(1)}(r) = -(q_e^2 / r^{D - 2}) (1 + (D - 2) \theta E / (\hbar r))`. -/
+`V^{(1)}(r) = -(q_e^2 / r^{D - 2}) (1 + (D - 2) \theta E / (\hbar r))`
+(Eq. (5), `DLK-Reponse.tex:206-210`). -/
 def ncCoulombPotentialFirstOrder (q_e θ E hbar : ℝ) (D : ℕ) (r : ℝ) : ℝ :=
   -(q_e ^ 2 / r ^ (D - 2)) * (1 + ((D : ℝ) - 2) * θ * E / (hbar * r))
 
-/-- Definitional unfolding of `ncCoulombPotentialFirstOrder`. -/
+/-- Definitional unfolding of `ncCoulombPotentialFirstOrder`
+(Eq. (5), `DLK-Reponse.tex:206-210`). -/
 theorem ncCoulombPotentialFirstOrder_def (q_e θ E hbar : ℝ) (D : ℕ) (r : ℝ) :
     ncCoulombPotentialFirstOrder q_e θ E hbar D r =
-      -(q_e ^ 2 / r ^ (D - 2)) * (1 + ((D : ℝ) - 2) * θ * E / (hbar * r)) :=
+      -(q_e ^ 2 / r ^ (D - 2)) * (1 + ((D : ℝ) - 2) * θ * E / (hbar * r)) := by
   rfl
 
-/-- Commutative `D`-dimensional Yukawa potential `V(r) = -V_0 e^{-\eta r} / r^{D - 2}`. -/
+/-- Commutative `D`-dimensional Yukawa potential `V(r) = -V_0 e^{-\eta r} / r^{D - 2}`
+(Eq. (13), `DLK-Reponse.tex:260-262`). -/
 def yukawaPotential (V₀ η : ℝ) (D : ℕ) (r : ℝ) : ℝ :=
   -V₀ * Real.exp (-η * r) / r ^ (D - 2)
 
-/-- Definitional unfolding of `yukawaPotential`. -/
+/-- Definitional unfolding of `yukawaPotential` (Eq. (13), `DLK-Reponse.tex:260-262`). -/
 theorem yukawaPotential_def (V₀ η : ℝ) (D : ℕ) (r : ℝ) :
-    yukawaPotential V₀ η D r = -V₀ * Real.exp (-η * r) / r ^ (D - 2) :=
+    yukawaPotential V₀ η D r = -V₀ * Real.exp (-η * r) / r ^ (D - 2) := by
   rfl
 
 /-- First-order space-time noncommutative Yukawa potential at energy `E`:
-`V^{(1)}(r) = -(V_0 e^{-\eta r} / r^{D - 2}) (1 + (\eta r + D - 2) \theta E / (\hbar r))`. -/
+`V^{(1)}(r) = -(V_0 e^{-\eta r} / r^{D - 2}) (1 + (\eta r + D - 2) \theta E / (\hbar r))`
+(Eq. (14), `DLK-Reponse.tex:264-266`). -/
 def ncYukawaPotentialFirstOrder (V₀ η θ E hbar : ℝ) (D : ℕ) (r : ℝ) : ℝ :=
   -(V₀ * Real.exp (-η * r) / r ^ (D - 2)) * (1 + (η * r + ((D : ℝ) - 2)) * θ * E / (hbar * r))
 
-/-- Definitional unfolding of `ncYukawaPotentialFirstOrder`. -/
+/-- Definitional unfolding of `ncYukawaPotentialFirstOrder` (Eq. (14),
+`DLK-Reponse.tex:264-266`). -/
 theorem ncYukawaPotentialFirstOrder_def (V₀ η θ E hbar : ℝ) (D : ℕ) (r : ℝ) :
     ncYukawaPotentialFirstOrder V₀ η θ E hbar D r =
       -(V₀ * Real.exp (-η * r) / r ^ (D - 2)) *
-        (1 + (η * r + ((D : ℝ) - 2)) * θ * E / (hbar * r)) :=
+        (1 + (η * r + ((D : ℝ) - 2)) * θ * E / (hbar * r)) := by
   rfl
 
 /-- Reduced radial Schrödinger differential operator in `(D + 1)`-dimensional noncommutative
 spacetime: `\psi''(r) + ((D - 1)/r) \psi'(r) - (\lambda_D / r^2 - \nu^2 / r^{D - 2} -
 \mu_D / r^{D - 1} - \alpha^2) \psi(r)`, where `\alpha^2 = 2 m E / \hbar^2`,
-`\nu^2 = 2 m q_e^2 / \hbar^2`, and `\mu_D = (D - 2) \nu^2 \theta E / \hbar`. -/
+`\nu^2 = 2 m q_e^2 / \hbar^2`, and `\mu_D = (D - 2) \nu^2 \theta E / \hbar`
+(Eq. (7), `DLK-Reponse.tex:222-229`). -/
 def radialSchrodingerOp (D : ℕ) (m hbar E q_e θ : ℝ) (ℓ : ℕ) (ψ : ℝ → ℝ) (r : ℝ) : ℝ :=
   let αsq := 2 * m * E / hbar ^ 2
   let νsq := 2 * m * q_e ^ 2 / hbar ^ 2
@@ -175,17 +182,18 @@ def radialSchrodingerOp (D : ℕ) (m hbar E q_e θ : ℝ) (ℓ : ℕ) (ψ : ℝ 
   deriv (deriv ψ) r + ((D : ℝ) - 1) / r * deriv ψ r -
     (lamD / r ^ 2 - νsq / r ^ (D - 2) - μD / r ^ (D - 1) - αsq) * ψ r
 
-/-- Definitional unfolding of `radialSchrodingerOp`. -/
+/-- Definitional unfolding of `radialSchrodingerOp` (Eq. (7), `DLK-Reponse.tex:222-229`). -/
 theorem radialSchrodingerOp_def (D : ℕ) (m hbar E q_e θ : ℝ) (ℓ : ℕ) (ψ : ℝ → ℝ) (r : ℝ) :
     radialSchrodingerOp D m hbar E q_e θ ℓ ψ r =
       deriv (deriv ψ) r + ((D : ℝ) - 1) / r * deriv ψ r -
         (hypersphericalEigenvalue D ℓ / r ^ 2 - (2 * m * q_e ^ 2 / hbar ^ 2) / r ^ (D - 2) -
           (((D : ℝ) - 2) * (2 * m * q_e ^ 2 / hbar ^ 2) * θ * E / hbar) / r ^ (D - 1) -
-          2 * m * E / hbar ^ 2) * ψ r :=
+          2 * m * E / hbar ^ 2) * ψ r := by
   rfl
 
 /-- Specialization of the radial Schrödinger differential operator to `D = 4`:
-`\psi''(r) + (3 / r) \psi'(r) - ((\lambda_4 - \nu^2) / r^2 - \mu_4 / r^3 - \alpha^2) \psi(r)`. -/
+`\psi''(r) + (3 / r) \psi'(r) - ((\lambda_4 - \nu^2) / r^2 - \mu_4 / r^3 - \alpha^2) \psi(r)`
+(Eq. (8), `DLK-Reponse.tex:231-233`). -/
 def radialSchrodingerOp4 (m hbar E q_e θ : ℝ) (ℓ : ℕ) (ψ : ℝ → ℝ) (r : ℝ) : ℝ :=
   let αsq := 2 * m * E / hbar ^ 2
   let νsq := 2 * m * q_e ^ 2 / hbar ^ 2
@@ -194,131 +202,141 @@ def radialSchrodingerOp4 (m hbar E q_e θ : ℝ) (ℓ : ℕ) (ψ : ℝ → ℝ) 
   deriv (deriv ψ) r + 3 / r * deriv ψ r -
     ((lam4 - νsq) / r ^ 2 - μ4 / r ^ 3 - αsq) * ψ r
 
-/-- Definitional unfolding of `radialSchrodingerOp4`. -/
+/-- Definitional unfolding of `radialSchrodingerOp4` (Eq. (8), `DLK-Reponse.tex:231-233`). -/
 theorem radialSchrodingerOp4_def (m hbar E q_e θ : ℝ) (ℓ : ℕ) (ψ : ℝ → ℝ) (r : ℝ) :
     radialSchrodingerOp4 m hbar E q_e θ ℓ ψ r =
       deriv (deriv ψ) r + 3 / r * deriv ψ r -
         ((hypersphericalEigenvalue 4 ℓ - 2 * m * q_e ^ 2 / hbar ^ 2) / r ^ 2 -
           (2 * (2 * m * q_e ^ 2 / hbar ^ 2) * θ * E / hbar) / r ^ 3 -
-          2 * m * E / hbar ^ 2) * ψ r :=
+          2 * m * E / hbar ^ 2) * ψ r := by
   rfl
 
 /-- Potential coefficient `s_D(r)` in the `(D + 1)`-dimensional noncommutative Yukawa radial
-Schrödinger equation `\psi''(r) + ((D - 1) / r) \psi'(r) + s_D(r) \psi(r) = 0`. -/
+Schrödinger equation `\psi''(r) + ((D - 1) / r) \psi'(r) + s_D(r) \psi(r) = 0`
+(Eqs. (15)–(16), `DLK-Reponse.tex:269-281`). -/
 def yukawaRadialCoeff (D : ℕ) (m hbar E V₀ η θ : ℝ) (ℓ : ℕ) (r : ℝ) : ℝ :=
   (2 * m * V₀ * Real.exp (-η * r) / (hbar ^ 3 * r ^ (D - 2))) *
       (((D : ℝ) - 2) + η * r) * (E * θ / r) +
     2 * m * E / hbar ^ 2 - hypersphericalEigenvalue D ℓ / r ^ 2 +
     2 * m * V₀ * Real.exp (-η * r) / (hbar ^ 2 * r ^ (D - 2))
 
-/-- Definitional unfolding of `yukawaRadialCoeff`. -/
+/-- Definitional unfolding of `yukawaRadialCoeff` (Eqs. (15)–(16),
+`DLK-Reponse.tex:269-281`). -/
 theorem yukawaRadialCoeff_def (D : ℕ) (m hbar E V₀ η θ : ℝ) (ℓ : ℕ) (r : ℝ) :
     yukawaRadialCoeff D m hbar E V₀ η θ ℓ r =
       (2 * m * V₀ * Real.exp (-η * r) / (hbar ^ 3 * r ^ (D - 2))) *
           (((D : ℝ) - 2) + η * r) * (E * θ / r) +
         2 * m * E / hbar ^ 2 - hypersphericalEigenvalue D ℓ / r ^ 2 +
-        2 * m * V₀ * Real.exp (-η * r) / (hbar ^ 2 * r ^ (D - 2)) :=
+        2 * m * V₀ * Real.exp (-η * r) / (hbar ^ 2 * r ^ (D - 2)) := by
   rfl
 
 /-! ### Section 3: Compactified Circle Modes, Lattice Sums, and Energy Spectrum -/
 
 /-- Orthonormal Fourier basis function `e_n(w) = (2 \pi R)^{-1/2} \exp(i n w / R)` on the
-compactified extra dimension `[-\pi R, \pi R]` of radius `R`. -/
+compactified extra dimension `[-\pi R, \pi R]` of radius `R`
+(Eq. (2), `DLK-Reponse.tex:185-188`). -/
 def circleMode (R : ℝ) (n : ℤ) (w : ℝ) : ℂ :=
   ((1 / Real.sqrt (2 * Real.pi * R) : ℝ) : ℂ) *
     Complex.exp (Complex.I * (n : ℂ) * (w : ℂ) / (R : ℂ))
 
-/-- Definitional unfolding of `circleMode`. -/
+/-- Definitional unfolding of `circleMode` (Eq. (2), `DLK-Reponse.tex:185-188`). -/
 theorem circleMode_def (R : ℝ) (n : ℤ) (w : ℝ) :
     circleMode R n w =
       ((1 / Real.sqrt (2 * Real.pi * R) : ℝ) : ℂ) *
-        Complex.exp (Complex.I * (n : ℂ) * (w : ℂ) / (R : ℂ)) :=
+        Complex.exp (Complex.I * (n : ℂ) * (w : ℂ) / (R : ℂ)) := by
   rfl
 
 /-- Kaluza-Klein momentum eigenvalue `E_{n,0} = -n^2 / R^2` of `\partial_{x^4}^2`
-on `circleMode`. -/
+on `circleMode` (Section 1, `DLK-Reponse.tex:188`). -/
 def kkEigenvalue (R : ℝ) (n : ℤ) : ℝ :=
   -((n : ℝ) ^ 2 / R ^ 2)
 
-/-- Definitional unfolding of `kkEigenvalue`. -/
+/-- Definitional unfolding of `kkEigenvalue` (`DLK-Reponse.tex:188`). -/
 theorem kkEigenvalue_def (R : ℝ) (n : ℤ) :
-    kkEigenvalue R n = -((n : ℝ) ^ 2 / R ^ 2) :=
+    kkEigenvalue R n = -((n : ℝ) ^ 2 / R ^ 2) := by
   rfl
 
 /-- Periodic image sum `\sum_{n \in \mathbb{Z}} (r^2 + (w - 2 \pi n R)^2)^{-1}` for the `D = 4`
-Coulomb potential with one extra dimension compactified on a circle of radius `R`. -/
+Coulomb potential with one extra dimension compactified on a circle of radius `R`
+(Eq. (19), `DLK-Reponse.tex:295-297`). -/
 def compactifiedCoulombKernel (R r w : ℝ) : ℝ :=
   ∑' n : ℤ, 1 / (r ^ 2 + (w - 2 * Real.pi * (n : ℝ) * R) ^ 2)
 
-/-- Definitional unfolding of `compactifiedCoulombKernel`. -/
+/-- Definitional unfolding of `compactifiedCoulombKernel` (Eq. (19), `DLK-Reponse.tex:295-297`). -/
 theorem compactifiedCoulombKernel_def (R r w : ℝ) :
     compactifiedCoulombKernel R r w =
-      ∑' n : ℤ, 1 / (r ^ 2 + (w - 2 * Real.pi * (n : ℝ) * R) ^ 2) :=
+      ∑' n : ℤ, 1 / (r ^ 2 + (w - 2 * Real.pi * (n : ℝ) * R) ^ 2) := by
   rfl
 
 /-- Closed-form sum `A(r, w) = (2 R r)^{-1} \sinh(r / R) / (\cosh(r / R) - \cos(w / R))`
-for the `D = 4` compactified Coulomb kernel. -/
+for the `D = 4` compactified Coulomb kernel
+(Eq. (19), `DLK-Reponse.tex:295-297`; Eq. (51), `DLK-Reponse.tex:490-492`). -/
 def compactifiedKernelClosedForm (R r w : ℝ) : ℝ :=
   (1 / (2 * R * r)) * (Real.sinh (r / R) / (Real.cosh (r / R) - Real.cos (w / R)))
 
-/-- Definitional unfolding of `compactifiedKernelClosedForm`. -/
+/-- Definitional unfolding of `compactifiedKernelClosedForm`
+(Eq. (19), `DLK-Reponse.tex:295-297`). -/
 theorem compactifiedKernelClosedForm_def (R r w : ℝ) :
     compactifiedKernelClosedForm R r w =
-      (1 / (2 * R * r)) * (Real.sinh (r / R) / (Real.cosh (r / R) - Real.cos (w / R))) :=
+      (1 / (2 * R * r)) * (Real.sinh (r / R) / (Real.cosh (r / R) - Real.cos (w / R))) := by
   rfl
 
 /-- First radial derivative component `G(r) = -(2 R r^2)^{-1} \sinh(r / R) /
-(\cosh(r / R) - \cos(w / R))` from differentiating `compactifiedKernelClosedForm` in `r`. -/
+(\cosh(r / R) - \cos(w / R))` from differentiating `compactifiedKernelClosedForm` in `r`
+(Eq. (21), `DLK-Reponse.tex:303-304`). -/
 def compactifiedGradG (R r w : ℝ) : ℝ :=
   -(1 / (2 * R * r ^ 2)) * (Real.sinh (r / R) / (Real.cosh (r / R) - Real.cos (w / R)))
 
-/-- Definitional unfolding of `compactifiedGradG`. -/
+/-- Definitional unfolding of `compactifiedGradG` (Eq. (21), `DLK-Reponse.tex:303-304`). -/
 theorem compactifiedGradG_def (R r w : ℝ) :
     compactifiedGradG R r w =
-      -(1 / (2 * R * r ^ 2)) * (Real.sinh (r / R) / (Real.cosh (r / R) - Real.cos (w / R))) :=
+      -(1 / (2 * R * r ^ 2)) * (Real.sinh (r / R) / (Real.cosh (r / R) - Real.cos (w / R))) := by
   rfl
 
 /-- Second radial derivative component `F(r) = (2 R^2 r)^{-1} (1 - \cosh(r / R) \cos(w / R)) /
-(\cosh(r / R) - \cos(w / R))^2` from differentiating `compactifiedKernelClosedForm` in `r`. -/
+(\cosh(r / R) - \cos(w / R))^2` from differentiating `compactifiedKernelClosedForm` in `r`
+(Eq. (22), `DLK-Reponse.tex:305-306`). -/
 def compactifiedGradF (R r w : ℝ) : ℝ :=
   (1 / (2 * R ^ 2 * r)) *
     ((1 - Real.cosh (r / R) * Real.cos (w / R)) / (Real.cosh (r / R) - Real.cos (w / R)) ^ 2)
 
-/-- Definitional unfolding of `compactifiedGradF`. -/
+/-- Definitional unfolding of `compactifiedGradF` (Eq. (22), `DLK-Reponse.tex:305-306`). -/
 theorem compactifiedGradF_def (R r w : ℝ) :
     compactifiedGradF R r w =
       (1 / (2 * R ^ 2 * r)) *
         ((1 - Real.cosh (r / R) * Real.cos (w / R)) /
-          (Real.cosh (r / R) - Real.cos (w / R)) ^ 2) :=
+          (Real.cosh (r / R) - Real.cos (w / R)) ^ 2) := by
   rfl
 
 /-- Commutative `n`-th Fourier coefficient `a_n(r) = -(q_e^2 / (2 r R)) \exp(-|n| r / R)` of
-the compactified `D = 4` Coulomb potential. -/
+the compactified `D = 4` Coulomb potential (Eqs. (23)–(24), `DLK-Reponse.tex:309-314`). -/
 def coulombFourierA (q_e R r : ℝ) (n : ℤ) : ℝ :=
   -(q_e ^ 2 / (2 * r * R)) * Real.exp (-((|n| : ℝ) * r / R))
 
-/-- Definitional unfolding of `coulombFourierA`. -/
+/-- Definitional unfolding of `coulombFourierA` (Eq. (24), `DLK-Reponse.tex:314`). -/
 theorem coulombFourierA_def (q_e R r : ℝ) (n : ℤ) :
-    coulombFourierA q_e R r n = -(q_e ^ 2 / (2 * r * R)) * Real.exp (-((|n| : ℝ) * r / R)) :=
+    coulombFourierA q_e R r n = -(q_e ^ 2 / (2 * r * R)) * Real.exp (-((|n| : ℝ) * r / R)) := by
   rfl
 
 /-- Noncommutative first-order `n`-th Fourier coefficient
 `b_n(r) = -(q_e^2 / (2 R r^2)) (1 + |n| r / R) \exp(-|n| r / R)` of the compactified `D = 4`
-Coulomb potential. -/
+Coulomb potential (Eqs. (24)–(25), `DLK-Reponse.tex:315-321`). -/
 def coulombFourierB (q_e R r : ℝ) (n : ℤ) : ℝ :=
   -(q_e ^ 2 / (2 * R * r ^ 2)) * (1 + (|n| : ℝ) * r / R) * Real.exp (-((|n| : ℝ) * r / R))
 
-/-- Definitional unfolding of `coulombFourierB`. -/
+/-- Definitional unfolding of `coulombFourierB` (Eqs. (24)–(25),
+`DLK-Reponse.tex:315-321`). -/
 theorem coulombFourierB_def (q_e R r : ℝ) (n : ℤ) :
     coulombFourierB q_e R r n =
-      -(q_e ^ 2 / (2 * R * r ^ 2)) * (1 + (|n| : ℝ) * r / R) * Real.exp (-((|n| : ℝ) * r / R)) :=
+      -(q_e ^ 2 / (2 * R * r ^ 2)) * (1 + (|n| : ℝ) * r / R) * Real.exp (-((|n| : ℝ) * r / R)) := by
   rfl
 
 /-- Normalized radial wavefunction `\psi_{n,l}(r)` in compactified `(4 + 1)`-dimensional
 noncommutative spacetime expressed via the generalized Laguerre polynomial `L_l^a`:
 `((2 \zeta)^{a + 2} l! / ((2 l + 1 + a)^{a + 3} \Gamma(l + 1 + a)))^{1/2} r^{(a - 1)/2}
 \exp(-\zeta r / (2 l + a + 1)) L_l^a(2 \zeta r / (2 l + a + 1))`, where
-`\zeta = m q_e^2 / (\hbar^2 R)` and `a = \sqrt{4 (\lambda_4 - \zeta E \theta / \hbar) + 1}`. -/
+`\zeta = m q_e^2 / (\hbar^2 R)` and `a = \sqrt{4 (\lambda_4 - \zeta E \theta / \hbar) + 1}`
+(Eq. (27), `DLK-Reponse.tex:336-340`). -/
 def compactifiedRadialWave (m hbar q_e θ E R : ℝ) (ℓ l : ℕ) (r : ℝ) : ℝ :=
   let νsq := 2 * m * q_e ^ 2 / hbar ^ 2
   let ζ := νsq / (2 * R)
@@ -330,7 +348,7 @@ def compactifiedRadialWave (m hbar q_e θ E R : ℝ) (ℓ l : ℕ) (r : ℝ) : �
       ((2 * (l : ℝ) + 1 + a) ^ (a + 3) * Real.Gamma ((l : ℝ) + 1 + a)))
   normConst * r ^ ((a - 1) / 2) * Real.exp (-κ * r) * (genLaguerre ℝ a l).eval (2 * κ * r)
 
-/-- Definitional unfolding of `compactifiedRadialWave`. -/
+/-- Definitional unfolding of `compactifiedRadialWave` (Eq. (27), `DLK-Reponse.tex:336-340`). -/
 theorem compactifiedRadialWave_def (m hbar q_e θ E R : ℝ) (ℓ l : ℕ) (r : ℝ) :
     compactifiedRadialWave m hbar q_e θ E R ℓ l r =
       let νsq := 2 * m * q_e ^ 2 / hbar ^ 2
@@ -341,12 +359,13 @@ theorem compactifiedRadialWave_def (m hbar q_e θ E R : ℝ) (ℓ l : ℕ) (r : 
       let normConst := Real.sqrt
         ((2 * ζ) ^ (a + 2) * (l ! : ℝ) /
           ((2 * (l : ℝ) + 1 + a) ^ (a + 3) * Real.Gamma ((l : ℝ) + 1 + a)))
-      normConst * r ^ ((a - 1) / 2) * Real.exp (-κ * r) * (genLaguerre ℝ a l).eval (2 * κ * r) :=
+      normConst * r ^ ((a - 1) / 2) * Real.exp (-κ * r) * (genLaguerre ℝ a l).eval (2 * κ * r) := by
   rfl
 
 /-- Radial quantum number expression
 `l = -1/2 - (1/2) \sqrt{4 \nu_\theta^2 + 1} + \zeta R / (2 \sqrt{n^2 - \alpha^2 R^2})`
-governing bound-state termination of the confluent hypergeometric / Laguerre series. -/
+governing bound-state termination of the confluent hypergeometric / Laguerre series
+(Eq. (28), `DLK-Reponse.tex:345-347`). -/
 def radialQuantumNumber (m hbar q_e θ E R : ℝ) (ℓ : ℕ) (n : ℤ) : ℝ :=
   let αsq := 2 * m * E / hbar ^ 2
   let νsq := 2 * m * q_e ^ 2 / hbar ^ 2
@@ -355,7 +374,7 @@ def radialQuantumNumber (m hbar q_e θ E R : ℝ) (ℓ : ℕ) (n : ℤ) : ℝ :=
   (-(1 / 2) - (1 / 2) * Real.sqrt (4 * νθsq + 1) +
     ζ * R / (2 * Real.sqrt ((n : ℝ) ^ 2 - αsq * R ^ 2)))
 
-/-- Definitional unfolding of `radialQuantumNumber`. -/
+/-- Definitional unfolding of `radialQuantumNumber` (Eq. (28), `DLK-Reponse.tex:345-347`). -/
 theorem radialQuantumNumber_def (m hbar q_e θ E R : ℝ) (ℓ : ℕ) (n : ℤ) :
     radialQuantumNumber m hbar q_e θ E R ℓ n =
       let αsq := 2 * m * E / hbar ^ 2
@@ -363,31 +382,33 @@ theorem radialQuantumNumber_def (m hbar q_e θ E R : ℝ) (ℓ : ℕ) (n : ℤ) 
       let ζ := νsq / (2 * R)
       let νθsq := hypersphericalEigenvalue 4 ℓ - ζ * E * θ / hbar
       (-(1 / 2) - (1 / 2) * Real.sqrt (4 * νθsq + 1) +
-        ζ * R / (2 * Real.sqrt ((n : ℝ) ^ 2 - αsq * R ^ 2))) :=
+        ζ * R / (2 * Real.sqrt ((n : ℝ) ^ 2 - αsq * R ^ 2))) := by
   rfl
 
 /-- First energy branch `E_{n,l}^{(1)}` obtained from the first-order `\theta`-expanded
 quantization quadratic equation:
-`(\hbar^2 / (2 m)) (n^2 / R^2 - \zeta^2 / (2 l + 1 + \sqrt{1 + 4 \lambda_4})^2)`. -/
+`(\hbar^2 / (2 m)) (n^2 / R^2 - \zeta^2 / (2 l + 1 + \sqrt{1 + 4 \lambda_4})^2)`
+(Eq. (29), `DLK-Reponse.tex:349-351`). -/
 def energyBranch1 (m hbar q_e R : ℝ) (ℓ l : ℕ) (n : ℤ) : ℝ :=
   let ζ := (2 * m * q_e ^ 2 / hbar ^ 2) / (2 * R)
   let lam4 := hypersphericalEigenvalue 4 ℓ
   (hbar ^ 2 / (2 * m)) *
     ((n : ℝ) ^ 2 / R ^ 2 - ζ ^ 2 / (2 * (l : ℝ) + 1 + Real.sqrt (1 + 4 * lam4)) ^ 2)
 
-/-- Definitional unfolding of `energyBranch1`. -/
+/-- Definitional unfolding of `energyBranch1` (Eq. (29), `DLK-Reponse.tex:349-351`). -/
 theorem energyBranch1_def (m hbar q_e R : ℝ) (ℓ l : ℕ) (n : ℤ) :
     energyBranch1 m hbar q_e R ℓ l n =
       let ζ := (2 * m * q_e ^ 2 / hbar ^ 2) / (2 * R)
       let lam4 := hypersphericalEigenvalue 4 ℓ
       (hbar ^ 2 / (2 * m)) *
-        ((n : ℝ) ^ 2 / R ^ 2 - ζ ^ 2 / (2 * (l : ℝ) + 1 + Real.sqrt (1 + 4 * lam4)) ^ 2) :=
+        ((n : ℝ) ^ 2 / R ^ 2 - ζ ^ 2 / (2 * (l : ℝ) + 1 + Real.sqrt (1 + 4 * lam4)) ^ 2) := by
   rfl
 
 /-- Second (non-perturbative / singular as `\theta \to 0`) energy branch `E_{n,l}^{(2)}` from
 the first-order `\theta`-expanded quantization quadratic equation:
 `(\hbar^2 / (2 m)) \zeta^2 / (2 l + 1 + \sqrt{1 + 4 \lambda_4})^2 +
-(\hbar \sqrt{1 + 4 \lambda_4} / (4 \theta \zeta)) (2 l + 1 + \sqrt{1 + 4 \lambda_4})`. -/
+(\hbar \sqrt{1 + 4 \lambda_4} / (4 \theta \zeta)) (2 l + 1 + \sqrt{1 + 4 \lambda_4})`
+(Eq. (30), `DLK-Reponse.tex:353-356`). -/
 def energyBranch2 (m hbar q_e θ R : ℝ) (ℓ l : ℕ) : ℝ :=
   let ζ := (2 * m * q_e ^ 2 / hbar ^ 2) / (2 * R)
   let lam4 := hypersphericalEigenvalue 4 ℓ
@@ -395,46 +416,48 @@ def energyBranch2 (m hbar q_e θ R : ℝ) (ℓ l : ℕ) : ℝ :=
   (hbar ^ 2 / (2 * m)) * (ζ ^ 2 / (2 * (l : ℝ) + 1 + s) ^ 2) +
     (hbar * s / (4 * θ * ζ)) * (2 * (l : ℝ) + 1 + s)
 
-/-- Definitional unfolding of `energyBranch2`. -/
+/-- Definitional unfolding of `energyBranch2` (Eq. (30), `DLK-Reponse.tex:353-356`). -/
 theorem energyBranch2_def (m hbar q_e θ R : ℝ) (ℓ l : ℕ) :
     energyBranch2 m hbar q_e θ R ℓ l =
       let ζ := (2 * m * q_e ^ 2 / hbar ^ 2) / (2 * R)
       let lam4 := hypersphericalEigenvalue 4 ℓ
       let s := Real.sqrt (1 + 4 * lam4)
       (hbar ^ 2 / (2 * m)) * (ζ ^ 2 / (2 * (l : ℝ) + 1 + s) ^ 2) +
-        (hbar * s / (4 * θ * ζ)) * (2 * (l : ℝ) + 1 + s) :=
+        (hbar * s / (4 * θ * ζ)) * (2 * (l : ℝ) + 1 + s) := by
   rfl
 
 /-- Physical first-order noncommutative energy spectrum `E_{n,l}` of the `(4 + 1)`-dimensional
-hydrogen atom with one compactified extra dimension (independent of `\theta` at first order). -/
+hydrogen atom with one compactified extra dimension (independent of `\theta` at first order)
+(Eq. (31), `DLK-Reponse.tex:358-360`). -/
 def compactifiedEnergySpectrum (m hbar q_e R : ℝ) (ℓ l : ℕ) (n : ℤ) : ℝ :=
   energyBranch1 m hbar q_e R ℓ l n
 
-/-- Definitional unfolding of `compactifiedEnergySpectrum`. -/
+/-- Definitional unfolding of `compactifiedEnergySpectrum` (Eq. (31), `DLK-Reponse.tex:358-360`). -/
 theorem compactifiedEnergySpectrum_def (m hbar q_e R : ℝ) (ℓ l : ℕ) (n : ℤ) :
-    compactifiedEnergySpectrum m hbar q_e R ℓ l n = energyBranch1 m hbar q_e R ℓ l n :=
+    compactifiedEnergySpectrum m hbar q_e R ℓ l n = energyBranch1 m hbar q_e R ℓ l n := by
   rfl
 
 /-- Reduced-dimension potential energy contribution
 `E'_{n,l} = -\hbar^2 \zeta^2 / (2 m (2 l + 1 + \sqrt{1 + 4 \lambda_4})^2)` in the decomposition
-`E_{n,l} = (\hbar^2 / (2 m)) (n^2 / R^2) + E'_{n,l}`. -/
+`E_{n,l} = (\hbar^2 / (2 m)) (n^2 / R^2) + E'_{n,l}` (Eq. (32), `DLK-Reponse.tex:367-370`). -/
 def reducedDimensionEnergy (m hbar q_e R : ℝ) (ℓ l : ℕ) : ℝ :=
   let ζ := (2 * m * q_e ^ 2 / hbar ^ 2) / (2 * R)
   let lam4 := hypersphericalEigenvalue 4 ℓ
   (-(hbar ^ 2 * ζ ^ 2 / (2 * m * (2 * (l : ℝ) + 1 + Real.sqrt (1 + 4 * lam4)) ^ 2)))
 
-/-- Definitional unfolding of `reducedDimensionEnergy`. -/
+/-- Definitional unfolding of `reducedDimensionEnergy` (Eq. (32), `DLK-Reponse.tex:367-370`). -/
 theorem reducedDimensionEnergy_def (m hbar q_e R : ℝ) (ℓ l : ℕ) :
     reducedDimensionEnergy m hbar q_e R ℓ l =
       let ζ := (2 * m * q_e ^ 2 / hbar ^ 2) / (2 * R)
       let lam4 := hypersphericalEigenvalue 4 ℓ
-      (-(hbar ^ 2 * ζ ^ 2 / (2 * m * (2 * (l : ℝ) + 1 + Real.sqrt (1 + 4 * lam4)) ^ 2))) :=
+      (-(hbar ^ 2 * ζ ^ 2 / (2 * m * (2 * (l : ℝ) + 1 + Real.sqrt (1 + 4 * lam4)) ^ 2))) := by
   rfl
 
 /-! ### Section 4: `D = 6` Compactified Potential and Klein-Gordon Effective Potential -/
 
 /-- Closed-form commutative and first-order noncommutative (`\partial_0`-coefficient) parts of
-the `D = 6` compactified Coulomb potential `V_0(r, w) + i \theta V_1(r, w) \partial_0`. -/
+the `D = 6` compactified Coulomb potential `V_0(r, w) + i \theta V_1(r, w) \partial_0`
+(Eq. (44), `DLK-Reponse.tex:442-453`). -/
 def compactifiedCoulomb6ClosedForm (q_e R r w : ℝ) : ℝ × ℝ :=
   let x := r / R
   let y := w / R
@@ -449,7 +472,8 @@ def compactifiedCoulomb6ClosedForm (q_e R r w : ℝ) : ℝ × ℝ :=
   let v1 := (q_e ^ 2 / (8 * r ^ 4 * R ^ 3 * (Real.cos y - Real.cosh x) ^ 3)) * num1
   (v0, v1)
 
-/-- Definitional unfolding of `compactifiedCoulomb6ClosedForm`. -/
+/-- Definitional unfolding of `compactifiedCoulomb6ClosedForm`
+(Eq. (44), `DLK-Reponse.tex:442-453`). -/
 theorem compactifiedCoulomb6ClosedForm_def (q_e R r w : ℝ) :
     compactifiedCoulomb6ClosedForm q_e R r w =
       let x := r / R
@@ -463,12 +487,13 @@ theorem compactifiedCoulomb6ClosedForm_def (q_e R r w : ℝ) :
         3 * Real.sinh x * (R ^ 2 * Real.cosh (2 * x) + 2 * R ^ 2 - r ^ 2) -
         3 * r * R * Real.cosh x * (Real.cos (2 * y) + 3)
       let v1 := (q_e ^ 2 / (8 * r ^ 4 * R ^ 3 * (Real.cos y - Real.cosh x) ^ 3)) * num1
-      (v0, v1) :=
+      (v0, v1) := by
   rfl
 
 /-- Effective radial potential `V_{\mathrm{eff}}(r)` in the `(4 + 1)`-dimensional compactified
 noncommutative Klein-Gordon radial equation (with corrected first-order commutator factor `2`
-and corrected derivative term `1 / (R \sinh^2(r / R))`). -/
+and corrected derivative term `1 / (R \sinh^2(r / R))`)
+(Eqs. (54)–(55), `DLK-Reponse.tex:503-511`). -/
 def kgEffectivePotential (hbar c wp E θ R : ℝ) (ℓ : ℕ) (r : ℝ) : ℝ :=
   let lam4 := hypersphericalEigenvalue 4 ℓ
   (-lam4 / r ^ 2 + θ * wp * E ^ 2 / (r ^ 2 * R * hbar ^ 2 * c) + wp * E / (r * R * hbar * c) +
@@ -476,18 +501,19 @@ def kgEffectivePotential (hbar c wp E θ R : ℝ) (ℓ : ℕ) (r : ℝ) : ℝ :=
     (θ * wp ^ 2 * E / ((2 * R * r) ^ 2 * hbar)) *
       (2 / r * Real.coth (r / R) + 1 / (R * Real.sinh (r / R) ^ 2)))
 
-/-- Definitional unfolding of `kgEffectivePotential`. -/
+/-- Definitional unfolding of `kgEffectivePotential` (Eqs. (54)–(55), `DLK-Reponse.tex:503-511`). -/
 theorem kgEffectivePotential_def (hbar c wp E θ R : ℝ) (ℓ : ℕ) (r : ℝ) :
     kgEffectivePotential hbar c wp E θ R ℓ r =
       let lam4 := hypersphericalEigenvalue 4 ℓ
       (-lam4 / r ^ 2 + θ * wp * E ^ 2 / (r ^ 2 * R * hbar ^ 2 * c) + wp * E / (r * R * hbar * c) +
         (wp ^ 2 / (2 * R * r) ^ 2) * Real.coth (r / R) +
         (θ * wp ^ 2 * E / ((2 * R * r) ^ 2 * hbar)) *
-          (2 / r * Real.coth (r / R) + 1 / (R * Real.sinh (r / R) ^ 2))) :=
+          (2 / r * Real.coth (r / R) + 1 / (R * Real.sinh (r / R) ^ 2))) := by
   rfl
 
 /-- Inverse-power Taylor coefficients `b_0, b_1, b_2, b_3, b_4` of the small-`r / R` expanded
-`(4 + 1)`-dimensional compactified noncommutative Klein-Gordon radial equation. -/
+`(4 + 1)`-dimensional compactified noncommutative Klein-Gordon radial equation
+(Eq. (57), `DLK-Reponse.tex:524-534`). -/
 def kgTaylorCoeff (m hbar c wp E θ R : ℝ) (ℓ : ℕ) (n : ℤ) (j : Fin 5) : ℝ :=
   let lam4 := hypersphericalEigenvalue 4 ℓ
   match j with
@@ -497,7 +523,7 @@ def kgTaylorCoeff (m hbar c wp E θ R : ℝ) (ℓ : ℕ) (n : ℤ) (j : Fin 5) :
   | 3 => wp ^ 2 / (4 * R)
   | 4 => 3 * θ * wp ^ 2 * E / (4 * R * hbar)
 
-/-- Definitional unfolding of `kgTaylorCoeff`. -/
+/-- Definitional unfolding of `kgTaylorCoeff` (Eq. (57), `DLK-Reponse.tex:524-534`). -/
 theorem kgTaylorCoeff_def (m hbar c wp E θ R : ℝ) (ℓ : ℕ) (n : ℤ) (j : Fin 5) :
     kgTaylorCoeff m hbar c wp E θ R ℓ n j =
       let lam4 := hypersphericalEigenvalue 4 ℓ
@@ -506,7 +532,7 @@ theorem kgTaylorCoeff_def (m hbar c wp E θ R : ℝ) (ℓ : ℕ) (n : ℤ) (j : 
       | 1 => wp ^ 2 / (12 * R ^ 3) + wp * E / (R * hbar * c)
       | 2 => θ * wp ^ 2 * E / (12 * R ^ 3 * hbar) + θ * wp * E ^ 2 / (R * hbar ^ 2 * c) - lam4
       | 3 => wp ^ 2 / (4 * R)
-      | 4 => 3 * θ * wp ^ 2 * E / (4 * R * hbar) :=
+      | 4 => 3 * θ * wp ^ 2 * E / (4 * R * hbar) := by
   rfl
 
 end Papers.arxiv_1602_04610

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:1609.06976v1`: *Matrices about the lattice paths*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two formula discrepancies in Section 5 of Jishe Feng, *"Matrices about the lattice paths"* (`main.tex`, `arXiv:1609.06976v1`), together with compiling Lean counterexamples in [`Errata.lean`](Papers/arxiv_1609_06976/Errata.lean) and amended theorems in [`SubdiagonalSchroder.lean`](Papers/arxiv_1609_06976/SubdiagonalSchroder.lean).

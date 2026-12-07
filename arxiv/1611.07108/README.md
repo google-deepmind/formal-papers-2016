@@ -1,5 +1,7 @@
 # On the Existence of Pareto Solutions for Polynomial Vector Optimization Problems (`arXiv:1611.07108`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms of Do Sang Kim, Tien-Son Pham, and Nguyen Van
 Tuyen, *"On the existence of Pareto solutions for polynomial vector optimization problems"*,
 `arXiv:1611.07108` (`https://arxiv.org/abs/1611.07108`, DOI: `10.1007/s10107-018-1271-7`).
@@ -116,7 +118,7 @@ for polynomial vector optimization problems"*, `arXiv:1611.07108`
 - **Title**: *On the existence of Pareto solutions for polynomial vector optimization problems*
 - **Author(s)**: Do Sang Kim, Tien-Son Pham, Nguyen Van Tuyen
 - **Copyright**: Copyright © 2016 Do Sang Kim, Tien-Son Pham, Nguyen Van Tuyen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1611.07108 (`arXiv:1611.07108`); DOI: https://doi.org/10.1007/s10107-018-1271-7; Published (math.OC, DOI 10.1007/s10107-018-1271-7)
+- **Source**: https://arxiv.org/abs/1611.07108 (`arXiv:1611.07108v3`); DOI: https://doi.org/10.1007/s10107-018-1271-7; Published (math.OC, DOI 10.1007/s10107-018-1271-7)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

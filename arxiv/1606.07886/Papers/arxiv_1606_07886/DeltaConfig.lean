@@ -23,8 +23,8 @@ import Mathlib.Data.List.Sort
 
 This module formalizes truncated time differences, canonical `δ`-configurations, the equivalence
 relation `≡_{Dmax}` (Section 5.1 of Kanovich et al., `arXiv:1606.07886`), and invariance of
-critical configurations and Tick transitions (the first half of Appendix A,
-`thm:delta configurations`).
+critical configurations and Tick transitions (the first half of Theorem 5, Appendix A,
+`main.tex:1058-1109`).
 
 ## Main definitions
 

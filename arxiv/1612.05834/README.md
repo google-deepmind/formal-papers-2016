@@ -1,5 +1,7 @@
 # Reconstruction of Refractive Indices from Spectral Measurements of Monodisperse Aerosols (`arXiv:1612.05834v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All notes below apply to `ReconRefrac.tex` (`arXiv:1612.05834v1`). Each item identifies the exact compiled source location, the clarifying repair formalized under standard Lean axioms, and (where applicable) a compiling Lean counterexample showing why the unedited formulation fails as stated.

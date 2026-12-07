@@ -11,10 +11,10 @@ module
    original authors is implied. See README.md. -/
 
 public import PaperLib.Optimization.Nonconvex.ProximalAlternating.Basic
-public import Papers.arxiv_1605_08290.BregmanFrame
 public import Papers.arxiv_1605_08290.MultiBlockFrame
-public import Papers.arxiv_1605_08290.PreliminaryTools
 
+import Papers.arxiv_1605_08290.BregmanFrame
+import Papers.arxiv_1605_08290.PreliminaryTools
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
@@ -60,15 +60,17 @@ from Section 4 of `arXiv:1605.08290v1` (Eqs. (32)–(33)):
 ## Formalization notes
 
 Same repaired uniform-kernel, iterate-boundedness, and bounded-set local partial-gradient
-Lipschitz conditions as in Section 3.2 (applied to the multi-block extension in Section 4). See
-`README.md` (`## Formalization Notes`) and `ErrataCounterexamples.lean`.
+Lipschitz bounds as in Section 3.2 (applied to the multi-block extension in Section 4), stated
+over general convex sets `s i` containing $\mathrm{dom}(f_i)$ (respectively
+$\overline{\mathrm{dom}(f_i)}$) with $H$ continuously differentiable at points of
+`Set.univ.pi s`. See `README.md` (`## Formalization Notes`) and `ErrataCounterexamples.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1605_08290
 
-open Filter Set Optimization
+open Filter Set
 open scoped InnerProductSpace Topology
 
 section MultiBlockAsymptoticsAndKL
@@ -91,9 +93,13 @@ private lemma multiBlock_step_subdiff_mem {H : (∀ i, E i) → ℝ}
     {g : ∀ i, (∀ j, E j) → E i} {f : ∀ i, E i → EReal} {φ : ∀ i, ℕ → E i → ℝ}
     {x : ℕ → ∀ i, E i} (hseq : IsMultiBlockBregmanAMSeq H f φ x)
     (hf_bot : ∀ i a, f i a ≠ ⊥) (hf_dom : ∀ i, ∃ u₀ : E i, f i u₀ ≠ ⊤)
-    (hH_grad : ∀ p, HasFDerivAt H
-      (∑ i : Fin n, (innerSL ℝ (g i p)).comp (ContinuousLinearMap.proj (R := ℝ) (φ := E) i)) p)
-    (hφ_diff : ∀ i k u, DifferentiableAt ℝ (φ i k) u) (k : ℕ) (i : Fin n) :
+    {k : ℕ} {i : Fin n}
+    (hH_grad : HasFDerivAt H
+      (∑ j : Fin n, (innerSL ℝ (g j (afterBlock (x (k + 1)) (x k) (i.val + 1)))).comp
+        (ContinuousLinearMap.proj (R := ℝ) (φ := E) j))
+      (afterBlock (x (k + 1)) (x k) (i.val + 1)))
+    (hφ_next : DifferentiableAt ℝ (φ i k) (x (k + 1) i))
+    (hφ_cur : DifferentiableAt ℝ (φ i k) (x k i)) :
     innerSL ℝ (-g i (afterBlock (x (k + 1)) (x k) (i.val + 1)) +
         (gradient (φ i k) (x k i) - gradient (φ i k) (x (k + 1) i))) ∈
       VariationalAnalysis.frechetSubdiff (f i) (x (k + 1) i) := by
@@ -125,9 +131,10 @@ private lemma multiBlock_step_subdiff_mem {H : (∀ i, E i) → ℝ}
     exact (ContinuousLinearMap.single ℝ E i).hasFDerivAt.const_add _
   have hH_deriv : HasFDerivAt (fun u : E i ↦ H (Function.update base i u))
       (innerSL ℝ (g i (afterBlock (x (k + 1)) (x k) (i.val + 1)))) (x (k + 1) i) := by
-    have hcomp := (hH_grad (Function.update base i (x (k + 1) i))).comp (x (k + 1) i) hupd_deriv
-    rw [show Function.update base i (x (k + 1) i) =
-      afterBlock (x (k + 1)) (x k) (i.val + 1) from afterBlock_update_next _ _ i] at hcomp
+    have hupd_next : Function.update base i (x (k + 1) i) =
+        afterBlock (x (k + 1)) (x k) (i.val + 1) := afterBlock_update_next _ _ i
+    have hcomp := (hupd_next ▸ hH_grad).comp (x (k + 1) i) hupd_deriv
+    rw [hupd_next] at hcomp
     rwa [sum_innerSL_proj_comp_single] at hcomp
   have hB_deriv : HasFDerivAt (fun u ↦ bregmanDivergence (φ i k) u (x k i))
       (innerSL ℝ (gradient (φ i k) (x (k + 1) i) - gradient (φ i k) (x k i))) (x (k + 1) i) := by
@@ -145,12 +152,12 @@ private lemma multiBlock_step_subdiff_mem {H : (∀ i, E i) → ℝ}
         ext u; rw [map_sub]; ring
       rw [h2]
       exact h1.neg.add_const _
-    have hadd := ((hφ_diff i k (x (k + 1) i)).hasFDerivAt).add hlin
+    have hadd := hφ_next.hasFDerivAt.add hlin
     have hclm : fderiv ℝ (φ i k) (x (k + 1) i) + (-fderiv ℝ (φ i k) (x k i)) =
         innerSL ℝ (gradient (φ i k) (x (k + 1) i) - gradient (φ i k) (x k i)) := by
       ext v
-      have hg1 := (hφ_diff i k (x (k + 1) i)).hasGradientAt.hasFDerivAt.fderiv
-      have hg2 := (hφ_diff i k (x k i)).hasGradientAt.hasFDerivAt.fderiv
+      have hg1 := hφ_next.hasGradientAt.hasFDerivAt.fderiv
+      have hg2 := hφ_cur.hasGradientAt.hasFDerivAt.fderiv
       rw [add_apply, neg_apply, hg1, hg2, innerSL_apply_apply, inner_sub_left,
         InnerProductSpace.toDual_apply_apply, InnerProductSpace.toDual_apply_apply]
       ring
@@ -179,37 +186,56 @@ private lemma multiBlock_step_subdiff_mem {H : (∀ i, E i) → ℝ}
   rwa [heq] at hsub
 
 /-- Multi-block step difference vanishing: under bounded iterates, uniform strong convexity of the
-block kernels, properness and lower semicontinuity of `f i`, and continuity of `H`,
-$\lim_k \|x^{k+1} - x^k\|_2 = 0$. -/
+block kernels on `s i`, properness and lower semicontinuity of `f i`, and continuity of `H` on
+`Set.univ.pi s`, $\lim_k \|x^{k+1} - x^k\|_2 = 0$. -/
 theorem multiBlock_step_tendsto_zero {H : (∀ i, E i) → ℝ} {f : ∀ i, E i → EReal}
-    {φ : ∀ i, ℕ → E i → ℝ} {ν : Fin n → ℕ → ℝ} {ν_min : ℝ} {x : ℕ → ∀ i, E i}
+    {s : ∀ i, Set (E i)} {φ : ∀ i, ℕ → E i → ℝ} {ν : Fin n → ℕ → ℝ} {ν_min : ℝ}
+    {x : ℕ → ∀ i, E i}
     (hseq : IsMultiBlockBregmanAMSeq H f φ x)
     (hf_bot : ∀ i u, f i u ≠ ⊥) (hf_dom : ∀ i, ∃ u₀ : E i, f i u₀ ≠ ⊤)
-    (hf_lsc : ∀ i, LowerSemicontinuous (f i)) (hH_cont : Continuous H)
-    (hφ_sc : ∀ i k, StrongConvexOn Set.univ (ν i k) (φ i k))
-    (hφ_diff : ∀ i k, DifferentiableAt ℝ (φ i k) (x k i))
+    (hf_lsc : ∀ i, LowerSemicontinuous (f i))
+    (hf_cl : ∀ i, closure {u | f i u ≠ ⊤} ⊆ s i)
+    (hH_cont : ∀ p ∈ Set.univ.pi s, ContinuousAt H p)
+    (hφ_sc : ∀ i k, StrongConvexOn (s i) (ν i k) (φ i k))
+    (hφ_diff : ∀ i k, DifferentiableAt ℝ (φ i (k + 1)) (x (k + 1) i))
     (hν_pos : 0 < ν_min) (hν_bd : ∀ i k, ν_min ≤ ν i k)
     (hbdd : Bornology.IsBounded (Set.range fun k ↦ WithLp.toLp 2 (x k))) :
     Tendsto (fun k ↦ ‖WithLp.toLp 2 (x (k + 1)) - WithLp.toLp 2 (x k)‖) atTop (𝓝 0) := by
   let xLp : ℕ → PiLp 2 E := fun k ↦ WithLp.toLp 2 (x k)
+  let xLp' : ℕ → PiLp 2 E := fun k ↦ xLp (k + 1)
   let Φ := multiBlockCompositeObj f H
-  obtain ⟨ρ, hρ_pos, hdesc⟩ := multiBlock_sufficient_decrease_toReal hseq hf_bot hf_dom hφ_sc
-    hφ_diff hν_pos hν_bd
-  have hΦ_lsc := lowerSemicontinuous_multiBlockCompositeObj hf_bot hf_lsc hH_cont
-  let K : Set (PiLp 2 E) := closure (Set.range xLp)
-  have hK_comp : IsCompact K := hbdd.isCompact_closure
-  have hK_ne : K.Nonempty := ⟨xLp 0, subset_closure (Set.mem_range_self 0)⟩
-  obtain ⟨x_lb, _, hx_lb_min⟩ := (hΦ_lsc.lowerSemicontinuousOn K).exists_isMinOn hK_ne hK_comp
+  obtain ⟨ρ, hρ_pos, hdesc⟩ := multiBlock_sufficient_decrease_toReal hseq hf_bot hf_dom
+    (fun i _ h ↦ hf_cl i (subset_closure h)) hφ_sc hφ_diff hν_pos hν_bd
+  let K : Set (PiLp 2 E) := closure (Set.range xLp')
+  have hK_sub : ∀ p ∈ K, p.ofLp ∈ Set.univ.pi s := by
+    intro p hp
+    let eqv := PiLp.continuousLinearEquiv 2 ℝ E
+    have hmem : eqv p ∈ closure (eqv '' Set.range xLp') :=
+      image_closure_subset_closure_image eqv.continuous (Set.mem_image_of_mem eqv hp)
+    have himg_sub : (eqv '' Set.range xLp') ⊆ Set.univ.pi (fun i ↦ closure {u | f i u ≠ ⊤}) := by
+      rintro _ ⟨_, ⟨k, rfl⟩, rfl⟩ i _
+      exact subset_closure (multiBlock_step_ne_top hseq hf_dom k i)
+    have hp' := ((isClosed_set_pi fun _ _ ↦ isClosed_closure).closure_subset_iff.2 himg_sub) hmem
+    intro i _
+    exact hf_cl i (hp' i (Set.mem_univ i))
+  have hΦ_lscOn : LowerSemicontinuousOn Φ K := fun p hp b hb ↦
+    ((lowerSemicontinuousAt_multiBlockCompositeObj hf_bot hf_lsc
+      (hH_cont p.ofLp (hK_sub p hp))) b hb).filter_mono nhdsWithin_le_nhds
+  have hbdd' : Bornology.IsBounded (Set.range xLp') :=
+    hbdd.subset (by rintro _ ⟨k, rfl⟩; exact Set.mem_range_self (k + 1))
+  obtain ⟨x_lb, _, hx_lb_min⟩ :=
+    hΦ_lscOn.exists_isMinOn ⟨xLp' 0, subset_closure (Set.mem_range_self 0)⟩ hbdd'.isCompact_closure
   have he_bdd : ∃ m : ℝ, ∀ k ≥ 1, m ≤ (Φ (xLp k)).toReal := by
     have hΦ_x1_top : Φ (xLp 1) ≠ ⊤ :=
       (multiBlockCompositeObj_ne_top_iff hf_bot _).2 fun i ↦ multiBlock_step_ne_top hseq hf_dom 0 i
     rcases eq_or_ne (Φ x_lb) ⊤ with htop | htop
     · exact False.elim (hΦ_x1_top (top_le_iff.1
-        (htop ▸ hx_lb_min (subset_closure (Set.mem_range_self 1)))))
+        (htop ▸ hx_lb_min (subset_closure (Set.mem_range_self 0)))))
     · have hbot_lb := multiBlockCompositeObj_ne_bot (H := H) hf_bot x_lb
       refine ⟨(Φ x_lb).toReal, fun k hk ↦ ?_⟩
-      have hle := hx_lb_min (subset_closure (Set.mem_range_self k))
-      obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
+      obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le' hk
+      subst hm
+      have hle := hx_lb_min (subset_closure (Set.mem_range_self m))
       change Φ x_lb ≤ Φ (xLp (m + 1)) at hle
       have hkt : Φ (xLp (m + 1)) ≠ ⊤ :=
         (multiBlockCompositeObj_ne_top_iff hf_bot _).2 fun i ↦
@@ -223,11 +249,10 @@ theorem multiBlock_step_tendsto_zero {H : (∀ i, E i) → ℝ} {f : ∀ i, E i 
   have he_anti : Antitone e := antitone_nat_of_succ_le fun k ↦ by
     have hk := hdesc (k + 1) (Nat.le_add_left 1 k)
     linarith [mul_nonneg hρ_pos.le (sq_nonneg ‖xLp (k + 1) - xLp (k + 1 + 1)‖)]
-  have he_bdd_below : BddBelow (Set.range e) := ⟨m_lb, by
-    rintro _ ⟨k, rfl⟩; exact hm_lb (k + 1) (Nat.le_add_left 1 k)⟩
-  have hL_lim := tendsto_atTop_ciInf he_anti he_bdd_below
   have hdiff_lim : Tendsto (fun k ↦ e k - e (k + 1)) atTop (𝓝 0) := by
-    simpa [sub_self] using hL_lim.sub (hL_lim.comp (tendsto_add_atTop_nat 1))
+    have hL := tendsto_atTop_ciInf he_anti ⟨m_lb, by
+      rintro _ ⟨k, rfl⟩; exact hm_lb (k + 1) (Nat.le_add_left 1 k)⟩
+    simpa [sub_self] using hL.sub (hL.comp (tendsto_add_atTop_nat 1))
   have hsq_lim : Tendsto (fun k ↦ ‖xLp (k + 1 + 1) - xLp (k + 1)‖ ^ 2) atTop (𝓝 0) := by
     refine squeeze_zero (fun _ ↦ sq_nonneg _) (fun k ↦ ?_)
       (by simpa [zero_div] using hdiff_lim.div_const ρ)
@@ -282,13 +307,18 @@ private lemma tendsto_finset_sum_real {ι : Type*} (s : Finset ι) {f : ι → �
     simpa [Finset.sum_insert hi] using h1.add h2
 
 private lemma multiBlock_subseq_value_tendsto {H : (∀ i, E i) → ℝ} {f : ∀ i, E i → EReal}
-    {φ : ∀ i, ℕ → E i → ℝ} {x : ℕ → ∀ i, E i} {L_ker : Fin n → ℕ → ℝ} {L_max : ℝ}
+    {s : ∀ i, Set (E i)} {φ : ∀ i, ℕ → E i → ℝ} {x : ℕ → ∀ i, E i}
+    {L_ker : Fin n → ℕ → ℝ} {L_max : ℝ}
     (hseq : IsMultiBlockBregmanAMSeq H f φ x)
     (hf_bot : ∀ i a, f i a ≠ ⊥) (hf_dom : ∀ i, ∃ u₀ : E i, f i u₀ ≠ ⊤)
-    (hf_lsc : ∀ i, LowerSemicontinuous (f i)) (hH_cont : Continuous H)
-    (hφ_conv : ∀ i k, ConvexOn ℝ Set.univ (φ i k))
-    (hφ_diff : ∀ i k u, DifferentiableAt ℝ (φ i k) u)
-    (hL_φ : ∀ i k u₁ u₂, ‖gradient (φ i k) u₁ - gradient (φ i k) u₂‖ ≤ L_ker i k * ‖u₁ - u₂‖)
+    (hf_lsc : ∀ i, LowerSemicontinuous (f i))
+    (hs_conv : ∀ i, Convex ℝ (s i))
+    (hf_cl : ∀ i, closure {u | f i u ≠ ⊤} ⊆ s i)
+    (hH_cont : ∀ p ∈ Set.univ.pi s, ContinuousAt H p)
+    (hφ_conv : ∀ i k, ConvexOn ℝ (s i) (φ i k))
+    (hφ_diff : ∀ i k, ∀ u ∈ s i, DifferentiableAt ℝ (φ i k) u)
+    (hL_φ : ∀ i k, ∀ u₁ ∈ s i, ∀ u₂ ∈ s i,
+      ‖gradient (φ i k) u₁ - gradient (φ i k) u₂‖ ≤ L_ker i k * ‖u₁ - u₂‖)
     (hL_bd : ∀ i k, L_ker i k ≤ L_max)
     (hstep_zero : Tendsto (fun k ↦ ‖WithLp.toLp 2 (x (k + 1)) - WithLp.toLp 2 (x k)‖)
       atTop (𝓝 0))
@@ -297,57 +327,73 @@ private lemma multiBlock_subseq_value_tendsto {H : (∀ i, E i) → ℝ} {f : �
     (∀ i, f i (x_star i) ≠ ⊤) ∧
       ∀ i, Tendsto (fun j ↦ (f i (x (σ j + 1) i)).toReal) atTop (𝓝 (f i (x_star i)).toReal) := by
   obtain ⟨hlim_pi, _, hprev_pi, hafter_lim⟩ := multiBlock_pi_tendsto_helpers hstep_zero hσ hlim
-  have hB_upper : ∀ i k u, bregmanDivergence (φ i k) u (x k i) ≤ L_max / 2 * ‖u - x k i‖ ^ 2 :=
-    fun i k u ↦ by
-      have hfd : ∀ a b : E i, ‖fderiv ℝ (φ i k) a - fderiv ℝ (φ i k) b‖ ≤
-          L_ker i k * ‖a - b‖ := fun a b ↦ by
-        rw [(hφ_diff i k a).hasGradientAt.hasFDerivAt.fderiv,
-          (hφ_diff i k b).hasGradientAt.hasFDerivAt.fderiv]
-        change ‖InnerProductSpace.toDual ℝ (E i) (gradient (φ i k) a) -
-          InnerProductSpace.toDual ℝ (E i) (gradient (φ i k) b)‖ ≤ L_ker i k * ‖a - b‖
-        rw [← map_sub, LinearIsometryEquiv.norm_map]
-        exact hL_φ i k a b
-      have h1 := (abs_le.1 (abs_bregmanDivergence_le (fun a ↦ hφ_diff i k a) hfd u (x k i))).2
-      have h2 : L_ker i k / 2 * ‖u - x k i‖ ^ 2 ≤ L_max / 2 * ‖u - x k i‖ ^ 2 :=
-        mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right (hL_bd i k) zero_le_two)
-          (sq_nonneg _)
-      exact h1.trans h2
+  have hstep_finite : ∀ k i, f i (x (k + 1) i) ≠ ⊤ := fun k i ↦
+    multiBlock_step_ne_top hseq hf_dom k i
+  have hx_succ_mem : ∀ k i, x (k + 1) i ∈ s i := fun k i ↦
+    hf_cl i (subset_closure (hstep_finite k i))
+  have hx_star_mem : x_star ∈ Set.univ.pi s := fun i _ ↦ hf_cl i <|
+    mem_closure_of_tendsto ((tendsto_pi_nhds.1 hlim_pi) i)
+      (Eventually.of_forall fun j ↦ hstep_finite (σ j) i)
+  have hH_at_star : ContinuousAt H x_star := hH_cont x_star hx_star_mem
+  have hσ_ge1 : ∀ j ≥ 1, 1 ≤ σ j := fun j hj ↦ lt_of_le_of_lt (Nat.zero_le _) (hσ hj)
+  have hx_prev_mem : ∀ j ≥ 1, ∀ i, x (σ j) i ∈ s i := fun j hj i ↦ by
+    obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le' (hσ_ge1 j hj)
+    rw [hm]; exact hx_succ_mem m i
+  have hB_upper : ∀ i k, x k i ∈ s i → ∀ u ∈ s i,
+      bregmanDivergence (φ i k) u (x k i) ≤ L_max / 2 * ‖u - x k i‖ ^ 2 :=
+    fun i k hxk u hu ↦ by
+      have hfd : ∀ z ∈ s i,
+          HasFDerivWithinAt (φ i k) (InnerProductSpace.toDual ℝ (E i) (gradient (φ i k) z))
+            (s i) z :=
+        fun z hz ↦ (hφ_diff i k z hz).hasGradientAt.hasFDerivAt.hasFDerivWithinAt
+      have hLfd : ∀ a ∈ s i, ∀ b ∈ s i,
+          ‖InnerProductSpace.toDual ℝ (E i) (gradient (φ i k) a) -
+            InnerProductSpace.toDual ℝ (E i) (gradient (φ i k) b)‖ ≤ L_ker i k * ‖a - b‖ :=
+        fun a ha b hb ↦ by rw [← map_sub, LinearIsometryEquiv.norm_map]; exact hL_φ i k a ha b hb
+      have h1 := (abs_le.1 (abs_sub_sub_fderiv_le_of_norm_sub_le (hs_conv i) hfd hLfd hu hxk)).2
+      rw [← (hφ_diff i k (x k i) hxk).hasGradientAt.hasFDerivAt.fderiv] at h1
+      change bregmanDivergence (φ i k) u (x k i) ≤ L_ker i k / 2 * ‖u - x k i‖ ^ 2 at h1
+      exact h1.trans (mul_le_mul_of_nonneg_right
+        (div_le_div_of_nonneg_right (hL_bd i k) zero_le_two) (sq_nonneg _))
   have hB_star0 : ∀ i, Tendsto (fun j ↦ bregmanDivergence (φ i (σ j)) (x_star i) (x (σ j) i))
       atTop (𝓝 0) := fun i ↦ by
-    refine squeeze_zero (fun j ↦ bregmanDivergence_nonneg_of_convexOn (hφ_conv i _)
-        (Set.mem_univ _) (Set.mem_univ _) (hφ_diff i _ _)) (fun j ↦ hB_upper i _ _) ?_
-    have hnorm0 : Tendsto (fun j ↦ ‖x_star i - x (σ j) i‖ ^ 2) atTop (𝓝 0) := by
-      have h0 : Tendsto (fun j ↦ x_star i - x (σ j) i) atTop (𝓝 0) := by
-        simpa using (tendsto_const_nhds (x := x_star i)).sub ((tendsto_pi_nhds.1 hprev_pi) i)
-      simpa using ((tendsto_zero_iff_norm_tendsto_zero.1 h0).pow 2)
-    simpa using hnorm0.const_mul (L_max / 2)
-  have hf_le_star : ∀ i j,
+    have hlim0 : Tendsto (fun j ↦ L_max / 2 * ‖x_star i - x (σ j) i‖ ^ 2) atTop (𝓝 0) := by
+      have hnorm0 : Tendsto (fun j ↦ ‖x_star i - x (σ j) i‖ ^ 2) atTop (𝓝 0) := by
+        have h0 : Tendsto (fun j ↦ x_star i - x (σ j) i) atTop (𝓝 0) := by
+          simpa using (tendsto_const_nhds (x := x_star i)).sub ((tendsto_pi_nhds.1 hprev_pi) i)
+        simpa using ((tendsto_zero_iff_norm_tendsto_zero.1 h0).pow 2)
+      simpa using hnorm0.const_mul (L_max / 2)
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim0 ?_ ?_
+    · filter_upwards [eventually_ge_atTop 1] with j hj
+      exact bregmanDivergence_nonneg_of_convexOn (hφ_conv i _) (hx_star_mem i (Set.mem_univ i))
+        (hx_prev_mem j hj i) (hφ_diff i _ _ (hx_prev_mem j hj i))
+    · filter_upwards [eventually_ge_atTop 1] with j hj
+      exact hB_upper i _ (hx_prev_mem j hj i) (x_star i) (hx_star_mem i (Set.mem_univ i))
+  have hf_le_star : ∀ i, ∀ j ≥ 1,
       (H (afterBlock (x (σ j + 1)) (x (σ j)) (i.val + 1)) : EReal) + f i (x (σ j + 1) i) ≤
         (H (Function.update (afterBlock (x (σ j + 1)) (x (σ j)) i.val) i (x_star i)) : EReal) +
           f i (x_star i) + (bregmanDivergence (φ i (σ j)) (x_star i) (x (σ j) i) : EReal) :=
-    fun i j ↦ by
+    fun i j hj ↦ by
       have hmin := (isMultiBlockBregmanAMSeq_iff.1 hseq (σ j) i) (Set.mem_univ (x_star i))
       dsimp only at hmin
       have hB_nn : (0 : EReal) ≤
           (bregmanDivergence (φ i (σ j)) (x (σ j + 1) i) (x (σ j) i) : EReal) :=
-        EReal.coe_nonneg.2 (bregmanDivergence_nonneg_of_convexOn (hφ_conv i _) (Set.mem_univ _)
-          (Set.mem_univ _) (hφ_diff i _ _))
+        EReal.coe_nonneg.2 (bregmanDivergence_nonneg_of_convexOn (hφ_conv i _)
+          (hx_succ_mem _ i) (hx_prev_mem j hj i) (hφ_diff i _ _ (hx_prev_mem j hj i)))
       rw [afterBlock_update_next] at hmin
       exact (le_add_of_nonneg_right hB_nn).trans hmin
-  have hstep_finite : ∀ k i, f i (x (k + 1) i) ≠ ⊤ := fun k i ↦
-    multiBlock_step_ne_top hseq hf_dom k i
   have hdesc_mono : Antitone (fun k ↦ multiBlockCompositeObj f H (WithLp.toLp 2 (x (k + 1)))) :=
     antitone_nat_of_succ_le fun k ↦
-      (multiBlock_monotone_descent hseq hφ_conv (fun i m ↦ hφ_diff i m (x m i)) (k + 1)).2
+      (multiBlock_monotone_descent (fun m i ↦ hseq (m + 1) i) hx_succ_mem
+        (fun i m ↦ hφ_conv i (m + 1)) (fun i m ↦ hφ_diff i (m + 1) _ (hx_succ_mem m i)) k).2
   have hbound_obj : ∀ j, (multiBlockCompositeObj f H (WithLp.toLp 2 (x (σ j + 1)))).toReal ≤
       (multiBlockCompositeObj f H (WithLp.toLp 2 (x 1))).toReal := fun j ↦ by
     have hle := hdesc_mono (Nat.zero_le (σ j))
-    change multiBlockCompositeObj f H (WithLp.toLp 2 (x (σ j + 1))) ≤
-      multiBlockCompositeObj f H (WithLp.toLp 2 (x 1)) at hle
     have ht1 : multiBlockCompositeObj f H (WithLp.toLp 2 (x 1)) ≠ ⊤ :=
       (multiBlockCompositeObj_ne_top_iff hf_bot _).2 fun i ↦ hstep_finite 0 i
     have htj : multiBlockCompositeObj f H (WithLp.toLp 2 (x (σ j + 1))) ≠ ⊤ :=
       (multiBlockCompositeObj_ne_top_iff hf_bot _).2 fun i ↦ hstep_finite (σ j) i
+    dsimp only at hle
     rw [← EReal.coe_toReal htj (multiBlockCompositeObj_ne_bot (H := H) hf_bot _),
       ← EReal.coe_toReal ht1 (multiBlockCompositeObj_ne_bot (H := H) hf_bot _),
       EReal.coe_le_coe_iff] at hle
@@ -364,7 +410,7 @@ private lemma multiBlock_subseq_value_tendsto {H : (∀ i, E i) → ℝ} {f : �
         (hf_lsc l (x_star l) _ hml)).mono fun j hj ↦ ?_⟩
       exact EReal.coe_lt_coe_iff.1 (by rwa [EReal.coe_toReal (hstep_finite (σ j) l) (hf_bot l _)])
   have hH_x : Tendsto (fun j ↦ H (x (σ j + 1))) atTop (𝓝 (H x_star)) :=
-    (hH_cont.tendsto x_star).comp hlim_pi
+    hH_at_star.tendsto.comp hlim_pi
   have hH_lb : ∀ᶠ j in atTop, H x_star - 1 < H (x (σ j + 1)) :=
     hH_x.eventually (Ioi_mem_nhds (by linarith))
   have hfx_top : ∀ i : Fin n, f i (x_star i) ≠ ⊤ := by
@@ -417,8 +463,7 @@ private lemma multiBlock_subseq_value_tendsto {H : (∀ i, E i) → ℝ} {f : �
     exact EReal.coe_lt_coe_iff.1
       (by rwa [EReal.coe_toReal (hstep_finite (σ j) i) (hf_bot i _)])
   have hH_f1 : Tendsto (fun j ↦ H (afterBlock (x (σ j + 1)) (x (σ j)) (i.val + 1)))
-      atTop (𝓝 (H x_star)) :=
-    (hH_cont.tendsto x_star).comp (hafter_lim (i.val + 1))
+      atTop (𝓝 (H x_star)) := hH_at_star.tendsto.comp (hafter_lim (i.val + 1))
   have hupd_star : Tendsto (fun j ↦
       Function.update (afterBlock (x (σ j + 1)) (x (σ j)) i.val) i (x_star i))
       atTop (𝓝 x_star) := by
@@ -426,12 +471,10 @@ private lemma multiBlock_subseq_value_tendsto {H : (∀ i, E i) → ℝ} {f : �
     intro l
     by_cases hl : l = i
     · subst hl; simp only [Function.update_self]; exact tendsto_const_nhds
-    · simp only [Function.update_of_ne hl]
-      exact (tendsto_pi_nhds.1 (hafter_lim i.val)) l
+    · simp only [Function.update_of_ne hl]; exact (tendsto_pi_nhds.1 (hafter_lim i.val)) l
   have hH_f2 : Tendsto (fun j ↦
       H (Function.update (afterBlock (x (σ j + 1)) (x (σ j)) i.val) i (x_star i)))
-      atTop (𝓝 (H x_star)) :=
-    (hH_cont.tendsto x_star).comp hupd_star
+      atTop (𝓝 (H x_star)) := hH_at_star.tendsto.comp hupd_star
   have hH1_ev : ∀ᶠ j in atTop,
       |H (afterBlock (x (σ j + 1)) (x (σ j)) (i.val + 1)) - H x_star| < ε / 3 :=
     eventually_atTop.2 ((Metric.tendsto_atTop.1 hH_f1) (ε / 3) (by positivity))
@@ -442,10 +485,11 @@ private lemma multiBlock_subseq_value_tendsto {H : (∀ i, E i) → ℝ} {f : �
   have hB_ev : ∀ᶠ j in atTop,
       bregmanDivergence (φ i (σ j)) (x_star i) (x (σ j) i) < ε / 3 :=
     (hB_star0 i).eventually (Iio_mem_nhds (by positivity))
-  obtain ⟨J, hJ⟩ := eventually_atTop.1 (hlsc_ev.and (hH1_ev.and (hH2_ev.and hB_ev)))
+  obtain ⟨J, hJ⟩ := eventually_atTop.1
+    ((eventually_ge_atTop 1).and (hlsc_ev.and (hH1_ev.and (hH2_ev.and hB_ev))))
   refine ⟨J, fun j hj ↦ ?_⟩
-  obtain ⟨hlow, h1, h2, hB⟩ := hJ j hj
-  have hle_j := hf_le_star i j
+  obtain ⟨hj1, hlow, h1, h2, hB⟩ := hJ j hj
+  have hle_j := hf_le_star i j hj1
   rw [← EReal.coe_toReal (hstep_finite (σ j) i) (hf_bot i _),
     ← EReal.coe_toReal (hfx_top i) (hf_bot i _),
     ← EReal.coe_add, ← EReal.coe_add, ← EReal.coe_add, EReal.coe_le_coe_iff] at hle_j
@@ -453,54 +497,75 @@ private lemma multiBlock_subseq_value_tendsto {H : (∀ i, E i) → ℝ} {f : �
   rw [Real.dist_eq, abs_lt]
   exact ⟨by linarith, by linarith⟩
 
-private lemma continuous_multiBlock_partial_grad {H : (∀ i, E i) → ℝ}
-    {g : ∀ i, (∀ j, E j) → E i}
-    (hH_c1 : ∀ p, ContDiffAt ℝ 1 H p)
-    (hH_grad : ∀ p, HasFDerivAt H
+private lemma continuousOn_multiBlock_partial_grad {H : (∀ i, E i) → ℝ}
+    {g : ∀ i, (∀ j, E j) → E i} {s : ∀ i, Set (E i)}
+    (hH_c1 : ∀ p ∈ Set.univ.pi s, ContDiffAt ℝ 1 H p)
+    (hH_grad : ∀ p ∈ Set.univ.pi s, HasFDerivAt H
       (∑ i : Fin n, (innerSL ℝ (g i p)).comp (ContinuousLinearMap.proj (R := ℝ) (φ := E) i)) p)
     (i : Fin n) :
-    Continuous (g i) := by
-  rw [continuous_iff_continuousAt]
-  intro p
-  have hcont_fd : ContinuousAt (fderiv ℝ H) p := (hH_c1 p).continuousAt_fderiv one_ne_zero
-  have hfd_eq : ∀ q, g i q = (InnerProductSpace.toDual ℝ (E i)).symm
-      ((fderiv ℝ H q).comp (ContinuousLinearMap.single ℝ E i)) := fun q ↦ by
-    rw [(hH_grad q).fderiv, sum_innerSL_proj_comp_single]
+    ContinuousOn (g i) (Set.univ.pi s) := by
+  intro p hp
+  have hcont_fd : ContinuousAt (fderiv ℝ H) p := (hH_c1 p hp).continuousAt_fderiv one_ne_zero
+  have hfd_eq : ∀ q ∈ Set.univ.pi s, g i q = (InnerProductSpace.toDual ℝ (E i)).symm
+      ((fderiv ℝ H q).comp (ContinuousLinearMap.single ℝ E i)) := fun q hq ↦ by
+    rw [(hH_grad q hq).fderiv, sum_innerSL_proj_comp_single]
     exact (LinearIsometryEquiv.symm_apply_apply (InnerProductSpace.toDual ℝ (E i)) _).symm
-  rw [funext hfd_eq]
   have hc_comp : Continuous (fun ω : (∀ j, E j) →L[ℝ] ℝ ↦
       ω.comp (ContinuousLinearMap.single ℝ E i)) :=
     ((ContinuousLinearMap.compL ℝ (E i) (∀ j, E j) ℝ).flip
       (ContinuousLinearMap.single ℝ E i)).continuous
-  exact ((InnerProductSpace.toDual ℝ (E i)).symm.continuous.continuousAt).comp
+  have hcont_at := ((InnerProductSpace.toDual ℝ (E i)).symm.continuous.continuousAt).comp
     ((hc_comp.continuousAt).comp hcont_fd)
+  exact hcont_at.continuousWithinAt.congr (fun q hq ↦ hfd_eq q hq) (hfd_eq p hp)
+
+private lemma multiBlock_step_setup {H : (∀ i, E i) → ℝ} {f : ∀ i, E i → EReal}
+    {s : ∀ i, Set (E i)} {φ : ∀ i, ℕ → E i → ℝ} {ν : Fin n → ℕ → ℝ} {ν_min : ℝ}
+    {x : ℕ → ∀ i, E i}
+    (hseq : IsMultiBlockBregmanAMSeq H f φ x)
+    (hf_bot : ∀ i a, f i a ≠ ⊥) (hf_dom : ∀ i, ∃ u₀ : E i, f i u₀ ≠ ⊤)
+    (hf_lsc : ∀ i, LowerSemicontinuous (f i)) (hf_cl : ∀ i, closure {u | f i u ≠ ⊤} ⊆ s i)
+    (hH_c1 : ∀ p ∈ Set.univ.pi s, ContDiffAt ℝ 1 H p)
+    (hφ_sc : ∀ i k, StrongConvexOn (s i) (ν i k) (φ i k))
+    (hφ_diff : ∀ i k, ∀ u ∈ s i, DifferentiableAt ℝ (φ i k) u)
+    (hν_pos : 0 < ν_min) (hν_bd : ∀ i k, ν_min ≤ ν i k)
+    (hbdd : Bornology.IsBounded (Set.range fun k ↦ WithLp.toLp 2 (x k))) :
+    (∀ k i, x (k + 1) i ∈ s i) ∧
+      Tendsto (fun k ↦ ‖WithLp.toLp 2 (x (k + 1)) - WithLp.toLp 2 (x k)‖) atTop (𝓝 0) := by
+  have hx_succ_mem : ∀ k i, x (k + 1) i ∈ s i := fun k i ↦
+    hf_cl i (subset_closure (multiBlock_step_ne_top hseq hf_dom k i))
+  exact ⟨hx_succ_mem, multiBlock_step_tendsto_zero hseq hf_bot hf_dom hf_lsc hf_cl
+    (fun p hp ↦ (hH_c1 p hp).continuousAt) hφ_sc
+    (fun i k ↦ hφ_diff i (k + 1) _ (hx_succ_mem k i)) hν_pos hν_bd hbdd⟩
 
 /-- Multi-block cluster-point criticality: under bounded iterates, uniform strong convexity, and
-uniform kernel gradient Lipschitz bounds `L_max`, every cluster point of `{x_k}` is a limiting
+uniform kernel gradient Lipschitz bounds `L_max` on `s`, every cluster point of `{x_k}` is a
 critical point of `multiBlockCompositeObj f H`. -/
 theorem multiBlock_cluster_is_critical {H : (∀ i, E i) → ℝ}
     {g : ∀ i, (∀ j, E j) → E i} {f : ∀ i, E i → EReal}
-    {φ : ∀ i, ℕ → E i → ℝ} {ν L_ker : Fin n → ℕ → ℝ} {ν_min L_max : ℝ}
+    {s : ∀ i, Set (E i)} {φ : ∀ i, ℕ → E i → ℝ} {ν L_ker : Fin n → ℕ → ℝ} {ν_min L_max : ℝ}
     {x : ℕ → ∀ i, E i}
     (hseq : IsMultiBlockBregmanAMSeq H f φ x)
     (hf_bot : ∀ i a, f i a ≠ ⊥) (hf_dom : ∀ i, ∃ u₀ : E i, f i u₀ ≠ ⊤)
     (hf_lsc : ∀ i, LowerSemicontinuous (f i))
-    (hH_c1 : ∀ p, ContDiffAt ℝ 1 H p)
-    (hH_grad : ∀ p, HasFDerivAt H
+    (hs_conv : ∀ i, Convex ℝ (s i))
+    (hf_cl : ∀ i, closure {u | f i u ≠ ⊤} ⊆ s i)
+    (hH_c1 : ∀ p ∈ Set.univ.pi s, ContDiffAt ℝ 1 H p)
+    (hH_grad : ∀ p ∈ Set.univ.pi s, HasFDerivAt H
       (∑ i : Fin n, (innerSL ℝ (g i p)).comp (ContinuousLinearMap.proj (R := ℝ) (φ := E) i)) p)
-    (hφ_sc : ∀ i k, StrongConvexOn Set.univ (ν i k) (φ i k))
-    (hφ_diff : ∀ i k u, DifferentiableAt ℝ (φ i k) u)
+    (hφ_sc : ∀ i k, StrongConvexOn (s i) (ν i k) (φ i k))
+    (hφ_diff : ∀ i k, ∀ u ∈ s i, DifferentiableAt ℝ (φ i k) u)
     (hν_pos : 0 < ν_min) (hν_bd : ∀ i k, ν_min ≤ ν i k)
-    (hL_φ : ∀ i k u₁ u₂, ‖gradient (φ i k) u₁ - gradient (φ i k) u₂‖ ≤ L_ker i k * ‖u₁ - u₂‖)
+    (hL_φ : ∀ i k, ∀ u₁ ∈ s i, ∀ u₂ ∈ s i,
+      ‖gradient (φ i k) u₁ - gradient (φ i k) u₂‖ ≤ L_ker i k * ‖u₁ - u₂‖)
     (hL_bd : ∀ i k, L_ker i k ≤ L_max)
     (hbdd : Bornology.IsBounded (Set.range fun k ↦ WithLp.toLp 2 (x k)))
     {x_star_lp : PiLp 2 E}
     (hx_star : x_star_lp ∈ TauCeti.omegaLimitSet (fun k ↦ WithLp.toLp 2 (x k))) :
     (0 : PiLp 2 E →L[ℝ] ℝ) ∈
       VariationalAnalysis.limitingSubdiff (multiBlockCompositeObj f H) x_star_lp := by
-  have hH_cont : Continuous H := continuous_iff_continuousAt.2 fun p ↦ (hH_c1 p).continuousAt
-  have hstep_zero := multiBlock_step_tendsto_zero hseq hf_bot hf_dom hf_lsc hH_cont hφ_sc
-    (fun i k ↦ hφ_diff i k (x k i)) hν_pos hν_bd hbdd
+  obtain ⟨hx_succ_mem, hstep_zero⟩ := multiBlock_step_setup hseq hf_bot hf_dom hf_lsc hf_cl hH_c1
+    hφ_sc hφ_diff hν_pos hν_bd hbdd
+  have hH_cont : ∀ p ∈ Set.univ.pi s, ContinuousAt H p := fun p hp ↦ (hH_c1 p hp).continuousAt
   obtain ⟨σ, hσ, hσ_lim⟩ := TauCeti.mem_omegaLimitSet_iff_exists_subseq.1 hx_star
   let x_star : ∀ i, E i := x_star_lp.ofLp
   have hx_eq : x_star_lp = WithLp.toLp 2 x_star := rfl
@@ -511,40 +576,64 @@ theorem multiBlock_cluster_is_critical {H : (∀ i, E i) → ℝ}
       tendsto_zero_iff_norm_tendsto_zero.2 (hstep_zero.comp hσ.tendsto_atTop)
     rw [← hx_eq]
     simpa [Function.comp_apply] using hσ_lim.add hstep_sub
-  have ⟨hfx_top, hval_i⟩ := multiBlock_subseq_value_tendsto hseq hf_bot hf_dom hf_lsc hH_cont
+  have ⟨hfx_top, hval_i⟩ := multiBlock_subseq_value_tendsto hseq hf_bot hf_dom hf_lsc hs_conv
+    hf_cl hH_cont
     (fun i k ↦ strongConvexOn_zero.mp ((hφ_sc i k).mono (hν_pos.le.trans (hν_bd i k))))
     hφ_diff hL_φ hL_bd hstep_zero hσ hlim_succ
-  obtain ⟨hlim_pi, hstep_pi, _, hafter_lim⟩ := multiBlock_pi_tendsto_helpers hstep_zero hσ hlim_succ
-  have hg_cont : ∀ i : Fin n, Continuous (g i) :=
-    continuous_multiBlock_partial_grad hH_c1 hH_grad
-  have hsub_mem := fun j i ↦ multiBlock_step_subdiff_mem hseq hf_bot hf_dom hH_grad hφ_diff (σ j) i
+  have hx_star_mem : x_star ∈ Set.univ.pi s := fun i _ ↦ hf_cl i (subset_closure (hfx_top i))
+  obtain ⟨hlim_pi, hstep_pi, _, _⟩ := multiBlock_pi_tendsto_helpers hstep_zero hσ hlim_succ
+  have hg_cont : ∀ i : Fin n, ContinuousOn (g i) (Set.univ.pi s) :=
+    continuousOn_multiBlock_partial_grad hH_c1 hH_grad
+  let τ : ℕ → ℕ := fun j ↦ σ (j + 1)
+  have hτ_ge1 : ∀ j, 1 ≤ τ j := fun j ↦ lt_of_le_of_lt (Nat.zero_le (σ 0)) (hσ (Nat.succ_pos j))
+  have hx_τ_mem : ∀ j i, x (τ j) i ∈ s i := fun j i ↦ by
+    obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le' (hτ_ge1 j)
+    rw [hm]; exact hx_succ_mem m i
+  have hafter_τ_mem : ∀ j m, afterBlock (x (τ j + 1)) (x (τ j)) m ∈ Set.univ.pi s :=
+    fun j m l _ ↦ by
+      rw [afterBlock_def]; split_ifs
+      · exact hx_succ_mem (τ j) l
+      · exact hx_τ_mem j l
+  have hsub_mem := fun j i ↦ multiBlock_step_subdiff_mem hseq hf_bot hf_dom
+    (hH_grad _ (hafter_τ_mem j (i.val + 1)))
+    (hφ_diff i _ _ (hx_succ_mem (τ j) i)) (hφ_diff i _ _ (hx_τ_mem j i))
+  have hafter_τ_lim : ∀ m : ℕ, Tendsto (fun j ↦ afterBlock (x (τ j + 1)) (x (τ j)) m)
+      atTop (𝓝 x_star) := by
+    have ⟨_, _, _, hafter⟩ := multiBlock_pi_tendsto_helpers hstep_zero hσ hlim_succ
+    exact fun m ↦ (hafter m).comp (tendsto_add_atTop_nat 1)
   have hcrit_all : ∀ i : Fin n, innerSL ℝ (-g i x_star) ∈
       VariationalAnalysis.limitingSubdiff (f i) (x_star i) := fun i ↦ by
     have hgrad_zero : Tendsto (fun j ↦
-        gradient (φ i (σ j)) (x (σ j) i) - gradient (φ i (σ j)) (x (σ j + 1) i))
+        gradient (φ i (τ j)) (x (τ j) i) - gradient (φ i (τ j)) (x (τ j + 1) i))
         atTop (𝓝 0) := by
       rw [tendsto_zero_iff_norm_tendsto_zero]
       refine squeeze_zero (fun _ ↦ norm_nonneg _)
-        (fun j ↦ (hL_φ i (σ j) (x (σ j) i) (x (σ j + 1) i)).trans
-          (mul_le_mul_of_nonneg_right (hL_bd i (σ j)) (norm_nonneg _))) ?_
-      have hni0 : Tendsto (fun j ↦ ‖x (σ j) i - x (σ j + 1) i‖) atTop (𝓝 0) := by
+        (fun j ↦ (hL_φ i (τ j) _ (hx_τ_mem j i) _ (hx_succ_mem (τ j) i)).trans
+          (mul_le_mul_of_nonneg_right (hL_bd i (τ j)) (norm_nonneg _))) ?_
+      have hni0 : Tendsto (fun j ↦ ‖x (τ j) i - x (τ j + 1) i‖) atTop (𝓝 0) := by
         have hi_step : Tendsto (fun k ↦ x (k + 1) i - x k i) atTop (𝓝 0) :=
           ((continuous_apply i).tendsto 0).comp hstep_pi
-        have := (tendsto_zero_iff_norm_tendsto_zero.1 (hi_step.comp hσ.tendsto_atTop))
-        simpa only [Function.comp_apply, norm_sub_rev] using this
+        have h1 := tendsto_zero_iff_norm_tendsto_zero.1
+          (hi_step.comp (hσ.tendsto_atTop.comp (tendsto_add_atTop_nat 1)))
+        simpa only [Function.comp_apply, norm_sub_rev] using h1
       simpa using hni0.const_mul L_max
     have hv_lim : Tendsto (fun j ↦
-        -g i (afterBlock (x (σ j + 1)) (x (σ j)) (i.val + 1)) +
-          (gradient (φ i (σ j)) (x (σ j) i) - gradient (φ i (σ j)) (x (σ j + 1) i)))
+        -g i (afterBlock (x (τ j + 1)) (x (τ j)) (i.val + 1)) +
+          (gradient (φ i (τ j)) (x (τ j) i) - gradient (φ i (τ j)) (x (τ j + 1) i)))
         atTop (𝓝 (-g i x_star)) := by
-      have h1 := (((hg_cont i).tendsto x_star).comp (hafter_lim (i.val + 1))).neg
-      simpa only [Function.comp_apply, add_zero] using h1.add hgrad_zero
+      have ht : Tendsto (fun j ↦ afterBlock (x (τ j + 1)) (x (τ j)) (i.val + 1)) atTop
+          (𝓝[Set.univ.pi s] x_star) :=
+        tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ (hafter_τ_lim (i.val + 1))
+          (Eventually.of_forall fun j ↦ hafter_τ_mem j (i.val + 1))
+      simpa only [Function.comp_apply, add_zero] using
+        ((hg_cont i x_star hx_star_mem).tendsto.comp ht).neg.add hgrad_zero
     exact limitingSubdiff_closed_of_tendsto_val (hf_bot i (x_star i)) (hfx_top i)
       (fun j ↦ VariationalAnalysis.frechetSubdiff_subset_limitingSubdiff _ _ (hsub_mem j i))
-      ((tendsto_pi_nhds.1 hlim_pi) i) (hval_i i) hv_lim
+      (((tendsto_pi_nhds.1 hlim_pi) i).comp (tendsto_add_atTop_nat 1))
+      ((hval_i i).comp (tendsto_add_atTop_nat 1)) hv_lim
   rw [hx_eq]
-  exact (zero_mem_limitingSubdiff_multiBlock_iff hf_bot hf_lsc (hH_c1 x_star)
-    (hH_grad x_star)).2 hcrit_all
+  exact (zero_mem_limitingSubdiff_multiBlock_iff hf_bot hf_lsc
+    (hH_c1 x_star hx_star_mem) (hH_grad x_star hx_star_mem)).2 hcrit_all
 
 omit [∀ i, InnerProductSpace ℝ (E i)] [∀ i, FiniteDimensional ℝ (E i)] in
 private lemma sum_norm_le_sqrt_mul_piLp_norm (v : ∀ i, E i) :
@@ -585,14 +674,15 @@ private lemma piLp_clm_opNorm_le_sum (v : ∀ i, E i) :
 
 private lemma multiBlock_step_rel_subdiff_mem {H : (∀ i, E i) → ℝ}
     {g : ∀ i, (∀ j, E j) → E i} {f : ∀ i, E i → EReal}
-    {φ : ∀ i, ℕ → E i → ℝ} {x : ℕ → ∀ i, E i}
+    {s : ∀ i, Set (E i)} {φ : ∀ i, ℕ → E i → ℝ} {x : ℕ → ∀ i, E i}
     (hseq : IsMultiBlockBregmanAMSeq H f φ x)
     (hf_bot : ∀ i a, f i a ≠ ⊥) (hf_dom : ∀ i, ∃ u₀ : E i, f i u₀ ≠ ⊤)
     (hf_lsc : ∀ i, LowerSemicontinuous (f i))
-    (hH_c1 : ∀ p, ContDiffAt ℝ 1 H p)
-    (hH_grad : ∀ p, HasFDerivAt H
+    {k : ℕ} (hx_cur : ∀ i, x k i ∈ s i) (hx_next : ∀ i, x (k + 1) i ∈ s i)
+    (hH_c1 : ∀ p ∈ Set.univ.pi s, ContDiffAt ℝ 1 H p)
+    (hH_grad : ∀ p ∈ Set.univ.pi s, HasFDerivAt H
       (∑ i : Fin n, (innerSL ℝ (g i p)).comp (ContinuousLinearMap.proj (R := ℝ) (φ := E) i)) p)
-    (hφ_diff : ∀ i k u, DifferentiableAt ℝ (φ i k) u) (k : ℕ) :
+    (hφ_diff : ∀ i k, ∀ u ∈ s i, DifferentiableAt ℝ (φ i k) u) :
     let v : ∀ i, E i := fun i ↦
       (g i (x (k + 1)) - g i (afterBlock (x (k + 1)) (x k) (i.val + 1))) +
         (gradient (φ i k) (x k i) - gradient (φ i k) (x (k + 1) i))
@@ -601,8 +691,16 @@ private lemma multiBlock_step_rel_subdiff_mem {H : (∀ i, E i) → ℝ}
       VariationalAnalysis.limitingSubdiff (multiBlockCompositeObj f H)
         (WithLp.toLp 2 (x (k + 1))) := by
   intro v
-  have hsub := fun i ↦ multiBlock_step_subdiff_mem hseq hf_bot hf_dom hH_grad hφ_diff k i
-  rw [mem_limitingSubdiff_multiBlock_iff hf_bot hf_lsc (hH_c1 (x (k + 1))) (hH_grad (x (k + 1)))]
+  have hx_next_mem : x (k + 1) ∈ Set.univ.pi s := fun i _ ↦ hx_next i
+  have hafter_mem : ∀ m, afterBlock (x (k + 1)) (x k) m ∈ Set.univ.pi s := fun m j _ ↦ by
+    rw [afterBlock_def]; split_ifs
+    · exact hx_next j
+    · exact hx_cur j
+  have hsub := fun i : Fin n ↦ multiBlock_step_subdiff_mem hseq hf_bot hf_dom
+    (hH_grad _ (hafter_mem (i.val + 1)))
+    (hφ_diff i k _ (hx_next i)) (hφ_diff i k _ (hx_cur i))
+  rw [mem_limitingSubdiff_multiBlock_iff hf_bot hf_lsc
+    (hH_c1 _ hx_next_mem) (hH_grad _ hx_next_mem)]
   intro i
   have hv_eq : v i - g i (x (k + 1)) =
       -g i (afterBlock (x (k + 1)) (x k) (i.val + 1)) +
@@ -613,14 +711,15 @@ private lemma multiBlock_step_rel_subdiff_mem {H : (∀ i, E i) → ℝ}
 
 private lemma multiBlock_exists_rel_subdiff_le_sum {H : (∀ i, E i) → ℝ}
     {g : ∀ i, (∀ j, E j) → E i} {f : ∀ i, E i → EReal}
-    {φ : ∀ i, ℕ → E i → ℝ} {x : ℕ → ∀ i, E i}
+    {s : ∀ i, Set (E i)} {φ : ∀ i, ℕ → E i → ℝ} {x : ℕ → ∀ i, E i}
     (hseq : IsMultiBlockBregmanAMSeq H f φ x)
     (hf_bot : ∀ i a, f i a ≠ ⊥) (hf_dom : ∀ i, ∃ u₀ : E i, f i u₀ ≠ ⊤)
     (hf_lsc : ∀ i, LowerSemicontinuous (f i))
-    (hH_c1 : ∀ p, ContDiffAt ℝ 1 H p)
-    (hH_grad : ∀ p, HasFDerivAt H
+    {k : ℕ} (hx_cur : ∀ i, x k i ∈ s i) (hx_next : ∀ i, x (k + 1) i ∈ s i)
+    (hH_c1 : ∀ p ∈ Set.univ.pi s, ContDiffAt ℝ 1 H p)
+    (hH_grad : ∀ p ∈ Set.univ.pi s, HasFDerivAt H
       (∑ i : Fin n, (innerSL ℝ (g i p)).comp (ContinuousLinearMap.proj (R := ℝ) (φ := E) i)) p)
-    (hφ_diff : ∀ i k u, DifferentiableAt ℝ (φ i k) u) (k : ℕ) :
+    (hφ_diff : ∀ i k, ∀ u ∈ s i, DifferentiableAt ℝ (φ i k) u) :
     ∃ w ∈ VariationalAnalysis.limitingSubdiff (multiBlockCompositeObj f H)
         (WithLp.toLp 2 (x (k + 1))),
       ‖w‖ ≤ ∑ i : Fin n,
@@ -631,38 +730,40 @@ private lemma multiBlock_exists_rel_subdiff_le_sum {H : (∀ i, E i) → ℝ}
       (gradient (φ i k) (x k i) - gradient (φ i k) (x (k + 1) i))
   exact ⟨(∑ i : Fin n, (innerSL ℝ (v i)).comp (ContinuousLinearMap.proj (R := ℝ) (φ := E) i)).comp
       (PiLp.continuousLinearEquiv 2 ℝ E : PiLp 2 E →L[ℝ] ∀ i, E i),
-    multiBlock_step_rel_subdiff_mem hseq hf_bot hf_dom hf_lsc hH_c1 hH_grad hφ_diff k,
+    multiBlock_step_rel_subdiff_mem hseq hf_bot hf_dom hf_lsc hx_cur hx_next hH_c1 hH_grad hφ_diff,
     piLp_clm_opNorm_le_sum v⟩
 
 /-- Pointwise multi-block relative error: for every `k : ℕ`, there exists `L > 0` and a limiting
 subgradient `w ∈ ∂Φ(x^{k+1})` with `‖w‖ ≤ L ‖x^{k+1} - x^k‖`. -/
 theorem multiBlock_relative_error_pointwise {H : (∀ i, E i) → ℝ}
     {g : ∀ i, (∀ j, E j) → E i} {f : ∀ i, E i → EReal}
-    {φ : ∀ i, ℕ → E i → ℝ} {L_ker : Fin n → ℕ → ℝ} {x : ℕ → ∀ i, E i}
+    {s : ∀ i, Set (E i)} {φ : ∀ i, ℕ → E i → ℝ} {L_ker : Fin n → ℕ → ℝ}
+    {x : ℕ → ∀ i, E i}
     (hseq : IsMultiBlockBregmanAMSeq H f φ x)
     (hf_bot : ∀ i a, f i a ≠ ⊥) (hf_dom : ∀ i, ∃ u₀ : E i, f i u₀ ≠ ⊤)
     (hf_lsc : ∀ i, LowerSemicontinuous (f i))
-    (hH_c1 : ∀ p, ContDiffAt ℝ 1 H p)
-    (hH_grad : ∀ p, HasFDerivAt H
+    (hf_sub : ∀ i u, f i u ≠ ⊤ → u ∈ s i) (hx0 : ∀ i, x 0 i ∈ s i)
+    (hH_c1 : ∀ p ∈ Set.univ.pi s, ContDiffAt ℝ 1 H p)
+    (hH_grad : ∀ p ∈ Set.univ.pi s, HasFDerivAt H
       (∑ i : Fin n, (innerSL ℝ (g i p)).comp (ContinuousLinearMap.proj (R := ℝ) (φ := E) i)) p)
-    (hφ_diff : ∀ i k u, DifferentiableAt ℝ (φ i k) u)
-    (hL_φ : ∀ i k u₁ u₂, ‖gradient (φ i k) u₁ - gradient (φ i k) u₂‖ ≤ L_ker i k * ‖u₁ - u₂‖)
+    (hφ_diff : ∀ i k, ∀ u ∈ s i, DifferentiableAt ℝ (φ i k) u)
+    (hL_φ : ∀ i k, ∀ u₁ ∈ s i, ∀ u₂ ∈ s i,
+      ‖gradient (φ i k) u₁ - gradient (φ i k) u₂‖ ≤ L_ker i k * ‖u₁ - u₂‖)
     (k : ℕ) :
     ∃ L > (0 : ℝ), ∃ w ∈ VariationalAnalysis.limitingSubdiff (multiBlockCompositeObj f H)
       (WithLp.toLp 2 (x (k + 1))),
       ‖w‖ ≤ L * ‖WithLp.toLp 2 (x (k + 1)) - WithLp.toLp 2 (x k)‖ := by
-  obtain ⟨w, hw_mem, hw_le⟩ :=
-    multiBlock_exists_rel_subdiff_le_sum hseq hf_bot hf_dom hf_lsc hH_c1 hH_grad hφ_diff k
+  have hx_mem : ∀ j i, x j i ∈ s i := fun j i ↦ match j with
+    | 0 => hx0 i
+    | m + 1 => hf_sub i _ (multiBlock_step_ne_top hseq hf_dom m i)
+  obtain ⟨w, hw_mem, hw_le⟩ := multiBlock_exists_rel_subdiff_le_sum hseq hf_bot hf_dom hf_lsc
+    (hx_mem k) (hx_mem (k + 1)) hH_c1 hH_grad hφ_diff
   let d := WithLp.toLp 2 (x (k + 1)) - WithLp.toLp 2 (x k)
   by_cases hd0 : ‖d‖ = 0
-  · have hxeqs : x (k + 1) = x k := by
-      have hdeq : d = 0 := norm_eq_zero.1 hd0
-      exact congrArg WithLp.ofLp (sub_eq_zero.1 hdeq)
+  · have hxeqs : x (k + 1) = x k := congrArg WithLp.ofLp (sub_eq_zero.1 (norm_eq_zero.1 hd0))
     have hafter_eq : ∀ m : ℕ, afterBlock (x k) (x k) m = x k := fun m ↦ by
       funext j; simp [afterBlock_def]
-    have hw_zero : ‖w‖ ≤ 0 := by
-      refine hw_le.trans_eq ?_
-      simp [hxeqs, hafter_eq]
+    have hw_zero : ‖w‖ ≤ 0 := hw_le.trans_eq (by simp [hxeqs, hafter_eq])
     exact ⟨1, zero_lt_one, w, hw_mem, hw_zero.trans (by rw [hd0, mul_zero])⟩
   · have hd_pos : 0 < ‖d‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hd0)
     let M_k : ℝ :=
@@ -680,9 +781,8 @@ theorem multiBlock_relative_error_pointwise {H : (∀ i, E i) → ℝ}
       have hφ_i : ‖gradient (φ i k) (x k i) - gradient (φ i k) (x (k + 1) i)‖ ≤
           max (L_ker i k) 0 * ‖d‖ := by
         have hstep_i : ‖x k i - x (k + 1) i‖ ≤ ‖d‖ := by
-          rw [norm_sub_rev]
-          exact PiLp.norm_apply_le d i
-        exact (hL_φ i k _ _).trans
+          rw [norm_sub_rev]; exact PiLp.norm_apply_le d i
+        exact (hL_φ i k _ (hx_mem k i) _ (hx_mem (k + 1) i)).trans
           (mul_le_mul (le_max_left _ _) hstep_i (norm_nonneg _) (le_max_right _ _))
       exact (norm_add_le _ _).trans (add_le_add le_rfl hφ_i)
     have hsum_v : ∑ i : Fin n,
@@ -703,24 +803,23 @@ theorem multiBlock_relative_error_pointwise {H : (∀ i, E i) → ℝ}
       _ ≤ (M_k + L_sum) * ‖d‖ := hsum_v
       _ ≤ L * ‖d‖ := by dsimp [L]; nlinarith [norm_nonneg d]
 
-/-- Uniform multi-block relative error: under uniform kernel gradient Lipschitzness
-`L_ker i k ≤ L_max` and local Lipschitzness of the partial gradients `g i` on bounded sets, there
-exists a uniform constant `L > 0` independent of `k` such that
-`∃ w ∈ ∂Φ(x^{k+1}), ‖w‖ ≤ L ‖x^{k+1} - x^k‖`. -/
-theorem multiBlock_relative_error_uniform {H : (∀ i, E i) → ℝ}
+private lemma multiBlock_relative_error_uniform_of_mem {H : (∀ i, E i) → ℝ}
     {g : ∀ i, (∀ j, E j) → E i} {f : ∀ i, E i → EReal}
-    {φ : ∀ i, ℕ → E i → ℝ} {L_ker : Fin n → ℕ → ℝ} {L_max : ℝ} {x : ℕ → ∀ i, E i}
+    {s : ∀ i, Set (E i)} {φ : ∀ i, ℕ → E i → ℝ} {L_ker : Fin n → ℕ → ℝ} {L_max : ℝ}
+    {x : ℕ → ∀ i, E i}
     (hseq : IsMultiBlockBregmanAMSeq H f φ x)
     (hf_bot : ∀ i a, f i a ≠ ⊥) (hf_dom : ∀ i, ∃ u₀ : E i, f i u₀ ≠ ⊤)
     (hf_lsc : ∀ i, LowerSemicontinuous (f i))
-    (hH_c1 : ∀ p, ContDiffAt ℝ 1 H p)
-    (hH_grad : ∀ p, HasFDerivAt H
+    (hx_mem_s : ∀ k i, x k i ∈ s i)
+    (hH_c1 : ∀ p ∈ Set.univ.pi s, ContDiffAt ℝ 1 H p)
+    (hH_grad : ∀ p ∈ Set.univ.pi s, HasFDerivAt H
       (∑ i : Fin n, (innerSL ℝ (g i p)).comp (ContinuousLinearMap.proj (R := ℝ) (φ := E) i)) p)
-    (hφ_diff : ∀ i k u, DifferentiableAt ℝ (φ i k) u)
-    (hL_φ : ∀ i k u₁ u₂, ‖gradient (φ i k) u₁ - gradient (φ i k) u₂‖ ≤ L_ker i k * ‖u₁ - u₂‖)
+    (hφ_diff : ∀ i k, ∀ u ∈ s i, DifferentiableAt ℝ (φ i k) u)
+    (hL_φ : ∀ i k, ∀ u₁ ∈ s i, ∀ u₂ ∈ s i,
+      ‖gradient (φ i k) u₁ - gradient (φ i k) u₂‖ ≤ L_ker i k * ‖u₁ - u₂‖)
     (hL_bd : ∀ i k, L_ker i k ≤ L_max)
-    (hg_lip_bdd : ∀ s : Set (∀ i, E i), Bornology.IsBounded s →
-      ∃ M ≥ (0 : ℝ), ∀ u ∈ s, ∀ v ∈ s, ∀ i : Fin n, ‖g i u - g i v‖ ≤ M * ‖u - v‖)
+    (hg_lip_bdd : ∀ t : Set (∀ i, E i), t ⊆ Set.univ.pi s → Bornology.IsBounded t →
+      ∃ M ≥ (0 : ℝ), ∀ u ∈ t, ∀ v ∈ t, ∀ i : Fin n, ‖g i u - g i v‖ ≤ M * ‖u - v‖)
     (hbdd : Bornology.IsBounded (Set.range fun k ↦ WithLp.toLp 2 (x k))) :
     ∃ L > (0 : ℝ), ∀ k : ℕ, ∃ w ∈ VariationalAnalysis.limitingSubdiff (multiBlockCompositeObj f H)
       (WithLp.toLp 2 (x (k + 1))),
@@ -728,41 +827,37 @@ theorem multiBlock_relative_error_uniform {H : (∀ i, E i) → ℝ}
   let e := PiLp.continuousLinearEquiv 2 ℝ E
   have hbdd_pi : Bornology.IsBounded (Set.range x) := by
     have hr : Set.range x = e '' Set.range (fun k ↦ WithLp.toLp 2 (x k)) := by
-      ext p
-      simp only [Set.mem_image, Set.mem_range]
+      ext p; simp only [Set.mem_image, Set.mem_range]
       exact ⟨fun ⟨k, hk⟩ ↦ ⟨WithLp.toLp 2 (x k), ⟨k, rfl⟩, hk⟩,
         fun ⟨q, ⟨k, hq⟩, hp⟩ ↦ ⟨k, by rw [← hq] at hp; exact hp⟩⟩
-    rw [hr]
-    exact e.toContinuousLinearMap.lipschitzWith.isBounded_image hbdd
+    rw [hr]; exact e.toContinuousLinearMap.lipschitzWith.isBounded_image hbdd
   obtain ⟨R, hR⟩ := hbdd_pi.subset_closedBall (0 : ∀ i, E i)
   have hR_norm : ∀ k, ‖x k‖ ≤ max R 0 := fun k ↦ by
     have hk := Metric.mem_closedBall.1 (hR (Set.mem_range_self k))
-    rw [dist_zero_right] at hk
-    exact hk.trans (le_max_left R 0)
-  let s : Set (∀ i, E i) := Metric.closedBall 0 (max R 0)
-  have hx_mem : ∀ k, x k ∈ s := fun k ↦ by
-    rw [Metric.mem_closedBall, dist_zero_right]; exact hR_norm k
-  have hafter_mem : ∀ k m, afterBlock (x (k + 1)) (x k) m ∈ s := fun k m ↦ by
-    rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg (le_max_right R 0)]
-    intro i
-    rw [afterBlock_def]
-    split_ifs
-    · exact (norm_le_pi_norm (x (k + 1)) i).trans (hR_norm (k + 1))
-    · exact (norm_le_pi_norm (x k) i).trans (hR_norm k)
-  obtain ⟨M_g, hMg_nn, hMg⟩ := hg_lip_bdd s Metric.isBounded_closedBall
+    rw [dist_zero_right] at hk; exact hk.trans (le_max_left R 0)
+  let t : Set (∀ i, E i) := Metric.closedBall 0 (max R 0) ∩ Set.univ.pi s
+  have hx_mem : ∀ k, x k ∈ t := fun k ↦
+    ⟨by rw [Metric.mem_closedBall, dist_zero_right]; exact hR_norm k, fun i _ ↦ hx_mem_s k i⟩
+  have hafter_mem : ∀ k m, afterBlock (x (k + 1)) (x k) m ∈ t := fun k m ↦
+    ⟨by rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg (le_max_right R 0)]
+        intro i; rw [afterBlock_def]; split_ifs
+        · exact (norm_le_pi_norm (x (k + 1)) i).trans (hR_norm (k + 1))
+        · exact (norm_le_pi_norm (x k) i).trans (hR_norm k),
+      fun i _ ↦ by rw [afterBlock_def]; split_ifs <;> exact hx_mem_s _ i⟩
+  obtain ⟨M_g, hMg_nn, hMg⟩ := hg_lip_bdd t Set.inter_subset_right
+    (Metric.isBounded_closedBall.subset Set.inter_subset_left)
   let L_max_nn := max L_max 0
   let L : ℝ := Real.sqrt n * ((n : ℝ) * M_g + L_max_nn) + 1
   refine ⟨L, by positivity, fun k ↦ ?_⟩
-  obtain ⟨w, hw_mem, hw_le⟩ :=
-    multiBlock_exists_rel_subdiff_le_sum hseq hf_bot hf_dom hf_lsc hH_c1 hH_grad hφ_diff k
+  obtain ⟨w, hw_mem, hw_le⟩ := multiBlock_exists_rel_subdiff_le_sum hseq hf_bot hf_dom hf_lsc
+    (hx_mem_s k) (hx_mem_s (k + 1)) hH_c1 hH_grad hφ_diff
   let d := WithLp.toLp 2 (x (k + 1)) - WithLp.toLp 2 (x k)
   have hafter_dist : ∀ i : Fin n, ‖x (k + 1) - afterBlock (x (k + 1)) (x k) (i.val + 1)‖ ≤
       ‖d‖ := fun i ↦ by
     rw [pi_norm_le_iff_of_nonneg (norm_nonneg d)]
     intro j
     change ‖x (k + 1) j - afterBlock (x (k + 1)) (x k) (i.val + 1) j‖ ≤ ‖d‖
-    rw [afterBlock_def]
-    split_ifs
+    rw [afterBlock_def]; split_ifs
     · simp
     · exact PiLp.norm_apply_le d j
   have hv_le : ∀ i : Fin n,
@@ -776,7 +871,7 @@ theorem multiBlock_relative_error_uniform {H : (∀ i, E i) → ℝ}
     have hφ_term : ‖gradient (φ i k) (x k i) - gradient (φ i k) (x (k + 1) i)‖ ≤
         L_max_nn * ‖x (k + 1) i - x k i‖ := by
       rw [norm_sub_rev (x (k + 1) i) (x k i)]
-      exact (hL_φ i k _ _).trans
+      exact (hL_φ i k _ (hx_mem_s k i) _ (hx_mem_s (k + 1) i)).trans
         (mul_le_mul_of_nonneg_right ((hL_bd i k).trans (le_max_left _ _)) (norm_nonneg _))
     exact (norm_add_le _ _).trans (add_le_add hg_term hφ_term)
   have hsum_v : ∑ i : Fin n,
@@ -795,14 +890,11 @@ theorem multiBlock_relative_error_uniform {H : (∀ i, E i) → ℝ}
   have hsum_dx : ∑ i : Fin n, ‖x (k + 1) i - x k i‖ ≤ Real.sqrt n * ‖d‖ :=
     sum_norm_le_sqrt_mul_piLp_norm (fun i ↦ x (k + 1) i - x k i)
   have hsqrt_ge1 : ∀ m : ℕ, 0 < m → (1 : ℝ) ≤ Real.sqrt m := fun m hm ↦ by
-    rw [← Real.sqrt_one]
-    exact Real.sqrt_le_sqrt (by exact_mod_cast hm)
+    rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt (by exact_mod_cast hm)
   refine ⟨w, hw_mem, ?_⟩
   rcases Nat.eq_zero_or_pos n with rfl | hn_pos
-  · have hw0 : ‖w‖ ≤ 0 := by
-      refine hw_le.trans_eq ?_
-      simp
-    exact hw0.trans (by positivity)
+  · have h0 : ‖w‖ ≤ 0 := by simp
+    exact h0.trans (by positivity)
   · have h1le : (n : ℝ) * M_g * ‖d‖ ≤ Real.sqrt n * ((n : ℝ) * M_g * ‖d‖) :=
       le_mul_of_one_le_left (by positivity) (hsqrt_ge1 n hn_pos)
     calc ‖w‖ ≤ _ := hw_le
@@ -814,138 +906,181 @@ theorem multiBlock_relative_error_uniform {H : (∀ i, E i) → ℝ}
       _ = Real.sqrt n * ((n : ℝ) * M_g + L_max_nn) * ‖d‖ := by ring
       _ ≤ L * ‖d‖ := by dsimp [L]; nlinarith [norm_nonneg d]
 
-/-- Multi-block subdifferential distance vanishing: under bounded iterates, `C¹` smoothness of `H`,
-uniform strong convexity, and uniform kernel smoothness,
-$\lim_k \mathrm{dist}(\mathbf{0}, \partial \Phi(x^k)) = 0$. -/
-theorem multiBlock_subdiff_dist_tendsto_zero {H : (∀ i, E i) → ℝ}
+/-- Uniform multi-block relative error: under uniform kernel gradient Lipschitzness
+`L_ker i k ≤ L_max` on `s` and local Lipschitzness of the partial gradients `g i` on bounded
+subsets of `Set.univ.pi s`, there exists a uniform constant `L > 0` independent of `k` such that
+`∃ w ∈ ∂Φ(x^{k+1}), ‖w‖ ≤ L ‖x^{k+1} - x^k‖`. -/
+theorem multiBlock_relative_error_uniform {H : (∀ i, E i) → ℝ}
     {g : ∀ i, (∀ j, E j) → E i} {f : ∀ i, E i → EReal}
-    {φ : ∀ i, ℕ → E i → ℝ} {ν L_ker : Fin n → ℕ → ℝ} {ν_min L_max : ℝ} {x : ℕ → ∀ i, E i}
+    {s : ∀ i, Set (E i)} {φ : ∀ i, ℕ → E i → ℝ} {L_ker : Fin n → ℕ → ℝ} {L_max : ℝ}
+    {x : ℕ → ∀ i, E i}
     (hseq : IsMultiBlockBregmanAMSeq H f φ x)
     (hf_bot : ∀ i a, f i a ≠ ⊥) (hf_dom : ∀ i, ∃ u₀ : E i, f i u₀ ≠ ⊤)
     (hf_lsc : ∀ i, LowerSemicontinuous (f i))
-    (hH_c1 : ∀ p, ContDiffAt ℝ 1 H p)
-    (hH_grad : ∀ p, HasFDerivAt H
+    (hf_sub : ∀ i u, f i u ≠ ⊤ → u ∈ s i) (hx0 : ∀ i, x 0 i ∈ s i)
+    (hH_c1 : ∀ p ∈ Set.univ.pi s, ContDiffAt ℝ 1 H p)
+    (hH_grad : ∀ p ∈ Set.univ.pi s, HasFDerivAt H
       (∑ i : Fin n, (innerSL ℝ (g i p)).comp (ContinuousLinearMap.proj (R := ℝ) (φ := E) i)) p)
-    (hφ_sc : ∀ i k, StrongConvexOn Set.univ (ν i k) (φ i k))
-    (hφ_diff : ∀ i k u, DifferentiableAt ℝ (φ i k) u)
+    (hφ_diff : ∀ i k, ∀ u ∈ s i, DifferentiableAt ℝ (φ i k) u)
+    (hL_φ : ∀ i k, ∀ u₁ ∈ s i, ∀ u₂ ∈ s i,
+      ‖gradient (φ i k) u₁ - gradient (φ i k) u₂‖ ≤ L_ker i k * ‖u₁ - u₂‖)
+    (hL_bd : ∀ i k, L_ker i k ≤ L_max)
+    (hg_lip_bdd : ∀ t : Set (∀ i, E i), t ⊆ Set.univ.pi s → Bornology.IsBounded t →
+      ∃ M ≥ (0 : ℝ), ∀ u ∈ t, ∀ v ∈ t, ∀ i : Fin n, ‖g i u - g i v‖ ≤ M * ‖u - v‖)
+    (hbdd : Bornology.IsBounded (Set.range fun k ↦ WithLp.toLp 2 (x k))) :
+    ∃ L > (0 : ℝ), ∀ k : ℕ, ∃ w ∈ VariationalAnalysis.limitingSubdiff (multiBlockCompositeObj f H)
+      (WithLp.toLp 2 (x (k + 1))),
+      ‖w‖ ≤ L * ‖WithLp.toLp 2 (x (k + 1)) - WithLp.toLp 2 (x k)‖ :=
+  multiBlock_relative_error_uniform_of_mem hseq hf_bot hf_dom hf_lsc
+    (fun j i ↦ match j with
+      | 0 => hx0 i
+      | m + 1 => hf_sub i _ (multiBlock_step_ne_top hseq hf_dom m i))
+    hH_c1 hH_grad hφ_diff hL_φ hL_bd hg_lip_bdd hbdd
+
+/-- Multi-block subdifferential distance vanishing: under bounded iterates, `C¹` smoothness of `H`
+on `Set.univ.pi s`, uniform strong convexity, and uniform kernel smoothness on `s`,
+$\lim_k \mathrm{dist}(\mathbf{0}, \partial \Phi(x^k)) = 0$. -/
+theorem multiBlock_subdiff_dist_tendsto_zero {H : (∀ i, E i) → ℝ}
+    {g : ∀ i, (∀ j, E j) → E i} {f : ∀ i, E i → EReal}
+    {s : ∀ i, Set (E i)} {φ : ∀ i, ℕ → E i → ℝ} {ν L_ker : Fin n → ℕ → ℝ} {ν_min L_max : ℝ}
+    {x : ℕ → ∀ i, E i}
+    (hseq : IsMultiBlockBregmanAMSeq H f φ x)
+    (hf_bot : ∀ i a, f i a ≠ ⊥) (hf_dom : ∀ i, ∃ u₀ : E i, f i u₀ ≠ ⊤)
+    (hf_lsc : ∀ i, LowerSemicontinuous (f i))
+    (hf_cl : ∀ i, closure {u | f i u ≠ ⊤} ⊆ s i)
+    (hH_c1 : ∀ p ∈ Set.univ.pi s, ContDiffAt ℝ 1 H p)
+    (hH_grad : ∀ p ∈ Set.univ.pi s, HasFDerivAt H
+      (∑ i : Fin n, (innerSL ℝ (g i p)).comp (ContinuousLinearMap.proj (R := ℝ) (φ := E) i)) p)
+    (hφ_sc : ∀ i k, StrongConvexOn (s i) (ν i k) (φ i k))
+    (hφ_diff : ∀ i k, ∀ u ∈ s i, DifferentiableAt ℝ (φ i k) u)
     (hν_pos : 0 < ν_min) (hν_bd : ∀ i k, ν_min ≤ ν i k)
-    (hL_φ : ∀ i k u₁ u₂, ‖gradient (φ i k) u₁ - gradient (φ i k) u₂‖ ≤ L_ker i k * ‖u₁ - u₂‖)
+    (hL_φ : ∀ i k, ∀ u₁ ∈ s i, ∀ u₂ ∈ s i,
+      ‖gradient (φ i k) u₁ - gradient (φ i k) u₂‖ ≤ L_ker i k * ‖u₁ - u₂‖)
     (hL_bd : ∀ i k, L_ker i k ≤ L_max)
     (hbdd : Bornology.IsBounded (Set.range fun k ↦ WithLp.toLp 2 (x k))) :
     Tendsto (fun k ↦ Metric.infDist (0 : PiLp 2 E →L[ℝ] ℝ)
       (VariationalAnalysis.limitingSubdiff (multiBlockCompositeObj f H)
         (WithLp.toLp 2 (x k)))) atTop (𝓝 0) := by
-  have hH_cont : Continuous H := continuous_iff_continuousAt.2 fun p ↦ (hH_c1 p).continuousAt
-  have hstep_zero := multiBlock_step_tendsto_zero hseq hf_bot hf_dom hf_lsc hH_cont hφ_sc
-    (fun i k ↦ hφ_diff i k (x k i)) hν_pos hν_bd hbdd
-  have hg_cont := continuous_multiBlock_partial_grad hH_c1 hH_grad
+  obtain ⟨hx_succ_mem, hstep_zero⟩ := multiBlock_step_setup hseq hf_bot hf_dom hf_lsc hf_cl hH_c1
+    hφ_sc hφ_diff hν_pos hν_bd hbdd
+  have hg_cont := continuousOn_multiBlock_partial_grad hH_c1 hH_grad
   let e := PiLp.continuousLinearEquiv 2 ℝ E
   have hbdd_pi : Bornology.IsBounded (Set.range x) := by
     have hr : Set.range x = e '' Set.range (fun k ↦ WithLp.toLp 2 (x k)) := by
-      ext p
-      simp only [Set.mem_image, Set.mem_range]
+      ext p; simp only [Set.mem_image, Set.mem_range]
       exact ⟨fun ⟨k, hk⟩ ↦ ⟨WithLp.toLp 2 (x k), ⟨k, rfl⟩, hk⟩,
         fun ⟨q, ⟨k, hq⟩, hp⟩ ↦ ⟨k, by rw [← hq] at hp; exact hp⟩⟩
-    rw [hr]
-    exact e.toContinuousLinearMap.lipschitzWith.isBounded_image hbdd
+    rw [hr]; exact e.toContinuousLinearMap.lipschitzWith.isBounded_image hbdd
   obtain ⟨R, hR⟩ := hbdd_pi.subset_closedBall (0 : ∀ i, E i)
   have hR_norm : ∀ k, ‖x k‖ ≤ max R 0 := fun k ↦ by
     have hk := Metric.mem_closedBall.1 (hR (Set.mem_range_self k))
-    rw [dist_zero_right] at hk
-    exact hk.trans (le_max_left R 0)
-  let s : Set (∀ i, E i) := Metric.closedBall 0 (max R 0)
-  have hx_mem : ∀ k, x k ∈ s := fun k ↦ by
-    rw [Metric.mem_closedBall, dist_zero_right]; exact hR_norm k
-  have hafter_mem : ∀ k m, afterBlock (x (k + 1)) (x k) m ∈ s := fun k m ↦ by
-    rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg (le_max_right R 0)]
-    intro i
-    rw [afterBlock_def]
-    split_ifs
-    · exact (norm_le_pi_norm (x (k + 1)) i).trans (hR_norm (k + 1))
-    · exact (norm_le_pi_norm (x k) i).trans (hR_norm k)
+    rw [dist_zero_right] at hk; exact hk.trans (le_max_left R 0)
+  let t : Set (∀ i, E i) :=
+    Metric.closedBall 0 (max R 0) ∩ Set.univ.pi (fun i ↦ closure {u | f i u ≠ ⊤})
+  have ht_comp : IsCompact t :=
+    (isCompact_closedBall (0 : ∀ j, E j) (max R 0)).inter_right
+      (isClosed_set_pi fun _ _ ↦ isClosed_closure)
+  have ht_sub : t ⊆ Set.univ.pi s :=
+    Set.inter_subset_right.trans (Set.pi_mono fun i _ ↦ hf_cl i)
+  have hx_mem : ∀ k, x (k + 1) ∈ t := fun k ↦
+    ⟨by rw [Metric.mem_closedBall, dist_zero_right]; exact hR_norm (k + 1),
+      fun i _ ↦ subset_closure (multiBlock_step_ne_top hseq hf_dom k i)⟩
+  have hafter_mem : ∀ k m, afterBlock (x (k + 2)) (x (k + 1)) m ∈ t := fun k m ↦
+    ⟨by rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg (le_max_right R 0)]
+        intro i; rw [afterBlock_def]; split_ifs
+        · exact (norm_le_pi_norm (x (k + 2)) i).trans (hR_norm (k + 2))
+        · exact (norm_le_pi_norm (x (k + 1)) i).trans (hR_norm (k + 1)),
+      fun i _ ↦ by
+        rw [afterBlock_def]; split_ifs
+        · exact subset_closure (multiBlock_step_ne_top hseq hf_dom (k + 1) i)
+        · exact subset_closure (multiBlock_step_ne_top hseq hf_dom k i)⟩
   let L_max_nn := max L_max 0
   have hv_zero : ∀ i : Fin n, Tendsto (fun k ↦
-      ‖(g i (x (k + 1)) - g i (afterBlock (x (k + 1)) (x k) (i.val + 1))) +
-        (gradient (φ i k) (x k i) - gradient (φ i k) (x (k + 1) i))‖) atTop (𝓝 0) := fun i ↦ by
-    have hucont : UniformContinuousOn (g i) s :=
-      (isCompact_closedBall (0 : ∀ j, E j) (max R 0)).uniformContinuousOn_of_continuous
-        (hg_cont i).continuousOn
+      ‖(g i (x (k + 2)) - g i (afterBlock (x (k + 2)) (x (k + 1)) (i.val + 1))) +
+        (gradient (φ i (k + 1)) (x (k + 1) i) -
+          gradient (φ i (k + 1)) (x (k + 2) i))‖) atTop (𝓝 0) := fun i ↦ by
+    have hucont : UniformContinuousOn (g i) t :=
+      ht_comp.uniformContinuousOn_of_continuous ((hg_cont i).mono ht_sub)
+    have hstep_shift : Tendsto (fun k ↦ ‖WithLp.toLp 2 (x (k + 2)) - WithLp.toLp 2 (x (k + 1))‖)
+        atTop (𝓝 0) :=
+      hstep_zero.comp (tendsto_add_atTop_nat 1)
     have hg_i0 : Tendsto (fun k ↦
-        ‖g i (x (k + 1)) - g i (afterBlock (x (k + 1)) (x k) (i.val + 1))‖) atTop (𝓝 0) := by
+        ‖g i (x (k + 2)) - g i (afterBlock (x (k + 2)) (x (k + 1)) (i.val + 1))‖)
+        atTop (𝓝 0) := by
       rw [Metric.tendsto_nhds]
       intro ε hε
       obtain ⟨δ, hδ_pos, hδ⟩ := Metric.uniformContinuousOn_iff.1 hucont ε hε
-      filter_upwards [hstep_zero.eventually (Iio_mem_nhds hδ_pos)] with k hk
+      filter_upwards [hstep_shift.eventually (Iio_mem_nhds hδ_pos)] with k hk
       rw [Real.dist_eq, sub_zero, abs_norm, ← dist_eq_norm]
       refine hδ _ (hx_mem (k + 1)) _ (hafter_mem k (i.val + 1)) ?_
       rw [dist_eq_norm]
       refine lt_of_le_of_lt ?_ hk
       rw [pi_norm_le_iff_of_nonneg (norm_nonneg _)]
       intro j
-      change ‖x (k + 1) j - afterBlock (x (k + 1)) (x k) (i.val + 1) j‖ ≤ _
-      rw [afterBlock_def]
-      split_ifs
+      change ‖x (k + 2) j - afterBlock (x (k + 2)) (x (k + 1)) (i.val + 1) j‖ ≤ _
+      rw [afterBlock_def]; split_ifs
       · simp
-      · exact PiLp.norm_apply_le (WithLp.toLp 2 (x (k + 1)) - WithLp.toLp 2 (x k)) j
-    have hdx_i0 : Tendsto (fun k ↦ ‖x k i - x (k + 1) i‖) atTop (𝓝 0) :=
+      · exact PiLp.norm_apply_le (WithLp.toLp 2 (x (k + 2)) - WithLp.toLp 2 (x (k + 1))) j
+    have hdx_i0 : Tendsto (fun k ↦ ‖x (k + 1) i - x (k + 2) i‖) atTop (𝓝 0) :=
       squeeze_zero (fun _ ↦ norm_nonneg _)
         (fun k ↦ by
           rw [norm_sub_rev]
-          exact PiLp.norm_apply_le (WithLp.toLp 2 (x (k + 1)) - WithLp.toLp 2 (x k)) i)
-        hstep_zero
-    have hφ_i0 : Tendsto (fun k ↦ ‖gradient (φ i k) (x k i) - gradient (φ i k) (x (k + 1) i)‖)
+          exact PiLp.norm_apply_le (WithLp.toLp 2 (x (k + 2)) - WithLp.toLp 2 (x (k + 1))) i)
+        hstep_shift
+    have hφ_i0 : Tendsto (fun k ↦
+        ‖gradient (φ i (k + 1)) (x (k + 1) i) - gradient (φ i (k + 1)) (x (k + 2) i)‖)
         atTop (𝓝 0) :=
       squeeze_zero (fun _ ↦ norm_nonneg _)
-        (fun k ↦ (hL_φ i k _ _).trans
-          (mul_le_mul_of_nonneg_right ((hL_bd i k).trans (le_max_left _ _)) (norm_nonneg _)))
+        (fun k ↦ (hL_φ i (k + 1) _ (hx_succ_mem k i) _ (hx_succ_mem (k + 1) i)).trans
+          (mul_le_mul_of_nonneg_right ((hL_bd i (k + 1)).trans (le_max_left _ _)) (norm_nonneg _)))
         (by simpa using hdx_i0.const_mul L_max_nn)
     exact squeeze_zero (fun _ ↦ norm_nonneg _) (fun _ ↦ norm_add_le _ _)
       (by simpa using hg_i0.add hφ_i0)
   have hsum_zero : Tendsto (fun k ↦ ∑ i : Fin n,
-      ‖(g i (x (k + 1)) - g i (afterBlock (x (k + 1)) (x k) (i.val + 1))) +
-        (gradient (φ i k) (x k i) - gradient (φ i k) (x (k + 1) i))‖) atTop (𝓝 0) := by
-    have hfin : ∀ s : Finset (Fin n), Tendsto (fun k ↦ ∑ i ∈ s,
-        ‖(g i (x (k + 1)) - g i (afterBlock (x (k + 1)) (x k) (i.val + 1))) +
-          (gradient (φ i k) (x k i) - gradient (φ i k) (x (k + 1) i))‖) atTop (𝓝 0) := by
-      intro s
-      refine Finset.induction_on s ?_ ?_
-      · simp
-      · intro a s ha ih
+      ‖(g i (x (k + 2)) - g i (afterBlock (x (k + 2)) (x (k + 1)) (i.val + 1))) +
+        (gradient (φ i (k + 1)) (x (k + 1) i) -
+          gradient (φ i (k + 1)) (x (k + 2) i))‖) atTop (𝓝 0) := by
+    have hfin : ∀ s' : Finset (Fin n), Tendsto (fun k ↦ ∑ i ∈ s',
+        ‖(g i (x (k + 2)) - g i (afterBlock (x (k + 2)) (x (k + 1)) (i.val + 1))) +
+          (gradient (φ i (k + 1)) (x (k + 1) i) -
+            gradient (φ i (k + 1)) (x (k + 2) i))‖) atTop (𝓝 0) := by
+      intro s'
+      refine Finset.induction_on s' (by simp) fun a s' ha ih ↦ by
         simp only [Finset.sum_insert ha]
         simpa using (hv_zero a).add ih
     exact hfin Finset.univ
-  rw [← tendsto_add_atTop_iff_nat 1]
+  rw [← tendsto_add_atTop_iff_nat 2]
   refine squeeze_zero (fun _ ↦ Metric.infDist_nonneg) (fun k ↦ ?_) hsum_zero
-  obtain ⟨w, hw_mem, hw_le⟩ :=
-    multiBlock_exists_rel_subdiff_le_sum hseq hf_bot hf_dom hf_lsc hH_c1 hH_grad hφ_diff k
-  calc Metric.infDist (0 : PiLp 2 E →L[ℝ] ℝ)
-        (VariationalAnalysis.limitingSubdiff (multiBlockCompositeObj f H)
-          (WithLp.toLp 2 (x (k + 1))))
-      ≤ dist (0 : PiLp 2 E →L[ℝ] ℝ) w := Metric.infDist_le_dist_of_mem hw_mem
-    _ = ‖w‖ := dist_zero_left w
-    _ ≤ _ := hw_le
+  obtain ⟨w, hw_mem, hw_le⟩ := multiBlock_exists_rel_subdiff_le_sum hseq hf_bot hf_dom hf_lsc
+    (hx_succ_mem k) (hx_succ_mem (k + 1)) hH_c1 hH_grad hφ_diff
+  exact (Metric.infDist_le_dist_of_mem hw_mem).trans ((dist_zero_left w).le.trans hw_le)
 
 /-- Multi-block finite-length global convergence under the Kurdyka–Łojasiewicz property: if
 `multiBlockCompositeObj f H` satisfies `VariationalAnalysis.IsSubdiffKLFun`, then under bounded
-iterates, uniform kernel strong convexity and smoothness, and local Lipschitzness of `g i` on
-bounded sets, the multi-block Bregman AM sequence has finite length (`Summable`) and converges to a
-limiting critical point of `multiBlockCompositeObj f H`. -/
+iterates, uniform kernel strong convexity and smoothness on `s`, `C¹` smoothness of `H` on
+`Set.univ.pi s`, and local Lipschitzness of `g i` on bounded subsets of `Set.univ.pi s`, the
+multi-block Bregman AM sequence has finite length (`Summable`) and converges to a critical point of
+`multiBlockCompositeObj f H`. -/
 theorem multiBlock_kl_tendsto {H : (∀ i, E i) → ℝ}
     {g : ∀ i, (∀ j, E j) → E i} {f : ∀ i, E i → EReal}
-    {φ : ∀ i, ℕ → E i → ℝ} {ν L_ker : Fin n → ℕ → ℝ} {ν_min L_max : ℝ} {x : ℕ → ∀ i, E i}
+    {s : ∀ i, Set (E i)} {φ : ∀ i, ℕ → E i → ℝ} {ν L_ker : Fin n → ℕ → ℝ} {ν_min L_max : ℝ}
+    {x : ℕ → ∀ i, E i}
     (hseq : IsMultiBlockBregmanAMSeq H f φ x)
     (hf_bot : ∀ i a, f i a ≠ ⊥) (hf_dom : ∀ i, ∃ u₀ : E i, f i u₀ ≠ ⊤)
     (hf_lsc : ∀ i, LowerSemicontinuous (f i))
-    (hH_c1 : ∀ p, ContDiffAt ℝ 1 H p)
-    (hH_grad : ∀ p, HasFDerivAt H
+    (hs_conv : ∀ i, Convex ℝ (s i))
+    (hf_cl : ∀ i, closure {u | f i u ≠ ⊤} ⊆ s i)
+    (hH_c1 : ∀ p ∈ Set.univ.pi s, ContDiffAt ℝ 1 H p)
+    (hH_grad : ∀ p ∈ Set.univ.pi s, HasFDerivAt H
       (∑ i : Fin n, (innerSL ℝ (g i p)).comp (ContinuousLinearMap.proj (R := ℝ) (φ := E) i)) p)
-    (hφ_sc : ∀ i k, StrongConvexOn Set.univ (ν i k) (φ i k))
-    (hφ_diff : ∀ i k u, DifferentiableAt ℝ (φ i k) u)
+    (hφ_sc : ∀ i k, StrongConvexOn (s i) (ν i k) (φ i k))
+    (hφ_diff : ∀ i k, ∀ u ∈ s i, DifferentiableAt ℝ (φ i k) u)
     (hν_pos : 0 < ν_min) (hν_bd : ∀ i k, ν_min ≤ ν i k)
-    (hL_φ : ∀ i k u₁ u₂, ‖gradient (φ i k) u₁ - gradient (φ i k) u₂‖ ≤ L_ker i k * ‖u₁ - u₂‖)
+    (hL_φ : ∀ i k, ∀ u₁ ∈ s i, ∀ u₂ ∈ s i,
+      ‖gradient (φ i k) u₁ - gradient (φ i k) u₂‖ ≤ L_ker i k * ‖u₁ - u₂‖)
     (hL_bd : ∀ i k, L_ker i k ≤ L_max)
-    (hg_lip_bdd : ∀ s : Set (∀ i, E i), Bornology.IsBounded s →
-      ∃ M ≥ (0 : ℝ), ∀ u ∈ s, ∀ v ∈ s, ∀ i : Fin n, ‖g i u - g i v‖ ≤ M * ‖u - v‖)
+    (hg_lip_bdd : ∀ t : Set (∀ i, E i), t ⊆ Set.univ.pi s → Bornology.IsBounded t →
+      ∃ M ≥ (0 : ℝ), ∀ u ∈ t, ∀ v ∈ t, ∀ i : Fin n, ‖g i u - g i v‖ ≤ M * ‖u - v‖)
     (hkl : VariationalAnalysis.IsSubdiffKLFun (multiBlockCompositeObj f H))
     (hbdd : Bornology.IsBounded (Set.range fun k ↦ WithLp.toLp 2 (x k))) :
     Summable (fun k ↦ ‖WithLp.toLp 2 (x (k + 1)) - WithLp.toLp 2 (x k)‖) ∧
@@ -953,27 +1088,31 @@ theorem multiBlock_kl_tendsto {H : (∀ i, E i) → ℝ}
         Tendsto (fun k ↦ WithLp.toLp 2 (x k)) atTop (𝓝 x_star) ∧
         (0 : PiLp 2 E →L[ℝ] ℝ) ∈
           VariationalAnalysis.limitingSubdiff (multiBlockCompositeObj f H) x_star := by
-  have hH_cont : Continuous H := continuous_iff_continuousAt.2 fun p ↦ (hH_c1 p).continuousAt
-  have hstep_zero := multiBlock_step_tendsto_zero hseq hf_bot hf_dom hf_lsc hH_cont hφ_sc
-    (fun i k ↦ hφ_diff i k (x k i)) hν_pos hν_bd hbdd
-  obtain ⟨ρ, hρ_pos, hdesc⟩ := multiBlock_sufficient_decrease hseq hφ_sc
-    (fun i k ↦ hφ_diff i k (x k i)) hν_pos hν_bd
-  obtain ⟨L, hL_pos, hrel⟩ := multiBlock_relative_error_uniform hseq hf_bot hf_dom hf_lsc hH_c1
-    hH_grad hφ_diff hL_φ hL_bd hg_lip_bdd hbdd
+  obtain ⟨hx_succ_mem, hstep_zero⟩ := multiBlock_step_setup hseq hf_bot hf_dom hf_lsc hf_cl hH_c1
+    hφ_sc hφ_diff hν_pos hν_bd hbdd
+  have hH_cont : ∀ p ∈ Set.univ.pi s, ContinuousAt H p := fun p hp ↦ (hH_c1 p hp).continuousAt
+  let x_s : ℕ → ∀ i, E i := fun k ↦ x (k + 1)
+  let φ_s : ∀ i, ℕ → E i → ℝ := fun i k ↦ φ i (k + 1)
+  have hseq' : IsMultiBlockBregmanAMSeq H f φ_s x_s := fun k i ↦ hseq (k + 1) i
   let xLp : ℕ → PiLp 2 E := fun k ↦ WithLp.toLp 2 (x k)
   let x' : ℕ → PiLp 2 E := fun k ↦ xLp (k + 1)
   have hbdd' : Bornology.IsBounded (Set.range x') :=
     hbdd.subset (by rintro _ ⟨k, rfl⟩; exact Set.mem_range_self (k + 1))
+  obtain ⟨ρ, hρ_pos, hdesc'⟩ := multiBlock_sufficient_decrease hseq' hx_succ_mem
+    (fun i k ↦ hφ_sc i (k + 1)) (fun i k ↦ hφ_diff i (k + 1) _ (hx_succ_mem k i))
+    hν_pos (fun i k ↦ hν_bd i (k + 1))
+  obtain ⟨L, hL_pos, hrel'⟩ := multiBlock_relative_error_uniform_of_mem hseq' hf_bot hf_dom hf_lsc
+    hx_succ_mem hH_c1 hH_grad (fun i k ↦ hφ_diff i (k + 1)) (fun i k ↦ hL_φ i (k + 1))
+    (fun i k ↦ hL_bd i (k + 1)) hg_lip_bdd hbdd'
   have htop' : ∀ k, multiBlockCompositeObj f H (x' k) ≠ ⊤ := fun k ↦
     (multiBlockCompositeObj_ne_top_iff hf_bot _).2 fun i ↦ multiBlock_step_ne_top hseq hf_dom k i
   have hH1' : ∃ a > (0 : ℝ), ∀ k,
       multiBlockCompositeObj f H (x' (k + 1)) + ((a * ‖x' (k + 1) - x' k‖ ^ 2 : ℝ) : EReal) ≤
         multiBlockCompositeObj f H (x' k) :=
-    ⟨ρ, hρ_pos, fun k ↦ by dsimp only [x', xLp]; rw [norm_sub_rev]; exact hdesc (k + 1)⟩
+    ⟨ρ, hρ_pos, fun k ↦ by dsimp only [x', xLp]; rw [norm_sub_rev]; exact hdesc' k⟩
   have hH2' : ∃ b > (0 : ℝ), ∀ k,
       ∃ w ∈ VariationalAnalysis.limitingSubdiff (multiBlockCompositeObj f H) (x' (k + 1)),
-        ‖w‖ ≤ b * ‖x' (k + 1) - x' k‖ :=
-    ⟨L, hL_pos, fun k ↦ hrel (k + 1)⟩
+        ‖w‖ ≤ b * ‖x' (k + 1) - x' k‖ := ⟨L, hL_pos, hrel'⟩
   have hH3' : ∀ (p : PiLp 2 E) (σ : ℕ → ℕ),
       StrictMono σ → Tendsto (x' ∘ σ) atTop (𝓝 p) →
       multiBlockCompositeObj f H p ≠ ⊤ ∧
@@ -981,36 +1120,24 @@ theorem multiBlock_kl_tendsto {H : (∀ i, E i) → ℝ}
           (𝓝 (multiBlockCompositeObj f H p).toReal) := by
     intro p σ hσ hp_lim
     have hp_eq : p = WithLp.toLp 2 p.ofLp := rfl
-    have hlim_sub : Tendsto (fun j ↦ WithLp.toLp 2 (x (σ j + 1))) atTop
-        (𝓝 (WithLp.toLp 2 p.ofLp)) := hp_eq ▸ hp_lim
-    have ⟨hfp, hval_i⟩ := multiBlock_subseq_value_tendsto hseq hf_bot hf_dom hf_lsc hH_cont
-      (fun i k ↦ strongConvexOn_zero.mp ((hφ_sc i k).mono (hν_pos.le.trans (hν_bd i k))))
-      hφ_diff hL_φ hL_bd hstep_zero hσ hlim_sub
-    have hptop : multiBlockCompositeObj f H p ≠ ⊤ :=
-      (multiBlockCompositeObj_ne_top_iff hf_bot p).2 hfp
-    refine ⟨hptop, ?_⟩
+    have ⟨hfp, hval_i⟩ := multiBlock_subseq_value_tendsto hseq hf_bot hf_dom hf_lsc hs_conv hf_cl
+      hH_cont (fun i k ↦ strongConvexOn_zero.mp ((hφ_sc i k).mono (hν_pos.le.trans (hν_bd i k))))
+      hφ_diff hL_φ hL_bd hstep_zero hσ (hp_eq ▸ hp_lim)
+    refine ⟨(multiBlockCompositeObj_ne_top_iff hf_bot p).2 hfp, ?_⟩
+    have hH_p : ContinuousAt H p.ofLp :=
+      hH_cont p.ofLp fun i _ ↦ hf_cl i (subset_closure (hfp i))
     have hH_sub : Tendsto (fun j ↦ H (x (σ j + 1))) atTop (𝓝 (H p.ofLp)) :=
-      (hH_cont.tendsto p.ofLp).comp (((PiLp.continuous_ofLp 2 E).tendsto p).comp hp_lim)
-    have hsum_sub : Tendsto (fun j ↦ ∑ i : Fin n, (f i (x (σ j + 1) i)).toReal) atTop
-        (𝓝 (∑ i : Fin n, (f i (p i)).toReal)) :=
-      tendsto_finset_sum_real Finset.univ fun i _ ↦ hval_i i
-    have hsum_lim : Tendsto (fun j ↦
-        H (x (σ j + 1)) + ∑ i : Fin n, (f i (x (σ j + 1) i)).toReal) atTop
-        (𝓝 (H p.ofLp + ∑ i : Fin n, (f i (p i)).toReal)) :=
-      hH_sub.add hsum_sub
-    have heq_p : (multiBlockCompositeObj f H p).toReal =
-        H p.ofLp + ∑ i : Fin n, (f i (p i)).toReal :=
-      multiBlockCompositeObj_toReal hf_bot hfp
+      hH_p.tendsto.comp (((PiLp.continuous_ofLp 2 E).tendsto p).comp hp_lim)
+    have hsum_lim := hH_sub.add (tendsto_finset_sum_real Finset.univ fun i _ ↦ hval_i i)
     have heq_j : ∀ j, (multiBlockCompositeObj f H (x' (σ j))).toReal =
         H (x (σ j + 1)) + ∑ i : Fin n, (f i (x (σ j + 1) i)).toReal := fun j ↦
       multiBlockCompositeObj_toReal hf_bot fun i ↦ multiBlock_step_ne_top hseq hf_dom (σ j) i
-    rw [heq_p]
+    rw [multiBlockCompositeObj_toReal hf_bot hfp]
     exact hsum_lim.congr fun j ↦ (heq_j j).symm
   obtain ⟨_, _, hsumm', x_star, hx'_lim, hcrit⟩ :=
     TauCeti.summable_norm_sub_and_tendsto_of_kl_descent
       (multiBlockCompositeObj_ne_bot hf_bot) hkl hbdd' htop' hH1' hH2' hH3'
-  exact ⟨(summable_nat_add_iff 1).1 hsumm', x_star,
-    (tendsto_add_atTop_iff_nat 1).1 hx'_lim, hcrit⟩
+  exact ⟨(summable_nat_add_iff 1).1 hsumm', x_star, (tendsto_add_atTop_iff_nat 1).1 hx'_lim, hcrit⟩
 
 end MultiBlockAsymptoticsAndKL
 

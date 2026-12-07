@@ -1,5 +1,7 @@
 # Formalization of `arXiv:1601.01292`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ali Ebadian and Saeed Hashemi Sababe, *Relative Reproducing Kernels in
 Vector-Valued Hilbert and Banach Spaces* (`arXiv:1601.01292v1`, 2016).
 
@@ -17,29 +19,8 @@ proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.soun
   orthogonal-complement characterization `H_Mᗮ = {f ∈ H | ∀ x y, f x = f y}`).
 - **Refuted statements**: Theorem 2.4 (`main.tex:190-195`) is refuted under both the literal
   eq. (2.3) difference-evaluation reading and the semi-inner-product relative reproducing kernel
-  reading; see `## Refuted Key Results` below and `## Formalization Notes` (which also records
-  minor typographic and convention notes for Section 1 and Definition 2.1).
-
-## Refuted Key Results
-
-- **Theorem 2.4** (`main.tex:190-195`, `arXiv:1601.01292v1`): refuted by
-  `Papers.arxiv_1601_01292.refutation_theorem_2_4_uniqueness` and
-  `Papers.arxiv_1601_01292.refutation_theorem_2_4_nonadditivity` (with standing-hypothesis
-  non-vacuity `Papers.arxiv_1601_01292.nonvacuity_rrkbs_nonHilbert`; see `## Formalization Notes`).
-  Theorem 2.4 claims that the cocycle additivity of Theorem 2.3 also holds in RRKBS while the
-  associated function is not necessarily unique. Under both the literal eq. (2.3)
-  difference-evaluation reading (`ζ_{x,y}`) and the semi-inner-product relative reproducing
-  kernel reading (`M_{x,y}`), uniqueness holds in *every* RRKBS
-  (`Papers.arxiv_1601_01292.refutation_theorem_2_4_uniqueness`). For the semi-inner-product
-  relative reproducing kernel `M_{x,y}`, cocycle additivity
-  `M_{x₁,x₂} + M_{x₂,x₃} = M_{x₁,x₃}` fails on the concrete non-Hilbert complex RRKBS
-  `PiLp 4 (fun _ : Fin 2 ↦ ℂ)` embedded into `Fin 3 → ℂ` via `u ↦ ![0, u 0, u 0 + u 1]` over
-  the locally compact Hausdorff uniform Banach space `Λ = ℂ`
-  (`Papers.arxiv_1601_01292.refutation_theorem_2_4_nonadditivity`), whereas the sharp
-  Banach-space cocycle identity holds in the dual space after applying the canonical duality
-  mapping (`Papers.arxiv_1601_01292.rrkbs_dualityMap_semiInnerRelativeKernel_add`).
-  Downstream results not formalized (depend on refuted Theorem 2.4): None (Theorems 2.5 and
-  2.6 do not rely on Theorem 2.4 and are formalized in full).
+  reading; see `## Formalization Notes` below (which also records minor typographic and
+  convention notes for Section 1 and Definition 2.1).
 
 ## Module Map
 

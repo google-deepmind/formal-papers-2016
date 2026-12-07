@@ -45,7 +45,7 @@ computability of `whileLfp`), and the limit computability step for **Theorem 4.8
 - `Papers.arxiv_1608_05787.realLimitFlat`, `isComputablePartial_realLimitFlat`.
 -/
 
-@[expose] public section
+public section
 
 open Computability Weihrauch
 open scoped Topology

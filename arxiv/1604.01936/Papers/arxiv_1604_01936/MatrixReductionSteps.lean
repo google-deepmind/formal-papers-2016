@@ -137,7 +137,7 @@ theorem blockMatrixB_one (R : Type*) [Zero R] [One R] (n s : ℕ) (a : Fin s →
     · simp [hi, hj, show i ≠ j from fun h ↦ hj (h ▸ hi)]
   · simp [hi]
 
-/-- Remark 2.9 (`Thesis.tex:566`): when `s = 0`, `B_0 = E_{n + 1} = W_0`. -/
+/-- Remark 2.9 (label: `remark2`, `Thesis.tex:566`): when `s = 0`, `B_0 = E_{n + 1} = W_0`. -/
 theorem blockMatrixB_zero (R : Type*) [Zero R] [One R] (n : ℕ)
     (D : Matrix (Fin 0) (Fin 0) R) (b : Fin 0 → R) :
     blockMatrixB R n 0 D b = normalFormMatrix R n 0 := by
@@ -145,7 +145,7 @@ theorem blockMatrixB_zero (R : Type*) [Zero R] [One R] (n : ℕ)
   simp only [Nat.not_lt_zero, ↓reduceDIte, Nat.zero_le, true_and]
   by_cases hi0 : (i : ℕ) = 0 <;> simp [hi0]
 
-/-- **Lemma 2.7(1)** ( `Thesis.tex:260, 278`): if `1 ≤ s ≤ n` and `n - s + 1` is
+/-- **Lemma 2.7(1)** (label: `lemma4`, `Thesis.tex:260, 278`): if `1 ≤ s ≤ n` and `n - s + 1` is
 even, then `P_s ~ W_s`. -/
 theorem hermitianEquiv_normalFormMatrix_of_even {k : Type*} [Field k] (p : ℕ) [Fact p.Prime]
     [CharP k p] (e : ℕ) {n s : ℕ} (_hs1 : 1 ≤ s) (hs : s ≤ n) (heven : Even (n - s + 1))
@@ -721,7 +721,7 @@ private lemma hermitianEquiv_H'_last_to_B {k : Type*} [Field k] (p : ℕ) [Fact 
       · simp only [show i ≠ b from fun h ↦ hi1 (hbi.mp h), ↓reduceIte, add_zero]
         rw [blockMatrixH'_row_gt (by omega), blockMatrixB_row_gt (by omega)]
 
-/-- **Lemma 2.7(2)** ( `Thesis.tex:261-274, 280-452`): if `1 ≤ s ≤ n`,
+/-- **Lemma 2.7(2)** (label: `lemma4`, `Thesis.tex:261-274, 280-452`): if `1 ≤ s ≤ n`,
 `n - s + 1` is odd, and `a ≠ 0`, then `P_s ~ B_{s - 1}` for some `(s - 1) × (s - 1)` matrix `D`
 and `(s - 1)`-vector `b`. -/
 theorem exists_hermitianEquiv_blockMatrixB_of_odd {k : Type*} [Field k] [IsAlgClosed k]
@@ -783,8 +783,8 @@ theorem exists_hermitianEquiv_blockMatrixB_of_odd {k : Type*} [Field k] [IsAlgCl
         (hermitianEquiv_trans p e hH'_end (hermitianEquiv_H'_last_to_B p e hs2 (by omega) ⟨m, hm⟩
           D a')))⟩
 
-/-- Special case of **Lemma 2.7(2)** (`Thesis.tex:274`): if `n ≥ 1` is odd and `a ≠ 0`, then
-`P_1 ~ W_0`. -/
+/-- Special case of **Lemma 2.7(2)** (`Thesis.tex:274`): if `n ≥ 1` is odd and
+`a ≠ 0`, then `P_1 ~ W_0`. -/
 theorem hermitianEquiv_normalFormMatrix_zero_of_odd {k : Type*} [Field k] [IsAlgClosed k]
     (p : ℕ) [Fact p.Prime] [CharP k p] (e : ℕ) {n : ℕ} (hn : 1 ≤ n) (hodd : Odd n)
     {a : Fin 1 → k} (ha : a ≠ 0) :

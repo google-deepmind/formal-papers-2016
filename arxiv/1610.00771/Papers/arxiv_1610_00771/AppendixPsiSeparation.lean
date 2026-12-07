@@ -19,9 +19,9 @@ Formalizes the multi-qubit separation results of Appendix A.1 of
 Chao–Reichardt–Sutherland–Vidick (`arXiv:1610.00771`), proved unconditionally under standard Lean
 axioms:
 
-* **Repaired Theorem A.1** (`\label{t:psifrommath}`, L704–735): establishes the true
-  `|ψ_θ⟩`-stabilizer relations (A.2)–(A.3) for separated observables `X'_j, Z'_j`.
-* **Corollary A.3** (`\label{c:psifrommath}`, L753–761): extracts `n` copies of `|ψ_θ⟩` and
+* **Repaired Theorem A.1** (`main.tex:704–735`): establishes the true
+  `|ψ_θ⟩`-stabilizer relations Eqs. (6)–(10) for separated observables `X'_j, Z'_j`.
+* **Corollary A.3** (`main.tex:753–761`): extracts `n` copies of `|ψ_θ⟩` and
   local Pauli operators up to `O(n^{3/2} ε)`.
 
 ## Main results
@@ -65,11 +65,12 @@ private theorem kronecker_sub {l m n p : Type*} (A : Matrix l m ℂ) (B C : Matr
     A ⊗ₖ (B - C) = A ⊗ₖ B - A ⊗ₖ C := by
   ext ⟨i, k⟩ ⟨j, l⟩; simp [kroneckerMap_apply]; ring
 
-/-- **Repaired Theorem A.1** (`\label{t:psifrommath}`, Appendix A.1, L704–735):
-under assumptions (A.1)–(A.4) for any `θ : ℝ`, there exist reflections `X'_j, Z'_j` on
+/-- **Repaired Theorem A.1** (Appendix A.1, `main.tex:704–735`):
+under assumptions Eqs. (6)–(10) for any `θ : ℝ`, there exist reflections `X'_j, Z'_j` on
 `H_D ⊗ (ℂ²)^{⊗ 2n}_{D'}` (`D ∈ {A, B}`) with exact single-qubit anticommutation, exact
 cross-qubit commutation, `‖(P'_j - P_j ⊗ I)_D |ψ'⟩‖ ≤ 7 n ε`, and the true `|ψ_θ⟩`-stabilizer
-relations (A.2)–(A.3) up to `15 n ε` and `29 n ε` (replacing the false EPR conclusion at L732). -/
+relations Eqs. (7) and (9) up to `15 n ε` and `43 n ε` (replacing the false EPR conclusion at
+L732). -/
 theorem psi_from_math {n : ℕ} (θ : ℝ) {ιA ιB : Type*}
     [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB]
     {ψ : EuclideanSpace ℂ (ιA × ιB)} (hψ : ‖ψ‖ = 1)
@@ -535,7 +536,7 @@ theorem psi_from_math {n : ℕ} (θ : ℝ) {ιA ιB : Type*}
         applyOp ((X_A j ⊗ₖ Ianc) ⊗ₖ (IB - Z_B j ⊗ₖ Ianc)) (extendedPsiState n θ ψ))]
   exact ⟨hZ_stab', hX_AB', hX_BA'⟩
 
-/-- **Corollary A.3** (`\label{c:psifrommath}`, Appendix A.1, L753–761):
+/-- **Corollary A.3** (Appendix A.1, `main.tex:753–761`):
 under the hypotheses of Theorem A.1 (`psi_from_math`), there exist local unitaries `U_A, U_B` and
 a unit ancilla state `|extra⟩` certifying `|ψ_θ⟩^{⊗ n} ⊗ |extra⟩` and all `2n` Pauli observables
 up to `O(n^{3/2} ε)`. -/

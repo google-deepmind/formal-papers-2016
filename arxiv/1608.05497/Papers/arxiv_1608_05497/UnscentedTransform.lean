@@ -57,7 +57,7 @@ extrapolation operators underlying the Extrapolated Single Propagation Unscented
 * Section III-B (`richardson.tex`): eqs. (40), (42), and (43).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05497
 
@@ -71,7 +71,7 @@ section SigmaPoints
 
 /-- Julier–Uhlmann sigma-point weights $W_0 = \frac{\kappa}{n+\kappa}$ and
 $W_i = \frac{1}{2(n+\kappa)}$ ($i = 1, \dots, 2n$) indexed by `Quadrature.SigmaPointIdx n`. -/
-def ukfWeight (n : ℕ) (κ : ℝ) : SigmaPointIdx n → ℝ
+@[expose] def ukfWeight (n : ℕ) (κ : ℝ) : SigmaPointIdx n → ℝ
   | none => sigmaPointWeight0 n κ
   | some _ => sigmaPointWeight1 n κ
 
@@ -127,7 +127,7 @@ lemma smul_posSemidef {n : ℕ} {c : ℝ} (hc : 0 ≤ c)
 
 /-- Symmetric sigma-point deviation vectors $\Delta \bm{Y}_i$ extracted from the columns of the
 square-root factor $L^\top$ of $(n + \kappa) P^+_{YY} = L^\top L$. -/
-def ukfDeviation {n : ℕ} (κ : ℝ) {P : Matrix (Fin n) (Fin n) ℝ}
+@[expose] def ukfDeviation {n : ℕ} (κ : ℝ) {P : Matrix (Fin n) (Fin n) ℝ}
     (hP : P.PosSemidef) (hκ : 0 ≤ (n : ℝ) + κ) : SigmaPointIdx n → (Fin n → ℝ)
   | none => 0
   | some (j, true) => fun r ↦ (smul_posSemidef hκ hP).choleskyLower j r
@@ -155,7 +155,7 @@ theorem sum_ukfDeviation_eq_zero {n : ℕ} (κ : ℝ) {P : Matrix (Fin n) (Fin n
   simp [ukfDeviation_some_false]
 
 /-- The $2n + 1$ Julier–Uhlmann sigma points $\bm{Y}_i = \widehat{\bm{Y}}^+ + \Delta \bm{Y}_i$. -/
-def ukfSigmaPoint {n : ℕ} (κ : ℝ) (yHat : Fin n → ℝ) {P : Matrix (Fin n) (Fin n) ℝ}
+@[expose] def ukfSigmaPoint {n : ℕ} (κ : ℝ) (yHat : Fin n → ℝ) {P : Matrix (Fin n) (Fin n) ℝ}
     (hP : P.PosSemidef) (hκ : 0 ≤ (n : ℝ) + κ) (i : SigmaPointIdx n) : Fin n → ℝ :=
   yHat + ukfDeviation κ hP hκ i
 
@@ -224,7 +224,7 @@ section UnscentedOperators
 variable {ι : Type*} [Fintype ι] {n m : ℕ}
 
 /-- Weighted mean $\widehat{\bm{Y}}^- = \sum_i W_i \bm{Y}_i$. -/
-def weightedMean (w : ι → ℝ) (Y : ι → (Fin n → ℝ)) : Fin n → ℝ :=
+@[expose] def weightedMean (w : ι → ℝ) (Y : ι → (Fin n → ℝ)) : Fin n → ℝ :=
   ∑ i, w i • Y i
 
 /-- Definitional unfolding of `weightedMean`. -/
@@ -233,7 +233,7 @@ lemma weightedMean_def (w : ι → ℝ) (Y : ι → (Fin n → ℝ)) :
 
 /-- Weighted sample covariance $\bm{P}_{YY}^- = \sum_i W_i (\bm{Y}_i - \widehat{\bm{Y}}^-)
 (\bm{Y}_i - \widehat{\bm{Y}}^-)^\top$. -/
-def weightedCov (w : ι → ℝ) (Y : ι → (Fin n → ℝ)) : Matrix (Fin n) (Fin n) ℝ :=
+@[expose] def weightedCov (w : ι → ℝ) (Y : ι → (Fin n → ℝ)) : Matrix (Fin n) (Fin n) ℝ :=
   let μ := weightedMean w Y
   ∑ i, w i • vecMulVec (Y i - μ) (Y i - μ)
 
@@ -244,7 +244,7 @@ lemma weightedCov_def (w : ι → ℝ) (Y : ι → (Fin n → ℝ)) :
 
 /-- Weighted cross-covariance $\bm{P}_{YZ} = \sum_i W_i (\bm{Y}_i - \widehat{\bm{Y}}^-)
 (\bm{Z}_i - \widehat{\bm{Z}}^-)^\top$. -/
-def weightedCrossCov (w : ι → ℝ) (Y : ι → (Fin n → ℝ)) (Z : ι → (Fin m → ℝ)) :
+@[expose] def weightedCrossCov (w : ι → ℝ) (Y : ι → (Fin n → ℝ)) (Z : ι → (Fin m → ℝ)) :
     Matrix (Fin n) (Fin m) ℝ :=
   let μY := weightedMean w Y
   let μZ := weightedMean w Z
@@ -257,7 +257,7 @@ lemma weightedCrossCov_def (w : ι → ℝ) (Y : ι → (Fin n → ℝ)) (Z : ι
 
 /-- Unscented innovation covariance $\bm{S} = \sum_i W_i (\bm{Z}_i - \widehat{\bm{Z}}^-)
 (\bm{Z}_i - \widehat{\bm{Z}}^-)^\top + \bm{R}$. -/
-def utInnovCov (w : ι → ℝ) (Z : ι → (Fin m → ℝ)) (R : Matrix (Fin m) (Fin m) ℝ) :
+@[expose] def utInnovCov (w : ι → ℝ) (Z : ι → (Fin m → ℝ)) (R : Matrix (Fin m) (Fin m) ℝ) :
     Matrix (Fin m) (Fin m) ℝ :=
   weightedCov w Z + R
 
@@ -266,7 +266,7 @@ lemma utInnovCov_def (w : ι → ℝ) (Z : ι → (Fin m → ℝ)) (R : Matrix (
     utInnovCov w Z R = weightedCov w Z + R := rfl
 
 /-- Unscented Kalman gain $\bm{K} = \bm{P}_{YZ} \bm{S}^{-1}$. -/
-def utKalmanGain (P_YZ : Matrix (Fin n) (Fin m) ℝ) (S : Matrix (Fin m) (Fin m) ℝ) :
+@[expose] def utKalmanGain (P_YZ : Matrix (Fin n) (Fin m) ℝ) (S : Matrix (Fin m) (Fin m) ℝ) :
     Matrix (Fin n) (Fin m) ℝ :=
   P_YZ * S⁻¹
 
@@ -275,7 +275,7 @@ lemma utKalmanGain_def (P_YZ : Matrix (Fin n) (Fin m) ℝ) (S : Matrix (Fin m) (
     utKalmanGain P_YZ S = P_YZ * S⁻¹ := rfl
 
 /-- Unscented posterior covariance $\bm{P}_{YY}^+ = \bm{P}_{YY}^- - \bm{K}\bm{S}\bm{K}^\top$. -/
-def utPostCov (P_YY : Matrix (Fin n) (Fin n) ℝ) (K : Matrix (Fin n) (Fin m) ℝ)
+@[expose] def utPostCov (P_YY : Matrix (Fin n) (Fin n) ℝ) (K : Matrix (Fin n) (Fin m) ℝ)
     (S : Matrix (Fin m) (Fin m) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   P_YY - K * S * Kᵀ
 
@@ -286,7 +286,7 @@ lemma utPostCov_def (P_YY : Matrix (Fin n) (Fin n) ℝ) (K : Matrix (Fin n) (Fin
 
 /-- Unscented posterior state estimate $\widehat{\bm{Y}}^+ = \widehat{\bm{Y}}^- +
 \bm{K}(\bm{Z} - \widehat{\bm{Z}}^-)$. -/
-def utPostMean (yMean : Fin n → ℝ) (K : Matrix (Fin n) (Fin m) ℝ)
+@[expose] def utPostMean (yMean : Fin n → ℝ) (K : Matrix (Fin n) (Fin m) ℝ)
     (zMeas zMean : Fin m → ℝ) : Fin n → ℝ :=
   yMean + K *ᵥ (zMeas - zMean)
 
@@ -346,7 +346,7 @@ end UnscentedOperators
 section PropagationOperators
 
 /-- Single step of the classical fourth-order Runge–Kutta (RK4) method from `t` to `t + δt`. -/
-def rk4Step {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def rk4Step {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : ℝ → E → U → E) (ν : ℝ → U) (t δt : ℝ) (y : E) : E :=
   let k1 := f t y (ν t)
   let k2 := f (t + δt / 2) (y + (δt / 2) • k1) (ν (t + δt / 2))
@@ -365,7 +365,7 @@ lemma rk4Step_def {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
       y + (δt / 6) • (k1 + (2 : ℝ) • k2 + (2 : ℝ) • k3 + k4) := rfl
 
 /-- Multi-step RK4 integration using `h` uniform substeps of size `δt / h`. -/
-def rk4MultiStep {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def rk4MultiStep {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : ℝ → E → U → E) (ν : ℝ → U) (t δt : ℝ) (h : ℕ) (y₀ : E) : E :=
   Nat.rec y₀ (fun m ym ↦ rk4Step f ν (t + (m : ℝ) * (δt / (h : ℝ))) (δt / (h : ℝ)) ym) h
 
@@ -376,7 +376,7 @@ lemma rk4MultiStep_def {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
       Nat.rec y₀ (fun m ym ↦ rk4Step f ν (t + (m : ℝ) * (δt / (h : ℝ))) (δt / (h : ℝ)) ym) h := rfl
 
 /-- SPUKF first-order Taylor approximation $G(\bm{y}_0) + D_{\Delta \bm{y}} G(\bm{y}_0)$. -/
-def spukfApproxPoint {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def spukfApproxPoint {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (G : E → E) (y₀ Δy : E) : E :=
   G y₀ + fderiv ℝ G y₀ Δy
 
@@ -387,7 +387,7 @@ lemma spukfApproxPoint_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
 
 /-- Complete family of $2n + 1$ SPUKF propagated sigma points: the central point is propagated
 nonlinearly via `G y₀` while the $2n$ off-center points use `spukfApproxPoint`. -/
-def spukfSigmaPoints {n : ℕ} (G : (Fin n → ℝ) → (Fin n → ℝ)) (y₀ : Fin n → ℝ)
+@[expose] def spukfSigmaPoints {n : ℕ} (G : (Fin n → ℝ) → (Fin n → ℝ)) (y₀ : Fin n → ℝ)
     (ΔY : SigmaPointIdx n → (Fin n → ℝ)) : SigmaPointIdx n → (Fin n → ℝ)
   | none => G y₀
   | some p => spukfApproxPoint G y₀ (ΔY (some p))
@@ -417,7 +417,7 @@ theorem fderiv_exp_smul_mulVec {n : ℕ} (J : Matrix (Fin n) (Fin n) ℝ) (δt :
   rfl
 
 /-- First-stage Richardson operator $N_1(\bm{v}) = G(\bm{y}_0) + DG(\bm{y}_0)(\bm{v})$. -/
-def richardsonN1 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def richardsonN1 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (G : E → E) (y₀ v : E) : E :=
   G y₀ + fderiv ℝ G y₀ v
 
@@ -428,7 +428,7 @@ lemma richardsonN1_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Two-step midpoint Richardson operator
 $N_2(\bm{v}) = G(\bm{y}_0) + DG(\bm{y}_0)(\bm{v}/2) + DG(\bm{y}_0 + \bm{v}/2)(\bm{v}/2)$. -/
-def richardsonN2 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def richardsonN2 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (G : E → E) (y₀ v : E) : E :=
   G y₀ + fderiv ℝ G y₀ ((2 : ℝ)⁻¹ • v) + fderiv ℝ G (y₀ + (2 : ℝ)⁻¹ • v) ((2 : ℝ)⁻¹ • v)
 
@@ -439,7 +439,7 @@ lemma richardsonN2_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
       G y₀ + fderiv ℝ G y₀ ((2 : ℝ)⁻¹ • v) + fderiv ℝ G (y₀ + (2 : ℝ)⁻¹ • v) ((2 : ℝ)⁻¹ • v) := rfl
 
 /-- Multi-dimensional Richardson extrapolation $2 N_2(\bm{v}) - N_1(\bm{v})$. -/
-def richardsonExtrap {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def richardsonExtrap {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (G : E → E) (y₀ v : E) : E :=
   (2 : ℝ) • richardsonN2 G y₀ v - richardsonN1 G y₀ v
 
@@ -450,7 +450,7 @@ lemma richardsonExtrap_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
 
 /-- Complete family of $2n + 1$ ESPUKF propagated sigma points using `richardsonExtrap` on
 off-center deviations. -/
-def espukfSigmaPoints {n : ℕ} (G : (Fin n → ℝ) → (Fin n → ℝ)) (y₀ : Fin n → ℝ)
+@[expose] def espukfSigmaPoints {n : ℕ} (G : (Fin n → ℝ) → (Fin n → ℝ)) (y₀ : Fin n → ℝ)
     (ΔY : SigmaPointIdx n → (Fin n → ℝ)) : SigmaPointIdx n → (Fin n → ℝ)
   | none => G y₀
   | some p => richardsonExtrap G y₀ (ΔY (some p))

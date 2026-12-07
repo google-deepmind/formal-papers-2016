@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Urban Larsson, Israel Rocha,
-"Eternal Picaria", arXiv:1607.04236 (v1), https://arxiv.org/abs/1607.04236.
+"Eternal Picaria", arXiv:1607.04236 (v2), https://arxiv.org/abs/1607.04236.
 Original paper copyright (c) 2016 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ import Mathlib.Data.Fintype.Pigeonhole
 Infinite/continuing play trajectories, general history-dependent and positional strategies,
 determinacy of open winning conditions on well-formed Picaria positions, safety-invariant and
 bounded-horizon forcing combinators, and phase-two color-swap duality for game outcomes, formalized
-for Urban Larsson and Israel Rocha, *Eternal Picaria* (`arXiv:1607.04236v1`).
+for Urban Larsson and Israel Rocha, *Eternal Picaria* (`arXiv:1607.04236v2`).
 
 ## Main declarations
 - **Plays and strategies**: `Papers.arxiv_1607_04236.IsValidPlayFrom`,
@@ -41,7 +41,7 @@ for Urban Larsson and Israel Rocha, *Eternal Picaria* (`arXiv:1607.04236v1`).
   `Papers.arxiv_1607_04236.canPreventWin_swapColors_iff`.
 
 ## Source correspondence
-- `arXiv:1607.04236v1`, Section 1 and Section 2: infinite/periodic drawn plays, general and
+- `arXiv:1607.04236v2`, Section 1 and Section 2: infinite/periodic drawn plays, general and
   positional optimal strategies, winning/drawing outcomes, and phase-two color-swap duality.
 -/
 

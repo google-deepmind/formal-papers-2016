@@ -31,21 +31,24 @@ Formalizes Algorithms 3 and 4 of `arXiv:1608.05787v10` (`lmcs_final.tex` lines 1
   `iExpProg` realizing `Real.exp` on `[0, 2]`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 
 /-! ### 3. Algorithm 3 (`posExp`, Figure `fig:Exp`) and Full-Line `fullExpProg` -/
 
 /-- Signature `ERC({pExp}, ∅)` extending `ERC₀` with the primitive `pExp : ℝ → ℝ`. -/
+@[expose]
 def posExpSig : ExtSig := ExtSig.empty.addF [.real]
 
 /-- Standard interpretation of `ERC({pExp}, ∅)` via `pExpProg`. -/
+@[expose]
 noncomputable def posExpInterp : ExtInterp posExpSig :=
   ExtInterp.empty.extendByRealProg pExpProg pExpProg_wellTyped
 
 /-- **Algorithm 3 (`posExp`, Figure `fig:Exp`)**: program in `ERC({pExp}, ∅)` realizing
 `Real.exp` on `[-1, ∞)` (`lmcs_final.tex` lines 1714–1730). -/
+@[expose]
 def posExpProg : RealProgram posExpSig where
   precVar := 0
   inputs := [(1, .real)]
@@ -280,14 +283,17 @@ theorem posExpProg_realizes :
   · exact bot_le
 
 /-- Signature `ERC({pExp, posExp}, ∅)` for the full-line continuous-conditional exponential. -/
+@[expose]
 def fullExpSig : ExtSig := posExpSig.addF [.real]
 
 /-- Standard interpretation of `ERC({pExp, posExp}, ∅)`. -/
+@[expose]
 noncomputable def fullExpInterp : ExtInterp fullExpSig :=
   posExpInterp.extendByRealProg posExpProg posExpProg_wellTyped
 
 /-- Full-line exponential program `kond(0 < x, posExp(x), 1 / posExp(-x))` in
 `ERC({pExp, posExp}, ∅)` (`lmcs_final.tex` line 1708). -/
+@[expose]
 def fullExpProg : RealProgram fullExpSig where
   precVar := 0
   inputs := [(1, .real)]
@@ -484,6 +490,7 @@ abbrev iExpCtx : Ctx :=
 
 /-- **Algorithm 4 (`iExp`, Figure `fig:Exp2`)**: iterative `ERC₀` program realizing `Real.exp`
 on `[0, 2]` via `realPowCmd` (`lmcs_final.tex` lines 1753–1775). -/
+@[expose]
 def iExpProg : RealProgram ExtSig.empty where
   precVar := 0
   inputs := [(1, .real)]

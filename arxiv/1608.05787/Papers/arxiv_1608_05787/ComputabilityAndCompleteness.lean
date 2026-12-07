@@ -38,7 +38,7 @@ Unifies the forward computability theorem (`Theorem 4.8`, `Corollary 4.10`) from
   of `Remark 1.1` (`DiophantineHalting.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1608_05787
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John T. Griesmer, "Bohr neighborhoods in
-   three-fold difference sets", arXiv:1608.02111 (v1), https://arxiv.org/abs/1608.02111. Original
+   three-fold difference sets", arXiv:1608.02111 (v2), https://arxiv.org/abs/1608.02111. Original
    paper copyright (c) 2016 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,11 +24,11 @@ Sumset containment (Lemma 5.2) for countable abelian groups,
 countable subgroups of unimodular eigencharacters on second-countable Borel probability
 $\Gamma$-spaces, cocycle splitting in $\mathbb{T}$, and selection of strictly multiplicative
 coherent families of measurable circle-valued eigenfunctions for Griesmer's *Bohr neighborhoods in
-three-fold difference sets* (`arXiv:1608.02111v1`, §§5.2–5.3).
+three-fold difference sets* (`arXiv:1608.02111v2`, §§5.2–5.3).
 
 ## Source correspondence
 
-Corresponds to `ThreefoldDifferences.tex` (`arXiv:1608.02111v1`):
+Corresponds to `ThreefoldDifferences.tex` (`arXiv:1608.02111v2`):
 - Lemma 5.2: `lemCorrespondence2`, `exists_ergodic_witness_sumset_threefold`.
 - Section 5.2: `eigenCharacters`, `countable_eigenCharacters`, `exists_coherent_eigenfunctions`.
 -/
