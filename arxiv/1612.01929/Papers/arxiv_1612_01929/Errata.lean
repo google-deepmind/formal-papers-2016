@@ -11,7 +11,7 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original author is implied. See README.md. -/
 
-public import PaperLib.Combinatorics.Additive.CrootLevPach
+public import Papers.arxiv_1612_01929.Prerequisites.Combinatorics.Additive.CrootLevPach
 public import Mathlib.Algebra.Field.ZMod
 
 /-!

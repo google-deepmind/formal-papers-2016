@@ -34,6 +34,11 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://staff.math.su.se/gylterud/agda/iterative-sets-2016-10-21.tar.bz2"
+    name: "iterative-sets (Agda formalization by Håkon Robbestad Gylterud)"
+    relationship: "independent"
+    url: "https://staff.math.su.se/gylterud/agda/iterative-sets-2016-10-21.tar.bz2"
+    note: "Author's original Agda formalization accompanying arXiv:1612.05468 (J. Symbolic Logic, 2018), linked from https://hakon.gylterud.net/research/iterative/; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:
