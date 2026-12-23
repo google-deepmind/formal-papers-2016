@@ -25,7 +25,7 @@ Given subsets `S, T : Finset (Fin n → F)`, combining the Croot–Lev–Pach po
 bound on the truncated polynomial subspace vanishing outside `S + T` with Meshulam's line-cover
 theorem on lexicographic pivots yields subsets `S' ⊆ S` and `T' ⊆ T` satisfying
 `S'.card + T'.card ≤ sumsetBound F n` and `(S' + T) ∪ (S + T') = S + T`, where
-`sumsetBound F n = 3 * PaperLib.MvPolynomial.truncatedMonomialCount (Fintype.card F) n
+`sumsetBound F n = 3 * truncatedMonomialCount (Fintype.card F) n
   ((Fintype.card F - 1) * n / 3)` decays exponentially with base strictly smaller than
 `Fintype.card F`.
 
@@ -75,13 +75,13 @@ open scoped Pointwise
 /-! ### 1. Finite-Field Sumset Bound `M(F^n)` and Exponential Decay -/
 
 /-- The Ellenberg–Gijswijt upper-bound quantity `M(F^n)` on `Fin n → F`, equal to
-`PaperLib.MvPolynomial.ellenbergGijswijtBound (Fintype.card F) n =
-  3 * PaperLib.MvPolynomial.truncatedMonomialCount (Fintype.card F) n
+`ellenbergGijswijtBound (Fintype.card F) n =
+  3 * truncatedMonomialCount (Fintype.card F) n
     ((Fintype.card F - 1) * n / 3)`. -/
 @[expose] def sumsetBound (F : Type*) [Fintype F] (n : ℕ) : ℕ :=
   ellenbergGijswijtBound (Fintype.card F) n
 
-/-- Unfolds `sumsetBound` in terms of `PaperLib.MvPolynomial.ellenbergGijswijtBound`. -/
+/-- Unfolds `sumsetBound` in terms of `ellenbergGijswijtBound`. -/
 theorem sumsetBound_def (F : Type*) [Fintype F] (n : ℕ) :
     sumsetBound F n = ellenbergGijswijtBound (Fintype.card F) n :=
   rfl
@@ -129,10 +129,10 @@ theorem exists_sumset_union_cover {F : Type*} [Field F] [Fintype F] {n : ℕ}
   let eT : Tidx ≃ Fin mT := Fintype.equivFin Tidx
   let f : Fin mS → Fin n → F := fun i ↦ (eS.symm i).1
   let g : Fin mT → Fin n → F := fun j ↦ (eT.symm j).1
-  let V := MvPolynomial.vanishingTruncatedSpace F q n d
+  let V := vanishingTruncatedSpace F q n d
     ((S + T : Finset (Fin n → F)) : Set _)ᶜ
   let Φ : V →ₗ[F] _root_.Matrix (Fin mS) (Fin mT) F :=
-    (MvPolynomial.evalAddMatrixLinearMap F n f g).comp V.subtype
+    (evalAddMatrixLinearMap F n f g).comp V.subtype
   have hST_rep : ∀ x ∈ ((S + T : Finset (Fin n → F)) : Set (Fin n → F)),
       ∃ i : Fin mS, ∃ j : Fin mT, f i + g j = x := by
     intro x hx
@@ -140,21 +140,21 @@ theorem exists_sumset_union_cover {F : Type*} [Field F] [Fintype F] {n : ℕ}
     refine ⟨eS ⟨s, hs⟩, eT ⟨t, ht⟩, ?_⟩
     simp [f, g]
   have hΦ_inj : Function.Injective Φ := fun P Q hPQ ↦
-    Subtype.ext (MvPolynomial.injOn_evalAddMatrixLinearMap_vanishingTruncatedSpace
+    Subtype.ext (injOn_evalAddMatrixLinearMap_vanishingTruncatedSpace
       hST_rep P.2 Q.2 hPQ)
   let U : Submodule F (_root_.Matrix (Fin mS) (Fin mT) F) := LinearMap.range Φ
   have hU_finrank : Module.finrank F U = Module.finrank F V :=
     LinearMap.finrank_range_of_inj hΦ_inj
   have hV_dim : truncatedMonomialCount q n d + (S + T).card ≤ Module.finrank F V + q ^ n :=
-    MvPolynomial.le_finrank_vanishingTruncatedSpace_compl_add_pow n d (S + T)
+    le_finrank_vanishingTruncatedSpace_compl_add_pow n d (S + T)
   have hU_rank : ∀ M ∈ U, M.rank ≤ 2 * truncatedMonomialCount q n (d / 2) := by
     rintro _ ⟨P, rfl⟩
     have hΦP : Φ P = _root_.Matrix.of fun s t ↦ P.1.eval (f s + g t) := by
       ext s t
       simp [Φ]
     rw [hΦP]
-    exact MvPolynomial.rank_matrix_eval_add_le
-      (MvPolynomial.mem_vanishingTruncatedSpace_iff.mp P.2).1 f g
+    exact rank_matrix_eval_add_le
+      (mem_vanishingTruncatedSpace_iff.mp P.2).1 f g
   obtain ⟨R₀, C₀, hRC_card, hRC_cov⟩ := Matrix.exists_lexPivotFinset_lineCover hU_rank
   let S₀ : Finset (Fin n → F) := R₀.image f
   let T₀ : Finset (Fin n → F) := C₀.image g
@@ -186,7 +186,7 @@ theorem exists_sumset_union_cover {F : Type*} [Field F] [Fintype F] {n : ℕ}
       Matrix.apply_eq_zero_of_toLex_lt_lexPivot hM0 (hpiv.symm ▸ hlt)
     have hb_eq_a : (Φ P) b.1 b.2 = (Φ P) a.1 a.2 := by
       simp only [Φ, LinearMap.comp_apply, Submodule.coe_subtype,
-        MvPolynomial.evalAddMatrixLinearMap_apply]
+        evalAddMatrixLinearMap_apply]
       change P.1.eval (σ b) = P.1.eval (σ a)
       rw [hab]
     have hb_ne : (Φ P) b.1 b.2 ≠ 0 := by

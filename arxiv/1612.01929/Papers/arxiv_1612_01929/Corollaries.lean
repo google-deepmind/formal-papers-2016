@@ -365,7 +365,7 @@ theorem unitSquare_threeAPFree_witness :
   have hAP : ThreeAPFree (S : Set (Fin 2 → ZMod 3)) := threeAPFree_of_distinct_ne_two h2 hAP_dist
   have hbound : sumsetBound (ZMod 3) 2 = 9 := by
     rw [sumsetBound_eq, ZMod.card 3]
-    exact (by decide : 3 * MvPolynomial.truncatedMonomialCount 3 2 ((3 - 1) * 2 / 3) = 9)
+    exact (by decide : 3 * truncatedMonomialCount 3 2 ((3 - 1) * 2 / 3) = 9)
   exact ⟨h2, hAP, hcard, hbound, card_le_sumsetBound_of_threeAPFree S hAP⟩
 
 /-- Intended-domain witness on `Fin 2 → ZMod 3` for the symmetric three-set zero-sum

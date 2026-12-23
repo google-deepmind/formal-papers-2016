@@ -25,12 +25,12 @@ discrepancies in `ellenberg2017.tex` (`arXiv:1612.01929`, *Discrete Analysis* 20
      `S = T = Finset.univ` admits no subsets `S' ⊆ S`, `T' ⊆ T` covering `S + T` with
      `|S'| + |T'| < c ^ 0` for any `c : ℝ`.
    * `erratum_ellenbergGijswijtBound_small_dim_counterexamples`:
-     `PaperLib.MvPolynomial.ellenbergGijswijtBound q n` exceeds `c ^ n` for all `c < q` at `n = 0`
+     `ellenbergGijswijtBound q n` exceeds `c ^ n` for all `c < q` at `n = 0`
      (`3 > 1`), `(q, n) = (2, 1)` (`3 > 2`), and `(q, n) = (3, 3)` (`30 > 27`).
 2. **Distinct-triple 3-AP-free subsets in characteristic `2`**:
    * `erratum_cor3_char_two_counterexample`: in `Fin 4 → ZMod 2`, `S = Finset.univ`
      contains no three distinct elements with `x + z = 2 • y` yet satisfies
-     `PaperLib.MvPolynomial.ellenbergGijswijtBound (Fintype.card (ZMod 2)) 4 < S.card` (`15 < 16`).
+     `ellenbergGijswijtBound (Fintype.card (ZMod 2)) 4 < S.card` (`15 < 16`).
    * `erratum_cor3_proof_double_counterexample`: in `Fin 1 → ZMod 2`, `S = Finset.univ` is
      distinct-triple 3-AP-free and `S' = {fun _ ↦ 1} ⊂ S` omits `s = 0`, yet `2 • s ∈ S' + S` and
      `S' + S = S + S`.
@@ -38,15 +38,15 @@ discrepancies in `ellenberg2017.tex` (`arXiv:1612.01929`, *Discrete Analysis* 20
    * `erratum_question7_dim_three_counterexample`: in `Fin 26 → ZMod 2`, explicit subsets
      `S, T, U` of cardinality `13` have `{(s, t, u) ∈ S × T × U | s + t + u = 0}` forming a
      perfect matching between all three sets, with
-     `PaperLib.MvPolynomial.ellenbergGijswijtBound (Fintype.card (ZMod 2)) 3 < S.card` (`12 < 13`)
-     while `S.card ≤ PaperLib.MvPolynomial.ellenbergGijswijtBound (Fintype.card (ZMod 2)) 26`.
+     `ellenbergGijswijtBound (Fintype.card (ZMod 2)) 3 < S.card` (`12 < 13`)
+     while `S.card ≤ ellenbergGijswijtBound (Fintype.card (ZMod 2)) 26`.
 
 ## Main declarations
 
 * `erratum_sumset_cover_zero_dim_counterexample`: counterexample to `< c ^ 0` sumset covers
   in `Fin 0 → ZMod 2`.
 * `erratum_ellenbergGijswijtBound_small_dim_counterexamples`: small-dimension counterexamples
-  to `PaperLib.MvPolynomial.ellenbergGijswijtBound q n ≤ c ^ n` for `c < q` at `n = 0`, `(2, 1)`,
+  to `ellenbergGijswijtBound q n ≤ c ^ n` for `c < q` at `n = 0`, `(2, 1)`,
   and `(3, 3)`.
 * `erratum_cor3_char_two_counterexample`: characteristic-`2` counterexample in
   `Fin 4 → ZMod 2` to the distinct-triple 3-AP-free cardinality bound `≤ M(𝔽_q^n)`.
@@ -71,8 +71,8 @@ discrepancies in `ellenberg2017.tex` (`arXiv:1612.01929`, *Discrete Analysis* 20
   `3` (or restricting to sufficiently large `n`), `< c_q ^ n` in the abstract fails at `n = 0` for
   nonempty `S, T`, and `M(𝔽_q^n) ≤ c ^ n` with `c < q` fails at `n = 0`, `(q, n) = (2, 1)`, and
   `(q, n) = (3, 3)`. Including the factor `3`
-  (`PaperLib.MvPolynomial.ellenbergGijswijtBound_le_three_mul_pow`) or taking `n` sufficiently large
-  (`PaperLib.MvPolynomial.exists_eventually_ellenbergGijswijtBound_lt_pow`) restores the bound.
+  (`ellenbergGijswijtBound_le_three_mul_pow`) or taking `n` sufficiently large
+  (`exists_eventually_ellenbergGijswijtBound_lt_pow`) restores the bound.
 * **Characteristic `2` in the 3-AP-free corollary (lines 256–261)**: Over `𝔽_2^n`, `2 • y = 0`, so
   every subset has no three distinct elements with `x + z = 2 • y`; at `n = 4`,
   `2 ^ 4 = 16 > 15 = M(𝔽_2^4)`, and `2 • s = 0` can still belong to `S' + S` when `s ∉ S'`.
@@ -116,13 +116,13 @@ theorem erratum_sumset_cover_zero_dim_counterexample :
   rw [pow_zero] at hlt
   linarith
 
-/-- Small-dimension counterexamples showing that `MvPolynomial.ellenbergGijswijtBound q n` is not
+/-- Small-dimension counterexamples showing that `ellenbergGijswijtBound q n` is not
 bounded above by `c ^ n` for `c < q` without a constant prefactor or large-`n` restriction:
-1. at `n = 0`, `MvPolynomial.ellenbergGijswijtBound q 0 = 3 > 1 = c ^ 0` for all `q : ℕ` and
+1. at `n = 0`, `ellenbergGijswijtBound q 0 = 3 > 1 = c ^ 0` for all `q : ℕ` and
    `c : ℝ`;
-2. at `(q, n) = (2, 1)`, `MvPolynomial.ellenbergGijswijtBound 2 1 = 3 > 2 ^ 1`, refuting `≤ c ^ 1`
+2. at `(q, n) = (2, 1)`, `ellenbergGijswijtBound 2 1 = 3 > 2 ^ 1`, refuting `≤ c ^ 1`
    for `c < 2`;
-3. at `(q, n) = (3, 3)`, `MvPolynomial.ellenbergGijswijtBound 3 3 = 30 > 3 ^ 3`, refuting
+3. at `(q, n) = (3, 3)`, `ellenbergGijswijtBound 3 3 = 30 > 3 ^ 3`, refuting
    `≤ c ^ 3` for `c < 3`. -/
 theorem erratum_ellenbergGijswijtBound_small_dim_counterexamples :
     (∀ q : ℕ, ∀ c : ℝ, ¬ (ellenbergGijswijtBound q 0 : ℝ) ≤ c ^ 0) ∧
@@ -155,7 +155,7 @@ private lemma eq_of_add_eq_two_nsmul_zmod_two {n : ℕ} {x y z : Fin n → ZMod 
 
 /-- Over `ZMod 2` in dimension `n = 4`, the full space `S = Finset.univ` contains no three pairwise
 distinct elements `x, y, z` satisfying `x + z = 2 • y`, yet its cardinality `16` strictly exceeds
-`MvPolynomial.ellenbergGijswijtBound (Fintype.card (ZMod 2)) 4 = 15`. -/
+`ellenbergGijswijtBound (Fintype.card (ZMod 2)) 4 = 15`. -/
 theorem erratum_cor3_char_two_counterexample :
     let S : Finset (Fin 4 → ZMod 2) := Finset.univ
     (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x ≠ y → y ≠ z → x ≠ z → x + z ≠ 2 • y) ∧
@@ -289,9 +289,9 @@ private lemma matching_triple_add_eq_zero_iff (i j k : Fin 13) :
 
 /-- In `Fin 26 → ZMod 2`, the `13`-element subsets `S`, `T`, `U` spanned by disjoint coordinate
 blocks `e_i`, `e_{13 + i}`, and `e_i + e_{13 + i}` satisfy the three-set zero-sum perfect-matching
-condition, yet `PaperLib.MvPolynomial.ellenbergGijswijtBound (Fintype.card (ZMod 2)) 3 < S.card`
+condition, yet `ellenbergGijswijtBound (Fintype.card (ZMod 2)) 3 < S.card`
 (`12 < 13`), while
-`S.card ≤ PaperLib.MvPolynomial.ellenbergGijswijtBound (Fintype.card (ZMod 2)) 26`. -/
+`S.card ≤ ellenbergGijswijtBound (Fintype.card (ZMod 2)) 26`. -/
 theorem erratum_question7_dim_three_counterexample :
     let S : Finset (Fin 26 → ZMod 2) :=
       (Finset.univ : Finset (Fin 13)).image fun i ↦ Pi.single (Fin.castAdd 13 i) 1
@@ -380,7 +380,7 @@ theorem erratum_question7_dim_three_counterexample :
     rcases (matching_triple_add_eq_zero_iff i j k).mp hzero with ⟨rfl, rfl⟩
     exact hij rfl
   have hb26 : Fintype.card (Fin 13) ≤ ellenbergGijswijtBound (Fintype.card (ZMod 2)) 26 :=
-    MvPolynomial.card_le_ellenbergGijswijtBound_of_inj_add matchingSumVec_injective hoff
+    card_le_ellenbergGijswijtBound_of_inj_add matchingSumVec_injective hoff
   rw [Fintype.card_fin, ← hScard] at hb26
   exact ⟨⟨hScard, hTcard, hUcard⟩, ⟨hmatchS, hmatchT, hmatchU⟩, by omega, hb26⟩
 

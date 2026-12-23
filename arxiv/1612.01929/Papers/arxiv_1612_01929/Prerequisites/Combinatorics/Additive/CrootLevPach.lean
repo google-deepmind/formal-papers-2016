@@ -26,31 +26,31 @@ truncated multivariate polynomial spaces, evaluation injectivity and vanishing-s
 bounds on `Fin n → F`, complementary monomial duality, and the Ellenberg–Gijswijt saddle-point
 exponential decay bound `c_q < q` for all `q ≥ 2`:
 
-1. **Bounded Exponents and Truncated Monomial Counts (`MvPolynomial.boundedExponents`,
-   `MvPolynomial.truncatedMonomialCount`)**: Multi-indices `α : Fin n → ℕ` with coordinatewise
+1. **Bounded Exponents and Truncated Monomial Counts (`boundedExponents`,
+   `truncatedMonomialCount`)**: Multi-indices `α : Fin n → ℕ` with coordinatewise
    degree `< q` and total degree `≤ d`, boundary evaluations, monotonicity in `d` and `q`, and
    saturation at `(q - 1) * n ≤ d`.
 2. **Truncated Polynomial Space, Basis, Evaluation Injectivity, and Vanishing Dimension
-   (`MvPolynomial.truncatedSpace`, `MvPolynomial.truncatedBasis`,
-   `MvPolynomial.evalLinearMap`, `MvPolynomial.vanishingTruncatedSpace`)**: Exact monomial basis
-   and dimension `MvPolynomial.truncatedMonomialCount q n d`, injectivity of polynomial evaluation
+   (`truncatedSpace`, `truncatedBasis`,
+   `evalLinearMap`, `vanishingTruncatedSpace`)**: Exact monomial basis
+   and dimension `truncatedMonomialCount q n d`, injectivity of polynomial evaluation
    on `Fin n → F` when `q = Fintype.card F`, full-degree linear equivalence with `(Fin n → F) → F`,
    codimension lower bounds for vanishing subspaces, and maximum-support witness selection.
-3. **General Croot–Lev–Pach Matrix Rank Bound (`MvPolynomial.evalAddMatrixLinearMap`,
-   `MvPolynomial.rank_matrix_eval_add_le`,
-   `MvPolynomial.exists_subspace_matrix_rank_le_of_subset_add`,
-   `MvPolynomial.card_add_truncatedMonomialCount_le_of_inj_add`)**: For any `P` in
-   `MvPolynomial.truncatedSpace F q n d` over a field `F` and arbitrary maps `f : S → Fin n → F`
+3. **General Croot–Lev–Pach Matrix Rank Bound (`evalAddMatrixLinearMap`,
+   `rank_matrix_eval_add_le`,
+   `exists_subspace_matrix_rank_le_of_subset_add`,
+   `card_add_truncatedMonomialCount_le_of_inj_add`)**: For any `P` in
+   `truncatedSpace F q n d` over a field `F` and arbitrary maps `f : S → Fin n → F`
    and `g : T → Fin n → F`, the matrix `(s, t) ↦ P.eval (f s + g t)` has rank at most
-   `2 * MvPolynomial.truncatedMonomialCount q n (d / 2)`, producing high-dimension subspaces of
+   `2 * truncatedMonomialCount q n (d / 2)`, producing high-dimension subspaces of
    bounded-rank matrices on sumsets and the diagonal sumset cardinality bound over finite fields.
 4. **Complementary Monomial Duality and Exponential Decay `c_q < q`
-   (`MvPolynomial.truncatedMonomialCount_add_compl`, `MvPolynomial.ellenbergGijswijtBound`,
-   `MvPolynomial.ellenbergGijswijtBase`)**: Exact complement involution identity
+   (`truncatedMonomialCount_add_compl`, `ellenbergGijswijtBound`,
+   `ellenbergGijswijtBase`)**: Exact complement involution identity
    `m_d + m_{(q - 1)n - 1 - d} = q^n` for `d < (q - 1) * n`, optimal degree specialization
    `d = 2 * ((q - 1) * n) / 3`, and the Chernoff saddle-point base
-   `MvPolynomial.ellenbergGijswijtBase q = sInf (MvPolynomial.chernoffGrowthRatio q '' Set.Ioo 0 1)`
-   satisfying `1 < c_q < q` for all `q ≥ 2`, `MvPolynomial.ellenbergGijswijtBound q n ≤ 3 * c_q ^ n`
+   `ellenbergGijswijtBase q = sInf (chernoffGrowthRatio q '' Set.Ioo 0 1)`
+   satisfying `1 < c_q < q` for all `q ≥ 2`, `ellenbergGijswijtBound q n ≤ 3 * c_q ^ n`
    for all `n`, and eventual strict decay `< c ^ n` for every `c > c_q`.
 5. **Non-Vacuity and Sharpness Witnesses**: Concrete counts at `(q, n) = (3, 2)`, Fermat-polynomial
    sharpness of `< Fintype.card F` over `ZMod p`, exact rank attainment `2 = 2 * m_0`, and an
@@ -58,45 +58,47 @@ exponential decay bound `c_q < q` for all `q ≥ 2`:
 
 ## Main declarations
 
-* `MvPolynomial.boundedExponents`, `MvPolynomial.truncatedMonomialCount`,
-  `MvPolynomial.truncatedMonomialCount_le_pow`, `MvPolynomial.truncatedMonomialCount_eq_pow_of_le`:
+* `boundedExponents`, `truncatedMonomialCount`,
+  `truncatedMonomialCount_le_pow`, `truncatedMonomialCount_eq_pow_of_le`:
   bounded multi-index sets and truncated monomial counts.
-* `MvPolynomial.truncatedSpace`, `MvPolynomial.truncatedBasis`,
-  `MvPolynomial.finrank_truncatedSpace`, `MvPolynomial.evalLinearMap`,
-  `MvPolynomial.eq_zero_of_mem_truncatedSpace_of_eval_eq_zero`,
-  `MvPolynomial.truncatedEvalEquiv`, `MvPolynomial.vanishingTruncatedSpace`,
-  `MvPolynomial.le_finrank_vanishingTruncatedSpace_add_card`,
-  `MvPolynomial.le_finrank_vanishingTruncatedSpace_compl_add_pow`,
-  `MvPolynomial.exists_mem_vanishingTruncatedSpace_compl_card_ge`: truncated polynomial spaces,
+* `truncatedSpace`, `truncatedBasis`,
+  `finrank_truncatedSpace`, `evalLinearMap`,
+  `eq_zero_of_mem_truncatedSpace_of_eval_eq_zero`,
+  `truncatedEvalEquiv`, `vanishingTruncatedSpace`,
+  `le_finrank_vanishingTruncatedSpace_add_card`,
+  `le_finrank_vanishingTruncatedSpace_compl_add_pow`,
+  `exists_mem_vanishingTruncatedSpace_compl_card_ge`: truncated polynomial spaces,
   exact dimension, evaluation injectivity, and vanishing-subspace support bounds.
-* `MvPolynomial.evalAddMatrixLinearMap`,
-  `MvPolynomial.injOn_evalAddMatrixLinearMap_vanishingTruncatedSpace`,
-  `MvPolynomial.rank_matrix_eval_add_le`,
-  `MvPolynomial.exists_subspace_matrix_rank_le_of_subset_add`,
-  `MvPolynomial.card_add_truncatedMonomialCount_le_of_inj_add`: Croot–Lev–Pach polynomial matrix
+* `evalAddMatrixLinearMap`,
+  `injOn_evalAddMatrixLinearMap_vanishingTruncatedSpace`,
+  `rank_matrix_eval_add_le`,
+  `exists_subspace_matrix_rank_le_of_subset_add`,
+  `card_add_truncatedMonomialCount_le_of_inj_add`: Croot–Lev–Pach polynomial matrix
   rank bound, bounded-rank matrix subspace construction, and finite-field diagonal sumset bound.
-* `MvPolynomial.truncatedMonomialCount_add_compl`,
-  `MvPolynomial.pow_sub_truncatedMonomialCount_le`, `MvPolynomial.ellenbergGijswijtBound`,
-  `MvPolynomial.two_mul_truncatedMonomialCount_add_sub_le`,
-  `MvPolynomial.card_le_ellenbergGijswijtBound_of_inj_add`, `MvPolynomial.chernoffGrowthRatio`,
-  `MvPolynomial.ellenbergGijswijtBase`, `MvPolynomial.one_lt_ellenbergGijswijtBase`,
-  `MvPolynomial.ellenbergGijswijtBase_lt`,
-  `MvPolynomial.truncatedMonomialCount_le_ellenbergGijswijtBase_pow`,
-  `MvPolynomial.ellenbergGijswijtBound_le_three_mul_pow`,
-  `MvPolynomial.exists_ellenbergGijswijtBound_le_three_mul_pow`,
-  `MvPolynomial.eventually_ellenbergGijswijtBound_lt_pow_of_lt`,
-  `MvPolynomial.exists_eventually_ellenbergGijswijtBound_lt_pow`: complement duality, optimal degree
+* `truncatedMonomialCount_add_compl`,
+  `pow_sub_truncatedMonomialCount_le`, `ellenbergGijswijtBound`,
+  `two_mul_truncatedMonomialCount_add_sub_le`,
+  `card_le_ellenbergGijswijtBound_of_inj_add`, `chernoffGrowthRatio`,
+  `ellenbergGijswijtBase`, `one_lt_ellenbergGijswijtBase`,
+  `ellenbergGijswijtBase_lt`,
+  `truncatedMonomialCount_le_ellenbergGijswijtBase_pow`,
+  `ellenbergGijswijtBound_le_three_mul_pow`,
+  `exists_ellenbergGijswijtBound_le_three_mul_pow`,
+  `eventually_ellenbergGijswijtBound_lt_pow_of_lt`,
+  `exists_eventually_ellenbergGijswijtBound_lt_pow`: complement duality, optimal degree
   bound, and exponential decay `c_q < q`.
-* `MvPolynomial.truncatedMonomialCount_three_two_witness`,
-  `MvPolynomial.not_mem_truncatedSpace_pow_sub_X_zmod`,
-  `MvPolynomial.rank_matrix_eval_add_eq_two_witness`,
-  `MvPolynomial.card_le_ellenbergGijswijtBound_unitSquare_witness`: concrete and sharpness
+* `truncatedMonomialCount_three_two_witness`,
+  `not_mem_truncatedSpace_pow_sub_X_zmod`,
+  `rank_matrix_eval_add_eq_two_witness`,
+  `card_le_ellenbergGijswijtBound_unitSquare_witness`: concrete and sharpness
   witnesses.
 -/
 
 @[expose] public section
 
-namespace MvPolynomial
+namespace Papers.arxiv_1612_01929
+
+open MvPolynomial
 
 /-! ### 1. Bounded Exponent Multi-Indices and Truncated Monomial Counts -/
 
@@ -1370,4 +1372,4 @@ theorem card_le_ellenbergGijswijtBound_unitSquare_witness :
 
 end Witnesses
 
-end MvPolynomial
+end Papers.arxiv_1612_01929
